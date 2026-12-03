@@ -64,32 +64,44 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
 
     <!-- Schema.org FAQPage -->
     <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        "mainEntity": [
-            {
-                "@type": "Question",
-                "name": "¿Puedo contratar acompañamiento para una inspección OCA?",
-                "acceptedAnswer": { "@type": "Answer", "text": "Sí. Un técnico de Nexell estará presente durante la inspección para dar soporte en criterios normativos y defender las soluciones adoptadas." }
-            },
-            {
-                "@type": "Question",
-                "name": "¿Las respuestas tienen validez oficial?",
-                "acceptedAnswer": { "@type": "Answer", "text": "Son informes técnicos documentados con referencias normativas. No sustituyen un dictamen pericial, pero son válidos como soporte técnico ante OCA o Industria." }
-            },
-            {
-                "@type": "Question",
-                "name": "¿Cuánto tardáis en responder?",
-                "acceptedAnswer": { "@type": "Answer", "text": "Consultas puntuales se responden a la mayor brevedad. Casos complejos según alcance." }
-            },
-            {
-                "@type": "Question",
-                "name": "¿Cubrís normativa de otras comunidades?",
-                "acceptedAnswer": { "@type": "Answer", "text": "Nos especializamos en la Comunidad de Madrid, pero la normativa estatal (REBT, RITE, RSIF, CTE) es de aplicación nacional." }
+{
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+        {
+            "@type": "Question",
+            "name": "¿Puedo contratar acompañamiento para una inspección OCA?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Sí. Un técnico de Nexell está presente durante la inspección para explicar los criterios normativos de las soluciones adoptadas. El resultado lo decide el organismo de control."
             }
-        ]
-    }
+        },
+        {
+            "@type": "Question",
+            "name": "¿Las respuestas tienen validez oficial?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Son respuestas técnicas razonadas, con sus referencias normativas, para que tomes tu decisión. No son un dictamen pericial ni documentación reglamentaria, y no vinculan a la Administración ni al organismo de control."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "¿Cuánto tardáis en responder?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Consultas puntuales se responden a la mayor brevedad. Casos complejos según alcance."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "¿Cubrís normativa de otras comunidades?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Nos especializamos en la Comunidad de Madrid, pero la normativa estatal (REBT, RITE, RSIF, CTE) es de aplicación nacional."
+            }
+        }
+    ]
+}
     </script>
 
     <!-- BreadcrumbList -->

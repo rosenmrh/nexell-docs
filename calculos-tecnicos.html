@@ -44,7 +44,7 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
         "@context": "https://schema.org",
         "@type": "Service",
         "name": "Cálculos Técnicos para Instaladores",
-        "description": "Servicio de cálculos eléctricos y térmicos bajo demanda para instaladores. Previsión de cargas según REBT, cálculo de secciones y protecciones, cargas térmicas según RITE. Entrega en formato Excel editable + PDF firmado.",
+        "description": "Servicio de cálculos eléctricos y térmicos bajo demanda para instaladores. Previsión de cargas según REBT, cálculo de secciones y protecciones, cargas térmicas según RITE. Entrega en Excel editable y PDF.",
         "provider": {
             "@type": "ProfessionalService",
             "name": "Nexell Dox",
@@ -64,37 +64,52 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
 
     <!-- Schema.org FAQPage -->
     <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        "mainEntity": [
-            {
-                "@type": "Question",
-                "name": "¿Qué formato de entrega tienen los cálculos?",
-                "acceptedAnswer": { "@type": "Answer", "text": "Los cálculos se entregan en doble formato: Excel editable para tu uso interno y PDF con hipótesis y resultados, para incorporar a la documentación que firma la empresa instaladora responsable de la instalación." }
-            },
-            {
-                "@type": "Question",
-                "name": "¿Puedo usar los cálculos para presentar ante Industria?",
-                "acceptedAnswer": { "@type": "Answer", "text": "Sí. Los cálculos se entregan firmados por empresa instaladora habilitada con Registro Industrial n.º 206529, por lo que son válidos para su presentación ante Industria." }
-            },
-            {
-                "@type": "Question",
-                "name": "¿Hacéis auditoría de cálculos de terceros?",
-                "acceptedAnswer": { "@type": "Answer", "text": "Sí. Revisamos cálculos elaborados por terceros y emitimos un informe de conformidad o una lista detallada de correcciones necesarias." }
-            },
-            {
-                "@type": "Question",
-                "name": "¿Cuánto tardáis en entregar?",
-                "acceptedAnswer": { "@type": "Answer", "text": "Los cálculos básicos (vivienda o local sencillo) se entregan en 48 horas. Para cálculos complejos (industriales o combinados), el plazo depende del alcance y se confirma en el presupuesto." }
-            },
-            {
-                "@type": "Question",
-                "name": "¿Incluís correcciones?",
-                "acceptedAnswer": { "@type": "Answer", "text": "Sí. Si Industria o la OCA solicita cambios o aclaraciones sobre los cálculos entregados, las correcciones están incluidas en el precio sin coste adicional." }
+{
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+        {
+            "@type": "Question",
+            "name": "¿Qué formato de entrega tienen los cálculos?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Los cálculos se entregan en doble formato: Excel editable para tu uso interno y PDF con hipótesis y resultados, para incorporar a la documentación que firma la empresa instaladora responsable de la instalación."
             }
-        ]
-    }
+        },
+        {
+            "@type": "Question",
+            "name": "¿Puedo usar los cálculos para presentar ante Industria?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Sirven de base, pero no se presentan solos. Ante la Administración se presenta la memoria técnica o el proyecto, firmados por la empresa instaladora o el técnico responsable de la instalación, que puede incorporar estos cálculos."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "¿Hacéis auditoría de cálculos de terceros?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Sí. Revisamos cálculos elaborados por terceros y emitimos un informe de conformidad o una lista detallada de correcciones necesarias."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "¿Cuánto tardáis en entregar?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "El plazo depende del alcance y se confirma en el presupuesto."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "¿Incluís correcciones?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Sí: si hay un error en nuestros cálculos, la corrección está incluida en el precio. Los cambios por modificaciones de la instalación se presupuestan aparte."
+            }
+        }
+    ]
+}
     </script>
 
     <!-- BreadcrumbList -->

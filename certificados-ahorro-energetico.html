@@ -53,17 +53,52 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
     </script>
 
     <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        "mainEntity": [
-            { "@type": "Question", "name": "Puedo generar CAE si instalo aerotermia en obra nueva?", "acceptedAnswer": { "@type": "Answer", "text": "No. Los Certificados de Ahorro Energético solo se generan por sustitución de una caldera existente (gas, gasoleo, propano) por bomba de calor. En obra nueva no existe un sistema previo que sustituir, por lo que no hay ahorro energético certificable respecto a una situación anterior." } },
-            { "@type": "Question", "name": "Los CAE son compatibles con subvenciones?", "acceptedAnswer": { "@type": "Answer", "text": "Si, los CAE son compatibles con la mayoria de ayudas públicas y con la deduccion en el IRPF (20-60%). La única incompatibilidad es con ayudas financiadas con cargo al Fondo Nacional de Eficiencia Energética (FNEE). Puedes combinar CAE + deduccion IRPF + subvencion autonomica." } },
-            { "@type": "Question", "name": "Cuanto tardo en cobrar los CAE?", "acceptedAnswer": { "@type": "Answer", "text": "El proceso completo desde la presentación de la documentación hasta el cobro suele durar entre 3 y 6 meses. El tiempo depende del proceso de verificación por parte del verificador acreditado por ENAC y de la emisión por parte de MITECO en el Registro Nacional de CAE." } },
-            { "@type": "Question", "name": "Necesito legalizar la instalación para pedir CAE?", "acceptedAnswer": { "@type": "Answer", "text": "Si, es obligatorio. Sin la Memoria Técnica de Diseño RITE registrada ante Industria, el expediente CAE no es válido. La legalización es el primer paso imprescindible para poder solicitar los Certificados de Ahorro Energético." } },
-            { "@type": "Question", "name": "Qué pasa si ya instale la aerotermia hace meses?", "acceptedAnswer": { "@type": "Answer", "text": "Tienes un plazo máximo de 2 años desde la finalizacion de la instalación para solicitar los CAE. Pero primero necesitas legalizar la instalación si no lo has hecho, ya que la MTD RITE registrada es requisito obligatorio para el expediente CAE." } }
-        ]
-    }
+{
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+        {
+            "@type": "Question",
+            "name": "¿Puedo generar CAE si instalo aerotermia en obra nueva?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "No con esta ficha: la RES060 se refiere a la sustitución de una caldera de combustión existente por una bomba de calor."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "¿Los CAE son compatibles con subvenciones?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Depende de cada ayuda. Comprueba las bases de la convocatoria y la información del MITECO sobre compatibilidad antes de firmar el convenio."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "¿Cuanto tardo en cobrar los CAE?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "No hay un plazo fijo. Depende de la verificación, de la tramitación de la solicitud de emisión y de lo pactado en el convenio CAE."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "¿Necesito legalizar la instalación para pedir CAE?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "La instalación tiene que cumplir el RITE: memoria técnica o proyecto según su potencia, certificado de la empresa instaladora y registro. La documentación justificativa que se aporta al expediente CAE es la que fija la ficha vigente."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "¿Qué pasa si ya instale la aerotermia hace meses?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "La solicitud puede presentarse hasta tres años después de realizada la actuación (RD 36/2023, artículo 11.5). Si la instalación no está documentada, consúltanos qué se puede regularizar."
+            }
+        }
+    ]
+}
     </script>
 
     <script type="application/ld+json">
@@ -423,12 +458,12 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
 <section>
     <div class="content-block">
         <h2>Normativa aplicable a los Certificados de Ahorro Energético</h2>
-        <p>El sistema de CAE se sustenta en un marco normativo especifico que regula su emisión, registro y comercializacion:</p>
+        <p>El sistema de CAE se sustenta en un marco normativo específico que regula su emisión, registro y comercialización:</p>
 
         <ul class="normativa-list">
             <li><strong>RD 36/2023, de 24 de enero</strong> &mdash; Establece el sistema de Certificados de Ahorro Energético, define los procedimientos de emisión, verificación y registro.</li>
             <li><strong>Ley 18/2014, de 15 de octubre</strong> &mdash; Crea el Sistema Nacional de Obligaciones de Eficiencia Energética y define los sujetos obligados (artículo 69).</li>
-            <li><strong>Orden TED/845/2023</strong> &mdash; Aprueba el catalogo de medidas estandarizadas de ahorro energético, incluyendo la Ficha RES060 para sustitución de calderas por bombas de calor.</li>
+            <li><strong>Orden TED/845/2023</strong> &mdash; Aprueba el catálogo de medidas estandarizadas de ahorro energético, incluyendo la Ficha RES060 para sustitución de calderas por bombas de calor.</li>
             <li><strong>Orden TED/815/2023</strong> &mdash; Desarrolla el sistema: convenio CAE, verificación y vigencia de los certificados.</li>
             <li><strong>Ficha RES060 (MITECO)</strong> &mdash; Medida estandarizada: sustitución de caldera de combustión por bomba de calor. Define los cálculos de ahorro, requisitos técnicos y documentación.</li>
             <li><strong>RITE (RD 1027/2007)</strong> &mdash; Fija la documentación técnica, el certificado y el registro de la instalación térmica.</li>
@@ -470,7 +505,7 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
                     </div>
                 </div>
                 <div class="form-group">
-                    <label>Tipo de actuacion *</label>
+                    <label>Tipo de actuación *</label>
                     <select name="tipo_actuacion" required>
                         <option value="">Selecciona...</option>
                         <option value="sustitucion-caldera-aerotermia">Sustitución de caldera por aerotermia</option>
@@ -531,11 +566,11 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
                         </div>
                     </div>
                     <div class="form-group">
-                        <label>Gestion en bloque?</label>
+                        <label>Gestión en bloque?</label>
                         <select name="gestion_bloque">
                             <option value="">Selecciona...</option>
                             <option value="si">Si, varias viviendas/actuaciones</option>
-                            <option value="no">No, actuacion individual</option>
+                            <option value="no">No, actuación individual</option>
                         </select>
                     </div>
                 </div>
@@ -560,7 +595,7 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
                 </div>
                 <div class="form-checkbox required">
                     <input type="checkbox" id="acepta-privacidad" name="acepta_privacidad" required>
-                    <label for="acepta-privacidad">He leido y acepto la <a href="/politica-privacidad" target="_blank">Política de Privacidad</a> y las <a href="/condiciones-servicio" target="_blank">Condiciones de Servicio</a>. *</label>
+                    <label for="acepta-privacidad">He leído y acepto la <a href="/politica-privacidad" target="_blank">Política de Privacidad</a> y las <a href="/condiciones-servicio" target="_blank">Condiciones de Servicio</a>. *</label>
                 </div>
                 <div class="form-checkbox">
                     <input type="checkbox" id="acepta-comercial" name="acepta_comercial">
@@ -599,27 +634,27 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
 <section class="faq-section">
     <div class="content-block">
         <h2 class="section-title" style="text-align: center;">Preguntas frecuentes sobre los CAE</h2>
-        <p style="text-align: center; color: var(--nexell-gray); max-width: 600px; margin: 0 auto 2rem;">Dudas habituales sobre los Certificados de Ahorro Energético y su relacion con la aerotermia.</p>
+        <p style="text-align: center; color: var(--nexell-gray); max-width: 600px; margin: 0 auto 2rem;">Dudas habituales sobre los Certificados de Ahorro Energético y su relación con la aerotermia.</p>
 
         <div style="max-width: 750px; margin: 0 auto;">
             <div class="faq-item">
-                <button class="faq-question">Puedo generar CAE si instalo aerotermia en obra nueva?</button>
+                <button class="faq-question">¿Puedo generar CAE si instalo aerotermia en obra nueva?</button>
                 <div class="faq-answer"><div class="faq-answer-inner">No con esta ficha: la RES060 se refiere a la sustitución de una caldera de combustión existente por una bomba de calor.</div></div>
             </div>
             <div class="faq-item">
-                <button class="faq-question">Los CAE son compatibles con subvenciones?</button>
+                <button class="faq-question">¿Los CAE son compatibles con subvenciones?</button>
                 <div class="faq-answer"><div class="faq-answer-inner">Depende de cada ayuda. Comprueba las bases de la convocatoria y la información del MITECO sobre compatibilidad antes de firmar el convenio.</div></div>
             </div>
             <div class="faq-item">
-                <button class="faq-question">Cuanto tardo en cobrar los CAE?</button>
+                <button class="faq-question">¿Cuanto tardo en cobrar los CAE?</button>
                 <div class="faq-answer"><div class="faq-answer-inner">No hay un plazo fijo. Depende de la verificación, de la tramitación de la solicitud de emisión y de lo pactado en el convenio CAE.</div></div>
             </div>
             <div class="faq-item">
-                <button class="faq-question">Necesito legalizar la instalación para pedir CAE?</button>
+                <button class="faq-question">¿Necesito legalizar la instalación para pedir CAE?</button>
                 <div class="faq-answer"><div class="faq-answer-inner">La instalación tiene que cumplir el RITE: memoria técnica o proyecto según su potencia, certificado de la empresa instaladora y registro. La documentación justificativa que se aporta al expediente CAE es la que fija la ficha vigente.</div></div>
             </div>
             <div class="faq-item">
-                <button class="faq-question">Qué pasa si ya instale la aerotermia hace meses?</button>
+                <button class="faq-question">¿Qué pasa si ya instale la aerotermia hace meses?</button>
                 <div class="faq-answer"><div class="faq-answer-inner">La solicitud puede presentarse hasta tres años después de realizada la actuación (RD 36/2023, artículo 11.5). Si la instalación no está documentada, consúltanos qué se puede regularizar.</div></div>
             </div>
         </div>

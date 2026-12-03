@@ -53,20 +53,76 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
     </script>
 
     <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        "mainEntity": [
-            { "@type": "Question", "name": "¿Cuál es la diferencia entre una MTD y un Proyecto técnico?", "acceptedAnswer": { "@type": "Answer", "text": "La MTD es un documento simplificado que puede firmar un instalador autorizado. Se aplica a instalaciones eléctricas de hasta 100 kW y a instalaciones térmicas de hasta 70 kW. El Proyecto es un documento más detallado que requiere la firma de un ingeniero competente y es obligatorio para potencias superiores o instalaciones especiales." } },
-            { "@type": "Question", "name": "¿Quién puede firmar una Memoria Técnica de Diseño?", "acceptedAnswer": { "@type": "Answer", "text": "La MTD eléctrica la puede firmar un instalador autorizado de baja tensión con la categoría correspondiente (básica o especialista). La MTD térmica la puede firmar un instalador autorizado en instalaciones térmicas con la habilitación RITE. Nexell Dox cuenta con R.I. 206529, habilitado como especialista en baja tensión y en instalaciones térmicas." } },
-            { "@type": "Question", "name": "¿Cuánto tiempo es válida una MTD?", "acceptedAnswer": { "@type": "Answer", "text": "La MTD no tiene una fecha de caducidad como tal. Es válida mientras la instalación no se modifique sustancialmente. Si se realiza una reforma importante, ampliación de potencia o cambio de uso del local, es necesario elaborar una nueva MTD que refleje la situación actualizada." } },
-            { "@type": "Question", "name": "¿Cuánto cuesta una Memoria Técnica de Diseño?", "acceptedAnswer": { "@type": "Answer", "text": "La MTD eléctrica para vivienda o local cuesta entre 250 y 400 euros. La MTD térmica (RITE) cuesta entre 300 y 500 euros. Para instalaciones industriales, el precio oscila entre 600 y 1.200 euros dependiendo de la complejidad." } },
-            { "@type": "Question", "name": "¿Qué información necesitan para elaborar la MTD?", "acceptedAnswer": { "@type": "Answer", "text": "Para la MTD eléctrica: datos del titular, ubicación, potencia prevista, número de circuitos, secciones de cable y protecciones. Para la MTD térmica: datos del titular, equipos instalados (marca, modelo, potencia), sistema de distribución y superficie del inmueble. En ambos casos, fotos o esquemas de la instalación facilitan el trabajo." } },
-            { "@type": "Question", "name": "¿Puedo hacer yo mismo la MTD?", "acceptedAnswer": { "@type": "Answer", "text": "No. La MTD debe estar firmada por un instalador autorizado con la habilitación correspondiente y número de registro industrial (R.I.) vigente. Un particular no puede firmar su propia memoria técnica, ya que el documento requiere la responsabilidad técnica de un profesional habilitado." } },
-            { "@type": "Question", "name": "¿Qué datos necesito para encargar una MTD eléctrica?", "acceptedAnswer": { "@type": "Answer", "text": "Necesitamos: dirección de la instalación, uso (vivienda, local, industria), potencia contratada o prevista, número de circuitos, y si es posible, fotos del cuadro eléctrico y la instalación. Con eso elaboramos el esquema unifilar y los cálculos." } },
-            { "@type": "Question", "name": "¿La MTD caduca?", "acceptedAnswer": { "@type": "Answer", "text": "La normativa no fija una caducidad para la memoria. Describe la instalación tal como se diseñó: si la instalación se amplía o se modifica, la ampliación o modificación necesita su propia documentación." } }
-        ]
-    }
+{
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+        {
+            "@type": "Question",
+            "name": "¿Cuál es la diferencia entre MTD y Proyecto?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "La MTD es la documentación de las instalaciones que no precisan proyecto; el proyecto lo firma un técnico titulado competente. En instalaciones térmicas, la memoria cubre de 5 kW a 70 kW y por encima de 70 kW hace falta proyecto. En baja tensión no hay un límite único: depende del tipo de instalación según la ITC-BT-04 (por ejemplo, industrias de más de 20 kW o locales de pública concurrencia precisan proyecto)."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "¿Quién puede firmar una MTD?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "En baja tensión, la empresa instaladora de la categoría que corresponda o un técnico titulado competente (ITC-BT-04). En instalaciones térmicas, un instalador habilitado o un técnico titulado competente (artículo 17 del RITE). Un particular no puede redactar su propia memoria."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "¿Cuánto tiempo es válida una MTD?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "La normativa no fija una caducidad para la memoria. Describe la instalación tal como se diseñó: si la instalación se amplía o se modifica, la ampliación o modificación necesita su propia documentación."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "¿Cuánto cuesta una MTD?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "La MTD eléctrica para vivienda o local cuesta entre 250 y 400 euros. La MTD térmica entre 300 y 500 euros. Para instalaciones industriales, el precio se sitúa entre 600 y 1.200 euros. El precio incluye la elaboración completa, cálculos justificativos y esquemas."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "¿Qué datos necesitan para elaborar mi MTD?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Para la MTD eléctrica: datos del titular, ubicación, potencia contratada o prevista, y fotos del cuadro eléctrico y la instalación. Para la MTD térmica: datos del titular, equipos instalados (marca, modelo, potencia), tipo de distribución y superficie del inmueble. En ambos casos."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "¿Puedo hacer yo mismo la MTD?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "No. La memoria técnica tiene que redactarla un profesional habilitado, que responde de que la instalación diseñada cumple el reglamento. Nexell Dox elabora y firma las memorias de las instalaciones que diseña y cuya ejecución controla."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "¿Qué datos necesito para encargar una MTD eléctrica?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Necesitamos: dirección de la instalación, uso (vivienda, local, industria), potencia contratada o prevista, número de circuitos, y si es posible, fotos del cuadro eléctrico y la instalación. Con eso elaboramos el esquema unifilar y los cálculos justificativos. Cuanta más información nos facilites."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "¿La MTD caduca?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "La normativa no fija una caducidad para la memoria. Describe la instalación tal como se diseñó: si la instalación se amplía o se modifica, la ampliación o modificación necesita su propia documentación."
+            }
+        }
+    ]
+}
     </script>
 
     <script type="application/ld+json">

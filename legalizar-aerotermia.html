@@ -53,20 +53,76 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
     </script>
 
     <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        "mainEntity": [
-            { "@type": "Question", "name": "Es obligatorio legalizar la aerotermia?", "acceptedAnswer": { "@type": "Answer", "text": "Si. Según el RITE, toda instalación térmica de potencia superior a 5 kW debe documentarse y registrarse ante Industria. La aerotermia, al ser una instalación térmica, esta sujeta a esta obligación cuando supera ese umbral de potencia." } },
-            { "@type": "Question", "name": "A partir de que potencia hay que legalizar?", "acceptedAnswer": { "@type": "Answer", "text": "A partir de 5 kW de potencia térmica nominal. En aerotermia, la mayoria de equipos para vivienda unifamiliar superan este umbral, ya que suelen tener potencias de 8 a 16 kW para cubrir calefacción y ACS." } },
-            { "@type": "Question", "name": "Cuánto cuesta legalizar la aerotermia?", "acceptedAnswer": { "@type": "Answer", "text": "La documentación técnica para legalizar una aerotermia cuesta entre 300 y 500 euros, dependiendo de la potencia y la complejidad de la instalación. Si además necesita documentación RSIF (refrigerante por encima de ciertos umbrales), el coste puede variar." } },
-            { "@type": "Question", "name": "Cuánto tarda la legalización?", "acceptedAnswer": { "@type": "Answer", "text": "La documentación técnica se entrega a la mayor brevedad. La tramitación ante Industria depende de la comunidad autónoma, habitualmente entre 2 y 4 semanas." } },
-            { "@type": "Question", "name": "Qué diferencia hay entre legalizar aerotermia y aire acondicionado?", "acceptedAnswer": { "@type": "Answer", "text": "Ambas se legalizan bajo el RITE como instalaciones térmicas. La diferencia principal es que la aerotermia suele incluir circuito hidraulico (calefacción por suelo radiante, radiadores o fancoils), lo que requiere documentar también el circuito hidraulico y, en algunos casos, la producción de ACS." } },
-            { "@type": "Question", "name": "La aerotermia necesita documentación RSIF?", "acceptedAnswer": { "@type": "Answer", "text": "Solo si la carga de refrigerante supera los umbrales establecidos en el Reglamento de Seguridad para Instalaciones Frigorificas (RSIF). En equipos domésticos con circuito frigorífico sellado de fabrica y cargas reducidas, normalmente no es necesario. Para instalaciones con cargas superiores, se requiere documentación adicional RSIF." } },
-            { "@type": "Question", "name": "La aerotermia cuenta como energía renovable?", "acceptedAnswer": { "@type": "Answer", "text": "Si, siempre que el SPF (factor de rendimiento estacional) sea superior a 2,5 según la Directiva 2009/28/CE. La mayoria de equipos del mercado lo cumplen. Esto permite cumplir la exigencia CTE DB-HE4 de contribucion renovable para ACS." } },
-            { "@type": "Question", "name": "Puedo pedir subvenciones si no he legalizado la aerotermia?", "acceptedAnswer": { "@type": "Answer", "text": "No. Las ayudas del Plan Moves y programas autonomicos exigen que la instalación este registrada ante Industria. La legalización es requisito previo para solicitar cualquier subvencion por aerotermia." } }
-        ]
-    }
+{
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+        {
+            "@type": "Question",
+            "name": "¿Es obligatorio legalizar la aerotermia?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Una instalación de aerotermia con potencia térmica nominal de 5 kW a 70 kW necesita memoria técnica, certificado de instalación y registro ante la comunidad autónoma; por encima de 70 kW, proyecto (artículo 15 del RITE)."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "¿A partir de que potencia hay que legalizar?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "La memoria técnica se exige desde 5 kW de potencia térmica nominal, incluido ese valor. Por debajo de 5 kW no hay que presentar documentación."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "¿Cuánto cuesta legalizar la aerotermia?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "De forma orientativa, la documentación RITE cuesta entre 300 y 500 euros (memoria técnica, cálculo de cargas y esquemas). La documentación RSIF, si hace falta, se presupuesta aparte. El precio cerrado se da en el presupuesto."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "¿Cuánto tarda la legalización?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "El plazo de elaboración se indica en el presupuesto, una vez revisada la información de la instalación. La tramitación ante la Administración depende de cada comunidad autónoma."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "¿Qué diferencia hay con legalizar el aire acondicionado?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "La principal diferencia es el circuito hidráulico. La aerotermia utiliza agua como fluido de distribución (suelo radiante, radiadores), mientras que el aire acondicionado convencional usa expansión directa. Esto significa que la documentación de aerotermia debe incluir el circuito hidráulico completo, las bombas, el vaso de expansión y los elementos de seguridad."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "¿La aerotermia necesita documentación RSIF?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Depende del equipo. Monobloc: se rige por la ITC IF-20 si el instalador no manipula el refrigerante. Partido: sin documentación ante la Administración por debajo de 2,5 kg (L1), 1,5 × m1 en A2L (1,84 kg para el R-32) o 0,5 kg (resto de L2 y L3); por encima, reglamento completo."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "¿La aerotermia cuenta como energía renovable?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "La energía ambiente captada por bombas de calor se considera renovable (Directiva (UE) 2018/2001). Para la contribución renovable de ACS del DB-HE4, las bombas de calor de accionamiento eléctrico computan cuando su SCOPdhw es superior a 2,5."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "¿Puedo pedir subvenciones si no he legalizado la aerotermia?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Depende de la convocatoria. Cada programa de ayudas fija en sus bases la documentación de la instalación que hay que aportar. Léelas antes de empezar la obra."
+            }
+        }
+    ]
+}
     </script>
 
     <script type="application/ld+json">
@@ -283,8 +339,8 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
                 <ul>
                     <li>Memoria técnica de diseño térmica</li>
                     <li>Cálculos de cargas térmicas del edificio</li>
-                    <li>Justificacion de la potencia seleccionada</li>
-                    <li>Descripcion del circuito hidraulico</li>
+                    <li>Justificación de la potencia seleccionada</li>
+                    <li>Descripción del circuito hidráulico</li>
                     <li>Esquema de principio de la instalación</li>
                     <li>Certificado de la instalación térmica</li>
                 </ul>
@@ -310,16 +366,16 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
         <p>Para elaborar la memoria técnica necesitamos:</p>
         <ul>
             <li><strong>Datos del titular</strong>: nombre completo, DNI/NIF, dirección</li>
-            <li><strong>Datos del inmueble</strong>: superficie, número de estancias, zona climatica</li>
-            <li><strong>Equipo instalado</strong>: marca, modelo, potencia calorifica y frigorífica, refrigerante y carga</li>
+            <li><strong>Datos del inmueble</strong>: superficie, número de estancias, zona climática</li>
+            <li><strong>Equipo instalado</strong>: marca, modelo, potencia calorífica y frigorífica, refrigerante y carga</li>
             <li><strong>Sistema de distribución</strong>: suelo radiante, radiadores, fancoils o conductos</li>
-            <li><strong>Producción de ACS</strong>: si el equipo produce agua caliente sanitaria, indicar el deposito y su capacidad</li>
-            <li><strong>Fotos de la instalación</strong>: unidad exterior, deposito de inercia/ACS, cuadro de control</li>
+            <li><strong>Producción de ACS</strong>: si el equipo produce agua caliente sanitaria, indicar el depósito y su capacidad</li>
+            <li><strong>Fotos de la instalación</strong>: unidad exterior, depósito de inercia/ACS, cuadro de control</li>
         </ul>
 
         <div class="highlight-box">
             <h4>Diferencia con la legalización del aire acondicionado</h4>
-            <p>Mientras que un <a href="/legalizar-aire-acondicionado" style="color: #69BE28;">aire acondicionado convencional</a> trabaja con expansion directa (el refrigerante llega a las unidades interiores), la aerotermia utiliza un circuito hidraulico intermedio. Esto requiere documentar adicionalmente el circuito de agua, las bombas de circulacion, el vaso de expansion y los elementos de seguridad hidraulica.</p>
+            <p>Mientras que un <a href="/legalizar-aire-acondicionado" style="color: #69BE28;">aire acondicionado convencional</a> trabaja con expansión directa (el refrigerante llega a las unidades interiores), la aerotermia utiliza un circuito hidráulico intermedio. Esto requiere documentar adicionalmente el circuito de agua, las bombas de circulación, el vaso de expansión y los elementos de seguridad hidráulica.</p>
         </div>
     </div>
 </section>
@@ -371,12 +427,12 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
                 <h3>1. Datos del equipo</h3>
                 <p>Datos técnicos del equipo: marca, modelo, potencia térmica, tipo de refrigerante y carga.</p>
 
-                <h3>2. Cálculos termicos</h3>
-                <p>Realizamos el cálculo de la carga térmica del edificio para justificar el dimensionado del equipo. Se tiene en cuenta la zona climatica, la superficie, el aislamiento y las necesidades de calefacción y ACS.</p>
+                <h3>2. Cálculos térmicos</h3>
+                <p>Realizamos el cálculo de la carga térmica del edificio para justificar el dimensionado del equipo. Se tiene en cuenta la zona climática, la superficie, el aislamiento y las necesidades de calefacción y ACS.</p>
             </div>
             <div>
                 <h3>3. Elaboración de la MTD RITE</h3>
-                <p>Redactamos la Memoria Técnica de Diseño según el RITE, incluyendo descripcion de la instalación, cálculos justificativos, esquema de principio y documentación del circuito hidraulico. Si la instalación requiere documentación RSIF, se elabora simultaneamente.</p>
+                <p>Redactamos la Memoria Técnica de Diseño según el RITE, incluyendo descripción de la instalación, cálculos justificativos, esquema de principio y documentación del circuito hidráulico. Si la instalación requiere documentación RSIF, se elabora simultáneamente.</p>
 
                 <h3>4. Registro en Industria</h3>
                 <p>La memoria y el certificado de la instalación se presentan ante el órgano competente de la comunidad autónoma. El certificado de la instalación lo emite la empresa instaladora que la ejecuta, después de las pruebas de puesta en servicio (artículos 22 y 23 del RITE).</p>
@@ -393,9 +449,9 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
         <div class="two-col" style="margin-top: 1.5rem;">
             <div>
                 <h3>Aerotermia monobloc</h3>
-                <p>Todo el circuito frigorífico esta contenido en la unidad exterior, sellado de fabrica. Desde la unidad exterior salen y llegan tuberias de agua (circuito hidraulico). La instalación en campo solo implica conexiones hidraulicas y eléctricas.</p>
+                <p>Todo el circuito frigorífico esta contenido en la unidad exterior, sellado de fábrica. Desde la unidad exterior salen y llegan tuberías de agua (circuito hidráulico). La instalación en campo solo implica conexiones hidráulicas y eléctricas.</p>
                 <ul>
-                    <li>No requiere manipulacion de refrigerante</li>
+                    <li>No requiere manipulación de refrigerante</li>
                     <li>El instalador no manipula el circuito de refrigerante</li>
                     <li>Documentación RITE; circuito frigorífico según ITC IF-20</li>
                     
@@ -430,7 +486,7 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
             La sustitución de una caldera de combustión por una bomba de calor puede dar derecho a <strong>Certificados de Ahorro Energético (CAE)</strong> (Real Decreto 36/2023). El ahorro se cede a un sujeto obligado o delegado mediante un convenio, y la contraprestación se pacta en él: no hay un importe garantizado.
         </p>
         <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
-            <a href="/certificados-ahorro-energetico" style="display: inline-block; background: #69BE28; color: white; padding: 0.7rem 1.5rem; border-radius: 8px; font-weight: 700; text-decoration: none;">Ver guia completa CAE →</a>
+            <a href="/certificados-ahorro-energetico" style="display: inline-block; background: #69BE28; color: white; padding: 0.7rem 1.5rem; border-radius: 8px; font-weight: 700; text-decoration: none;">Ver guía completa CAE →</a>
             <a href="#contacto" style="display: inline-block; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.4); color: white; padding: 0.7rem 1.5rem; border-radius: 8px; font-weight: 600; text-decoration: none;">Pedir MTD RITE + CAE</a>
         </div>
     </div>
@@ -471,35 +527,35 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
 
         <div style="max-width: 750px; margin: 0 auto;">
             <div class="faq-item">
-                <button class="faq-question">Es obligatorio legalizar la aerotermia?</button>
+                <button class="faq-question">¿Es obligatorio legalizar la aerotermia?</button>
                 <div class="faq-answer"><div class="faq-answer-inner">Una instalación de aerotermia con potencia térmica nominal de 5 kW a 70 kW necesita memoria técnica, certificado de instalación y registro ante la comunidad autónoma; por encima de 70 kW, proyecto (artículo 15 del RITE).</div></div>
             </div>
             <div class="faq-item">
-                <button class="faq-question">A partir de que potencia hay que legalizar?</button>
+                <button class="faq-question">¿A partir de que potencia hay que legalizar?</button>
                 <div class="faq-answer"><div class="faq-answer-inner">La memoria técnica se exige desde 5 kW de potencia térmica nominal, incluido ese valor. Por debajo de 5 kW no hay que presentar documentación.</div></div>
             </div>
             <div class="faq-item">
-                <button class="faq-question">Cuánto cuesta legalizar la aerotermia?</button>
+                <button class="faq-question">¿Cuánto cuesta legalizar la aerotermia?</button>
                 <div class="faq-answer"><div class="faq-answer-inner">De forma orientativa, la documentación RITE cuesta entre 300 y 500 euros (memoria técnica, cálculo de cargas y esquemas). La documentación RSIF, si hace falta, se presupuesta aparte. El precio cerrado se da en el presupuesto.</div></div>
             </div>
             <div class="faq-item">
-                <button class="faq-question">Cuánto tarda la legalización?</button>
+                <button class="faq-question">¿Cuánto tarda la legalización?</button>
                 <div class="faq-answer"><div class="faq-answer-inner">El plazo de elaboración se indica en el presupuesto, una vez revisada la información de la instalación. La tramitación ante la Administración depende de cada comunidad autónoma.</div></div>
             </div>
             <div class="faq-item">
-                <button class="faq-question">Qué diferencia hay con legalizar el aire acondicionado?</button>
-                <div class="faq-answer"><div class="faq-answer-inner">La principal diferencia es el circuito hidraulico. La aerotermia utiliza agua como fluido de distribución (suelo radiante, radiadores), mientras que el aire acondicionado convencional usa expansion directa. Esto significa que la documentación de aerotermia debe incluir el circuito hidraulico completo, las bombas, el vaso de expansion y los elementos de seguridad.</div></div>
+                <button class="faq-question">¿Qué diferencia hay con legalizar el aire acondicionado?</button>
+                <div class="faq-answer"><div class="faq-answer-inner">La principal diferencia es el circuito hidráulico. La aerotermia utiliza agua como fluido de distribución (suelo radiante, radiadores), mientras que el aire acondicionado convencional usa expansión directa. Esto significa que la documentación de aerotermia debe incluir el circuito hidráulico completo, las bombas, el vaso de expansión y los elementos de seguridad.</div></div>
             </div>
             <div class="faq-item">
-                <button class="faq-question">La aerotermia necesita documentación RSIF?</button>
+                <button class="faq-question">¿La aerotermia necesita documentación RSIF?</button>
                 <div class="faq-answer"><div class="faq-answer-inner">Depende del equipo. Monobloc: se rige por la ITC IF-20 si el instalador no manipula el refrigerante. Partido: sin documentación ante la Administración por debajo de 2,5 kg (L1), 1,5 × m1 en A2L (1,84 kg para el R-32) o 0,5 kg (resto de L2 y L3); por encima, reglamento completo.</div></div>
             </div>
             <div class="faq-item">
-                <button class="faq-question">La aerotermia cuenta como energía renovable?</button>
+                <button class="faq-question">¿La aerotermia cuenta como energía renovable?</button>
                 <div class="faq-answer"><div class="faq-answer-inner">La energía ambiente captada por bombas de calor se considera renovable (Directiva (UE) 2018/2001). Para la contribución renovable de ACS del DB-HE4, las bombas de calor de accionamiento eléctrico computan cuando su SCOPdhw es superior a 2,5.</div></div>
             </div>
             <div class="faq-item">
-                <button class="faq-question">Puedo pedir subvenciones si no he legalizado la aerotermia?</button>
+                <button class="faq-question">¿Puedo pedir subvenciones si no he legalizado la aerotermia?</button>
                 <div class="faq-answer"><div class="faq-answer-inner">Depende de la convocatoria. Cada programa de ayudas fija en sus bases la documentación de la instalación que hay que aportar. Léelas antes de empezar la obra.</div></div>
             </div>
         </div>
@@ -546,7 +602,7 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
                             <option value="">Selecciona...</option>
                             <option value="aire-agua">Aerotermia aire-agua</option>
                             <option value="aire-aire">Aerotermia aire-aire</option>
-                            <option value="hibrido">Hibrido (aerotermia + caldera)</option>
+                            <option value="hibrido">Híbrido (aerotermia + caldera)</option>
                         </select>
                     </div>
                     <div class="form-group">
@@ -556,7 +612,7 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
                             <option value="calefaccion">Calefacción</option>
                             <option value="acs">ACS (agua caliente)</option>
                             <option value="calefaccion-acs">Calefacción + ACS</option>
-                            <option value="calefaccion-acs-refrig">Calefacción + ACS + Refrigeracion</option>
+                            <option value="calefaccion-acs-refrig">Calefacción + ACS + Refrigeración</option>
                         </select>
                     </div>
                 </div>
@@ -630,7 +686,7 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
                             </select>
                         </div>
                         <div class="form-group">
-                            <label>Necesita cálculos termicos?</label>
+                            <label>Necesita cálculos térmicos?</label>
                             <select name="necesita_calculos">
                                 <option value="">Selecciona...</option>
                                 <option value="si">Si</option>
@@ -661,7 +717,7 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
                 </div>
                 <div class="form-checkbox required">
                     <input type="checkbox" id="acepta-privacidad" name="acepta_privacidad" required>
-                    <label for="acepta-privacidad">He leido y acepto la <a href="/politica-privacidad" target="_blank">Política de Privacidad</a> y las <a href="/condiciones-servicio" target="_blank">Condiciones de Servicio</a>. *</label>
+                    <label for="acepta-privacidad">He leído y acepto la <a href="/politica-privacidad" target="_blank">Política de Privacidad</a> y las <a href="/condiciones-servicio" target="_blank">Condiciones de Servicio</a>. *</label>
                 </div>
                 <div class="form-checkbox">
                     <input type="checkbox" id="acepta-comercial" name="acepta_comercial">

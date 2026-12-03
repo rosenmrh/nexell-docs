@@ -53,20 +53,76 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
     </script>
 
     <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        "mainEntity": [
-            { "@type": "Question", "name": "Cuándo es obligatorio legalizar una caldera?", "acceptedAnswer": { "@type": "Answer", "text": "Es obligatorio cuando la potencia térmica de la caldera supera los 5 kW según el RITE. La mayoria de calderas para calefacción de vivienda superan este umbral (tipicamente entre 24 y 35 kW), por lo que prácticamente siempre es necesario." } },
-            { "@type": "Question", "name": "Cuánto cuesta legalizar una caldera?", "acceptedAnswer": { "@type": "Answer", "text": "La documentación técnica RITE para legalizar una caldera cuesta entre 300 y 500 euros, incluyendo la memoria técnica, cálculos y asesoramiento para la tramitación ante Industria." } },
-            { "@type": "Question", "name": "Cuánto tarda la legalización de una caldera?", "acceptedAnswer": { "@type": "Answer", "text": "La documentación técnica se entrega a la mayor brevedad. El registro ante Industria depende de la comunidad autónoma, habitualmente entre 2 y 4 semanas." } },
-            { "@type": "Question", "name": "Necesito legalizar si solo cambio la caldera por otra igual?", "acceptedAnswer": { "@type": "Answer", "text": "Si sustituyes la caldera por una de características similares (misma potencia y combustible), normalmente se requiere un nuevo certificado de instalación térmica, aunque la documentación es más sencilla. Si cambias de tipo de caldera (por ejemplo, de atmosférica a condensación), se requiere nueva memoria técnica completa." } },
-            { "@type": "Question", "name": "Qué pasa si tengo una caldera antigua sin legalizar?", "acceptedAnswer": { "@type": "Answer", "text": "Las instalaciones anteriores a la entrada en vigor del RITE actual pueden no haber requerido documentación en su momento, pero si se realiza cualquier modificación, sustitución o ampliación, es necesario documentar y registrar la nueva situación. Además, las inspecciones periódicas obligan a tener la documentación al dia." } },
-            { "@type": "Question", "name": "Se necesitan dos legalizaciones si tengo caldera y aire acondicionado?", "acceptedAnswer": { "@type": "Answer", "text": "Ambas son instalaciones térmicas bajo el RITE, pero se documentan por separado ya que son sistemas independientes. Cada una requiere su propia memoria técnica. Nexell Dox puede gestionar ambas documentaciones con un precio conjunto ventajoso." } },
-            { "@type": "Question", "name": "Un termo eléctrico necesita legalización?", "acceptedAnswer": { "@type": "Answer", "text": "Depende de la potencia. Los termos domésticos estandar (1,5-2 kW) NO requieren documentación RITE al estar por debajo del umbral de 5 kW. Solo termos de alta capacidad o instalaciones centralizadas de ACS superan ese umbral y necesitan legalización." } },
-            { "@type": "Question", "name": "Cada cuánto hay que hacer el mantenimiento de la caldera?", "acceptedAnswer": { "@type": "Answer", "text": "El RITE establece mantenimiento obligatorio cada 2 años para instalaciones de 5-70 kW, y anual para las de más de 70 kW. Además, el fabricante puede exigir revisiones anuales para mantener la garantía del equipo." } }
-        ]
-    }
+{
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+        {
+            "@type": "Question",
+            "name": "¿Cuándo es obligatorio legalizar una caldera?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Una instalación nueva o una reforma de calefacción con potencia térmica nominal de 5 kW a 70 kW necesita memoria técnica, y proyecto por encima de 70 kW (artículo 15 del RITE). No necesita registro la sustitución de un generador de hasta 70 kW cuando la potencia no varía más de un 25 %, ni la producción de ACS con calentadores o termos de hasta 70 kW."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "¿Cuánto cuesta legalizar una caldera?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "La documentación RITE para una caldera cuesta entre 300 y 500 euros. El precio incluye la memoria técnica, los cálculos de cargas térmicas, el esquema de principio y el asesoramiento para la tramitación. El coste depende de la potencia y la complejidad del circuito hidráulico."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "¿Cuánto tarda la legalización?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "El plazo de elaboración se indica en el presupuesto, una vez revisada la información de la instalación. La tramitación ante la Administración depende de cada comunidad autónoma."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "¿Si solo cambio la caldera por otra igual, necesito nueva documentación?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Depende. El artículo 24 del RITE no exige registro cuando se sustituye un generador de hasta 70 kW por otro cuya potencia útil nominal no varía más de un 25 % y no supera los 70 kW; el titular debe conservar la factura del generador y de su instalación. Si la potencia cambia más o se cambia el tipo de energía, es una reforma y se documenta."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "¿Mi caldera es antigua y nunca fue legalizada. Que hago?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Cada instalación se rige por la normativa vigente cuando se hizo. Si no tienes documentación de una caldera antigua, podemos hacer un diagnóstico técnico de su estado y decirte qué se puede regularizar y cómo. Consúltanos tu caso."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "¿Tengo caldera y aire acondicionado. Necesito dos legalizaciones?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "El artículo 15 del RITE suma la potencia de los generadores de calor o de frío del edificio para decidir si corresponde memoria técnica o proyecto. Si se instalan a la vez, se documentan en la misma memoria; si no, cada actuación se documenta cuando se ejecuta."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "¿Un termo eléctrico necesita legalización?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "No, en los casos habituales. La producción de ACS con termos eléctricos no necesita documentación RITE ante la comunidad autónoma cuando la potencia de cada termo, o la suma, es igual o inferior a 70 kW (artículo 15.1.c)."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "¿Cada cuánto hay que hacer el mantenimiento de la caldera?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Según la tabla 3.1 de la IT 3.3 del RITE: calderas murales a gas de hasta 70 kW, cada 2 años en viviendas y cada año en los demás usos; calentadores de ACS a gas de hasta 24,4 kW, cada 5 años en viviendas. El fabricante puede fijar revisiones más frecuentes."
+            }
+        }
+    ]
+}
     </script>
 
     <script type="application/ld+json">
@@ -357,8 +413,8 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
             </div>
             <div class="info-card" style="text-align: center; padding: 1.8rem 1.2rem;">
                 <div style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--nexell-blue), #69BE28); color: white; font-size: 1.1rem; font-weight: 800; display: flex; align-items: center; justify-content: center; margin: 0 auto 0.8rem;">2</div>
-                <h4>Verificación hidraulica</h4>
-                <p>Comprobación del circuito hidraulico: ACS, calefacción (radiadores, suelo radiante) o ambos.</p>
+                <h4>Verificación hidráulica</h4>
+                <p>Comprobación del circuito hidráulico: ACS, calefacción (radiadores, suelo radiante) o ambos.</p>
             </div>
             <div class="info-card" style="text-align: center; padding: 1.8rem 1.2rem;">
                 <div style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--nexell-blue), #69BE28); color: white; font-size: 1.1rem; font-weight: 800; display: flex; align-items: center; justify-content: center; margin: 0 auto 0.8rem;">3</div>
@@ -443,10 +499,10 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
         <h2>Documentación que preparamos para tu caldera</h2>
         <p>Contenido de la documentación RITE que elaboramos:</p>
         <ul>
-            <li><strong>Memoria técnica de diseño térmica</strong>: descripcion completa de la instalación</li>
-            <li><strong>Cálculos de cargas térmicas</strong>: justificacion de la potencia de la caldera</li>
-            <li><strong>Descripcion del circuito hidraulico</strong>: radiadores, suelo radiante, deposito ACS</li>
-            <li><strong>Esquema de principio</strong>: representacion grafica de toda la instalación</li>
+            <li><strong>Memoria técnica de diseño térmica</strong>: descripción completa de la instalación</li>
+            <li><strong>Cálculos de cargas térmicas</strong>: justificación de la potencia de la caldera</li>
+            <li><strong>Descripción del circuito hidráulico</strong>: radiadores, suelo radiante, depósito ACS</li>
+            <li><strong>Esquema de principio</strong>: representación gráfica de toda la instalación</li>
             <li><strong>Ficha de mantenimiento</strong>: programa de mantenimiento según RITE</li>
             <li><strong>Instrucciones de uso</strong>: para el usuario final</li>
         </ul>
@@ -506,35 +562,35 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
 
         <div style="max-width: 750px; margin: 0 auto;">
             <div class="faq-item">
-                <button class="faq-question">Cuándo es obligatorio legalizar una caldera?</button>
+                <button class="faq-question">¿Cuándo es obligatorio legalizar una caldera?</button>
                 <div class="faq-answer"><div class="faq-answer-inner">Una instalación nueva o una reforma de calefacción con potencia térmica nominal de 5 kW a 70 kW necesita memoria técnica, y proyecto por encima de 70 kW (artículo 15 del RITE). No necesita registro la sustitución de un generador de hasta 70 kW cuando la potencia no varía más de un 25 %, ni la producción de ACS con calentadores o termos de hasta 70 kW.</div></div>
             </div>
             <div class="faq-item">
-                <button class="faq-question">Cuánto cuesta legalizar una caldera?</button>
-                <div class="faq-answer"><div class="faq-answer-inner">La documentación RITE para una caldera cuesta entre 300 y 500 euros. El precio incluye la memoria técnica, los cálculos de cargas térmicas, el esquema de principio y el asesoramiento para la tramitación. El coste depende de la potencia y la complejidad del circuito hidraulico.</div></div>
+                <button class="faq-question">¿Cuánto cuesta legalizar una caldera?</button>
+                <div class="faq-answer"><div class="faq-answer-inner">La documentación RITE para una caldera cuesta entre 300 y 500 euros. El precio incluye la memoria técnica, los cálculos de cargas térmicas, el esquema de principio y el asesoramiento para la tramitación. El coste depende de la potencia y la complejidad del circuito hidráulico.</div></div>
             </div>
             <div class="faq-item">
-                <button class="faq-question">Cuánto tarda la legalización?</button>
+                <button class="faq-question">¿Cuánto tarda la legalización?</button>
                 <div class="faq-answer"><div class="faq-answer-inner">El plazo de elaboración se indica en el presupuesto, una vez revisada la información de la instalación. La tramitación ante la Administración depende de cada comunidad autónoma.</div></div>
             </div>
             <div class="faq-item">
-                <button class="faq-question">Si solo cambio la caldera por otra igual, necesito nueva documentación?</button>
+                <button class="faq-question">¿Si solo cambio la caldera por otra igual, necesito nueva documentación?</button>
                 <div class="faq-answer"><div class="faq-answer-inner">Depende. El artículo 24 del RITE no exige registro cuando se sustituye un generador de hasta 70 kW por otro cuya potencia útil nominal no varía más de un 25 % y no supera los 70 kW; el titular debe conservar la factura del generador y de su instalación. Si la potencia cambia más o se cambia el tipo de energía, es una reforma y se documenta.</div></div>
             </div>
             <div class="faq-item">
-                <button class="faq-question">Mi caldera es antigua y nunca fue legalizada. Que hago?</button>
+                <button class="faq-question">¿Mi caldera es antigua y nunca fue legalizada. Que hago?</button>
                 <div class="faq-answer"><div class="faq-answer-inner">Cada instalación se rige por la normativa vigente cuando se hizo. Si no tienes documentación de una caldera antigua, podemos hacer un diagnóstico técnico de su estado y decirte qué se puede regularizar y cómo. Consúltanos tu caso.</div></div>
             </div>
             <div class="faq-item">
-                <button class="faq-question">Tengo caldera y aire acondicionado. Necesito dos legalizaciones?</button>
+                <button class="faq-question">¿Tengo caldera y aire acondicionado. Necesito dos legalizaciones?</button>
                 <div class="faq-answer"><div class="faq-answer-inner">El artículo 15 del RITE suma la potencia de los generadores de calor o de frío del edificio para decidir si corresponde memoria técnica o proyecto. Si se instalan a la vez, se documentan en la misma memoria; si no, cada actuación se documenta cuando se ejecuta.</div></div>
             </div>
             <div class="faq-item">
-                <button class="faq-question">Un termo eléctrico necesita legalización?</button>
+                <button class="faq-question">¿Un termo eléctrico necesita legalización?</button>
                 <div class="faq-answer"><div class="faq-answer-inner">No, en los casos habituales. La producción de ACS con termos eléctricos no necesita documentación RITE ante la comunidad autónoma cuando la potencia de cada termo, o la suma, es igual o inferior a 70 kW (artículo 15.1.c).</div></div>
             </div>
             <div class="faq-item">
-                <button class="faq-question">Cada cuánto hay que hacer el mantenimiento de la caldera?</button>
+                <button class="faq-question">¿Cada cuánto hay que hacer el mantenimiento de la caldera?</button>
                 <div class="faq-answer"><div class="faq-answer-inner">Según la tabla 3.1 de la IT 3.3 del RITE: calderas murales a gas de hasta 70 kW, cada 2 años en viviendas y cada año en los demás usos; calentadores de ACS a gas de hasta 24,4 kW, cada 5 años en viviendas. El fabricante puede fijar revisiones más frecuentes.</div></div>
             </div>
         </div>
@@ -628,7 +684,7 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
                     <select name="estado_instalacion" required>
                         <option value="">Selecciona...</option>
                         <option value="ya-instalado">Ya esta instalado, necesito legalizarlo</option>
-                        <option value="nueva-instalacion">Es nueva instalación (aun no instalado)</option>
+                        <option value="nueva-instalacion">Es nueva instalación (aún no instalado)</option>
                         <option value="sustitucion">Sustitución de caldera existente</option>
                     </select>
                 </div>
@@ -675,7 +731,7 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
                 </div>
                 <div class="form-checkbox required">
                     <input type="checkbox" id="acepta-privacidad" name="acepta_privacidad" required>
-                    <label for="acepta-privacidad">He leido y acepto la <a href="/politica-privacidad" target="_blank">Política de Privacidad</a> y las <a href="/condiciones-servicio" target="_blank">Condiciones de Servicio</a>. *</label>
+                    <label for="acepta-privacidad">He leído y acepto la <a href="/politica-privacidad" target="_blank">Política de Privacidad</a> y las <a href="/condiciones-servicio" target="_blank">Condiciones de Servicio</a>. *</label>
                 </div>
                 <div class="form-checkbox">
                     <input type="checkbox" id="acepta-comercial" name="acepta_comercial">
@@ -709,7 +765,7 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
             </a>
             <a href="/legalizar-aire-acondicionado" class="related-card">
                 <h4>Legalizar Aire Acondicionado</h4>
-                <p>Documentación RITE para sistemas de refrigeracion.</p>
+                <p>Documentación RITE para sistemas de refrigeración.</p>
             </a>
             <a href="/legalizar-instalacion-electrica" class="related-card">
                 <h4>Legalizar Instalación Eléctrica</h4>

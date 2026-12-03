@@ -53,20 +53,76 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
     </script>
 
     <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        "mainEntity": [
-            { "@type": "Question", "name": "Cuándo es obligatoria la inspección OCA?", "acceptedAnswer": { "@type": "Answer", "text": "La inspección OCA es obligatoria para instalaciones eléctricas en locales de pública concurrencia, instalaciones de más de 100 kW, y garajes de más de 25 plazas (inspección inicial y cada 5 años). Para instalaciones térmicas, las inspecciones periódicas se regulan en el RITE según la potencia. También es obligatoria tras 20 años en viviendas con instalaciones antiguas en algunas comunidades autónomas." } },
-            { "@type": "Question", "name": "Qué revisa el OCA en una inspección eléctrica?", "acceptedAnswer": { "@type": "Answer", "text": "El organismo de control verifica: la documentación técnica (MTD o proyecto), el certificado de instalación (CIE), el estado de cuadros electricos y protecciones, el cableado y canalizaciones, las tomas de tierra, el aislamiento de conductores, y el cumplimiento general del REBT y sus ITCs aplicables." } },
-            { "@type": "Question", "name": "Cuánto cuesta preparar una inspección OCA?", "acceptedAnswer": { "@type": "Answer", "text": "El servicio de preparación documental para una inspección OCA cuesta entre 300 y 500 euros. Esto incluye la revisión y actualizacion de toda la documentación técnica, la auditoría previa de la instalación y el informe de defectos a subsanar. La tasa del OCA por la inspección es un coste aparte." } },
-            { "@type": "Question", "name": "Qué pasa si la instalación no pasa la inspección?", "acceptedAnswer": { "@type": "Answer", "text": "Si se detectan defectos graves, el OCA emite un informe desfavorable y el titular tiene un plazo (normalmente 6 meses) para subsanar los defectos y solicitar una re-inspección. Si hay defectos muy graves que impliquen riesgo inminente, se puede ordenar la desconexión de la instalación hasta su corrección." } },
-            { "@type": "Question", "name": "Cada cuánto tiempo hay que pasar la inspección?", "acceptedAnswer": { "@type": "Answer", "text": "La periodicidad depende del tipo de instalación. Para instalaciones eléctricas en locales de pública concurrencia y más de 100 kW, cada 5 años. Para viviendas con instalaciones antiguas (más de 20 años), depende de la comunidad autónoma. Las instalaciones térmicas tienen sus propias periodicidades según el RITE y la potencia." } },
-            { "@type": "Question", "name": "Nexell Dox se encarga de la inspección completa?", "acceptedAnswer": { "@type": "Answer", "text": "Nexell Dox se encarga de la preparación documental: revisamos tu documentación, la actualizamos si es necesario, realizamos una auditoría previa para detectar defectos subsanables, y te indicamos exactamente que corregir antes de la inspección. La inspección en si la realiza el OCA (organismo de control autorizado), que es una entidad independiente." } },
-            { "@type": "Question", "name": "Cuánto cuesta la inspección de la OCA?", "acceptedAnswer": { "@type": "Answer", "text": "El coste de la inspección OCA en si varia según la comunidad autónoma y el tamano de la instalación, generalmente entre 150-400 euros. Nexell Dox cobra aparte la preparación documental y auditoría previa (300-500 euros), que es lo que garantiza que pases la inspección a la primera." } },
-            { "@type": "Question", "name": "Qué pasa si suspendo la inspección OCA?", "acceptedAnswer": { "@type": "Answer", "text": "La OCA emite un acta desfavorable y tienes un plazo (generalmente 3-6 meses según comunidad autónoma) para corregir los defectos y solicitar reinspeccion. Si no corriges, la OCA comunica a Industria, que puede ordenar el corte de suministro." } }
-        ]
-    }
+{
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+        {
+            "@type": "Question",
+            "name": "¿Cuándo es obligatoria la inspección OCA?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Según la ITC-BT-05, en instalaciones eléctricas: industrias con proyecto de más de 100 kW, locales de pública concurrencia, locales con riesgo de incendio o explosión de clase I (salvo aparcamientos de menos de 25 plazas), locales mojados de más de 25 kW, piscinas de más de 10 kW, quirófanos, alumbrado exterior de más de 5 kW y estaciones de recarga con proyecto. La inspección inicial es previa a la puesta en servicio y la periódica cada 5 años. Las instalaciones comunes de edificios de viviendas de más de 100 kW se inspeccionan cada 10 años."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "¿Qué revisa exactamente el OCA?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "El OCA verifica la documentación técnica (MTD o proyecto, CIE), el estado de los cuadros eléctricos y protecciones, el cableado y canalizaciones, la puesta a tierra, las mediciones de aislamiento y continuidad, y el cumplimiento general del REBT. Realiza una inspección visual y toma mediciones eléctricas."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "¿Cuánto cuesta la preparación para la inspección?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "El servicio de preparación cuesta entre 300 y 500 euros de forma orientativa; el precio cerrado se da en el presupuesto. Incluye la revisión de la documentación, el informe de defectos y la actualización de la documentación que podemos elaborar. La tarifa de la inspección se paga aparte al organismo de control."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "¿Qué pasa si la instalación no pasa la inspección?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Si hay defectos graves, la calificación es desfavorable o condicionada y hay que corregirlos en el plazo que fije el organismo de control, que después comprueba la corrección. Los defectos muy graves se comunican de inmediato al órgano competente."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "¿Cada cuánto hay que pasar la inspección?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "En instalaciones eléctricas, cada 5 años las que precisaron inspección inicial y cada 10 años las instalaciones comunes de edificios de viviendas de más de 100 kW (ITC-BT-05). En instalaciones térmicas con generadores de más de 70 kW, cada 4 años (IT 4 del RITE). El REBT no impone inspección periódica a las viviendas individuales."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "¿Nexell Dox se encarga de la inspección completa?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "No. La inspección la realiza el organismo de control, que es independiente. Nosotros hacemos la revisión previa: comprobamos la documentación y la instalación y te indicamos los defectos a corregir. El resultado de la inspección lo decide el organismo de control."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "¿Cuánto cuesta la inspección de la OCA?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "La tarifa de la inspección la fija cada organismo de control y se le paga directamente. La revisión previa de Nexell Dox es un coste independiente."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "¿Qué pasa si suspendo la inspección OCA?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "El organismo de control emite una calificación desfavorable o condicionada y fija un plazo para corregir los defectos. Si no se corrigen, lo comunica al órgano competente de la comunidad autónoma. Corregir antes de la inspección evita repetirla."
+            }
+        }
+    ]
+}
     </script>
 
     <script type="application/ld+json">
@@ -392,10 +448,10 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
         <h2>Qué revisa el OCA en una inspección eléctrica</h2>
         <p>El organismo de control verifica el cumplimiento del REBT en todos sus aspectos. Los puntos principales de la inspección son:</p>
         <ul>
-            <li><strong>Documentación técnica</strong>: existencia y adecuacion de la <a href="/memoria-tecnica-diseno" style="color: #69BE28;">MTD o proyecto</a>, certificados de instalación (CIE)</li>
-            <li><strong>Cuadro general de protección</strong>: interruptores diferenciales, magnetotermicos, estado de las conexiones</li>
+            <li><strong>Documentación técnica</strong>: existencia y adecuación de la <a href="/memoria-tecnica-diseno" style="color: #69BE28;">MTD o proyecto</a>, certificados de instalación (CIE)</li>
+            <li><strong>Cuadro general de protección</strong>: interruptores diferenciales, magnetotérmicos, estado de las conexiones</li>
             <li><strong>Puesta a tierra</strong>: resistencia de tierra, continuidad de conductores de protección</li>
-            <li><strong>Cableado y canalizaciones</strong>: secciones adecuadas, estado del aislamiento, identificacion de conductores</li>
+            <li><strong>Cableado y canalizaciones</strong>: secciones adecuadas, estado del aislamiento, identificación de conductores</li>
             <li><strong>Protección contra contactos</strong>: directos e indirectos, grados de protección IP</li>
             <li><strong>Mediciones</strong>: resistencia de aislamiento, continuidad, resistencia de tierra</li>
         </ul>
@@ -404,11 +460,11 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
             <div>
                 <h3>Detalle de la inspección eléctrica (ITC-BT-05)</h3>
                 <ul>
-                    <li><strong>Verificación visual</strong>: estado de canalizaciones, cuadros, cableado, senalizacion y tapas de cajas de derivacion</li>
+                    <li><strong>Verificación visual</strong>: estado de canalizaciones, cuadros, cableado, señalización y tapas de cajas de derivación</li>
                     <li><strong>Resistencia de aislamiento</strong>: no inferior a 0,5 M&#8486; en instalaciones de tensión nominal hasta 500 V (ITC-BT-19)</li>
                     <li><strong>Resistencia de tierra</strong>: debe cumplir R<sub>A</sub> × I<sub>a</sub> ≤ U, con U = 50 V en general y 24 V en locales húmedos o conductores (ITC-BT-18 e ITC-BT-24)</li>
                     <li><strong>Continuidad de conductores de protección</strong>: todos los PE deben tener continuidad hasta el borne de tierra</li>
-                    <li><strong>Protecciones</strong>: magnetotermicos calibrados correctamente, diferenciales operativos (prueba de disparo manual)</li>
+                    <li><strong>Protecciones</strong>: magnetotérmicos calibrados correctamente, diferenciales operativos (prueba de disparo manual)</li>
                     <li><strong>Documentación</strong>: MTD o Proyecto registrado, CIE vigente, esquema unifilar actualizado</li>
                 </ul>
             </div>
@@ -441,27 +497,27 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
             <div class="defect-card grave">
                 <div class="defect-label">Defecto grave</div>
                 <h4>Diferenciales inadecuados</h4>
-                <p>Diferenciales de 300 mA donde deberian ser de 30 mA, o ausencia de protección diferencial en circuitos.</p>
+                <p>Diferenciales de 300 mA donde deberían ser de 30 mA, o ausencia de protección diferencial en circuitos.</p>
             </div>
             <div class="defect-card leve">
                 <div class="defect-label">Defecto leve</div>
-                <h4>Identificacion de circuitos</h4>
+                <h4>Identificación de circuitos</h4>
                 <p>Cuadro eléctrico sin etiquetado, circuitos sin identificar o etiquetas ilegibles.</p>
             </div>
             <div class="defect-card grave">
                 <div class="defect-label">Defecto grave</div>
                 <h4>Toma de tierra deficiente</h4>
-                <p>Resistencia de tierra fuera de limites, conductores de protección interrumpidos o inexistentes.</p>
+                <p>Resistencia de tierra fuera de límites, conductores de protección interrumpidos o inexistentes.</p>
             </div>
             <div class="defect-card leve">
                 <div class="defect-label">Defecto leve</div>
-                <h4>Cajas de derivacion abiertas</h4>
+                <h4>Cajas de derivación abiertas</h4>
                 <p>Cajas sin tapa, conexiones accesibles o empalmes fuera de caja de registro.</p>
             </div>
             <div class="defect-card grave">
                 <div class="defect-label">Defecto grave</div>
                 <h4>Secciones insuficientes</h4>
-                <p>Cables con seccion inferior a la requerida por la intensidad del circuito.</p>
+                <p>Cables con sección inferior a la requerida por la intensidad del circuito.</p>
             </div>
         </div>
 
@@ -475,7 +531,7 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
 <!-- CLASIFICACION DE DEFECTOS -->
 <section>
     <div class="content-block">
-        <h2>Clasificacion de defectos y sus consecuencias</h2>
+        <h2>Clasificación de defectos y sus consecuencias</h2>
         <p>El OCA clasifica los defectos detectados en tres niveles de gravedad, cada uno con consecuencias distintas:</p>
 
         <div class="three-col" style="margin-top: 1.5rem;">
@@ -528,7 +584,7 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
             <span class="pricing-tag">Preparación OCA</span>
             <div class="pricing-amount">300 - 500 <span>EUR</span></div>
             <p class="pricing-desc">Auditoría documental + informe de defectos + documentación actualizada</p>
-            <p class="pricing-desc" style="font-size: 0.8rem; margin-top: 0.5rem;">No incluye la tasa del OCA ni la subsanacion de defectos fisicos en la instalación</p>
+            <p class="pricing-desc" style="font-size: 0.8rem; margin-top: 0.5rem;">No incluye la tasa del OCA ni la subsanación de defectos físicos en la instalación</p>
             <a href="#contacto" class="cta-btn" style="margin-top: 1.5rem; font-size: 0.95rem; padding: 0.7rem 1.8rem;">Solicitar presupuesto sin compromiso</a>
         </div>
     </div>
@@ -554,35 +610,35 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
 
         <div style="max-width: 750px; margin: 0 auto;">
             <div class="faq-item">
-                <button class="faq-question">Cuándo es obligatoria la inspección OCA?</button>
+                <button class="faq-question">¿Cuándo es obligatoria la inspección OCA?</button>
                 <div class="faq-answer"><div class="faq-answer-inner">Según la ITC-BT-05, en instalaciones eléctricas: industrias con proyecto de más de 100 kW, locales de pública concurrencia, locales con riesgo de incendio o explosión de clase I (salvo aparcamientos de menos de 25 plazas), locales mojados de más de 25 kW, piscinas de más de 10 kW, quirófanos, alumbrado exterior de más de 5 kW y estaciones de recarga con proyecto. La inspección inicial es previa a la puesta en servicio y la periódica cada 5 años. Las instalaciones comunes de edificios de viviendas de más de 100 kW se inspeccionan cada 10 años.</div></div>
             </div>
             <div class="faq-item">
-                <button class="faq-question">Qué revisa exactamente el OCA?</button>
-                <div class="faq-answer"><div class="faq-answer-inner">El OCA verifica la documentación técnica (MTD o proyecto, CIE), el estado de los cuadros electricos y protecciones, el cableado y canalizaciones, la puesta a tierra, las mediciones de aislamiento y continuidad, y el cumplimiento general del REBT. Realiza una inspección visual y toma mediciones eléctricas.</div></div>
+                <button class="faq-question">¿Qué revisa exactamente el OCA?</button>
+                <div class="faq-answer"><div class="faq-answer-inner">El OCA verifica la documentación técnica (MTD o proyecto, CIE), el estado de los cuadros eléctricos y protecciones, el cableado y canalizaciones, la puesta a tierra, las mediciones de aislamiento y continuidad, y el cumplimiento general del REBT. Realiza una inspección visual y toma mediciones eléctricas.</div></div>
             </div>
             <div class="faq-item">
-                <button class="faq-question">Cuánto cuesta la preparación para la inspección?</button>
+                <button class="faq-question">¿Cuánto cuesta la preparación para la inspección?</button>
                 <div class="faq-answer"><div class="faq-answer-inner">El servicio de preparación cuesta entre 300 y 500 euros de forma orientativa; el precio cerrado se da en el presupuesto. Incluye la revisión de la documentación, el informe de defectos y la actualización de la documentación que podemos elaborar. La tarifa de la inspección se paga aparte al organismo de control.</div></div>
             </div>
             <div class="faq-item">
-                <button class="faq-question">Qué pasa si la instalación no pasa la inspección?</button>
+                <button class="faq-question">¿Qué pasa si la instalación no pasa la inspección?</button>
                 <div class="faq-answer"><div class="faq-answer-inner">Si hay defectos graves, la calificación es desfavorable o condicionada y hay que corregirlos en el plazo que fije el organismo de control, que después comprueba la corrección. Los defectos muy graves se comunican de inmediato al órgano competente.</div></div>
             </div>
             <div class="faq-item">
-                <button class="faq-question">Cada cuánto hay que pasar la inspección?</button>
+                <button class="faq-question">¿Cada cuánto hay que pasar la inspección?</button>
                 <div class="faq-answer"><div class="faq-answer-inner">En instalaciones eléctricas, cada 5 años las que precisaron inspección inicial y cada 10 años las instalaciones comunes de edificios de viviendas de más de 100 kW (ITC-BT-05). En instalaciones térmicas con generadores de más de 70 kW, cada 4 años (IT 4 del RITE). El REBT no impone inspección periódica a las viviendas individuales.</div></div>
             </div>
             <div class="faq-item">
-                <button class="faq-question">Nexell Dox se encarga de la inspección completa?</button>
+                <button class="faq-question">¿Nexell Dox se encarga de la inspección completa?</button>
                 <div class="faq-answer"><div class="faq-answer-inner">No. La inspección la realiza el organismo de control, que es independiente. Nosotros hacemos la revisión previa: comprobamos la documentación y la instalación y te indicamos los defectos a corregir. El resultado de la inspección lo decide el organismo de control.</div></div>
             </div>
             <div class="faq-item">
-                <button class="faq-question">Cuánto cuesta la inspección de la OCA?</button>
+                <button class="faq-question">¿Cuánto cuesta la inspección de la OCA?</button>
                 <div class="faq-answer"><div class="faq-answer-inner">La tarifa de la inspección la fija cada organismo de control y se le paga directamente. La revisión previa de Nexell Dox es un coste independiente.</div></div>
             </div>
             <div class="faq-item">
-                <button class="faq-question">Qué pasa si suspendo la inspección OCA?</button>
+                <button class="faq-question">¿Qué pasa si suspendo la inspección OCA?</button>
                 <div class="faq-answer"><div class="faq-answer-inner">El organismo de control emite una calificación desfavorable o condicionada y fija un plazo para corregir los defectos. Si no se corrigen, lo comunica al órgano competente de la comunidad autónoma. Corregir antes de la inspección evita repetirla.</div></div>
             </div>
         </div>
@@ -707,7 +763,7 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
                 </div>
                 <div class="form-checkbox required">
                     <input type="checkbox" id="acepta-privacidad" name="acepta_privacidad" required>
-                    <label for="acepta-privacidad">He leido y acepto la <a href="/politica-privacidad" target="_blank">Política de Privacidad</a> y las <a href="/condiciones-servicio" target="_blank">Condiciones de Servicio</a>. *</label>
+                    <label for="acepta-privacidad">He leído y acepto la <a href="/politica-privacidad" target="_blank">Política de Privacidad</a> y las <a href="/condiciones-servicio" target="_blank">Condiciones de Servicio</a>. *</label>
                 </div>
                 <div class="form-checkbox">
                     <input type="checkbox" id="acepta-comercial" name="acepta_comercial">

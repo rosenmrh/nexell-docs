@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-03-08",
+  "generated": "2026-12-03",
   "entries": [
     {
       "page": "/",
@@ -15,7 +15,7 @@
       "pageTitle": "Nexell Dox — Legalización de Instalaciones",
       "section": "Te instalaron un split sin documentación",
       "anchor": "te-instalaron-un-split-sin-documentacion",
-      "snippet": "Sin memoria RITE, tu instalación no tiene cobertura ante el seguro ni validez ante Industria.",
+      "snippet": "Comprobamos la instalación y te decimos qué documentación le corresponde.",
       "keywords": "RITE documentación documentos legalización seguro térmica"
     },
     {
@@ -31,7 +31,7 @@
       "pageTitle": "Nexell Dox — Legalización de Instalaciones",
       "section": "Vas a vender o alquilar y falta documentación",
       "anchor": "vas-a-vender-o-alquilar-y-falta-documentacion",
-      "snippet": "Sin la documentación al día, la operación puede retrasarse o generar negociaciones a la baja.",
+      "snippet": "Revisamos qué documentación tienen las instalaciones y qué falta.",
       "keywords": "documentación documentos legalización"
     },
     {
@@ -39,7 +39,7 @@
       "pageTitle": "Nexell Dox — Legalización de Instalaciones",
       "section": "Te han notificado una inspección periódica",
       "anchor": "te-han-notificado-una-inspeccion-periodica",
-      "snippet": "Preparamos la documentación para que tu instalación supere la inspección OCA sin incidencias.",
+      "snippet": "Revisión previa de la instalación y de su documentación antes de la inspección.",
       "keywords": "OCA inspección legalización"
     },
     {
@@ -47,7 +47,7 @@
       "pageTitle": "Nexell Dox — Legalización de Instalaciones",
       "section": "Has reformado y no has legalizado nada",
       "anchor": "has-reformado-y-no-has-legalizado-nada",
-      "snippet": "Electricidad y climatización nueva sin registrar. Lo documentamos y legalizamos de forma conjunta.",
+      "snippet": "Electricidad y climatización nuevas sin registrar. Comprobamos lo ejecutado y lo documentamos.",
       "keywords": "REBT RITE eléctrica legalización reforma térmica"
     },
     {
@@ -55,7 +55,7 @@
       "pageTitle": "Nexell Dox — Legalización de Instalaciones",
       "section": "Tienes una instalación antigua sin regularizar",
       "anchor": "tienes-una-instalacion-antigua-sin-regularizar",
-      "snippet": "Instalaciones ejecutadas hace años sin papeles. Las revisamos, documentamos y registramos ante Industria.",
+      "snippet": "Instalaciones ejecutadas hace años sin papeles. Primero un diagnóstico; después, lo que se pueda regularizar.",
       "keywords": "legalización"
     },
     {
@@ -63,7 +63,7 @@
       "pageTitle": "Nexell Dox — Legalización de Instalaciones",
       "section": "Te han entregado un proyecto y no sabes si está bien",
       "anchor": "te-han-entregado-un-proyecto-y-no-sabes-si-esta-bien",
-      "snippet": "Revisamos proyectos de instalaciones elaborados por terceros. Doble filtro: IA + técnico autorizado.",
+      "snippet": "Revisamos proyectos de instalaciones elaborados por terceros. Doble filtro: IA + técnico habilitado.",
       "keywords": "legalización"
     },
     {
@@ -125,6 +125,14 @@
     {
       "page": "/",
       "pageTitle": "Nexell Dox — Legalización de Instalaciones",
+      "section": "Diagnóstico técnico de la vivienda",
+      "anchor": "diagnostico-tecnico-de-la-vivienda",
+      "snippet": "Visita, revisión de las instalaciones eléctrica y térmica, informe de estado y propuesta de mejora valorada....",
+      "keywords": "legalización"
+    },
+    {
+      "page": "/",
+      "pageTitle": "Nexell Dox — Legalización de Instalaciones",
       "section": "Auditoría de proyecto + Presupuesto",
       "anchor": "auditoria-de-proyecto-presupuesto",
       "snippet": "Revisión técnica de proyectos de terceros. Informe de deficiencias + presupuesto optimizado.",
@@ -135,7 +143,7 @@
       "pageTitle": "Nexell Dox — Legalización de Instalaciones",
       "section": "Catálogo de servicios técnicos",
       "anchor": "catalogo-de-servicios-tecnicos",
-      "snippet": "Documentación firmada por empresa habilitada. Precios cerrados.",
+      "snippet": "Diseño, documentación y control de instalaciones en las que intervenimos. Precios orientativos; el precio cerrado se da...",
       "keywords": "coste legalización precio tarifa"
     },
     {
@@ -199,7 +207,7 @@
       "pageTitle": "Nexell Dox — Legalización de Instalaciones",
       "section": "Certificados de Ahorro Energético (CAE)",
       "anchor": "certificados-de-ahorro-energetico-cae",
-      "snippet": "Tramitación CAE para instalaciones eficientes. RD 36/2023.",
+      "snippet": "Memoria técnica RITE de la instalación para expedientes CAE. RD 36/2023.",
       "keywords": "CAE CIE ahorro energético boletín legalización"
     },
     {
@@ -213,9 +221,9 @@
     {
       "page": "/",
       "pageTitle": "Nexell Dox — Legalización de Instalaciones",
-      "section": "Informes técnicos / periciales",
-      "anchor": "informes-tecnicos-periciales",
-      "snippet": "Dictámenes técnicos, valoraciones, soporte a reclamaciones.",
+      "section": "Diagnósticos e informes técnicos",
+      "anchor": "diagnosticos-e-informes-tecnicos",
+      "snippet": "Informe de estado de la instalación, deficiencias y propuesta de corrección.",
       "keywords": "legalización"
     },
     {
@@ -253,9 +261,25 @@
     {
       "page": "/",
       "pageTitle": "Nexell Dox — Legalización de Instalaciones",
+      "section": "Auditoría de proyecto + Presupuesto",
+      "anchor": "auditoria-de-proyecto-presupuesto-2",
+      "snippet": "Revisión técnica de proyectos de terceros. Informe de deficiencias + presupuesto optimizado.",
+      "keywords": "legalización"
+    },
+    {
+      "page": "/",
+      "pageTitle": "Nexell Dox — Legalización de Instalaciones",
+      "section": "Aerotermia con instalador colaborador",
+      "anchor": "aerotermia-con-instalador-colaborador",
+      "snippet": "Tú montas, nosotros respondemos de la instalación térmica: memoria previa, control de la ejecución, circuito...",
+      "keywords": "legalización"
+    },
+    {
+      "page": "/",
+      "pageTitle": "Nexell Dox — Legalización de Instalaciones",
       "section": "Dirección Técnica externa",
       "anchor": "direccion-tecnica-externa",
-      "snippet": "Director Técnico habilitado (R.I. 206529) para tu empresa. REBT, RITE, RSIF.",
+      "snippet": "Profesional habilitado contratado por tu empresa, con dedicación real a tus obras. REBT y RSIF; RITE, a consultar.",
       "keywords": "Director Técnico REBT RITE RSIF eléctrica frigorífica legalización térmica"
     },
     {
@@ -295,7 +319,7 @@
       "pageTitle": "Nexell Dox — Legalización de Instalaciones",
       "section": "Cierre documental",
       "anchor": "cierre-documental",
-      "snippet": "Firma con R.I. 206529, presentación ante la Comunidad de Madrid y entrega de documentación sellada.",
+      "snippet": "Firma de lo diseñado, controlado y probado, y presentación ante la Comunidad de Madrid.",
       "keywords": "CIE Madrid boletín legalización"
     },
     {
@@ -311,7 +335,7 @@
       "pageTitle": "Nexell Dox — Legalización de Instalaciones",
       "section": "Por qué tiene sentido trabajar con Nexell Dox",
       "anchor": "por-que-tiene-sentido-trabajar-con-nexell-dox",
-      "snippet": "",
+      "snippet": "Por qué tiene sentido trabajar con Nexell Dox",
       "keywords": "legalización"
     },
     {
@@ -333,10 +357,10 @@
     {
       "page": "/",
       "pageTitle": "Nexell Dox — Legalización de Instalaciones",
-      "section": "Empresa habilitada, firma válida",
-      "anchor": "empresa-habilitada-firma-valida",
-      "snippet": "R.I. 206529. Habilitaciones REBT, RITE y RSIF vigentes. Documentación válida para Industria y OCAs.",
-      "keywords": "OCA REBT RITE RSIF eléctrica frigorífica inspección legalización térmica"
+      "section": "Técnico habilitado",
+      "anchor": "tecnico-habilitado",
+      "snippet": "REBT especialista, RITE, RSIF y Gas cat. B (R.I. 206529). Se firma lo que se diseña, se controla y se prueba.",
+      "keywords": "legalización"
     },
     {
       "page": "/",
@@ -391,7 +415,7 @@
       "pageTitle": "Nexell Dox — Legalización de Instalaciones",
       "section": "RITE — Instalaciones térmicas",
       "anchor": "rite-instalaciones-termicas",
-      "snippet": "RD 1027/2007 e IT 1.2.4.1. Documentación para climatización, calefacción, ACS, aerotermia y sistemas frigoríficos.",
+      "snippet": "RD 1027/2007, artículos 15 a 24. Documentación para climatización, calefacción, ACS, aerotermia y sistemas frigoríficos.",
       "keywords": "RITE legalización térmica"
     },
     {
@@ -415,7 +439,7 @@
       "pageTitle": "Nexell Dox — Legalización de Instalaciones",
       "section": "Dirección Técnica externa para instaladores",
       "anchor": "direccion-tecnica-externa-para-instaladores",
-      "snippet": "Actuamos como tu Director Técnico habilitado (R.I. 206529) sin necesidad de incorporarlo a plantilla. Habilitaciones...",
+      "snippet": "Profesional habilitado en REBT y RSIF vinculado a tu empresa por contrato, con dedicación real al control de tus...",
       "keywords": "Director Técnico REBT RITE RSIF eléctrica frigorífica instalador legalización térmica"
     },
     {
@@ -447,7 +471,7 @@
       "pageTitle": "Legalizar Instalación Eléctrica",
       "section": "Memoria Técnica de Diseño vs Proyecto eléctrico",
       "anchor": "memoria-tecnica-de-diseno-vs-proyecto-electrico",
-      "snippet": "El REBT distingue dos tipos de documentación técnica según la potencia y el tipo de instalación:",
+      "snippet": "El REBT distingue dos tipos de documentación técnica. No hay un límite único de potencia: depende del tipo de...",
       "keywords": "MTD REBT baja tensión electricidad eléctrica legalización memoria técnica"
     },
     {
@@ -455,7 +479,7 @@
       "pageTitle": "Legalizar Instalación Eléctrica",
       "section": "Memoria Técnica de Diseño (MTD)",
       "anchor": "memoria-tecnica-de-diseno-mtd",
-      "snippet": "Documento simplificado válido para la mayoria de instalaciones residenciales y comerciales. Se aplica en instalaciones...",
+      "snippet": "Se aplica a las instalaciones nuevas, ampliaciones y modificaciones que no están en ninguno de los grupos de la...",
       "keywords": "MTD REBT baja tensión electricidad legalización memoria técnica"
     },
     {
@@ -463,7 +487,7 @@
       "pageTitle": "Legalizar Instalación Eléctrica",
       "section": "Proyecto técnico",
       "anchor": "proyecto-tecnico",
-      "snippet": "Documento más completo, obligatorio para instalaciones de mayor envergadura. Requiere la firma de un ingeniero...",
+      "snippet": "Lo redacta y firma un técnico titulado competente. Lo precisan, entre otras (ITC-BT-04, apartado 3.1):",
       "keywords": "REBT baja tensión electricidad legalización"
     },
     {
@@ -479,7 +503,7 @@
       "pageTitle": "Legalizar Instalación Eléctrica",
       "section": "Riesgos de no legalizar tu instalación eléctrica",
       "anchor": "riesgos-de-no-legalizar-tu-instalacion-electrica",
-      "snippet": "Una instalación eléctrica sin documentación ni registro ante Industria expone al titular a consecuencias económicas,...",
+      "snippet": "Una instalación eléctrica sin documentación ni registro ante Industria expone al titular a consecuencias económicas...",
       "keywords": "REBT Registro Industrial baja tensión electricidad eléctrica legalización riesgos sanciones"
     },
     {
@@ -495,7 +519,7 @@
       "pageTitle": "Legalizar Instalación Eléctrica",
       "section": "REBT (RD 842/2002)",
       "anchor": "rebt-rd-842-2002",
-      "snippet": "El Reglamento Electrotécnico para Baja Tensión es la norma principal. Incluye 51 Instrucciones Técnicas Complementarias...",
+      "snippet": "El Reglamento Electrotécnico para Baja Tensión es la norma principal. Sus Instrucciones Técnicas Complementarias...",
       "keywords": "ITC-BT REBT baja tensión electricidad eléctrica legalización normativa regulación"
     },
     {
@@ -503,7 +527,7 @@
       "pageTitle": "Legalizar Instalación Eléctrica",
       "section": "ITC-BT-04: Documentación y tramitación",
       "anchor": "itc-bt-04-documentacion-y-tramitacion",
-      "snippet": "Define cuando se necesita Memoria Técnica de Diseño (MTD) y cuando es obligatorio un proyecto técnico. MTD:...",
+      "snippet": "Define qué instalaciones precisan proyecto (tabla del apartado 3, por tipo de instalación y potencia) y cuáles se...",
       "keywords": "CTE ITC-BT MTD REBT baja tensión documentación documentos electricidad legalización memoria técnica"
     },
     {
@@ -511,15 +535,15 @@
       "pageTitle": "Legalizar Instalación Eléctrica",
       "section": "ITC-BT-05: Verificaciones e inspecciones",
       "anchor": "itc-bt-05-verificaciones-e-inspecciones",
-      "snippet": "Establece la inspección inicial obligatoria para determinadas instalaciones y la inspección periódica cada 5 años para...",
+      "snippet": "Establece qué instalaciones precisan inspección inicial por organismo de control y la inspección periódica: cada 5 años...",
       "keywords": "ITC-BT OCA REBT baja tensión electricidad inspección legalización local comercial vivienda"
     },
     {
       "page": "/legalizar-instalacion-electrica",
       "pageTitle": "Legalizar Instalación Eléctrica",
-      "section": "ITC-BT-10: Prevision de cargas",
+      "section": "ITC-BT-10: Previsión de cargas",
       "anchor": "itc-bt-10-prevision-de-cargas",
-      "snippet": "Define las potencias minimas de las viviendas. Electrificacion básica: 5.750 W por vivienda. Electrificacion elevada:...",
+      "snippet": "Define la previsión de cargas. En viviendas: electrificación básica, no inferior a 5.750 W; electrificación elevada, no...",
       "keywords": "ITC-BT REBT baja tensión electricidad eléctrica legalización vivienda"
     },
     {
@@ -527,7 +551,7 @@
       "pageTitle": "Legalizar Instalación Eléctrica",
       "section": "ITC-BT-19: Prescripciones para cables",
       "anchor": "itc-bt-19-prescripciones-para-cables",
-      "snippet": "Establece los tipos de cable permitidos y las caidas de tensión maximas admisibles: 3% para alumbrado y 5% para otros...",
+      "snippet": "Fija las caídas de tensión máximas en la instalación interior: 3 % en viviendas; en el resto, 3 % para alumbrado y 5 %...",
       "keywords": "ITC-BT REBT baja tensión electricidad legalización"
     },
     {
@@ -535,7 +559,7 @@
       "pageTitle": "Legalizar Instalación Eléctrica",
       "section": "ITC-BT-25: Circuitos en viviendas",
       "anchor": "itc-bt-25-circuitos-en-viviendas",
-      "snippet": "Define los circuitos mínimos obligatorios en viviendas (C1 a C12): alumbrado, tomas generales, cocina y horno,...",
+      "snippet": "Define los circuitos de las viviendas: C1 a C5 en electrificación básica y C6 a C12, según los casos, en...",
       "keywords": "ITC-BT REBT baja tensión electricidad eléctrica legalización vivienda"
     },
     {
@@ -543,7 +567,7 @@
       "pageTitle": "Legalizar Instalación Eléctrica",
       "section": "ITC-BT-28: Locales de pública concurrencia",
       "anchor": "itc-bt-28-locales-de-publica-concurrencia",
-      "snippet": "Las instalaciones en locales de pública concurrencia (bares, restaurantes, salas de espectaculos, centros comerciales)...",
+      "snippet": "Las instalaciones en locales de pública concurrencia precisan proyecto (ITC-BT-04) e inspección inicial por organismo...",
       "keywords": "ITC-BT OCA REBT baja tensión electricidad inspección legalización local comercial"
     },
     {
@@ -559,7 +583,7 @@
       "pageTitle": "Legalizar Instalación Eléctrica",
       "section": "1. Recogida de datos",
       "anchor": "1-recogida-de-datos",
-      "snippet": "Recopilamos toda la información necesaria: esquema unifilar de la instalación, potencias previstas, secciones de...",
+      "snippet": "Recopilamos los datos de la instalación: potencias previstas, circuitos, secciones, protecciones y datos del titular....",
       "keywords": "CIE REBT baja tensión boletín electricidad eléctrica legalización"
     },
     {
@@ -567,7 +591,7 @@
       "pageTitle": "Legalizar Instalación Eléctrica",
       "section": "2. Elaboración de la MTD",
       "anchor": "2-elaboracion-de-la-mtd",
-      "snippet": "Nuestro equipo técnico redacta la Memoria Técnica de Diseño con todos los cálculos justificativos: intensidades...",
+      "snippet": "Se redacta la Memoria Técnica de Diseño con los cálculos justificativos (intensidades admisibles, caída de tensión...",
       "keywords": "MTD REBT baja tensión electricidad legalización memoria técnica"
     },
     {
@@ -575,7 +599,7 @@
       "pageTitle": "Legalizar Instalación Eléctrica",
       "section": "3. Emisión del CIE",
       "anchor": "3-emision-del-cie",
-      "snippet": "El Certificado de Instalación Eléctrica (boletín eléctrico) es emitido por instalador autorizado tras verificar que la...",
+      "snippet": "El Certificado de Instalación Eléctrica lo emite la empresa instaladora que ha ejecutado la instalación y ha realizado...",
       "keywords": "CIE REBT baja tensión boletín electricidad eléctrica instalador legalización"
     },
     {
@@ -583,7 +607,7 @@
       "pageTitle": "Legalizar Instalación Eléctrica",
       "section": "4. Registro en Industria",
       "anchor": "4-registro-en-industria",
-      "snippet": "La documentación se presenta ante el órgano competente de Industria de tu comunidad autónoma. La tramitación puede ser...",
+      "snippet": "La documentación se presenta ante el órgano competente de la comunidad autónoma. En la Comunidad de Madrid se tramita a...",
       "keywords": "Madrid REBT Registro Industrial baja tensión electricidad legalización"
     },
     {
@@ -591,8 +615,16 @@
       "pageTitle": "Legalizar Instalación Eléctrica",
       "section": "Precios de legalización eléctrica",
       "anchor": "precios-de-legalizacion-electrica",
-      "snippet": "Precios cerrados y sin sorpresas. Incluyen toda la documentación técnica necesaria.",
+      "snippet": "Precios orientativos. El precio cerrado se da en el presupuesto, una vez vista la instalación.",
       "keywords": "REBT baja tensión coste electricidad eléctrica legalización precio tarifa"
+    },
+    {
+      "page": "/legalizar-instalacion-electrica",
+      "pageTitle": "Legalizar Instalación Eléctrica",
+      "section": "Quién está detrás de Nexell Dox",
+      "anchor": "quien-esta-detras-de-nexell-dox",
+      "snippet": "Nexell Dox es el servicio de documentación técnica de Nexell Instalaciones (Nexell Instalaciones y Obras S.L.), empresa...",
+      "keywords": "MTD REBT baja tensión electricidad legalización memoria técnica"
     },
     {
       "page": "/legalizar-instalacion-electrica",
@@ -605,9 +637,17 @@
     {
       "page": "/legalizar-instalacion-electrica",
       "pageTitle": "Legalizar Instalación Eléctrica",
+      "section": "Solicita tu presupuesto para legalizar la instalación eléctrica",
+      "anchor": "solicita-tu-presupuesto-para-legalizar-la-instalacion-electrica",
+      "snippet": "Rellena los datos de tu instalación y te enviamos presupuesto exacto a la mayor brevedad.",
+      "keywords": "MTD REBT baja tensión electricidad legalización memoria técnica"
+    },
+    {
+      "page": "/legalizar-instalacion-electrica",
+      "pageTitle": "Legalizar Instalación Eléctrica",
       "section": "Otros servicios de legalización",
       "anchor": "otros-servicios-de-legalizacion",
-      "snippet": "Legalizar Aire Acondicionado Documentación RITE para climatización. Desde 300 EUR. Legalizar Aerotermia Memoria técnica...",
+      "snippet": "Documentación RITE para climatización. Desde 300 EUR.",
       "keywords": "MTD OCA REBT RITE auditoría baja tensión coste electricidad eléctrica inspección legalización memoria técnica precio servicios tarifa térmica"
     },
     {
@@ -615,7 +655,7 @@
       "pageTitle": "Legalizar Aire Acondicionado",
       "section": "Por qué es obligatorio legalizar el aire acondicionado",
       "anchor": "por-que-es-obligatorio-legalizar-el-aire-acondicionado",
-      "snippet": "El Reglamento de Instalaciones Térmicas en los Edificios (RITE), aprobado por el Real Decreto 1027/2007 y actualizado...",
+      "snippet": "El Reglamento de Instalaciones Térmicas en los Edificios (RITE, Real Decreto 1027/2007) exige memoria técnica para las...",
       "keywords": "Madrid RITE aire acondicionado climatización legalización normativa regulación split térmica"
     },
     {
@@ -623,7 +663,7 @@
       "pageTitle": "Legalizar Aire Acondicionado",
       "section": "Que instalaciones de climatización necesitan legalización",
       "anchor": "que-instalaciones-de-climatizacion-necesitan-legalizacion",
-      "snippet": "",
+      "snippet": "Que instalaciones de climatización necesitan legalización",
       "keywords": "RITE aire acondicionado climatización legalización split térmica"
     },
     {
@@ -631,7 +671,7 @@
       "pageTitle": "Legalizar Aire Acondicionado",
       "section": "Requiere memoria técnica RITE",
       "anchor": "requiere-memoria-tecnica-rite",
-      "snippet": "Instalaciones con potencia térmica nominal superior a 5 kW",
+      "snippet": "Instalaciones con potencia térmica nominal de 5 kW a 70 kW, ambos incluidos",
       "keywords": "MTD RITE aire acondicionado climatización legalización memoria técnica split térmica"
     },
     {
@@ -639,7 +679,7 @@
       "pageTitle": "Legalizar Aire Acondicionado",
       "section": "Requiere proyecto técnico",
       "anchor": "requiere-proyecto-tecnico",
-      "snippet": "Instalaciones con potencia térmica superior a 70 kW",
+      "snippet": "El proyecto lo redacta y firma un técnico titulado competente (artículo 16 del RITE). Lo hacemos con un ingeniero...",
       "keywords": "RITE aire acondicionado climatización legalización split térmica"
     },
     {
@@ -655,7 +695,7 @@
       "pageTitle": "Legalizar Aire Acondicionado",
       "section": "RITE (RD 1027/2007, modificado por RD 178/2021)",
       "anchor": "rite-rd-1027-2007-modificado-por-rd-178-2021",
-      "snippet": "Toda instalación térmica de potencia superior a 5 kW requiere memoria técnica de diseño (MTD) firmada por técnico...",
+      "snippet": "Memoria técnica para potencia térmica nominal de 5 kW a 70 kW, elaborada por instalador habilitado o técnico titulado...",
       "keywords": "MTD RITE aire acondicionado climatización legalización memoria técnica split térmica"
     },
     {
@@ -663,7 +703,7 @@
       "pageTitle": "Legalizar Aire Acondicionado",
       "section": "Ley 21/1992, de Industria",
       "anchor": "ley-21-1992-de-industria",
-      "snippet": "Establece el régimen sancionador para instalaciones no registradas. Las infracciones se clasifican en: leves (600 a...",
+      "snippet": "Establece el régimen sancionador para instalaciones no registradas. Las infracciones se clasifican en: leves (hasta...",
       "keywords": "RITE aire acondicionado climatización coste legalización normativa precio regulación riesgos sanciones split tarifa"
     },
     {
@@ -671,7 +711,7 @@
       "pageTitle": "Legalizar Aire Acondicionado",
       "section": "RSIF (RD 552/2019)",
       "anchor": "rsif-rd-552-2019",
-      "snippet": "El Reglamento de Seguridad para Instalaciones Frigorificas aplica cuando la carga de refrigerante supera determinados...",
+      "snippet": "El Reglamento de seguridad para instalaciones frigoríficas no exige presentar documentación ante la Administración en...",
       "keywords": "OCA RITE RSIF aire acondicionado climatización frigorífica inspección legalización local comercial normativa regulación split"
     },
     {
@@ -679,16 +719,16 @@
       "pageTitle": "Legalizar Aire Acondicionado",
       "section": "CTE DB-HE",
       "anchor": "cte-db-he",
-      "snippet": "La instalación debe cumplir con las exigencias de eficiencia energética del Código Técnico de la Edificacion,...",
+      "snippet": "El Documento Básico de Ahorro de Energía del Código Técnico de la Edificación se aplica en los casos incluidos en su...",
       "keywords": "CIE CTE DB-HE RITE aire acondicionado boletín climatización legalización split térmica"
     },
     {
       "page": "/legalizar-aire-acondicionado",
       "pageTitle": "Legalizar Aire Acondicionado",
-      "section": "Riesgos de no legalizar tu aire acondicionado",
-      "anchor": "riesgos-de-no-legalizar-tu-aire-acondicionado",
-      "snippet": "Más alla de las sanciones económicas, no legalizar tu instalación de climatización tiene consecuencias prácticas muy...",
-      "keywords": "RITE aire acondicionado climatización legalización riesgos sanciones split térmica"
+      "section": "Por qué documentar bien la instalación",
+      "anchor": "por-que-documentar-bien-la-instalacion",
+      "snippet": "Lo que aporta tener la instalación diseñada y documentada:",
+      "keywords": "RITE aire acondicionado climatización legalización split térmica"
     },
     {
       "page": "/legalizar-aire-acondicionado",
@@ -703,7 +743,7 @@
       "pageTitle": "Legalizar Aire Acondicionado",
       "section": "Precio de legalizar el aire acondicionado",
       "anchor": "precio-de-legalizar-el-aire-acondicionado",
-      "snippet": "Nuestros precios son cerrados y sin sorpresas. Incluyen toda la documentación técnica y el asesoramiento para la...",
+      "snippet": "Precio orientativo. El precio cerrado se da en el presupuesto.",
       "keywords": "RITE aire acondicionado climatización coste legalización precio split tarifa"
     },
     {
@@ -711,15 +751,15 @@
       "pageTitle": "Legalizar Aire Acondicionado",
       "section": "Como legalizamos tu instalación de aire acondicionado",
       "anchor": "como-legalizamos-tu-instalacion-de-aire-acondicionado",
-      "snippet": "El proceso es sencillo y no requiere visita presencial en la mayoria de los casos:",
+      "snippet": "Así trabajamos la documentación de una instalación de climatización:",
       "keywords": "RITE aire acondicionado climatización legalización pasos proceso split tramitación"
     },
     {
       "page": "/legalizar-aire-acondicionado",
       "pageTitle": "Legalizar Aire Acondicionado",
-      "section": "1. Nos envias los datos",
+      "section": "1. Nos envías los datos",
       "anchor": "1-nos-envias-los-datos",
-      "snippet": "A traves del formulario de contacto o por email, nos facilitas los datos del titular, los equipos instalados y unas...",
+      "snippet": "Nos facilitas los datos del titular, del inmueble y de los equipos previstos o instalados. Con eso se presupuesta.",
       "keywords": "RITE aire acondicionado climatización legalización split"
     },
     {
@@ -727,7 +767,7 @@
       "pageTitle": "Legalizar Aire Acondicionado",
       "section": "2. Elaboramos la documentación",
       "anchor": "2-elaboramos-la-documentacion",
-      "snippet": "Nuestro equipo técnico redacta la memoria técnica de diseño según el RITE, incluyendo cálculos de cargas térmicas,...",
+      "snippet": "Se redacta la memoria técnica según el RITE: cálculo de cargas térmicas, justificación de potencias y esquemas.",
       "keywords": "MTD RITE aire acondicionado climatización documentación documentos legalización memoria técnica split térmica"
     },
     {
@@ -735,7 +775,7 @@
       "pageTitle": "Legalizar Aire Acondicionado",
       "section": "3. Revisión y entrega",
       "anchor": "3-revision-y-entrega",
-      "snippet": "Recibes la documentación completa en formato PDF, firmada por nuestro Director Técnico (R.I. 206529). Plazos agiles una...",
+      "snippet": "Entregamos la memoria técnica firmada. El certificado de la instalación lo emite la empresa instaladora que la ejecuta...",
       "keywords": "Director Técnico RITE aire acondicionado climatización legalización split"
     },
     {
@@ -743,8 +783,16 @@
       "pageTitle": "Legalizar Aire Acondicionado",
       "section": "4. Registro ante Industria",
       "anchor": "4-registro-ante-industria",
-      "snippet": "Te guiamos en la presentación ante el órgano competente de tu comunidad autónoma, o gestionamos la tramitación...",
+      "snippet": "La memoria y el certificado de la instalación se presentan ante el órgano competente de la comunidad autónoma.",
       "keywords": "Madrid RITE Registro Industrial aire acondicionado climatización legalización split"
+    },
+    {
+      "page": "/legalizar-aire-acondicionado",
+      "pageTitle": "Legalizar Aire Acondicionado",
+      "section": "Quién está detrás de Nexell Dox",
+      "anchor": "quien-esta-detras-de-nexell-dox",
+      "snippet": "Nexell Dox es el servicio de documentación técnica de Nexell Instalaciones (Nexell Instalaciones y Obras S.L.), empresa...",
+      "keywords": "RITE aire acondicionado climatización legalización split térmica"
     },
     {
       "page": "/legalizar-aire-acondicionado",
@@ -757,9 +805,17 @@
     {
       "page": "/legalizar-aire-acondicionado",
       "pageTitle": "Legalizar Aire Acondicionado",
+      "section": "Solicita tu presupuesto para legalizar el aire acondicionado",
+      "anchor": "solicita-tu-presupuesto-para-legalizar-el-aire-acondicionado",
+      "snippet": "Rellena los datos de tu instalación y te enviamos presupuesto exacto a la mayor brevedad.",
+      "keywords": "RITE aire acondicionado climatización legalización split térmica"
+    },
+    {
+      "page": "/legalizar-aire-acondicionado",
+      "pageTitle": "Legalizar Aire Acondicionado",
       "section": "Otros servicios de legalización",
       "anchor": "otros-servicios-de-legalizacion",
-      "snippet": "Legalizar Aerotermia Documentación RITE para bombas de calor aerotermicas. Desde 300 EUR. Legalizar Caldera Registro de...",
+      "snippet": "Documentación RITE para bombas de calor aerotermicas. Desde 300 EUR.",
       "keywords": "CIE MTD OCA REBT RITE aire acondicionado auditoría boletín climatización coste eléctrica inspección legalización memoria técnica normativa precio regulación servicios split tarifa térmica"
     },
     {
@@ -767,7 +823,7 @@
       "pageTitle": "Legalizar Aerotermia",
       "section": "Por qué es obligatorio legalizar la aerotermia",
       "anchor": "por-que-es-obligatorio-legalizar-la-aerotermia",
-      "snippet": "La aerotermia es una instalación térmica regulada por el RITE (Reglamento de Instalaciones Térmicas en los Edificios)....",
+      "snippet": "La aerotermia es una instalación térmica regulada por el RITE. Con potencia térmica nominal igual o superior a 5 kW e...",
       "keywords": "RITE aerotermia bomba de calor legalización normativa regulación térmica"
     },
     {
@@ -783,7 +839,7 @@
       "pageTitle": "Legalizar Aerotermia",
       "section": "Documentación RITE (siempre)",
       "anchor": "documentacion-rite-siempre",
-      "snippet": "Memoria técnica de diseño térmica Cálculos de cargas térmicas del edificio",
+      "snippet": "Memoria técnica de diseño térmica",
       "keywords": "MTD RITE aerotermia bomba de calor documentación documentos legalización memoria técnica térmica"
     },
     {
@@ -791,7 +847,7 @@
       "pageTitle": "Legalizar Aerotermia",
       "section": "Documentación RSIF (si aplica)",
       "anchor": "documentacion-rsif-si-aplica",
-      "snippet": "El Reglamento de Seguridad para Instalaciones Frigorificas (RSIF) se aplica cuando la carga de refrigerante supera...",
+      "snippet": "Depende del tipo de equipo. En los equipos monobloc, el circuito frigorífico viene cerrado de fábrica y la instalación...",
       "keywords": "RITE RSIF aerotermia bomba de calor documentación documentos frigorífica legalización normativa regulación"
     },
     {
@@ -799,7 +855,7 @@
       "pageTitle": "Legalizar Aerotermia",
       "section": "Que datos necesitamos para preparar tu documentación",
       "anchor": "que-datos-necesitamos-para-preparar-tu-documentacion",
-      "snippet": "Para elaborar la memoria técnica de tu aerotermia, necesitamos:",
+      "snippet": "Para elaborar la memoria técnica necesitamos:",
       "keywords": "MTD RITE aerotermia bomba de calor documentación documentos legalización memoria técnica"
     },
     {
@@ -815,7 +871,7 @@
       "pageTitle": "Legalizar Aerotermia",
       "section": "RITE (RD 1027/2007, modificado por RD 178/2021)",
       "anchor": "rite-rd-1027-2007-modificado-por-rd-178-2021",
-      "snippet": "Toda instalación térmica de potencia superior a 5 kW requiere memoria técnica de diseño (MTD) firmada por técnico...",
+      "snippet": "Memoria técnica para potencia térmica nominal de 5 kW a 70 kW, elaborada por instalador habilitado o técnico titulado...",
       "keywords": "MTD RITE aerotermia bomba de calor legalización memoria técnica térmica"
     },
     {
@@ -823,7 +879,7 @@
       "pageTitle": "Legalizar Aerotermia",
       "section": "RSIF (RD 552/2019)",
       "anchor": "rsif-rd-552-2019",
-      "snippet": "El Reglamento de Seguridad para Instalaciones Frigorificas aplica cuando el equipo utiliza refrigerante en un circuito...",
+      "snippet": "Equipos monobloc: sistema indirecto cerrado con circuito primario compacto y secundario de agua; se rige por la ITC...",
       "keywords": "RITE RSIF aerotermia bibloc bomba de calor frigorífica legalización monobloc normativa regulación"
     },
     {
@@ -831,7 +887,7 @@
       "pageTitle": "Legalizar Aerotermia",
       "section": "CTE DB-HE4",
       "anchor": "cte-db-he4",
-      "snippet": "El Código Técnico de la Edificacion establece la exigencia de contribucion minima de energía renovable para la...",
+      "snippet": "El DB-HE4 fija la contribución mínima de energía renovable para ACS en los casos incluidos en su ámbito de aplicación....",
       "keywords": "CTE DB-HE RITE aerotermia bomba de calor legalización"
     },
     {
@@ -839,16 +895,16 @@
       "pageTitle": "Legalizar Aerotermia",
       "section": "Ley 21/1992, de Industria",
       "anchor": "ley-21-1992-de-industria",
-      "snippet": "Establece las sanciones por no registrar instalaciones térmicas: infracciones leves de 600 a 6.000 euros, graves de...",
+      "snippet": "El artículo 34 prevé multas de hasta 60.000 euros para las infracciones leves y de hasta 6.000.000 euros para las...",
       "keywords": "RITE aerotermia bomba de calor coste legalización normativa precio regulación riesgos sanciones tarifa térmica"
     },
     {
       "page": "/legalizar-aerotermia",
       "pageTitle": "Legalizar Aerotermia",
-      "section": "Riesgos de no legalizar tu aerotermia",
-      "anchor": "riesgos-de-no-legalizar-tu-aerotermia",
-      "snippet": "No registrar tu instalación de aerotermia ante Industria tiene consecuencias que van más alla de las sanciones:",
-      "keywords": "RITE aerotermia bomba de calor legalización riesgos sanciones"
+      "section": "Por qué documentar bien la instalación",
+      "anchor": "por-que-documentar-bien-la-instalacion",
+      "snippet": "Lo que aporta tener la instalación diseñada y documentada:",
+      "keywords": "RITE aerotermia bomba de calor legalización normativa regulación térmica"
     },
     {
       "page": "/legalizar-aerotermia",
@@ -863,13 +919,13 @@
       "pageTitle": "Legalizar Aerotermia",
       "section": "1. Datos del equipo",
       "anchor": "1-datos-del-equipo",
-      "snippet": "Recopilamos la información técnica del equipo: marca, modelo, potencia térmica (calorifica y frigorífica), tipo de...",
+      "snippet": "Datos técnicos del equipo: marca, modelo, potencia térmica, tipo de refrigerante y carga.",
       "keywords": "CIE CTE RITE RSIF aerotermia boletín bomba de calor frigorífica legalización térmica"
     },
     {
       "page": "/legalizar-aerotermia",
       "pageTitle": "Legalizar Aerotermia",
-      "section": "2. Cálculos termicos",
+      "section": "2. Cálculos térmicos",
       "anchor": "2-calculos-termicos",
       "snippet": "Realizamos el cálculo de la carga térmica del edificio para justificar el dimensionado del equipo. Se tiene en cuenta...",
       "keywords": "CIE RITE aerotermia boletín bomba de calor legalización térmica"
@@ -879,7 +935,7 @@
       "pageTitle": "Legalizar Aerotermia",
       "section": "3. Elaboración de la MTD RITE",
       "anchor": "3-elaboracion-de-la-mtd-rite",
-      "snippet": "Redactamos la Memoria Técnica de Diseño según el RITE, incluyendo descripcion de la instalación, cálculos...",
+      "snippet": "Redactamos la Memoria Técnica de Diseño según el RITE, incluyendo descripción de la instalación, cálculos...",
       "keywords": "MTD RITE RSIF aerotermia bomba de calor frigorífica legalización memoria técnica riesgos sanciones térmica"
     },
     {
@@ -887,7 +943,7 @@
       "pageTitle": "Legalizar Aerotermia",
       "section": "4. Registro en Industria",
       "anchor": "4-registro-en-industria",
-      "snippet": "La documentación se presenta ante el órgano competente de Industria de tu comunidad autónoma. Te guiamos en la...",
+      "snippet": "La memoria y el certificado de la instalación se presentan ante el órgano competente de la comunidad autónoma. El...",
       "keywords": "Madrid RITE Registro Industrial aerotermia bomba de calor legalización"
     },
     {
@@ -903,7 +959,7 @@
       "pageTitle": "Legalizar Aerotermia",
       "section": "Aerotermia monobloc",
       "anchor": "aerotermia-monobloc",
-      "snippet": "Todo el circuito frigorífico esta contenido en la unidad exterior, sellado de fabrica. Desde la unidad exterior salen y...",
+      "snippet": "Todo el circuito frigorífico esta contenido en la unidad exterior, sellado de fábrica. Desde la unidad exterior salen y...",
       "keywords": "REBT RITE aerotermia bibloc bomba de calor eléctrica legalización monobloc"
     },
     {
@@ -911,24 +967,32 @@
       "pageTitle": "Legalizar Aerotermia",
       "section": "Aerotermia bibloc (split)",
       "anchor": "aerotermia-bibloc-split",
-      "snippet": "El circuito frigorífico se divide entre la unidad exterior y la unidad interior. La instalación en campo requiere la...",
+      "snippet": "El circuito frigorífico se reparte entre la unidad exterior y la interior. Hay que conectar en obra las tuberías de...",
       "keywords": "RITE RSIF aerotermia bibloc bomba de calor frigorífica legalización monobloc"
     },
     {
       "page": "/legalizar-aerotermia",
       "pageTitle": "Legalizar Aerotermia",
-      "section": "¿Sabias que puedes cobrar entre 1.500 y 2.500 EUR por legalizar tu aerotermia?",
-      "anchor": "sabias-que-puedes-cobrar-entre-1-500-y-2-500-eur-por-legalizar-tu-aerotermia",
-      "snippet": "Los Certificados de Ahorro Energético (CAE) permiten monetizar la sustitución de tu caldera por aerotermia. Las...",
-      "keywords": "CAE RITE aerotermia ahorro energético bomba de calor coste legalización precio tarifa térmica"
+      "section": "¿Sustituyes una caldera de combustión por aerotermia? Puede generar CAE",
+      "anchor": "sustituyes-una-caldera-de-combustion-por-aerotermia-puede-generar-cae",
+      "snippet": "La sustitución de una caldera de combustión por una bomba de calor puede dar derecho a Certificados de Ahorro...",
+      "keywords": "RITE aerotermia bomba de calor legalización normativa regulación térmica"
     },
     {
       "page": "/legalizar-aerotermia",
       "pageTitle": "Legalizar Aerotermia",
       "section": "Precio de legalizar la aerotermia",
       "anchor": "precio-de-legalizar-la-aerotermia",
-      "snippet": "Precio cerrado que incluye toda la documentación técnica RITE y el asesoramiento completo.",
+      "snippet": "Precio orientativo. El precio cerrado se da en el presupuesto.",
       "keywords": "RITE aerotermia bomba de calor coste legalización precio tarifa térmica"
+    },
+    {
+      "page": "/legalizar-aerotermia",
+      "pageTitle": "Legalizar Aerotermia",
+      "section": "Quién está detrás de Nexell Dox",
+      "anchor": "quien-esta-detras-de-nexell-dox",
+      "snippet": "Nexell Dox es el servicio de documentación técnica de Nexell Instalaciones (Nexell Instalaciones y Obras S.L.), empresa...",
+      "keywords": "RITE aerotermia bomba de calor legalización normativa regulación térmica"
     },
     {
       "page": "/legalizar-aerotermia",
@@ -941,9 +1005,17 @@
     {
       "page": "/legalizar-aerotermia",
       "pageTitle": "Legalizar Aerotermia",
+      "section": "Solicita tu presupuesto para legalizar la aerotermia",
+      "anchor": "solicita-tu-presupuesto-para-legalizar-la-aerotermia",
+      "snippet": "Rellena los datos de tu instalación y te enviamos presupuesto exacto a la mayor brevedad.",
+      "keywords": "RITE aerotermia bomba de calor legalización normativa regulación térmica"
+    },
+    {
+      "page": "/legalizar-aerotermia",
+      "pageTitle": "Legalizar Aerotermia",
       "section": "Otros servicios de legalización",
       "anchor": "otros-servicios-de-legalizacion",
-      "snippet": "Legalizar Aire Acondicionado Documentación RITE para splits y sistemas de climatización. Legalizar Caldera Registro de...",
+      "snippet": "Documentación RITE para splits y sistemas de climatización.",
       "keywords": "CIE MTD OCA REBT RITE RSIF aerotermia auditoría boletín bomba de calor coste eléctrica frigorífica inspección legalización memoria técnica normativa precio regulación servicios tarifa térmica"
     },
     {
@@ -951,7 +1023,7 @@
       "pageTitle": "Legalizar Caldera",
       "section": "Que instalaciones térmicas de calefacción necesitan legalización",
       "anchor": "que-instalaciones-termicas-de-calefaccion-necesitan-legalizacion",
-      "snippet": "El RITE regula todas las instalaciones térmicas en edificios, incluyendo los sistemas de calefacción y producción de...",
+      "snippet": "El RITE regula las instalaciones térmicas de los edificios, incluidas la calefacción y la producción de agua caliente...",
       "keywords": "ACS RITE caldera calefacción legalización térmica"
     },
     {
@@ -959,7 +1031,7 @@
       "pageTitle": "Legalizar Caldera",
       "section": "Normativa aplicable a la legalización de calderas",
       "anchor": "normativa-aplicable-a-la-legalizacion-de-calderas",
-      "snippet": "La legalización de calderas y sistemas de calefacción esta regulada por varias normativas que el instalador y el...",
+      "snippet": "Normativa que afecta a una instalación de caldera:",
       "keywords": "ACS RITE caldera calefacción instalador legalización normativa regulación"
     },
     {
@@ -967,7 +1039,7 @@
       "pageTitle": "Legalizar Caldera",
       "section": "RITE (RD 1027/2007, modificado por RD 178/2021)",
       "anchor": "rite-rd-1027-2007-modificado-por-rd-178-2021",
-      "snippet": "Toda instalación térmica con potencia superior a 5 kW requiere Memoria Técnica de Diseño. Las calderas domésticas...",
+      "snippet": "Memoria técnica para potencia térmica nominal de 5 kW a 70 kW, ambos incluidos; proyecto por encima de 70 kW; sin...",
       "keywords": "ACS MTD RITE caldera calefacción legalización memoria técnica térmica"
     },
     {
@@ -975,39 +1047,39 @@
       "pageTitle": "Legalizar Caldera",
       "section": "Reglamento de Instalaciones de Gas (RD 919/2006)",
       "anchor": "reglamento-de-instalaciones-de-gas-rd-919-2006",
-      "snippet": "La conexión de gas la tramita el instalador de gas habilitado (categoría B) con su certificado IGG/ICC. Nexell Dox se...",
+      "snippet": "La instalación receptora de gas la ejecuta y certifica una empresa instaladora de gas habilitada (ITC-ICG 09). Es...",
       "keywords": "ACS RITE caldera calefacción gas natural instalador legalización normativa regulación térmica"
     },
     {
       "page": "/legalizar-caldera",
       "pageTitle": "Legalizar Caldera",
-      "section": "Reglamento de Ecodiseno (UE) 2015/1189",
-      "anchor": "reglamento-de-ecodiseno-ue-2015-1189",
-      "snippet": "Las calderas comercializadas desde 2018 deben cumplir una eficiencia minima del 86% (sobre PCS). Las calderas de...",
-      "keywords": "ACS CIE RITE boletín caldera calefacción ecodiseño legalización normativa regulación"
+      "section": "Reglamento (UE) n.º 813/2013 de diseño ecológico",
+      "anchor": "reglamento-ue-n-813-2013-de-diseno-ecologico",
+      "snippet": "Fija los requisitos de diseño ecológico de las calderas. Para calderas de combustible de hasta 70 kW, la eficiencia...",
+      "keywords": "ACS MTD RITE caldera calefacción legalización memoria técnica térmica"
     },
     {
       "page": "/legalizar-caldera",
       "pageTitle": "Legalizar Caldera",
       "section": "CTE DB-HE4",
       "anchor": "cte-db-he4",
-      "snippet": "El Código Técnico de la Edificacion exige una contribucion de energía renovable para la producción de ACS. Si solo...",
+      "snippet": "El DB-HE4 del Código Técnico de la Edificación fija la contribución mínima de energía renovable para ACS en los casos...",
       "keywords": "ACS CTE DB-HE REBT RITE caldera calefacción eléctrica legalización térmica"
     },
     {
       "page": "/legalizar-caldera",
       "pageTitle": "Legalizar Caldera",
-      "section": "Riesgos de no legalizar tu caldera",
-      "anchor": "riesgos-de-no-legalizar-tu-caldera",
-      "snippet": "Mantener una caldera sin documentación RITE conlleva riesgos serios para la seguridad, el patrimonio y la situación...",
-      "keywords": "ACS RITE caldera calefacción legalización riesgos sanciones térmica"
+      "section": "Por qué documentar bien la instalación",
+      "anchor": "por-que-documentar-bien-la-instalacion",
+      "snippet": "Lo que aporta tener la instalación diseñada, documentada y mantenida:",
+      "keywords": "ACS MTD RITE caldera calefacción legalización memoria técnica térmica"
     },
     {
       "page": "/legalizar-caldera",
       "pageTitle": "Legalizar Caldera",
       "section": "Proceso de legalización paso a paso",
       "anchor": "proceso-de-legalizacion-paso-a-paso",
-      "snippet": "La legalización de tu caldera sigue un proceso definido y sencillo. Nosotros nos encargamos de todo excepto la...",
+      "snippet": "Así trabajamos la documentación RITE de una instalación de caldera:",
       "keywords": "ACS RITE caldera calefacción legalización pasos proceso tramitación"
     },
     {
@@ -1023,7 +1095,7 @@
       "pageTitle": "Legalizar Caldera",
       "section": "Situaciones que requieren documentación RITE de caldera",
       "anchor": "situaciones-que-requieren-documentacion-rite-de-caldera",
-      "snippet": "",
+      "snippet": "Situaciones que requieren documentación RITE de caldera",
       "keywords": "ACS RITE caldera calefacción documentación documentos legalización térmica"
     },
     {
@@ -1031,7 +1103,7 @@
       "pageTitle": "Legalizar Caldera",
       "section": "Instalación nueva",
       "anchor": "instalacion-nueva",
-      "snippet": "Cualquier caldera nueva que se instale en una vivienda, local u edificio requiere su correspondiente documentación RITE...",
+      "snippet": "Una instalación nueva de calefacción con potencia térmica nominal de 5 kW o más necesita memoria técnica (hasta 70 kW)...",
       "keywords": "ACS OCA RITE Registro Industrial caldera calefacción inspección legalización térmica vivienda"
     },
     {
@@ -1039,7 +1111,7 @@
       "pageTitle": "Legalizar Caldera",
       "section": "Sustitución de caldera",
       "anchor": "sustitucion-de-caldera",
-      "snippet": "Al sustituir una caldera por otra, aunque sea del mismo tipo y potencia, es necesario emitir un nuevo certificado de...",
+      "snippet": "El artículo 24 del RITE no exige registro al sustituir un generador de hasta 70 kW cuando la potencia útil nominal no...",
       "keywords": "ACS MTD RITE caldera calefacción legalización memoria técnica térmica"
     },
     {
@@ -1047,7 +1119,7 @@
       "pageTitle": "Legalizar Caldera",
       "section": "Cambio de combustible",
       "anchor": "cambio-de-combustible",
-      "snippet": "Si se pasa de una caldera de gasoleo a gas natural, de gas a eléctrica, o de caldera convencional a aerotermia , la...",
+      "snippet": "El cambio del tipo de energía se trata como reforma de la instalación térmica (artículo 2 del RITE) y se documenta...",
       "keywords": "ACS REBT RITE caldera calefacción eléctrica gas natural legalización"
     },
     {
@@ -1055,7 +1127,7 @@
       "pageTitle": "Legalizar Caldera",
       "section": "Ampliación del sistema",
       "anchor": "ampliacion-del-sistema",
-      "snippet": "Anadir radiadores, modificar el circuito de calefacción o incorporar producción de ACS a un sistema existente puede...",
+      "snippet": "Ampliar el número de generadores, cambiar el tipo de generador o modificar la instalación puede ser una reforma según...",
       "keywords": "ACS RITE caldera calefacción legalización"
     },
     {
@@ -1063,24 +1135,32 @@
       "pageTitle": "Legalizar Caldera",
       "section": "Documentación que preparamos para tu caldera",
       "anchor": "documentacion-que-preparamos-para-tu-caldera",
-      "snippet": "Nuestra documentación RITE para calderas incluye todo lo exigido por la normativa:",
+      "snippet": "Contenido de la documentación RITE que elaboramos:",
       "keywords": "ACS RITE caldera calefacción documentación documentos legalización normativa regulación térmica"
     },
     {
       "page": "/legalizar-caldera",
       "pageTitle": "Legalizar Caldera",
-      "section": "¿Vas a sustituir tu caldera por aerotermia? Puedes cobrar entre 1.500 y 2.500 EUR",
-      "anchor": "vas-a-sustituir-tu-caldera-por-aerotermia-puedes-cobrar-entre-1-500-y-2-500-eur",
-      "snippet": "Al sustituir una caldera de combustión por bomba de calor, generas Certificados de Ahorro Energético (CAE) que las...",
-      "keywords": "ACS CAE RITE ahorro energético caldera calefacción coste legalización precio tarifa térmica"
+      "section": "¿Sustituyes una caldera de combustión por aerotermia? Puede generar CAE",
+      "anchor": "sustituyes-una-caldera-de-combustion-por-aerotermia-puede-generar-cae",
+      "snippet": "La sustitución de una caldera de combustión por una bomba de calor puede dar derecho a Certificados de Ahorro...",
+      "keywords": "ACS MTD RITE caldera calefacción legalización memoria técnica térmica"
     },
     {
       "page": "/legalizar-caldera",
       "pageTitle": "Legalizar Caldera",
       "section": "Precio de legalizar la caldera",
       "anchor": "precio-de-legalizar-la-caldera",
-      "snippet": "Precio cerrado para la documentación técnica RITE completa de tu caldera o calentador.",
+      "snippet": "Precio orientativo. El precio cerrado se da en el presupuesto.",
       "keywords": "ACS RITE caldera calefacción coste legalización precio tarifa térmica"
+    },
+    {
+      "page": "/legalizar-caldera",
+      "pageTitle": "Legalizar Caldera",
+      "section": "Quién está detrás de Nexell Dox",
+      "anchor": "quien-esta-detras-de-nexell-dox",
+      "snippet": "Nexell Dox es el servicio de documentación técnica de Nexell Instalaciones (Nexell Instalaciones y Obras S.L.), empresa...",
+      "keywords": "ACS MTD RITE caldera calefacción legalización memoria técnica térmica"
     },
     {
       "page": "/legalizar-caldera",
@@ -1093,9 +1173,17 @@
     {
       "page": "/legalizar-caldera",
       "pageTitle": "Legalizar Caldera",
+      "section": "Solicita tu presupuesto para legalizar la caldera",
+      "anchor": "solicita-tu-presupuesto-para-legalizar-la-caldera",
+      "snippet": "Rellena los datos de tu instalación y te enviamos presupuesto exacto a la mayor brevedad.",
+      "keywords": "ACS MTD RITE caldera calefacción legalización memoria técnica térmica"
+    },
+    {
+      "page": "/legalizar-caldera",
+      "pageTitle": "Legalizar Caldera",
       "section": "Otros servicios de legalización",
       "anchor": "otros-servicios-de-legalizacion",
-      "snippet": "Legalizar Aerotermia Alternativa eficiente a la caldera. Documentación RITE y RSIF. Legalizar Aire Acondicionado...",
+      "snippet": "Alternativa eficiente a la caldera. Documentación RITE y RSIF.",
       "keywords": "ACS CIE MTD OCA REBT RITE RSIF auditoría boletín caldera calefacción coste eléctrica frigorífica inspección legalización memoria técnica normativa precio regulación servicios tarifa térmica"
     },
     {
@@ -1111,7 +1199,7 @@
       "pageTitle": "Memoria Técnica de Diseño",
       "section": "Tipos de Memoria Técnica de Diseño",
       "anchor": "tipos-de-memoria-tecnica-de-diseno",
-      "snippet": "",
+      "snippet": "Tipos de Memoria Técnica de Diseño",
       "keywords": "MTD memoria técnica"
     },
     {
@@ -1119,7 +1207,7 @@
       "pageTitle": "Memoria Técnica de Diseño",
       "section": "MTD Eléctrica (REBT)",
       "anchor": "mtd-electrica-rebt",
-      "snippet": "Documento exigido para legalizar instalaciones eléctricas de hasta 100 kW en baja tensión. Contiene:",
+      "snippet": "Documentación de las instalaciones eléctricas de baja tensión que no precisan proyecto según la ITC-BT-04. Contiene:",
       "keywords": "MTD REBT eléctrica memoria técnica"
     },
     {
@@ -1127,7 +1215,7 @@
       "pageTitle": "Memoria Técnica de Diseño",
       "section": "MTD Térmica (RITE)",
       "anchor": "mtd-termica-rite",
-      "snippet": "Documento exigido para legalizar instalaciones térmicas (climatización, calefacción, ACS) de hasta 70 kW. Contiene:",
+      "snippet": "Documentación de las instalaciones térmicas de potencia térmica nominal igual o superior a 5 kW e igual o inferior a 70...",
       "keywords": "MTD RITE memoria técnica térmica"
     },
     {
@@ -1137,6 +1225,22 @@
       "anchor": "que-contiene-una-memoria-tecnica-de-diseno",
       "snippet": "El contenido de la MTD está definido por la normativa y varía según se trate de una instalación eléctrica o térmica:",
       "keywords": "MTD REBT RITE eléctrica memoria técnica normativa regulación térmica"
+    },
+    {
+      "page": "/memoria-tecnica-diseno",
+      "pageTitle": "Memoria Técnica de Diseño",
+      "section": "MTD Eléctrica (REBT)",
+      "anchor": "mtd-electrica-rebt-2",
+      "snippet": "Datos del titular y del instalador autorizado : identificación, número de R.I. y habilitación",
+      "keywords": "MTD memoria técnica"
+    },
+    {
+      "page": "/memoria-tecnica-diseno",
+      "pageTitle": "Memoria Técnica de Diseño",
+      "section": "MTD Térmica (RITE)",
+      "anchor": "mtd-termica-rite-2",
+      "snippet": "Datos del titular y de la empresa instaladora habilitada : identificación, R.I. y habilitación RITE",
+      "keywords": "MTD memoria técnica"
     },
     {
       "page": "/memoria-tecnica-diseno",
@@ -1151,7 +1255,7 @@
       "pageTitle": "Memoria Técnica de Diseño",
       "section": "REBT — ITC-BT-04: MTD eléctrica",
       "anchor": "rebt-itc-bt-04-mtd-electrica",
-      "snippet": "La Instrucción Técnica Complementaria ITC-BT-04 del Reglamento Electrotécnico de Baja Tensión define el contenido...",
+      "snippet": "La ITC-BT-04 define el contenido de la Memoria Técnica de Diseño y, en su apartado 3, la tabla de instalaciones que...",
       "keywords": "ITC-BT MTD OCA REBT eléctrica inspección local comercial memoria técnica normativa regulación"
     },
     {
@@ -1159,7 +1263,7 @@
       "pageTitle": "Memoria Técnica de Diseño",
       "section": "RITE — IT 1.2.4.1: MTD térmica",
       "anchor": "rite-it-1-2-4-1-mtd-termica",
-      "snippet": "La Instrucción Técnica IT 1.2.4.1 del Reglamento de Instalaciones Térmicas en los Edificios define el contenido de la...",
+      "snippet": "El artículo 15 del RITE fija cuándo basta memoria técnica: potencia térmica nominal igual o superior a 5 kW e igual o...",
       "keywords": "MTD RITE memoria técnica normativa regulación térmica"
     },
     {
@@ -1167,7 +1271,7 @@
       "pageTitle": "Memoria Técnica de Diseño",
       "section": "Riesgos de no tener la Memoria Técnica de Diseño",
       "anchor": "riesgos-de-no-tener-la-memoria-tecnica-de-diseno",
-      "snippet": "La MTD no es un trámite opcional. Sin ella, se desencadena una cadena de consecuencias que puede afectar gravemente al...",
+      "snippet": "Sin memoria técnica (o proyecto, cuando corresponde) la instalación no puede tramitarse:",
       "keywords": "MTD memoria técnica riesgos sanciones"
     },
     {
@@ -1175,7 +1279,7 @@
       "pageTitle": "Memoria Técnica de Diseño",
       "section": "Quién puede firmar una MTD: requisitos legales",
       "anchor": "quien-puede-firmar-una-mtd-requisitos-legales",
-      "snippet": "La firma de la MTD implica una declaración de responsabilidad técnica. Solo pueden firmarla profesionales con la...",
+      "snippet": "Quien firma la memoria responde de que la instalación diseñada cumple el reglamento:",
       "keywords": "MTD memoria técnica"
     },
     {
@@ -1183,7 +1287,7 @@
       "pageTitle": "Memoria Técnica de Diseño",
       "section": "MTD Eléctrica",
       "anchor": "mtd-electrica",
-      "snippet": "Instalador autorizado en baja tensión con la categoría correspondiente:",
+      "snippet": "Empresa instaladora en baja tensión de la categoría que corresponda, o técnico titulado competente:",
       "keywords": "MTD REBT eléctrica instalador memoria técnica"
     },
     {
@@ -1191,7 +1295,7 @@
       "pageTitle": "Memoria Técnica de Diseño",
       "section": "MTD Térmica",
       "anchor": "mtd-termica",
-      "snippet": "Empresa instaladora habilitada en instalaciones térmicas con la habilitación RITE correspondiente:",
+      "snippet": "Instalador habilitado en instalaciones térmicas o técnico titulado competente (artículo 17 del RITE):",
       "keywords": "MTD RITE instalador memoria técnica térmica"
     },
     {
@@ -1199,7 +1303,7 @@
       "pageTitle": "Memoria Técnica de Diseño",
       "section": "Cuándo necesitas MTD y cuándo necesitas Proyecto",
       "anchor": "cuando-necesitas-mtd-y-cuando-necesitas-proyecto",
-      "snippet": "La normativa distingue entre MTD y Proyecto técnico según la potencia y el tipo de instalación:",
+      "snippet": "La normativa distingue entre MTD y proyecto según el tipo de instalación y su potencia:",
       "keywords": "MTD memoria técnica normativa regulación"
     },
     {
@@ -1207,7 +1311,7 @@
       "pageTitle": "Memoria Técnica de Diseño",
       "section": "Quién puede firmar una Memoria Técnica de Diseño",
       "anchor": "quien-puede-firmar-una-memoria-tecnica-de-diseno",
-      "snippet": "La MTD debe estar firmada por un instalador autorizado con la habilitación correspondiente y un número de Registro...",
+      "snippet": "Resumen de quién puede redactar cada memoria:",
       "keywords": "MTD Registro Industrial instalador memoria técnica"
     },
     {
@@ -1215,8 +1319,16 @@
       "pageTitle": "Memoria Técnica de Diseño",
       "section": "Precios de elaboración de MTD",
       "anchor": "precios-de-elaboracion-de-mtd",
-      "snippet": "Precios cerrados para la elaboración completa de tu memoria técnica.",
+      "snippet": "Precios orientativos. El precio cerrado se da en el presupuesto.",
       "keywords": "MTD coste memoria técnica precio tarifa"
+    },
+    {
+      "page": "/memoria-tecnica-diseno",
+      "pageTitle": "Memoria Técnica de Diseño",
+      "section": "Quién está detrás de Nexell Dox",
+      "anchor": "quien-esta-detras-de-nexell-dox",
+      "snippet": "Nexell Dox es el servicio de documentación técnica de Nexell Instalaciones (Nexell Instalaciones y Obras S.L.), empresa...",
+      "keywords": "MTD memoria técnica"
     },
     {
       "page": "/memoria-tecnica-diseno",
@@ -1239,7 +1351,7 @@
       "pageTitle": "Memoria Técnica de Diseño",
       "section": "Servicios de legalización relacionados",
       "anchor": "servicios-de-legalizacion-relacionados",
-      "snippet": "Legalizar Instalación Eléctrica MTD eléctrica + CIE + tramitación REBT completa. Legalizar Aire Acondicionado MTD...",
+      "snippet": "MTD eléctrica + CIE + tramitación REBT completa.",
       "keywords": "CIE MTD OCA REBT RITE boletín coste eléctrica inspección memoria técnica precio servicios tarifa térmica"
     },
     {
@@ -1247,7 +1359,7 @@
       "pageTitle": "Inspección OCA",
       "section": "Qué es un Organismo de Control Autorizado (OCA)",
       "anchor": "que-es-un-organismo-de-control-autorizado-oca",
-      "snippet": "Los Organismos de Control Autorizado (OCA) son entidades privadas acreditadas por la administración para realizar...",
+      "snippet": "Los organismos de control (conocidos como OCA) son entidades acreditadas por ENAC que verifican el cumplimiento de las...",
       "keywords": "OCA REBT RITE eléctrica inspección normativa regulación térmica"
     },
     {
@@ -1263,23 +1375,23 @@
       "pageTitle": "Inspección OCA",
       "section": "ITC-BT-05 (REBT): inspecciones eléctricas",
       "anchor": "itc-bt-05-rebt-inspecciones-electricas",
-      "snippet": "La Instruccion Técnica Complementaria ITC-BT-05 del Reglamento Electrotécnico de Baja Tensión establece las...",
+      "snippet": "La ITC-BT-05 exige inspección inicial por organismo de control en: instalaciones industriales con proyecto de más de...",
       "keywords": "ITC-BT OCA REBT eléctrica inspección local comercial normativa regulación vivienda"
     },
     {
       "page": "/inspeccion-oca",
       "pageTitle": "Inspección OCA",
-      "section": "RITE (IT 4.3): inspecciones térmicas",
-      "anchor": "rite-it-4-3-inspecciones-termicas",
-      "snippet": "La Instruccion Técnica IT 4.3 del RITE establece las inspecciones periódicas de eficiencia energética para...",
-      "keywords": "CIE OCA RITE boletín inspección térmica"
+      "section": "RITE (IT 4): inspecciones térmicas",
+      "anchor": "rite-it-4-inspecciones-termicas",
+      "snippet": "La IT 4 del RITE establece inspecciones periódicas de eficiencia energética en los sistemas con generadores de calor o...",
+      "keywords": "OCA inspección"
     },
     {
       "page": "/inspeccion-oca",
       "pageTitle": "Inspección OCA",
       "section": "Ley 21/1992 de Industria",
       "anchor": "ley-21-1992-de-industria",
-      "snippet": "Las OCAs son entidades privadas acreditadas por ENAC (Entidad Nacional de Acreditación) para actuar en nombre de la...",
+      "snippet": "Los organismos de control están regulados en el artículo 15 de la Ley 21/1992 y deben estar acreditados por ENAC. Si la...",
       "keywords": "OCA inspección normativa regulación"
     },
     {
@@ -1287,7 +1399,7 @@
       "pageTitle": "Inspección OCA",
       "section": "Cuándo es obligatoria la inspección OCA",
       "anchor": "cuando-es-obligatoria-la-inspeccion-oca",
-      "snippet": "",
+      "snippet": "Cuándo es obligatoria la inspección OCA",
       "keywords": "OCA inspección"
     },
     {
@@ -1327,16 +1439,16 @@
       "pageTitle": "Inspección OCA",
       "section": "Detalle de la inspección eléctrica (ITC-BT-05)",
       "anchor": "detalle-de-la-inspeccion-electrica-itc-bt-05",
-      "snippet": "Verificación visual : estado de canalizaciones, cuadros, cableado, senalizacion y tapas de cajas de derivacion",
+      "snippet": "Verificación visual : estado de canalizaciones, cuadros, cableado, señalización y tapas de cajas de derivación",
       "keywords": "ITC-BT OCA REBT eléctrica inspección"
     },
     {
       "page": "/inspeccion-oca",
       "pageTitle": "Inspección OCA",
-      "section": "Detalle de la inspección térmica (IT 4.3)",
-      "anchor": "detalle-de-la-inspeccion-termica-it-4-3",
+      "section": "Detalle de la inspección térmica (IT 4)",
+      "anchor": "detalle-de-la-inspeccion-termica-it-4",
       "snippet": "Estado del equipo : verificación visual de calderas, climatizadores, bombas de calor y sus circuitos",
-      "keywords": "OCA RITE inspección térmica"
+      "keywords": "OCA inspección"
     },
     {
       "page": "/inspeccion-oca",
@@ -1349,7 +1461,7 @@
     {
       "page": "/inspeccion-oca",
       "pageTitle": "Inspección OCA",
-      "section": "Clasificacion de defectos y sus consecuencias",
+      "section": "Clasificación de defectos y sus consecuencias",
       "anchor": "clasificacion-de-defectos-y-sus-consecuencias",
       "snippet": "El OCA clasifica los defectos detectados en tres niveles de gravedad, cada uno con consecuencias distintas:",
       "keywords": "OCA inspección"
@@ -1359,7 +1471,7 @@
       "pageTitle": "Inspección OCA",
       "section": "Como preparamos tu instalación para la inspección",
       "anchor": "como-preparamos-tu-instalacion-para-la-inspeccion",
-      "snippet": "1 Revisión documental Verificamos que toda la documentación técnica existe, esta vigente y es correcta: MTD, CIE,...",
+      "snippet": "Comprobamos qué documentación técnica existe y si corresponde a la instalación real: memoria o proyecto, certificados...",
       "keywords": "CIE MTD OCA boletín inspección memoria técnica pasos proceso tramitación"
     },
     {
@@ -1367,8 +1479,16 @@
       "pageTitle": "Inspección OCA",
       "section": "Precio de preparación para inspección OCA",
       "anchor": "precio-de-preparacion-para-inspeccion-oca",
-      "snippet": "Servicio completo de auditoría documental y actualizacion de documentación técnica.",
+      "snippet": "Precio orientativo. El precio cerrado se da en el presupuesto.",
       "keywords": "OCA auditoría coste inspección precio tarifa"
+    },
+    {
+      "page": "/inspeccion-oca",
+      "pageTitle": "Inspección OCA",
+      "section": "Quién está detrás de Nexell Dox",
+      "anchor": "quien-esta-detras-de-nexell-dox",
+      "snippet": "Nexell Dox es el servicio de documentación técnica de Nexell Instalaciones (Nexell Instalaciones y Obras S.L.), empresa...",
+      "keywords": "OCA inspección"
     },
     {
       "page": "/inspeccion-oca",
@@ -1381,9 +1501,17 @@
     {
       "page": "/inspeccion-oca",
       "pageTitle": "Inspección OCA",
+      "section": "Solicita tu presupuesto para preparación de inspección OCA",
+      "anchor": "solicita-tu-presupuesto-para-preparacion-de-inspeccion-oca",
+      "snippet": "Rellena los datos de tu instalación y te enviamos presupuesto exacto a la mayor brevedad.",
+      "keywords": "OCA inspección"
+    },
+    {
+      "page": "/inspeccion-oca",
+      "pageTitle": "Inspección OCA",
       "section": "Servicios de legalización relacionados",
       "anchor": "servicios-de-legalizacion-relacionados",
-      "snippet": "Legalizar Instalación Eléctrica MTD, CIE y documentación REBT completa para la legalización. Memoria Técnica de Diseño...",
+      "snippet": "MTD, CIE y documentación REBT completa para la legalización.",
       "keywords": "CIE MTD OCA REBT RITE RSIF boletín coste eléctrica frigorífica inspección memoria técnica normativa precio regulación servicios tarifa térmica"
     },
     {
@@ -1391,7 +1519,7 @@
       "pageTitle": "Certificados de Ahorro Energético",
       "section": "Que son los Certificados de Ahorro Energético (CAE)",
       "anchor": "que-son-los-certificados-de-ahorro-energetico-cae",
-      "snippet": "Los Certificados de Ahorro Energético (CAE) son bienes muebles negociables que representan ahorro energético...",
+      "snippet": "Un Certificado de Ahorro Energético (CAE) es un documento electrónico que reconoce un ahorro en el consumo de energía...",
       "keywords": "CAE MITECO ahorro energético"
     },
     {
@@ -1399,7 +1527,7 @@
       "pageTitle": "Certificados de Ahorro Energético",
       "section": "Cómo funciona el mercado",
       "anchor": "como-funciona-el-mercado",
-      "snippet": "Cuando realizas una mejora de eficiencia energética (como sustituir una caldera de gas por aerotermia), generas un...",
+      "snippet": "Quien hace la inversión es el propietario del ahorro. Puede cederlo a un sujeto obligado o a un sujeto delegado...",
       "keywords": "CAE CIE MITECO ahorro energético boletín pasos proceso tramitación"
     },
     {
@@ -1407,7 +1535,7 @@
       "pageTitle": "Certificados de Ahorro Energético",
       "section": "Cómo se generan CAE con aerotermia (Ficha RES060 MITECO)",
       "anchor": "como-se-generan-cae-con-aerotermia-ficha-res060-miteco",
-      "snippet": "La medida estandarizada que aplica a la aerotermia es la Ficha RES060 del catalogo de MITECO : sustitución de caldera...",
+      "snippet": "La medida estandarizada del catálogo del MITECO para vivienda es la ficha RES060 , de sustitución de caldera de...",
       "keywords": "CAE MITECO ahorro energético pasos proceso tramitación"
     },
     {
@@ -1415,7 +1543,7 @@
       "pageTitle": "Certificados de Ahorro Energético",
       "section": "Requisitos de la instalación",
       "anchor": "requisitos-de-la-instalacion",
-      "snippet": "Sustitución real : debe reemplazar una caldera existente de gas, gasoleo o propano por bomba de calor",
+      "snippet": "Sustitución : de una caldera de combustión existente por una bomba de calor",
       "keywords": "CAE MITECO ahorro energético"
     },
     {
@@ -1423,47 +1551,23 @@
       "pageTitle": "Certificados de Ahorro Energético",
       "section": "Requisitos temporales",
       "anchor": "requisitos-temporales",
-      "snippet": "Fecha de actuacion : desde el 26 de enero de 2023 en adelante",
+      "snippet": "Nexell Dox diseña la instalación y elabora la memoria técnica RITE . La ejecución y el certificado corresponden a la...",
       "keywords": "CAE MITECO ahorro energético"
     },
     {
       "page": "/certificados-ahorro-energetico",
       "pageTitle": "Certificados de Ahorro Energético",
-      "section": "Cuanto dinero puedo obtener con los CAE",
-      "anchor": "cuanto-dinero-puedo-obtener-con-los-cae",
-      "snippet": "El importe depende del ahorro energético que genere tu instalación. A mayor diferencia entre el consumo de la caldera...",
+      "section": "Cuánto se cobra por los CAE",
+      "anchor": "cuanto-se-cobra-por-los-cae",
+      "snippet": "No hay un importe fijo. Depende de dos cosas: del ahorro que resulte de aplicar la ficha a tu instalación, en kWh, y...",
       "keywords": "CAE MITECO ahorro energético"
-    },
-    {
-      "page": "/certificados-ahorro-energetico",
-      "pageTitle": "Certificados de Ahorro Energético",
-      "section": "Valores tipicos para vivienda unifamiliar",
-      "anchor": "valores-tipicos-para-vivienda-unifamiliar",
-      "snippet": "Ahorro anual típico : 7.700 a 11.500 kWh/ano Precio de mercado 2026 : 115 a 140 EUR/MWh (0,115 a 0,14 EUR/kWh)",
-      "keywords": "CAE MITECO ahorro energético coste precio tarifa vivienda"
-    },
-    {
-      "page": "/certificados-ahorro-energetico",
-      "pageTitle": "Certificados de Ahorro Energético",
-      "section": "Ejemplo real calculado",
-      "anchor": "ejemplo-real-calculado",
-      "snippet": "Chalet 168 m2 en zona climatica D Caldera gas 15 kW sustituida por aerotermia 11,2 kW (SCOP 4,95). Ahorro certificado:...",
-      "keywords": "CAE MITECO RITE ahorro energético coste precio tarifa térmica"
-    },
-    {
-      "page": "/certificados-ahorro-energetico",
-      "pageTitle": "Certificados de Ahorro Energético",
-      "section": "Ventajas económicas combinadas de la aerotermia",
-      "anchor": "ventajas-economicas-combinadas-de-la-aerotermia",
-      "snippet": "Al sustituir tu caldera por aerotermia, puedes acumular varios incentivos economicos que reducen drasticamente la...",
-      "keywords": "CAE MITECO ahorro energético alquiler venta"
     },
     {
       "page": "/certificados-ahorro-energetico",
       "pageTitle": "Certificados de Ahorro Energético",
       "section": "Documentación necesaria para solicitar los CAE",
       "anchor": "documentacion-necesaria-para-solicitar-los-cae",
-      "snippet": "El expediente CAE requiere una documentación completa que acredite la actuacion de ahorro energético. Estos son los...",
+      "snippet": "La documentación exacta es la que fija la ficha vigente y la que pida el sujeto delegado u obligado. De forma general:",
       "keywords": "CAE MITECO ahorro energético contacto documentación documentos presupuesto"
     },
     {
@@ -1471,7 +1575,7 @@
       "pageTitle": "Certificados de Ahorro Energético",
       "section": "Documentación técnica",
       "anchor": "documentacion-tecnica",
-      "snippet": "Memoria técnica RITE registrada ante Industria (Nexell Dox la elabora)",
+      "snippet": "Memoria técnica RITE de la instalación (la elabora Nexell Dox)",
       "keywords": "CAE MITECO MTD RITE ahorro energético documentación documentos memoria técnica térmica"
     },
     {
@@ -1479,7 +1583,7 @@
       "pageTitle": "Certificados de Ahorro Energético",
       "section": "Documentación administrativa",
       "anchor": "documentacion-administrativa",
-      "snippet": "Dictamen de verificador ENAC (verificador acreditado por ENAC)",
+      "snippet": "Diseñamos la instalación y elaboramos la memoria técnica RITE. Si nos encargas el control, seguimos la ejecución y las...",
       "keywords": "CAE MITECO ahorro energético documentación documentos"
     },
     {
@@ -1487,7 +1591,7 @@
       "pageTitle": "Certificados de Ahorro Energético",
       "section": "Proceso paso a paso para obtener tus CAE",
       "anchor": "proceso-paso-a-paso-para-obtener-tus-cae",
-      "snippet": "Desde la instalación de la aerotermia hasta el cobro de los certificados, el proceso se estructura en 4 pasos:",
+      "snippet": "El orden habitual:",
       "keywords": "CAE MITECO ahorro energético pasos proceso tramitación"
     },
     {
@@ -1495,15 +1599,31 @@
       "pageTitle": "Certificados de Ahorro Energético",
       "section": "Normativa aplicable a los Certificados de Ahorro Energético",
       "anchor": "normativa-aplicable-a-los-certificados-de-ahorro-energetico",
-      "snippet": "El sistema de CAE se sustenta en un marco normativo especifico que regula su emisión, registro y comercializacion:",
+      "snippet": "El sistema de CAE se sustenta en un marco normativo específico que regula su emisión, registro y comercialización:",
       "keywords": "CAE MITECO ahorro energético normativa regulación"
+    },
+    {
+      "page": "/certificados-ahorro-energetico",
+      "pageTitle": "Certificados de Ahorro Energético",
+      "section": "Solicita tu presupuesto para Certificados de Ahorro Energético",
+      "anchor": "solicita-tu-presupuesto-para-certificados-de-ahorro-energetico",
+      "snippet": "Rellena los datos de tu instalación y te informamos sobre como generar tus CAE.",
+      "keywords": "CAE MITECO ahorro energético"
+    },
+    {
+      "page": "/certificados-ahorro-energetico",
+      "pageTitle": "Certificados de Ahorro Energético",
+      "section": "Quién está detrás de Nexell Dox",
+      "anchor": "quien-esta-detras-de-nexell-dox",
+      "snippet": "Nexell Dox es el servicio de documentación técnica de Nexell Instalaciones (Nexell Instalaciones y Obras S.L.), empresa...",
+      "keywords": "CAE MITECO ahorro energético"
     },
     {
       "page": "/certificados-ahorro-energetico",
       "pageTitle": "Certificados de Ahorro Energético",
       "section": "Preguntas frecuentes sobre los CAE",
       "anchor": "preguntas-frecuentes-sobre-los-cae",
-      "snippet": "Dudas habituales sobre los Certificados de Ahorro Energético y su relacion con la aerotermia.",
+      "snippet": "Dudas habituales sobre los Certificados de Ahorro Energético y su relación con la aerotermia.",
       "keywords": "CAE FAQ MITECO ahorro energético preguntas frecuentes"
     },
     {
@@ -1511,7 +1631,7 @@
       "pageTitle": "Certificados de Ahorro Energético",
       "section": "Servicios relacionados",
       "anchor": "servicios-relacionados",
-      "snippet": "Legalizar Aerotermia MTD RITE completa para registrar tu bomba de calor. Requisito previo para los CAE. Legalizar...",
+      "snippet": "MTD RITE completa para registrar tu bomba de calor. Requisito previo para los CAE.",
       "keywords": "CAE CIE MITECO MTD OCA REBT RITE ahorro energético auditoría boletín coste eléctrica inspección memoria técnica precio servicios tarifa térmica"
     },
     {
@@ -1535,7 +1655,7 @@
       "pageTitle": "Regularización de Instalaciones",
       "section": "Aire acondicionado sin legalizar",
       "anchor": "aire-acondicionado-sin-legalizar",
-      "snippet": "Se instalaron splits o equipos de climatización sin la documentación RITE obligatoria para potencias superiores a 5 kW.",
+      "snippet": "Se instalaron equipos de climatización de 5 kW o más de potencia térmica nominal sin la documentación que exige el RITE.",
       "keywords": "RITE legalización regularización térmica"
     },
     {
@@ -1543,7 +1663,7 @@
       "pageTitle": "Regularización de Instalaciones",
       "section": "Venta o alquiler de inmueble",
       "anchor": "venta-o-alquiler-de-inmueble",
-      "snippet": "Necesitas legalizar las instalaciones antes de vender o alquilar, porque te lo exigen en la notaría o la inmobiliaria.",
+      "snippet": "Quieres tener en regla la documentación de las instalaciones antes de vender o alquilar.",
       "keywords": "alquiler legalización regularización venta"
     },
     {
@@ -1589,17 +1709,17 @@
     {
       "page": "/regularizacion-instalaciones",
       "pageTitle": "Regularización de Instalaciones",
-      "section": "Casos reales de regularización de instalaciones en Madrid",
-      "anchor": "casos-reales-de-regularizacion-de-instalaciones-en-madrid",
-      "snippet": "Situaciones reales de clientes que han regularizado sus instalaciones con nuestra ayuda.",
-      "keywords": "Madrid legalización regularización subvención"
+      "section": "Casos tipo de regularización de instalaciones",
+      "anchor": "casos-tipo-de-regularizacion-de-instalaciones",
+      "snippet": "Ejemplos de situaciones habituales y de cómo se resuelven.",
+      "keywords": "legalización regularización"
     },
     {
       "page": "/regularizacion-instalaciones",
       "pageTitle": "Regularización de Instalaciones",
       "section": "Vivienda reformada sin boletín eléctrico",
       "anchor": "vivienda-reformada-sin-boletin-electrico",
-      "snippet": "Situación Un propietario había realizado una reforma completa de la instalación eléctrica durante una rehabilitación de...",
+      "snippet": "Un propietario había realizado una reforma completa de la instalación eléctrica durante una rehabilitación de vivienda...",
       "keywords": "CIE REBT boletín eléctrica legalización reforma regularización vivienda"
     },
     {
@@ -1607,7 +1727,7 @@
       "pageTitle": "Regularización de Instalaciones",
       "section": "Local comercial con aire acondicionado sin registrar",
       "anchor": "local-comercial-con-aire-acondicionado-sin-registrar",
-      "snippet": "Situación Un local comercial tenía varios equipos de climatización instalados sin documentación técnica.",
+      "snippet": "Un local comercial tenía varios equipos de climatización instalados sin documentación técnica.",
       "keywords": "OCA RITE inspección legalización local comercial regularización térmica"
     },
     {
@@ -1615,7 +1735,7 @@
       "pageTitle": "Regularización de Instalaciones",
       "section": "Inspección OCA con expediente incompleto",
       "anchor": "inspeccion-oca-con-expediente-incompleto",
-      "snippet": "Situación Una empresa recibió aviso de inspección periódica obligatoria de su instalación eléctrica.",
+      "snippet": "Una empresa recibió aviso de inspección periódica obligatoria de su instalación eléctrica.",
       "keywords": "OCA REBT eléctrica inspección legalización regularización"
     },
     {
@@ -1639,7 +1759,7 @@
       "pageTitle": "Regularización de Instalaciones",
       "section": "Qué significa regularizar una instalación",
       "anchor": "que-significa-regularizar-una-instalacion",
-      "snippet": "Regularizar (o legalizar) una instalación existente consiste en elaborar la documentación técnica que acredita su...",
+      "snippet": "Regularizar una instalación existente es comprobar que cumple el reglamento que le corresponde, corregir lo que no...",
       "keywords": "Madrid legalización normativa regulación regularización"
     },
     {
@@ -1647,7 +1767,7 @@
       "pageTitle": "Regularización de Instalaciones",
       "section": "Qué incluye la regularización",
       "anchor": "que-incluye-la-regularizacion",
-      "snippet": "Memoria Técnica de Diseño (MTD) firmada por Director Técnico habilitado",
+      "snippet": "Diagnóstico técnico e informe del estado de la instalación",
       "keywords": "Director Técnico MTD legalización memoria técnica regularización"
     },
     {
@@ -1687,7 +1807,7 @@
       "pageTitle": "Regularización de Instalaciones",
       "section": "Revisión técnica y normativa",
       "anchor": "revision-tecnica-y-normativa",
-      "snippet": "Comprobamos qué documentación es necesaria según el tipo de instalación y el alcance del caso, valorando memoria,...",
+      "snippet": "Comprobamos la instalación y qué documentación corresponde a su tipo y potencia. El resultado es un informe: qué...",
       "keywords": "legalización normativa regulación regularización"
     },
     {
@@ -1711,7 +1831,7 @@
       "pageTitle": "Regularización de Instalaciones",
       "section": "Qué puede incluir el expediente",
       "anchor": "que-puede-incluir-el-expediente",
-      "snippet": "Memoria técnica Certificado de instalación Documentación complementaria",
+      "snippet": "Memoria técnica",
       "keywords": "MTD legalización memoria técnica regularización"
     },
     {
@@ -1727,7 +1847,7 @@
       "pageTitle": "Regularización de Instalaciones",
       "section": "Ventajas legales",
       "anchor": "ventajas-legales",
-      "snippet": "Cumplimiento normativo acreditado Seguridad jurídica ante inspecciones",
+      "snippet": "Cumplimiento normativo acreditado",
       "keywords": "OCA alquiler inspección legalización regularización venta"
     },
     {
@@ -1735,7 +1855,7 @@
       "pageTitle": "Regularización de Instalaciones",
       "section": "Ventajas económicas",
       "anchor": "ventajas-economicas",
-      "snippet": "Evitar sanciones de la Ley de Industria Facilitar venta o alquiler del inmueble",
+      "snippet": "Evitar sanciones de la Ley de Industria",
       "keywords": "alquiler legalización normativa regulación regularización riesgos sanciones venta"
     },
     {
@@ -1743,7 +1863,7 @@
       "pageTitle": "Regularización de Instalaciones",
       "section": "Ventajas técnicas",
       "anchor": "ventajas-tecnicas",
-      "snippet": "Instalación correctamente documentada Mejor mantenimiento y trazabilidad",
+      "snippet": "Instalación correctamente documentada",
       "keywords": "alquiler legalización regularización venta"
     },
     {
@@ -1751,8 +1871,16 @@
       "pageTitle": "Regularización de Instalaciones",
       "section": "¿Necesitas regularizar una instalación en la Comunidad de Madrid?",
       "anchor": "necesitas-regularizar-una-instalacion-en-la-comunidad-de-madrid",
-      "snippet": "Si tienes una instalación eléctrica, de climatización o térmica que no dispone de documentación o no está registrada,...",
+      "snippet": "Si tienes una instalación eléctrica, de climatización o térmica que no dispone de documentación o no está registrada...",
       "keywords": "Madrid REBT RITE eléctrica legalización regularización subvención térmica"
+    },
+    {
+      "page": "/regularizacion-instalaciones",
+      "pageTitle": "Regularización de Instalaciones",
+      "section": "Quién está detrás de Nexell Dox",
+      "anchor": "quien-esta-detras-de-nexell-dox",
+      "snippet": "Nexell Dox es el servicio de documentación técnica de Nexell Instalaciones (Nexell Instalaciones y Obras S.L.), empresa...",
+      "keywords": "legalización regularización"
     },
     {
       "page": "/regularizacion-instalaciones",
@@ -1765,9 +1893,17 @@
     {
       "page": "/regularizacion-instalaciones",
       "pageTitle": "Regularización de Instalaciones",
+      "section": "Solicita tu presupuesto para regularizar tu instalación",
+      "anchor": "solicita-tu-presupuesto-para-regularizar-tu-instalacion",
+      "snippet": "Cuéntanos tu situación y te enviamos presupuesto exacto a la mayor brevedad.",
+      "keywords": "legalización regularización"
+    },
+    {
+      "page": "/regularizacion-instalaciones",
+      "pageTitle": "Regularización de Instalaciones",
       "section": "Servicios relacionados",
       "anchor": "servicios-relacionados",
-      "snippet": "Legalizar Instalación Eléctrica MTD eléctrica, boletín y registro ante Industria. REBT. Legalizar Aire Acondicionado...",
+      "snippet": "MTD eléctrica, boletín y registro ante Industria. REBT.",
       "keywords": "CIE MTD OCA REBT RITE RSIF Registro Industrial boletín coste eléctrica frigorífica inspección legalización memoria técnica precio regularización servicios tarifa térmica"
     },
     {
@@ -1775,7 +1911,7 @@
       "pageTitle": "Cálculos Técnicos",
       "section": "¿Qué incluye el servicio de cálculos técnicos?",
       "anchor": "que-incluye-el-servicio-de-calculos-tecnicos",
-      "snippet": "Cada encargo incluye cálculos completos, trazables a normativa y listos para presentar ante Industria o la OCA:",
+      "snippet": "Cada encargo incluye los cálculos con sus hipótesis y la norma de referencia de cada resultado. Son un documento de...",
       "keywords": "OCA cálculos dimensionado inspección normativa regulación"
     },
     {
@@ -1789,10 +1925,10 @@
     {
       "page": "/calculos-tecnicos",
       "pageTitle": "Cálculos Técnicos",
-      "section": "Garantías de nuestros cálculos",
-      "anchor": "garantias-de-nuestros-calculos",
+      "section": "Cómo trabajamos los cálculos",
+      "anchor": "como-trabajamos-los-calculos",
       "snippet": "Cada cálculo que entregamos cumple con criterios estrictos de calidad y trazabilidad:",
-      "keywords": "RITE cálculos dimensionado garantía térmica"
+      "keywords": "OCA cálculos dimensionado inspección normativa regulación"
     },
     {
       "page": "/calculos-tecnicos",
@@ -1815,7 +1951,7 @@
       "pageTitle": "Cálculos Técnicos",
       "section": "Doble formato de entrega",
       "anchor": "doble-formato-de-entrega",
-      "snippet": "Excel editable para que puedas adaptar los datos a tu documentación interna, más PDF firmado con R.I. 206529 válido...",
+      "snippet": "Excel editable para que puedas adaptar los datos a tu documentación interna, más PDF con hipótesis y resultados, para...",
       "keywords": "OCA cálculos dimensionado inspección"
     },
     {
@@ -1823,7 +1959,7 @@
       "pageTitle": "Cálculos Técnicos",
       "section": "Correcciones incluidas",
       "anchor": "correcciones-incluidas",
-      "snippet": "Si Industria o la OCA solicita cambios, aclaraciones o ampliaciones sobre los cálculos entregados, las correcciones...",
+      "snippet": "Si hay un error en nuestros cálculos, la corrección está incluida en el precio.",
       "keywords": "OCA coste cálculos dimensionado inspección precio tarifa"
     },
     {
@@ -1831,8 +1967,16 @@
       "pageTitle": "Cálculos Técnicos",
       "section": "Precios de cálculos técnicos",
       "anchor": "precios-de-calculos-tecnicos",
-      "snippet": "Precios cerrados y sin sorpresas. Todos los precios + IVA.",
+      "snippet": "Precios orientativos, + IVA. El precio cerrado se da en el presupuesto.",
       "keywords": "coste cálculos dimensionado precio tarifa"
+    },
+    {
+      "page": "/calculos-tecnicos",
+      "pageTitle": "Cálculos Técnicos",
+      "section": "Quién está detrás de Nexell Dox",
+      "anchor": "quien-esta-detras-de-nexell-dox",
+      "snippet": "Nexell Dox es el servicio de documentación técnica de Nexell Instalaciones (Nexell Instalaciones y Obras S.L.), empresa...",
+      "keywords": "OCA cálculos dimensionado inspección normativa regulación"
     },
     {
       "page": "/calculos-tecnicos",
@@ -1855,7 +1999,7 @@
       "pageTitle": "Cálculos Técnicos",
       "section": "Otros servicios de Nexell Dox",
       "anchor": "otros-servicios-de-nexell-dox",
-      "snippet": "Memoria Técnica de Diseño MTD eléctrica y térmica para legalización de instalaciones. Ofertas y Licitaciones...",
+      "snippet": "MTD eléctrica y térmica para legalización de instalaciones.",
       "keywords": "MTD REBT RITE cálculos dimensionado eléctrica memoria técnica normativa regulación servicios térmica"
     },
     {
@@ -1863,7 +2007,7 @@
       "pageTitle": "Ofertas y Licitaciones",
       "section": "Qué incluye la preparación de oferta",
       "anchor": "que-incluye-la-preparacion-de-oferta",
-      "snippet": "Preparamos toda la documentación técnica que necesitas para presentar una oferta profesional y competitiva. Nos...",
+      "snippet": "Preparamos la documentación técnica de tu oferta. Es documentación comercial y técnica para presentar a tu cliente o a...",
       "keywords": "licitación oferta pliego"
     },
     {
@@ -1871,7 +2015,7 @@
       "pageTitle": "Ofertas y Licitaciones",
       "section": "Por qué preparar tu oferta con Nexell Dox",
       "anchor": "por-que-preparar-tu-oferta-con-nexell-dox",
-      "snippet": "No somos un despacho genérico. Somos una empresa instaladora habilitada que conoce el sector desde dentro.",
+      "snippet": "Oficina técnica de instalaciones, con experiencia de obra.",
       "keywords": "instalador licitación oferta pliego"
     },
     {
@@ -1887,7 +2031,7 @@
       "pageTitle": "Ofertas y Licitaciones",
       "section": "Criterio técnico real",
       "anchor": "criterio-tecnico-real",
-      "snippet": "Documentación elaborada por empresa instaladora habilitada (R.I. 206529), no por un despacho genérico. Conocemos los...",
+      "snippet": "Documentación elaborada por un técnico con más de 20 años de experiencia en ejecución de instalaciones: materiales...",
       "keywords": "RITE coste instalador licitación oferta pliego precio tarifa térmica"
     },
     {
@@ -1917,6 +2061,14 @@
     {
       "page": "/ofertas-licitaciones",
       "pageTitle": "Ofertas y Licitaciones",
+      "section": "Quién está detrás de Nexell Dox",
+      "anchor": "quien-esta-detras-de-nexell-dox",
+      "snippet": "Nexell Dox es el servicio de documentación técnica de Nexell Instalaciones (Nexell Instalaciones y Obras S.L.), empresa...",
+      "keywords": "licitación oferta pliego"
+    },
+    {
+      "page": "/ofertas-licitaciones",
+      "pageTitle": "Ofertas y Licitaciones",
       "section": "Preguntas frecuentes sobre ofertas y licitaciones",
       "anchor": "preguntas-frecuentes-sobre-ofertas-y-licitaciones",
       "snippet": "Las dudas más comunes que recibimos de instaladores sobre este servicio.",
@@ -1935,7 +2087,7 @@
       "pageTitle": "Ofertas y Licitaciones",
       "section": "Otros servicios que pueden interesarte",
       "anchor": "otros-servicios-que-pueden-interesarte",
-      "snippet": "Cálculos Técnicos Cálculos eléctricos y térmicos para tus proyectos e instalaciones. Soporte Normativo Consultas...",
+      "snippet": "Cálculos eléctricos y térmicos para tus proyectos e instalaciones.",
       "keywords": "MTD REBT RITE eléctrica licitación memoria técnica normativa oferta pliego regulación servicios térmica"
     },
     {
@@ -1949,10 +2101,10 @@
     {
       "page": "/soporte-normativo",
       "pageTitle": "Soporte Normativo",
-      "section": "Ejemplo real",
-      "anchor": "ejemplo-real",
-      "snippet": "Casos reales resueltos por nuestro equipo técnico (datos anonimizados).",
-      "keywords": "consulta normativa"
+      "section": "Ejemplo de consulta",
+      "anchor": "ejemplo-de-consulta",
+      "snippet": "Un ejemplo del tipo de consulta que resolvemos.",
+      "keywords": "consulta normativa regulación"
     },
     {
       "page": "/soporte-normativo",
@@ -1967,8 +2119,16 @@
       "pageTitle": "Soporte Normativo",
       "section": "Precios de soporte normativo",
       "anchor": "precios-de-soporte-normativo",
-      "snippet": "Precios cerrados y sin sorpresas. Respuesta documentada con referencias normativas.",
+      "snippet": "Respuesta documentada con referencias normativas.",
       "keywords": "consulta coste normativa precio regulación tarifa"
+    },
+    {
+      "page": "/soporte-normativo",
+      "pageTitle": "Soporte Normativo",
+      "section": "Quién está detrás de Nexell Dox",
+      "anchor": "quien-esta-detras-de-nexell-dox",
+      "snippet": "Nexell Dox es el servicio de documentación técnica de Nexell Instalaciones (Nexell Instalaciones y Obras S.L.), empresa...",
+      "keywords": "consulta normativa regulación"
     },
     {
       "page": "/soporte-normativo",
@@ -1991,13 +2151,13 @@
       "pageTitle": "Soporte Normativo",
       "section": "Otros servicios relacionados",
       "anchor": "otros-servicios-relacionados",
-      "snippet": "Preparación Inspección OCA Auditoría previa para superar la inspección periódica. Cálculos Técnicos Cálculos eléctricos...",
+      "snippet": "Auditoría previa para superar la inspección periódica.",
       "keywords": "MTD OCA REBT RITE auditoría consulta eléctrica inspección memoria técnica normativa servicios térmica"
     },
     {
       "page": "/analisis-proyectos",
       "pageTitle": "Análisis de Proyectos",
-      "section": "Da igual tu rol en el proyecto.Si pagas, construyes o ejecutas — te interesa.",
+      "section": "Da igual tu rol en el proyecto. Si pagas, construyes o ejecutas — te interesa.",
       "anchor": "da-igual-tu-rol-en-el-proyecto-si-pagas-construyes-o-ejecutas-te-interesa",
       "snippet": "Cada perfil tiene un motivo diferente para querer una segunda opinión técnica sobre el proyecto. Todos reciben el mismo...",
       "keywords": "análisis auditoría proyecto"
@@ -2037,17 +2197,17 @@
     {
       "page": "/analisis-proyectos",
       "pageTitle": "Análisis de Proyectos",
-      "section": "Doble capa de análisis.Cero puntos ciegos.",
-      "anchor": "doble-capa-de-analisis-cero-puntos-ciegos",
-      "snippet": "La IA procesa el volumen de datos. El técnico aporta el criterio que ningún algoritmo sustituye. Juntos cubren lo que...",
-      "keywords": "CIE RITE análisis auditoría boletín proyecto térmica"
+      "section": "Doble capa de análisis. Qué hace cada una.",
+      "anchor": "doble-capa-de-analisis-que-hace-cada-una",
+      "snippet": "La IA es una herramienta de apoyo: procesa el volumen de datos y señala indicios. El técnico revisa cada hallazgo y...",
+      "keywords": "análisis auditoría proyecto"
     },
     {
       "page": "/analisis-proyectos",
       "pageTitle": "Análisis de Proyectos",
       "section": "Análisis IA",
       "anchor": "analisis-ia",
-      "snippet": "El proyecto se procesa íntegramente mediante herramientas de IA especializadas que cruzan cada partida, cálculo y...",
+      "snippet": "El proyecto se procesa íntegramente mediante herramientas de IA especializadas que ayudan a cruzar partidas, cálculos y...",
       "keywords": "análisis auditoría normativa proyecto regulación"
     },
     {
@@ -2055,7 +2215,7 @@
       "pageTitle": "Análisis de Proyectos",
       "section": "Revisión técnica",
       "anchor": "revision-tecnica",
-      "snippet": "Un técnico autorizado con experiencia real en obra revisa cada hallazgo, aplica criterio de ejecutabilidad y valida los...",
+      "snippet": "Un técnico habilitado con experiencia de obra revisa cada hallazgo, aplica criterio de ejecutabilidad y valida los...",
       "keywords": "RITE análisis auditoría proyecto térmica"
     },
     {
@@ -2071,7 +2231,7 @@
       "pageTitle": "Análisis de Proyectos",
       "section": "Lo que otros proyectos dejan pasar",
       "anchor": "lo-que-otros-proyectos-dejan-pasar",
-      "snippet": "Errores reales encontrados en auditorías de proyectos ejecutados por estudios de ingeniería y arquitectura.",
+      "snippet": "Errores típicos que busca la revisión.",
       "keywords": "análisis auditoría proyecto"
     },
     {
@@ -2079,7 +2239,7 @@
       "pageTitle": "Análisis de Proyectos",
       "section": "¿Eres instalador y los presupuestos te están costando dinero?",
       "anchor": "eres-instalador-y-los-presupuestos-te-estan-costando-dinero",
-      "snippet": "Lo vemos cada semana: pequeñas empresas y autónomos que pierden obras por tardar demasiado en presupuestar, o que las...",
+      "snippet": "Pequeñas empresas y autónomos que pierden obras por tardar demasiado en presupuestar, o que las ganan pero con márgenes...",
       "keywords": "análisis auditoría contacto instalador presupuesto proyecto"
     },
     {
@@ -2087,7 +2247,7 @@
       "pageTitle": "Análisis de Proyectos",
       "section": "Cobertura normativa completa",
       "anchor": "cobertura-normativa-completa",
-      "snippet": "Cada instalación se audita contra la normativa aplicable vigente. Sin atajos, sin zonas grises.",
+      "snippet": "Cada instalación se revisa contra la normativa aplicable vigente.",
       "keywords": "análisis auditoría normativa proyecto regulación"
     },
     {
@@ -2095,7 +2255,7 @@
       "pageTitle": "Análisis de Proyectos",
       "section": "Entregables",
       "anchor": "entregables",
-      "snippet": "Documentación que recibes con cada auditoría. 📄 Informe de auditoría con deficiencias clasificadas (crítica / mayor /...",
+      "snippet": "Documentación que recibes con cada auditoría.",
       "keywords": "CIE análisis auditoría boletín proyecto"
     },
     {
@@ -2107,51 +2267,59 @@
       "keywords": "análisis auditoría proyecto"
     },
     {
+      "page": "/analisis-proyectos",
+      "pageTitle": "Análisis de Proyectos",
+      "section": "Consulta enviada",
+      "anchor": "consulta-enviada",
+      "snippet": "Hemos recibido tu mensaje. Te contactamos a la mayor brevedad.",
+      "keywords": "análisis auditoría proyecto"
+    },
+    {
       "page": "/direccion-tecnica",
       "pageTitle": "Dirección Técnica Externa",
       "section": "¿Qué es la Dirección Técnica externa?",
       "anchor": "que-es-la-direccion-tecnica-externa",
-      "snippet": "La Dirección Técnica externa es un servicio mediante el cual una empresa instaladora habilitada pone a disposición de...",
+      "snippet": "La normativa no habla de «director técnico». Lo que exige es que la empresa instaladora disponga de una persona...",
       "keywords": "DT Director Técnico dirección técnica instalador registro industrial"
     },
     {
       "page": "/direccion-tecnica",
       "pageTitle": "Dirección Técnica Externa",
-      "section": "¿Quién necesita un Director Técnico externo?",
-      "anchor": "quien-necesita-un-director-tecnico-externo",
-      "snippet": "Estos son los escenarios más habituales en los que las empresas instaladoras recurren a un servicio de DT externo:",
-      "keywords": "DT Director Técnico dirección técnica instalador registro industrial"
+      "section": "¿Para qué empresas tiene sentido?",
+      "anchor": "para-que-empresas-tiene-sentido",
+      "snippet": "Casos en los que encaja una vinculación externa con dedicación real:",
+      "keywords": "DT dirección técnica registro industrial"
     },
     {
       "page": "/direccion-tecnica",
       "pageTitle": "Dirección Técnica Externa",
-      "section": "Empresa nueva sin Director Técnico",
-      "anchor": "empresa-nueva-sin-director-tecnico",
-      "snippet": "Acabas de constituir tu empresa instaladora y necesitas un DT habilitado para darte de alta en el Registro Industrial y...",
-      "keywords": "DT Director Técnico Registro Industrial dirección técnica instalador registro industrial"
+      "section": "Empresa nueva en baja tensión",
+      "anchor": "empresa-nueva-en-baja-tension",
+      "snippet": "Vas a presentar la declaración responsable como empresa instaladora en baja tensión y necesitas una persona instaladora...",
+      "keywords": "DT dirección técnica registro industrial"
     },
     {
       "page": "/direccion-tecnica",
       "pageTitle": "Dirección Técnica Externa",
-      "section": "Tu DT se ha jubilado o está de baja",
-      "anchor": "tu-dt-se-ha-jubilado-o-esta-de-baja",
-      "snippet": "Tu Director Técnico ha causado baja y no puedes dejar de operar. Necesitas cubrir la dirección técnica de forma...",
-      "keywords": "DT Director Técnico dirección técnica registro industrial"
+      "section": "Tu instalador habilitado ha causado baja",
+      "anchor": "tu-instalador-habilitado-ha-causado-baja",
+      "snippet": "La persona que cubría el requisito de medios humanos ya no está en la empresa y necesitas cubrirlo con alguien que...",
+      "keywords": "DT dirección técnica registro industrial"
     },
     {
       "page": "/direccion-tecnica",
       "pageTitle": "Dirección Técnica Externa",
-      "section": "Quieres ampliar habilitaciones",
-      "anchor": "quieres-ampliar-habilitaciones",
-      "snippet": "Tu empresa tiene habilitación REBT pero necesita también RITE o RSIF para ampliar su oferta de servicios sin contratar...",
-      "keywords": "DT Director Técnico REBT RITE RSIF dirección técnica eléctrica frigorífica registro industrial térmica"
+      "section": "Quieres trabajar en frío (RSIF nivel 1)",
+      "anchor": "quieres-trabajar-en-frio-rsif-nivel-1",
+      "snippet": "Tu empresa quiere habilitarse como empresa frigorista de nivel 1 y necesita una persona instaladora frigorista.",
+      "keywords": "DT dirección técnica registro industrial"
     },
     {
       "page": "/direccion-tecnica",
       "pageTitle": "Dirección Técnica Externa",
       "section": "¿Qué incluye el servicio?",
       "anchor": "que-incluye-el-servicio",
-      "snippet": "Todo lo que necesitas para operar con plena cobertura técnica y documental:",
+      "snippet": "Trabajo técnico sobre tus instalaciones, no solo papel:",
       "keywords": "DT dirección técnica registro industrial"
     },
     {
@@ -2159,7 +2327,7 @@
       "pageTitle": "Dirección Técnica Externa",
       "section": "¿Cómo funciona?",
       "anchor": "como-funciona",
-      "snippet": "Un proceso sencillo para que tu empresa tenga cobertura técnica cuanto antes:",
+      "snippet": "Cuatro pasos, con el alcance por escrito desde el principio:",
       "keywords": "DT dirección técnica pasos proceso registro industrial tramitación"
     },
     {
@@ -2167,7 +2335,7 @@
       "pageTitle": "Dirección Técnica Externa",
       "section": "Contacto",
       "anchor": "contacto",
-      "snippet": "Nos cuentas qué habilitaciones necesitas, el volumen de trabajo previsto y las características de tu empresa.",
+      "snippet": "Nos cuentas qué habilitación necesitas (REBT o RSIF nivel 1), qué tipo de instalaciones haces y con qué volumen.",
       "keywords": "CTE DT contacto dirección técnica presupuesto registro industrial"
     },
     {
@@ -2175,87 +2343,87 @@
       "pageTitle": "Dirección Técnica Externa",
       "section": "Evaluación",
       "anchor": "evaluacion",
-      "snippet": "Analizamos tu caso, verificamos compatibilidades y te presentamos una propuesta de servicio adaptada a tu volumen.",
+      "snippet": "Comprobamos si el volumen de obra permite un control real. Si no lo permite, no se acepta el encargo.",
       "keywords": "DT dirección técnica registro industrial"
     },
     {
       "page": "/direccion-tecnica",
       "pageTitle": "Dirección Técnica Externa",
-      "section": "Contrato DT",
-      "anchor": "contrato-dt",
-      "snippet": "Firmamos el contrato de prestación de servicios y realizamos el alta o modificación ante el Registro Industrial.",
-      "keywords": "DT Director Técnico Registro Industrial dirección técnica registro industrial"
-    },
-    {
-      "page": "/direccion-tecnica",
-      "pageTitle": "Dirección Técnica Externa",
-      "section": "Operativa continua",
-      "anchor": "operativa-continua",
-      "snippet": "Empezamos a trabajar: firma de documentación, asesoramiento técnico y soporte normativo de forma continua.",
+      "section": "Contrato",
+      "anchor": "contrato",
+      "snippet": "Contrato con dedicación, alcance y responsabilidades por escrito. Tu empresa presenta la declaración responsable o su...",
       "keywords": "DT dirección técnica registro industrial"
     },
     {
       "page": "/direccion-tecnica",
       "pageTitle": "Dirección Técnica Externa",
-      "section": "Habilitaciones disponibles",
-      "anchor": "habilitaciones-disponibles",
+      "section": "Operativa",
+      "anchor": "operativa",
+      "snippet": "Diseño o revisión, control en obra, pruebas y certificación de cada instalación.",
+      "keywords": "DT dirección técnica registro industrial"
+    },
+    {
+      "page": "/direccion-tecnica",
+      "pageTitle": "Dirección Técnica Externa",
+      "section": "Alcance por reglamento",
+      "anchor": "alcance-por-reglamento",
       "snippet": "Registro Industrial n.º 206529 — Comunidad de Madrid",
-      "keywords": "DT Madrid Registro Industrial dirección técnica registro industrial"
+      "keywords": "DT dirección técnica registro industrial"
     },
     {
       "page": "/direccion-tecnica",
       "pageTitle": "Dirección Técnica Externa",
       "section": "Baja Tensión",
       "anchor": "baja-tension",
-      "snippet": "Instalador y mantenedor autorizado Memorias técnicas de diseño (MTD)",
+      "snippet": "Instalador en baja tensión, categoría especialista",
       "keywords": "DT MTD dirección técnica instalador memoria técnica registro industrial"
-    },
-    {
-      "page": "/direccion-tecnica",
-      "pageTitle": "Dirección Técnica Externa",
-      "section": "Instalaciones Térmicas",
-      "anchor": "instalaciones-termicas",
-      "snippet": "Instalador y mantenedor autorizado MTD térmica (climatización, calefacción)",
-      "keywords": "DT MTD RITE dirección técnica instalador memoria técnica registro industrial térmica"
     },
     {
       "page": "/direccion-tecnica",
       "pageTitle": "Dirección Técnica Externa",
       "section": "Instalaciones Frigoríficas",
       "anchor": "instalaciones-frigorificas",
-      "snippet": "Empresa frigorista habilitada — Nivel 1 Documentación RSIF",
+      "snippet": "Instalador frigorista — empresas de nivel 1",
       "keywords": "DT RSIF dirección técnica frigorífica registro industrial"
     },
     {
       "page": "/direccion-tecnica",
       "pageTitle": "Dirección Técnica Externa",
-      "section": "¿Por qué externalizar la Dirección Técnica?",
-      "anchor": "por-que-externalizar-la-direccion-tecnica",
-      "snippet": "Ventajas de contar con un Director Técnico externo frente a la contratación tradicional:",
-      "keywords": "DT Director Técnico alquiler dirección técnica registro industrial venta"
+      "section": "Instalaciones Térmicas",
+      "anchor": "instalaciones-termicas",
+      "snippet": "No disponible como servicio externo",
+      "keywords": "DT MTD RITE dirección técnica instalador memoria técnica registro industrial térmica"
     },
     {
       "page": "/direccion-tecnica",
       "pageTitle": "Dirección Técnica Externa",
-      "section": "Sin coste de plantilla",
-      "anchor": "sin-coste-de-plantilla",
-      "snippet": "Sin salario fijo ni Seguridad Social Sin costes de formación continua",
-      "keywords": "DT coste dirección técnica precio registro industrial tarifa"
+      "section": "Qué firmamos y qué no",
+      "anchor": "que-firmamos-y-que-no",
+      "snippet": "El límite del servicio, antes de que lo preguntes:",
+      "keywords": "DT dirección técnica registro industrial"
     },
     {
       "page": "/direccion-tecnica",
       "pageTitle": "Dirección Técnica Externa",
-      "section": "Cobertura multi-habilitación",
-      "anchor": "cobertura-multi-habilitacion",
-      "snippet": "REBT + RITE + RSIF con un solo servicio Amplía tu oferta sin contratar perfiles adicionales",
-      "keywords": "DT REBT RITE RSIF dirección técnica eléctrica frigorífica registro industrial térmica"
+      "section": "Se firma",
+      "anchor": "se-firma",
+      "snippet": "Instalaciones diseñadas o revisadas antes de ejecutarse",
+      "keywords": "DT dirección técnica registro industrial"
     },
     {
       "page": "/direccion-tecnica",
       "pageTitle": "Dirección Técnica Externa",
-      "section": "Respuesta y soporte técnico",
-      "anchor": "respuesta-y-soporte-tecnico",
-      "snippet": "Firma de documentación ágil Asesoramiento normativo continuo",
+      "section": "No se firma",
+      "anchor": "no-se-firma",
+      "snippet": "Instalaciones ya terminadas que no se han podido controlar",
+      "keywords": "DT dirección técnica registro industrial"
+    },
+    {
+      "page": "/direccion-tecnica",
+      "pageTitle": "Dirección Técnica Externa",
+      "section": "Va con ingeniero colaborador",
+      "anchor": "va-con-ingeniero-colaborador",
+      "snippet": "Instalaciones que exigen proyecto de técnico titulado competente",
       "keywords": "DT dirección técnica registro industrial"
     },
     {
@@ -2263,15 +2431,23 @@
       "pageTitle": "Dirección Técnica Externa",
       "section": "Tarifa del servicio",
       "anchor": "tarifa-del-servicio",
-      "snippet": "La tarifa se define en función de las habilitaciones necesarias y el volumen de operaciones mensual de tu empresa. Cada...",
+      "snippet": "La tarifa depende de la habilitación, del tipo de instalaciones y de la dedicación que exige tu volumen de obra. Se...",
       "keywords": "DT coste dirección técnica precio registro industrial tarifa"
+    },
+    {
+      "page": "/direccion-tecnica",
+      "pageTitle": "Dirección Técnica Externa",
+      "section": "Quién está detrás",
+      "anchor": "quien-esta-detras",
+      "snippet": "Quién está detrás",
+      "keywords": "DT dirección técnica registro industrial"
     },
     {
       "page": "/direccion-tecnica",
       "pageTitle": "Dirección Técnica Externa",
       "section": "Nexell Instalaciones y Obras S.L.",
       "anchor": "nexell-instalaciones-y-obras-s-l",
-      "snippet": "CIF: B87004370 Registro Industrial: 206529 (Comunidad de Madrid)",
+      "snippet": "CIF: B87004370",
       "keywords": "DT Madrid Registro Industrial dirección técnica registro industrial"
     },
     {
@@ -2279,15 +2455,23 @@
       "pageTitle": "Dirección Técnica Externa",
       "section": "Preguntas frecuentes",
       "anchor": "preguntas-frecuentes",
-      "snippet": "Resolvemos las dudas más habituales sobre el servicio de Dirección Técnica externa:",
+      "snippet": "Sobre la dirección técnica externa en REBT y RSIF:",
       "keywords": "DT FAQ dirección técnica preguntas frecuentes registro industrial"
+    },
+    {
+      "page": "/direccion-tecnica",
+      "pageTitle": "Dirección Técnica Externa",
+      "section": "Solicita información",
+      "anchor": "solicita-informacion",
+      "snippet": "Cuéntanos qué necesita tu empresa y te decimos si el servicio encaja.",
+      "keywords": "DT dirección técnica registro industrial"
     },
     {
       "page": "/direccion-tecnica",
       "pageTitle": "Dirección Técnica Externa",
       "section": "Servicios relacionados",
       "anchor": "servicios-relacionados",
-      "snippet": "Memoria Técnica de Diseño MTDs eléctricas y térmicas para cualquier tipo de instalación. Preparación Inspección OCA...",
+      "snippet": "Memorias técnicas de diseño eléctricas y térmicas.",
       "keywords": "CIE DT MTD OCA REBT RITE auditoría boletín dirección técnica eléctrica inspección memoria técnica registro industrial servicios térmica"
     },
     {
@@ -2319,7 +2503,7 @@
       "pageTitle": "Aviso Legal",
       "section": "4. Propiedad intelectual e industrial",
       "anchor": "4-propiedad-intelectual-e-industrial",
-      "snippet": "Todos los contenidos del Sitio Web, incluyendo a título enunciativo pero no limitativo, textos, fotografías, gráficos,...",
+      "snippet": "Todos los contenidos del Sitio Web, incluyendo a título enunciativo pero no limitativo, textos, fotografías, gráficos...",
       "keywords": "LSSI-CE aviso legal"
     },
     {
@@ -2327,7 +2511,7 @@
       "pageTitle": "Aviso Legal",
       "section": "5. Exclusión de responsabilidad",
       "anchor": "5-exclusion-de-responsabilidad",
-      "snippet": "",
+      "snippet": "5. Exclusión de responsabilidad",
       "keywords": "LSSI-CE aviso legal"
     },
     {
@@ -2351,7 +2535,7 @@
       "pageTitle": "Aviso Legal",
       "section": "8. Modificaciones",
       "anchor": "8-modificaciones",
-      "snippet": "Nexell se reserva el derecho de efectuar sin previo aviso las modificaciones que considere oportunas en su Sitio Web,...",
+      "snippet": "Nexell se reserva el derecho de efectuar sin previo aviso las modificaciones que considere oportunas en su Sitio Web...",
       "keywords": "LSSI-CE OCA aviso legal inspección"
     },
     {
@@ -2359,7 +2543,7 @@
       "pageTitle": "Política de Privacidad",
       "section": "1. Responsable del tratamiento",
       "anchor": "1-responsable-del-tratamiento",
-      "snippet": "Responsable Nexell Instalaciones y Obras S.L. CIF B87004370",
+      "snippet": "1. Responsable del tratamiento",
       "keywords": "LOPD RGPD privacidad"
     },
     {
@@ -2375,7 +2559,7 @@
       "pageTitle": "Política de Privacidad",
       "section": "3. Datos personales que recogemos",
       "anchor": "3-datos-personales-que-recogemos",
-      "snippet": "",
+      "snippet": "3. Datos personales que recogemos",
       "keywords": "LOPD RGPD privacidad"
     },
     {
@@ -2399,7 +2583,7 @@
       "pageTitle": "Política de Privacidad",
       "section": "6. Destinatarios de los datos",
       "anchor": "6-destinatarios-de-los-datos",
-      "snippet": "Los datos personales podrán ser comunicados a: Administraciones Públicas: cuando exista obligación legal (Agencia...",
+      "snippet": "Los datos personales podrán ser comunicados a:",
       "keywords": "LOPD RGPD privacidad"
     },
     {
@@ -2463,7 +2647,7 @@
       "pageTitle": "Condiciones de Servicio",
       "section": "3. Ámbito de Aplicación",
       "anchor": "3-ambito-de-aplicacion",
-      "snippet": "",
+      "snippet": "3. Ámbito de Aplicación",
       "keywords": "condiciones servicio"
     },
     {
@@ -2471,7 +2655,7 @@
       "pageTitle": "Condiciones de Servicio",
       "section": "4. Proceso de Contratación",
       "anchor": "4-proceso-de-contratacion",
-      "snippet": "",
+      "snippet": "4. Proceso de Contratación",
       "keywords": "condiciones pasos proceso servicio tramitación"
     },
     {
@@ -2479,7 +2663,7 @@
       "pageTitle": "Condiciones de Servicio",
       "section": "5. Obligaciones del Cliente",
       "anchor": "5-obligaciones-del-cliente",
-      "snippet": "El cliente se obliga a: Proporcionar información veraz y completa sobre la instalación objeto del servicio: planos,...",
+      "snippet": "El cliente se obliga a:",
       "keywords": "condiciones servicio"
     },
     {
@@ -2487,7 +2671,7 @@
       "pageTitle": "Condiciones de Servicio",
       "section": "6. Obligaciones de Nexell",
       "anchor": "6-obligaciones-de-nexell",
-      "snippet": "Nexell se obliga a: Elaborar la documentación técnica conforme a la normativa vigente aplicable (REBT, RITE, RSIF y sus...",
+      "snippet": "Nexell se obliga a:",
       "keywords": "REBT RITE RSIF condiciones eléctrica frigorífica normativa regulación servicio térmica"
     },
     {
@@ -2495,7 +2679,7 @@
       "pageTitle": "Condiciones de Servicio",
       "section": "7. Responsabilidad Técnica y Limitaciones",
       "anchor": "7-responsabilidad-tecnica-y-limitaciones",
-      "snippet": "",
+      "snippet": "7. Responsabilidad Técnica y Limitaciones",
       "keywords": "condiciones servicio"
     },
     {
@@ -2503,7 +2687,7 @@
       "pageTitle": "Condiciones de Servicio",
       "section": "8. Precios y Condiciones de Pago",
       "anchor": "8-precios-y-condiciones-de-pago",
-      "snippet": "",
+      "snippet": "8. Precios y Condiciones de Pago",
       "keywords": "condiciones coste precio servicio tarifa"
     },
     {
@@ -2511,7 +2695,7 @@
       "pageTitle": "Condiciones de Servicio",
       "section": "9. Plazos de Entrega",
       "anchor": "9-plazos-de-entrega",
-      "snippet": "",
+      "snippet": "9. Plazos de Entrega",
       "keywords": "condiciones servicio"
     },
     {
@@ -2519,7 +2703,7 @@
       "pageTitle": "Condiciones de Servicio",
       "section": "10. Entrega y Revisiones",
       "anchor": "10-entrega-y-revisiones",
-      "snippet": "",
+      "snippet": "10. Entrega y Revisiones",
       "keywords": "condiciones servicio"
     },
     {
@@ -2527,7 +2711,7 @@
       "pageTitle": "Condiciones de Servicio",
       "section": "11. Cancelación y Desistimiento",
       "anchor": "11-cancelacion-y-desistimiento",
-      "snippet": "",
+      "snippet": "11. Cancelación y Desistimiento",
       "keywords": "condiciones servicio"
     },
     {
@@ -2543,7 +2727,7 @@
       "pageTitle": "Condiciones de Servicio",
       "section": "13. Propiedad Intelectual de la Documentación",
       "anchor": "13-propiedad-intelectual-de-la-documentacion",
-      "snippet": "",
+      "snippet": "13. Propiedad Intelectual de la Documentación",
       "keywords": "condiciones documentación documentos servicio"
     },
     {
@@ -2551,7 +2735,7 @@
       "pageTitle": "Condiciones de Servicio",
       "section": "14. Resolución de Conflictos",
       "anchor": "14-resolucion-de-conflictos",
-      "snippet": "",
+      "snippet": "14. Resolución de Conflictos",
       "keywords": "condiciones servicio"
     },
     {

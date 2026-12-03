@@ -64,32 +64,44 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
 
     <!-- Schema.org FAQPage -->
     <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        "mainEntity": [
-            {
-                "@type": "Question",
-                "name": "¿Trabajáis para dos empresas que compiten en la misma licitación?",
-                "acceptedAnswer": { "@type": "Answer", "text": "No. Si ya estamos trabajando en una oferta para un proyecto concreto, no aceptamos preparar la oferta de un competidor para ese mismo proyecto." }
-            },
-            {
-                "@type": "Question",
-                "name": "¿Puedo enviar la documentación directamente al cliente?",
-                "acceptedAnswer": { "@type": "Answer", "text": "Sí, la documentación se entrega en formato editable para que la adaptes a tu imagen corporativa." }
-            },
-            {
-                "@type": "Question",
-                "name": "¿Qué plazo necesitáis?",
-                "acceptedAnswer": { "@type": "Answer", "text": "Depende de la complejidad. Ofertas sencillas en 3-5 días laborables. Licitaciones complejas según alcance." }
-            },
-            {
-                "@type": "Question",
-                "name": "¿Hacéis solo la parte técnica o también la administrativa?",
-                "acceptedAnswer": { "@type": "Answer", "text": "Nos centramos en la documentación técnica. La parte administrativa (mesas de contratación, sobres, etc.) corre por cuenta del instalador." }
+{
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+        {
+            "@type": "Question",
+            "name": "¿Trabajáis para dos empresas que compiten en la misma licitación?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "No. Si ya estamos trabajando en una oferta para un proyecto concreto, no aceptamos preparar la oferta de un competidor para ese mismo proyecto."
             }
-        ]
-    }
+        },
+        {
+            "@type": "Question",
+            "name": "¿Puedo enviar la documentación directamente al cliente?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Sí, la documentación se entrega en formato editable para que la adaptes a tu imagen corporativa."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "¿Qué plazo necesitáis?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Depende del alcance y de la fecha de entrega de la licitación. El plazo se confirma en el presupuesto."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "¿Hacéis solo la parte técnica o también la administrativa?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Nos centramos en la documentación técnica. La parte administrativa (mesas de contratación, sobres, etc.) corre por cuenta del instalador."
+            }
+        }
+    ]
+}
     </script>
 
     <!-- BreadcrumbList -->
