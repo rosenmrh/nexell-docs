@@ -69,8 +69,8 @@
     {
       "page": "/",
       "pageTitle": "Nexell Dox — Legalización de Instalaciones",
-      "section": "Servicios de legalización",
-      "anchor": "servicios-de-legalizacion",
+      "section": "Servicios de oficina técnica",
+      "anchor": "servicios-de-oficina-tecnica",
       "snippet": "Selecciona tu caso. Nos encargamos de la documentación y la tramitación.",
       "keywords": "legalización"
     },
@@ -271,7 +271,7 @@
       "pageTitle": "Nexell Dox — Legalización de Instalaciones",
       "section": "Aerotermia con instalador colaborador",
       "anchor": "aerotermia-con-instalador-colaborador",
-      "snippet": "Tú montas, nosotros respondemos de la instalación térmica: memoria previa, control de la ejecución, circuito...",
+      "snippet": "Tú montas; nosotros diseñamos y dimensionamos la instalación, controlamos la ejecución y hacemos las pruebas y la...",
       "keywords": "legalización"
     },
     {
@@ -279,8 +279,16 @@
       "pageTitle": "Nexell Dox — Legalización de Instalaciones",
       "section": "Dirección Técnica externa",
       "anchor": "direccion-tecnica-externa",
-      "snippet": "Profesional habilitado contratado por tu empresa, con dedicación real a tus obras. REBT y RSIF; RITE, a consultar.",
+      "snippet": "Profesional habilitado contratado por tu empresa, con dedicación real a tus obras. REBT y RSIF; RITE, a consultar....",
       "keywords": "Director Técnico REBT RITE RSIF eléctrica frigorífica legalización térmica"
+    },
+    {
+      "page": "/",
+      "pageTitle": "Nexell Dox — Legalización de Instalaciones",
+      "section": "Qué firmamos y qué va con ingeniero",
+      "anchor": "que-firmamos-y-que-va-con-ingeniero",
+      "snippet": "No vendemos firmas. Se firma lo que se diseña, se controla y se prueba. La memoria se hace antes de ejecutar; el...",
+      "keywords": "legalización"
     },
     {
       "page": "/",
@@ -431,7 +439,7 @@
       "pageTitle": "Nexell Dox — Legalización de Instalaciones",
       "section": "Quién está detrás de Nexell Dox",
       "anchor": "quien-esta-detras-de-nexell-dox",
-      "snippet": "Nexell Dox es el servicio de documentación técnica de Nexell Instalaciones (Nexell Instalaciones y Obras S.L.), empresa...",
+      "snippet": "Nexell Dox es la oficina técnica de instalaciones de Nexell Instalaciones (Nexell Instalaciones y Obras S.L.), inscrita...",
       "keywords": "Director Técnico REBT RITE RSIF Registro Industrial eléctrica frigorífica instalador legalización seguro térmica"
     },
     {
@@ -623,7 +631,7 @@
       "pageTitle": "Legalizar Instalación Eléctrica",
       "section": "Quién está detrás de Nexell Dox",
       "anchor": "quien-esta-detras-de-nexell-dox",
-      "snippet": "Nexell Dox es el servicio de documentación técnica de Nexell Instalaciones (Nexell Instalaciones y Obras S.L.), empresa...",
+      "snippet": "Nexell Dox es la oficina técnica de instalaciones de Nexell Instalaciones (Nexell Instalaciones y Obras S.L.), inscrita...",
       "keywords": "MTD REBT baja tensión electricidad legalización memoria técnica"
     },
     {
@@ -791,7 +799,7 @@
       "pageTitle": "Legalizar Aire Acondicionado",
       "section": "Quién está detrás de Nexell Dox",
       "anchor": "quien-esta-detras-de-nexell-dox",
-      "snippet": "Nexell Dox es el servicio de documentación técnica de Nexell Instalaciones (Nexell Instalaciones y Obras S.L.), empresa...",
+      "snippet": "Nexell Dox es la oficina técnica de instalaciones de Nexell Instalaciones (Nexell Instalaciones y Obras S.L.), inscrita...",
       "keywords": "RITE aire acondicionado climatización legalización split térmica"
     },
     {
@@ -991,7 +999,7 @@
       "pageTitle": "Legalizar Aerotermia",
       "section": "Quién está detrás de Nexell Dox",
       "anchor": "quien-esta-detras-de-nexell-dox",
-      "snippet": "Nexell Dox es el servicio de documentación técnica de Nexell Instalaciones (Nexell Instalaciones y Obras S.L.), empresa...",
+      "snippet": "Nexell Dox es la oficina técnica de instalaciones de Nexell Instalaciones (Nexell Instalaciones y Obras S.L.), inscrita...",
       "keywords": "RITE aerotermia bomba de calor legalización normativa regulación térmica"
     },
     {
@@ -1159,7 +1167,7 @@
       "pageTitle": "Legalizar Caldera",
       "section": "Quién está detrás de Nexell Dox",
       "anchor": "quien-esta-detras-de-nexell-dox",
-      "snippet": "Nexell Dox es el servicio de documentación técnica de Nexell Instalaciones (Nexell Instalaciones y Obras S.L.), empresa...",
+      "snippet": "Nexell Dox es la oficina técnica de instalaciones de Nexell Instalaciones (Nexell Instalaciones y Obras S.L.), inscrita...",
       "keywords": "ACS MTD RITE caldera calefacción legalización memoria técnica térmica"
     },
     {
@@ -1327,7 +1335,7 @@
       "pageTitle": "Memoria Técnica de Diseño",
       "section": "Quién está detrás de Nexell Dox",
       "anchor": "quien-esta-detras-de-nexell-dox",
-      "snippet": "Nexell Dox es el servicio de documentación técnica de Nexell Instalaciones (Nexell Instalaciones y Obras S.L.), empresa...",
+      "snippet": "Nexell Dox es la oficina técnica de instalaciones de Nexell Instalaciones (Nexell Instalaciones y Obras S.L.), inscrita...",
       "keywords": "MTD memoria técnica"
     },
     {
@@ -1487,7 +1495,7 @@
       "pageTitle": "Inspección OCA",
       "section": "Quién está detrás de Nexell Dox",
       "anchor": "quien-esta-detras-de-nexell-dox",
-      "snippet": "Nexell Dox es el servicio de documentación técnica de Nexell Instalaciones (Nexell Instalaciones y Obras S.L.), empresa...",
+      "snippet": "Nexell Dox es la oficina técnica de instalaciones de Nexell Instalaciones (Nexell Instalaciones y Obras S.L.), inscrita...",
       "keywords": "OCA inspección"
     },
     {
@@ -1615,7 +1623,7 @@
       "pageTitle": "Certificados de Ahorro Energético",
       "section": "Quién está detrás de Nexell Dox",
       "anchor": "quien-esta-detras-de-nexell-dox",
-      "snippet": "Nexell Dox es el servicio de documentación técnica de Nexell Instalaciones (Nexell Instalaciones y Obras S.L.), empresa...",
+      "snippet": "Nexell Dox es la oficina técnica de instalaciones de Nexell Instalaciones (Nexell Instalaciones y Obras S.L.), inscrita...",
       "keywords": "CAE MITECO ahorro energético"
     },
     {
@@ -1879,7 +1887,7 @@
       "pageTitle": "Regularización de Instalaciones",
       "section": "Quién está detrás de Nexell Dox",
       "anchor": "quien-esta-detras-de-nexell-dox",
-      "snippet": "Nexell Dox es el servicio de documentación técnica de Nexell Instalaciones (Nexell Instalaciones y Obras S.L.), empresa...",
+      "snippet": "Nexell Dox es la oficina técnica de instalaciones de Nexell Instalaciones (Nexell Instalaciones y Obras S.L.), inscrita...",
       "keywords": "legalización regularización"
     },
     {
@@ -1975,7 +1983,7 @@
       "pageTitle": "Cálculos Técnicos",
       "section": "Quién está detrás de Nexell Dox",
       "anchor": "quien-esta-detras-de-nexell-dox",
-      "snippet": "Nexell Dox es el servicio de documentación técnica de Nexell Instalaciones (Nexell Instalaciones y Obras S.L.), empresa...",
+      "snippet": "Nexell Dox es la oficina técnica de instalaciones de Nexell Instalaciones (Nexell Instalaciones y Obras S.L.), inscrita...",
       "keywords": "OCA cálculos dimensionado inspección normativa regulación"
     },
     {
@@ -2063,7 +2071,7 @@
       "pageTitle": "Ofertas y Licitaciones",
       "section": "Quién está detrás de Nexell Dox",
       "anchor": "quien-esta-detras-de-nexell-dox",
-      "snippet": "Nexell Dox es el servicio de documentación técnica de Nexell Instalaciones (Nexell Instalaciones y Obras S.L.), empresa...",
+      "snippet": "Nexell Dox es la oficina técnica de instalaciones de Nexell Instalaciones (Nexell Instalaciones y Obras S.L.), inscrita...",
       "keywords": "licitación oferta pliego"
     },
     {
@@ -2127,7 +2135,7 @@
       "pageTitle": "Soporte Normativo",
       "section": "Quién está detrás de Nexell Dox",
       "anchor": "quien-esta-detras-de-nexell-dox",
-      "snippet": "Nexell Dox es el servicio de documentación técnica de Nexell Instalaciones (Nexell Instalaciones y Obras S.L.), empresa...",
+      "snippet": "Nexell Dox es la oficina técnica de instalaciones de Nexell Instalaciones (Nexell Instalaciones y Obras S.L.), inscrita...",
       "keywords": "consulta normativa regulación"
     },
     {
@@ -2343,7 +2351,7 @@
       "pageTitle": "Dirección Técnica Externa",
       "section": "Evaluación",
       "anchor": "evaluacion",
-      "snippet": "Comprobamos si el volumen de obra permite un control real. Si no lo permite, no se acepta el encargo.",
+      "snippet": "Comprobamos si el volumen de obra y nuestra disponibilidad permiten un control real. Si no lo permiten, no se acepta el...",
       "keywords": "DT dirección técnica registro industrial"
     },
     {
@@ -2621,8 +2629,16 @@
     {
       "page": "/politica-privacidad",
       "pageTitle": "Política de Privacidad",
-      "section": "11. Modificaciones",
-      "anchor": "11-modificaciones",
+      "section": "11. Uso de herramientas de inteligencia artificial",
+      "anchor": "11-uso-de-herramientas-de-inteligencia-artificial",
+      "snippet": "Nexell puede utilizar herramientas de inteligencia artificial como apoyo en tareas de análisis, cálculo y revisión de...",
+      "keywords": "LOPD RGPD privacidad"
+    },
+    {
+      "page": "/politica-privacidad",
+      "pageTitle": "Política de Privacidad",
+      "section": "12. Modificaciones",
+      "anchor": "12-modificaciones",
       "snippet": "Nexell se reserva el derecho a modificar la presente Política de Privacidad para adaptarla a novedades legislativas o...",
       "keywords": "LOPD RGPD privacidad"
     },
@@ -2761,6 +2777,166 @@
       "anchor": "17-legislacion-aplicable",
       "snippet": "Las presentes Condiciones se rigen por la legislación española, en particular:",
       "keywords": "condiciones particular servicio"
+    },
+    {
+      "page": "/aerotermia-diseno-control",
+      "pageTitle": "Aerotermia: diseño y control",
+      "section": "Qué hacemos y qué no",
+      "anchor": "que-hacemos-y-que-no",
+      "snippet": "Diseñamos y dimensionamos la instalación de aerotermia, controlamos su ejecución y hacemos contigo las pruebas y la...",
+      "keywords": "aerotermia bomba de calor diseño dimensionado control puesta en servicio RITE"
+    },
+    {
+      "page": "/aerotermia-diseno-control",
+      "pageTitle": "Aerotermia: diseño y control",
+      "section": "Diseño y dimensionamiento",
+      "anchor": "diseno-y-dimensionamiento",
+      "snippet": "El diseño se hace antes de comprar el equipo:",
+      "keywords": "aerotermia bomba de calor diseño dimensionado control puesta en servicio RITE"
+    },
+    {
+      "page": "/aerotermia-diseno-control",
+      "pageTitle": "Aerotermia: diseño y control",
+      "section": "Control de la ejecución",
+      "anchor": "control-de-la-ejecucion",
+      "snippet": "Durante el montaje se comprueba que lo instalado es lo diseñado:",
+      "keywords": "aerotermia bomba de calor diseño dimensionado control puesta en servicio RITE"
+    },
+    {
+      "page": "/aerotermia-diseno-control",
+      "pageTitle": "Aerotermia: diseño y control",
+      "section": "Pruebas y puesta en servicio",
+      "anchor": "pruebas-y-puesta-en-servicio",
+      "snippet": "La IT 2 del RITE exige pruebas antes de entregar la instalación:",
+      "keywords": "aerotermia bomba de calor diseño dimensionado control puesta en servicio RITE"
+    },
+    {
+      "page": "/aerotermia-diseno-control",
+      "pageTitle": "Aerotermia: diseño y control",
+      "section": "Quién firma y quién certifica",
+      "anchor": "quien-firma-y-quien-certifica",
+      "snippet": "Son documentos distintos y cada uno tiene su responsable:",
+      "keywords": "aerotermia bomba de calor diseño dimensionado control puesta en servicio RITE"
+    },
+    {
+      "page": "/aerotermia-diseno-control",
+      "pageTitle": "Aerotermia: diseño y control",
+      "section": "Monobloc o partido",
+      "anchor": "monobloc-o-partido",
+      "snippet": "El tipo de equipo cambia el trabajo en obra y la documentación frigorífica:",
+      "keywords": "aerotermia bomba de calor diseño dimensionado control puesta en servicio RITE"
+    },
+    {
+      "page": "/aerotermia-diseno-control",
+      "pageTitle": "Aerotermia: diseño y control",
+      "section": "Precio",
+      "anchor": "precio",
+      "snippet": "Depende de la potencia, del tipo de equipo y del alcance (solo diseño, o diseño con control y pruebas). Sujeto a...",
+      "keywords": "aerotermia bomba de calor diseño dimensionado control puesta en servicio RITE"
+    },
+    {
+      "page": "/aerotermia-diseno-control",
+      "pageTitle": "Aerotermia: diseño y control",
+      "section": "Quién está detrás de Nexell Dox",
+      "anchor": "quien-esta-detras-de-nexell-dox",
+      "snippet": "Nexell Dox es la oficina técnica de instalaciones de Nexell Instalaciones (Nexell Instalaciones y Obras S.L.), inscrita...",
+      "keywords": "aerotermia bomba de calor diseño dimensionado control puesta en servicio RITE"
+    },
+    {
+      "page": "/aerotermia-diseno-control",
+      "pageTitle": "Aerotermia: diseño y control",
+      "section": "Preguntas frecuentes sobre diseño y control de aerotermia",
+      "anchor": "preguntas-frecuentes-sobre-diseno-y-control-de-aerotermia",
+      "snippet": "Preguntas frecuentes sobre diseño y control de aerotermia",
+      "keywords": "aerotermia bomba de calor diseño dimensionado control puesta en servicio RITE"
+    },
+    {
+      "page": "/aerotermia-diseno-control",
+      "pageTitle": "Aerotermia: diseño y control",
+      "section": "Cuéntanos tu instalación de aerotermia",
+      "anchor": "cuentanos-tu-instalacion-de-aerotermia",
+      "snippet": "Te decimos qué alcance tiene sentido y te enviamos presupuesto.",
+      "keywords": "aerotermia bomba de calor diseño dimensionado control puesta en servicio RITE"
+    },
+    {
+      "page": "/aerotermia-diseno-control",
+      "pageTitle": "Aerotermia: diseño y control",
+      "section": "Servicios relacionados",
+      "anchor": "servicios-relacionados",
+      "snippet": "Documentación RITE y registro de la instalación.",
+      "keywords": "aerotermia bomba de calor diseño dimensionado control puesta en servicio RITE"
+    },
+    {
+      "page": "/diagnostico-tecnico-vivienda",
+      "pageTitle": "Diagnóstico técnico de la vivienda",
+      "section": "Qué es el diagnóstico técnico",
+      "anchor": "que-es-el-diagnostico-tecnico",
+      "snippet": "Es una revisión independiente de las instalaciones de una vivienda: visita, comprobaciones y un informe que dice en qué...",
+      "keywords": "diagnóstico informe vivienda instalación eléctrica térmica revisión"
+    },
+    {
+      "page": "/diagnostico-tecnico-vivienda",
+      "pageTitle": "Diagnóstico técnico de la vivienda",
+      "section": "Qué se revisa",
+      "anchor": "que-se-revisa",
+      "snippet": "El alcance se fija en el presupuesto. De forma general:",
+      "keywords": "diagnóstico informe vivienda instalación eléctrica térmica revisión"
+    },
+    {
+      "page": "/diagnostico-tecnico-vivienda",
+      "pageTitle": "Diagnóstico técnico de la vivienda",
+      "section": "Qué recibes",
+      "anchor": "que-recibes",
+      "snippet": "No es una inspección reglamentaria de organismo de control, ni un certificado de instalación, ni un certificado de...",
+      "keywords": "diagnóstico informe vivienda instalación eléctrica térmica revisión"
+    },
+    {
+      "page": "/diagnostico-tecnico-vivienda",
+      "pageTitle": "Diagnóstico técnico de la vivienda",
+      "section": "Cómo funciona",
+      "anchor": "como-funciona",
+      "snippet": "Las correcciones las ejecuta una empresa instaladora habilitada. Podemos diseñar la solución y controlar su ejecución.",
+      "keywords": "diagnóstico informe vivienda instalación eléctrica térmica revisión"
+    },
+    {
+      "page": "/diagnostico-tecnico-vivienda",
+      "pageTitle": "Diagnóstico técnico de la vivienda",
+      "section": "Precio",
+      "anchor": "precio",
+      "snippet": "Depende del tamaño de la vivienda y de las instalaciones que se revisen. Sujeto a disponibilidad y planificación previa.",
+      "keywords": "diagnóstico informe vivienda instalación eléctrica térmica revisión"
+    },
+    {
+      "page": "/diagnostico-tecnico-vivienda",
+      "pageTitle": "Diagnóstico técnico de la vivienda",
+      "section": "Quién está detrás de Nexell Dox",
+      "anchor": "quien-esta-detras-de-nexell-dox",
+      "snippet": "Nexell Dox es la oficina técnica de instalaciones de Nexell Instalaciones (Nexell Instalaciones y Obras S.L.), inscrita...",
+      "keywords": "diagnóstico informe vivienda instalación eléctrica térmica revisión"
+    },
+    {
+      "page": "/diagnostico-tecnico-vivienda",
+      "pageTitle": "Diagnóstico técnico de la vivienda",
+      "section": "Preguntas frecuentes sobre el diagnóstico técnico",
+      "anchor": "preguntas-frecuentes-sobre-el-diagnostico-tecnico",
+      "snippet": "Preguntas frecuentes sobre el diagnóstico técnico",
+      "keywords": "diagnóstico informe vivienda instalación eléctrica térmica revisión"
+    },
+    {
+      "page": "/diagnostico-tecnico-vivienda",
+      "pageTitle": "Diagnóstico técnico de la vivienda",
+      "section": "Solicita el diagnóstico de tu vivienda",
+      "anchor": "solicita-el-diagnostico-de-tu-vivienda",
+      "snippet": "Cuéntanos la vivienda y te enviamos presupuesto con el alcance de la revisión.",
+      "keywords": "diagnóstico informe vivienda instalación eléctrica térmica revisión"
+    },
+    {
+      "page": "/diagnostico-tecnico-vivienda",
+      "pageTitle": "Diagnóstico técnico de la vivienda",
+      "section": "Servicios relacionados",
+      "anchor": "servicios-relacionados",
+      "snippet": "Qué se puede documentar y registrar, y cómo.",
+      "keywords": "diagnóstico informe vivienda instalación eléctrica térmica revisión"
     }
   ]
 }
