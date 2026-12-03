@@ -1261,10 +1261,10 @@
     {
       "page": "/memoria-tecnica-diseno",
       "pageTitle": "Memoria Técnica de Diseño",
-      "section": "RITE — IT 1.2.4.1: MTD térmica",
-      "anchor": "rite-it-1-2-4-1-mtd-termica",
+      "section": "RITE — artículos 15 y 17: memoria técnica térmica",
+      "anchor": "rite-articulos-15-y-17-memoria-tecnica-termica",
       "snippet": "El artículo 15 del RITE fija cuándo basta memoria técnica: potencia térmica nominal igual o superior a 5 kW e igual o...",
-      "keywords": "MTD RITE memoria técnica normativa regulación térmica"
+      "keywords": "MTD memoria técnica"
     },
     {
       "page": "/memoria-tecnica-diseno",
@@ -1279,7 +1279,7 @@
       "pageTitle": "Memoria Técnica de Diseño",
       "section": "Quién puede firmar una MTD: requisitos legales",
       "anchor": "quien-puede-firmar-una-mtd-requisitos-legales",
-      "snippet": "Quien firma la memoria responde de que la instalación diseñada cumple el reglamento:",
+      "snippet": "Quien firma la memoria responde de que la instalación diseñada cumple el reglamento. La memoria es anterior a la...",
       "keywords": "MTD memoria técnica"
     },
     {
