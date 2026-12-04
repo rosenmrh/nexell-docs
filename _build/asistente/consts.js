@@ -7,6 +7,7 @@ function TABLES2_PREP() {
 }
 const E = NexellEngine(T2);
 const T25 = TABLES["rebt/itc_bt_25_tabla1"], T10 = TABLES["rebt/itc_bt_10_tabla1"], EST = EXTRA.t2.estancias;
+const DISTR = EXTRA.distr;
 const GAM = EXTRA.cdt.conductividad_m_ohm_mm2, TD = EXTRA.tablaD, C13T = EXTRA.c13, DIR = EXTRA.di;
 const $ = (id) => document.getElementById(id);
 const nf = (x, d = 0) => Number(x).toLocaleString("es-ES", { minimumFractionDigits: d, maximumFractionDigits: d });

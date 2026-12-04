@@ -62,12 +62,12 @@ function unifilarSVG(U) {
   const nc = U.fases === 3 ? 5 : 3;
   // alimentación
   s += tx(FX - 12, 26, "RED DE DISTRIBUCIÓN · ACOMETIDA (ITC-BT-11, distribuidora)", 'font-weight="700"');
-  s += ln(FX, 32, FX, 46) + symFuse(FX, 50) + tx(FX + 14, 64, "CGP / CPM · fusibles de la distribuidora");
+  s += ln(FX, 32, FX, 46) + symFuse(FX, 50) + tx(FX + 14, 60, U.caja.caja === "PENDIENTE" ? "CGP / CPM · PENDIENTE (distribuidora)" : U.caja.caja, 'font-weight="600"') + tx(FX + 14, 72, "Fusibles: " + U.caja.fusible, 'font-size="8.5"');
   s += ln(FX, 84, FX, 98) + `<rect x="${FX - 15}" y="98" width="30" height="20" ${SW}/>` + tx(FX, 112, "kWh", 'text-anchor="middle" font-size="8.5"') + tx(FX + 22, 112, "Equipo de medida");
   s += ln(FX, 118, FX, 172) + slashes(FX, 136, nc + 1);
   const d = U.di;
   s += tx(FX + 14, 138, d.s ? `Derivación individual ${nc}×${ns(d.s)} mm² Cu ${d.ais === "XLPE" ? "RZ1-K / H07Z1-K" : "H07Z1-K (AS)"}` : "Derivación individual · PENDIENTE", 'font-weight="600"');
-  s += tx(FX + 14, 151, d.s ? `+ hilo de mando 1,5 mm² · tubo Ø ≥ ${DIR.tubo_diametro_min_mm} mm · L = ${nf(d.L, 1)} m · ΔU = ${nf(d.du, 2)} %` : esc(d.motivo || ""));
+  s += tx(FX + 14, 151, d.s ? `+ hilo de mando 1,5 mm² · tubo Ø ${d.tubo} mm · L = ${nf(d.L, 1)} m · ΔU = ${nf(d.du, 2)} %` : esc(d.motivo || ""));
   s += symBreaker(FX, 172) + tx(FX + 16, 190, `IGA ${polos(U.fases)} ${U.iga} A`, 'font-weight="700"') + tx(FX + 16, 202, "corte omnipolar");
   const xs = []; let x = LM;
   U.grupos.forEach((g) => { xs.push(x); x += g.c.length * CW; });
@@ -121,11 +121,11 @@ function unifilarSVG(U) {
 }
 
 // ---------- materiales ----------
-function listaMateriales(rows, di, fases, grupos, iga, spd) {
+function listaMateriales(rows, di, fases, grupos, iga, spd, caja) {
   const cab = {}, tub = {}, add = (o, k, v) => { o[k] = (o[k] || 0) + v; };
   rows.forEach((r) => { if (r.s == null || r.L == null) return; add(cab, `H07V-K ${ns(r.s)} mm² (circuitos)`, (r.fases === 3 ? 5 : 3) * r.L); if (r.tubo) add(tub, `Tubo Ø ${r.tubo} mm (circuitos)`, r.L); });
-  if (di && di.s) { add(cab, `${di.ais === "XLPE" ? "RZ1-K 0,6/1 kV" : "H07Z1-K (AS)"} ${ns(di.s)} mm² (derivación individual)`, (fases === 3 ? 5 : 3) * di.L); add(cab, "H07Z1-K (AS) 1,5 mm² rojo (hilo de mando)", di.L); add(tub, `Tubo Ø ≥ ${DIR.tubo_diametro_min_mm} mm (derivación individual)`, di.L); }
-  const prot = [[`Interruptor general automático ${polos(fases)} ${iga} A`, 1], [`Protector contra sobretensiones combinado ${spd.polos} (transitorias tipo 2 + permanentes)`, 1]];
+  if (di && di.s) { add(cab, `${di.ais === "XLPE" ? "RZ1-K 0,6/1 kV" : "H07Z1-K (AS)"} ${ns(di.s)} mm² (derivación individual)`, (fases === 3 ? 5 : 3) * di.L); add(cab, "H07Z1-K (AS) 1,5 mm² rojo (hilo de mando)", di.L); add(tub, `Tubo Ø ${di.tubo} mm (derivación individual)`, di.L); }
+  const prot = [[`Caja de protección y medida / CGP: ${caja.caja} (la suministra el instalador según la distribuidora)`, 1], [`Interruptor general automático ${polos(fases)} ${iga} A`, 1], [`Protector contra sobretensiones combinado ${spd.polos} (transitorias tipo 2 + permanentes)`, 1]];
   grupos.forEach((g) => prot.push([`Interruptor diferencial ${polos(g.c[0] && g.c[0].fases === 3 ? 3 : fases)} ${g.In} A 30 mA${g.claseA ? " clase A" : ""}`, 1]));
   const pias = {}; rows.forEach((r) => { if (r.In) add(pias, `Interruptor automático ${r.fases === 3 ? "4P" : "1P+N"} ${r.In} A curva C`, 1); });
   Object.entries(pias).sort().forEach(([k, v]) => prot.push([k, v]));
@@ -165,7 +165,9 @@ function informe(R) {
       ["Contadores", esc(R.dilinea), "Instalación", esc(R.dimet)],
       ["Sección", di.s ? `${R.fases === 3 ? 5 : 3}×${ns(di.s)} mm² Cu + hilo de mando 1,5 mm² rojo` : '<span class="pend">PENDIENTE</span>', "Longitud", di.L ? `${nf(di.L, 1)} m` : '<span class="pend">PENDIENTE</span>'],
       ["Intensidad (potencia prevista)", di.ib ? `${nf(di.ib, 2)} A` : "—", "Caída de tensión", di.du != null ? `${nf(di.du, 2)} % (máx. ${nf(R.dimax, 1)} %)` : "—"],
-      ["Tubo", `Ø ≥ ${DIR.tubo_diametro_min_mm} mm, ampliable al 100 %`, "Cables", "No propagadores del incendio, baja emisión de humos (ITC-BT-15)"]])}</table>${foot(1)}</section><section class="pg">${head()}
+      ["Distribuidora", esc(R.distTxt), "Caja / fusibles", `${R.caja.caja === "PENDIENTE" ? '<span class="pend">PENDIENTE</span>' : esc(R.caja.caja)} · ${esc(R.caja.fusible)}<br><small>${esc(R.caja.base)}</small>`],
+      ["Criterio de la distribuidora", di.notas && di.notas.length ? di.notas.map(esc).join("<br>") : "—", "", ""],
+      ["Tubo", `Ø ${di.tubo || DIR.tubo_diametro_min_mm} mm, ampliable al 100 %`, "Cables", "No propagadores del incendio, baja emisión de humos (ITC-BT-15)"]])}</table>${foot(1)}</section><section class="pg">${head()}
     <h3>4. Circuitos</h3><table class="dat"><thead><tr><th>Circ.</th><th>Uso</th>${R.viv ? '<th class="n">Pts</th>' : ""}<th class="n">P (W)</th><th class="n">PIA (A)</th><th class="n">L (m)</th><th class="n">S (mm²)</th>${R.viv ? '<th class="n">Tubo Ø</th>' : ""}<th class="n">ΔU (%)</th><th>Estado</th></tr></thead><tbody>
       ${R.rows.map((r) => `<tr><td><b>${esc(r.id)}</b></td><td>${esc(nombreDe(r))}</td>${R.viv ? `<td class="n">${r.n ?? "—"}</td>` : ""}<td class="n">${r.P != null ? nf(r.P) : "—"}</td><td class="n">${r.In ?? "—"}</td><td class="n">${r.L != null ? nf(r.L, 1) : '<span class="pend">PEND.</span>'}</td><td class="n"><b>${r.s != null ? ns(r.s) : "—"}</b></td>${R.viv ? `<td class="n">${r.tubo ?? "—"}</td>` : ""}<td class="n">${r.du != null ? nf(r.du, 2) : "—"}</td><td>${r.est}</td></tr>`).join("")}
     </tbody></table>
@@ -225,7 +227,7 @@ function todo() {
   rows.forEach((r) => { if (r.fases == null) r.fases = 1; });
   pintaCircuitos(rows, viv);
 
-  const iga = Number($("iga").value), di = calcDI(Pprev, fases);
+  const iga = Number($("iga").value), di = calcDI(Pprev, fases), caja = cajaDistribuidora(tipo, fases, Pprev, iga);
   const okRows = rows.filter((r) => r.est.startsWith("OK"));
   const worst = okRows.filter((r) => r.du != null).reduce((m, r) => Math.max(m, r.du), 0);
   const dutot = di.est === "OK" && okRows.length === rows.length && rows.length ? di.du + worst : null;
@@ -243,6 +245,9 @@ function todo() {
   if (viv && A.falta.length) avisos.push("Falta: " + A.falta.join("; ") + ".");
   rows.forEach((r) => { if (r.aviso) avisos.push(`${r.id}: ${r.aviso}`); if (!r.est.startsWith("OK")) avisos.push(`${r.id} · ${r.est}: ${r.err || r.motivo || ""}`); });
   if (di.est !== "OK") avisos.push(`Derivación individual · ${di.est}: ${di.motivo}`);
+  (di.notas || []).forEach((n) => avisos.push(n));
+  if ($("dist").value === "ufd") avisos.push(`UFD (ES.0100 apdo. 13.2): IGA con poder de corte de ${nf(DISTR.ufd.iga.poder_corte_min_A)} A como mínimo.`);
+  if (caja.fusible.startsWith("PENDIENTE")) avisos.push(`Fusibles de la ${tipo === "edif" ? "derivación individual" : "CPM"}: PENDIENTE, los fija la distribuidora.`);
   if (viv && fases === 1 && Pprev > 14490) avisos.push("Monofásico por encima de 14.490 W: la ITC-BT-10 apdo. 6 lo limita a esa potencia.");
   if (viv) avisos.push("ITC-BT-25 Tabla 1 nota 5: secciones mínimas para dos conductores y tierra, PVC bajo tubo empotrado; la sección adoptada es la mayor entre el mínimo y el cálculo.");
   avisos.push(E.EDITION_WARNING);
@@ -256,9 +261,9 @@ function todo() {
     ${grupos.map((g, i) => `<div class="dev">${ico("d")}<div><b>ID${i + 1} ${g.In} A · 30 mA${g.claseA ? " · clase A" : ""}</b><p class="mono">${g.c.map((c) => c.id).join(" · ")}</p></div></div>`).join("")}
     <p class="note">${viv ? "Un diferencial por cada 5 circuitos como máximo; In ≥ IGA (ITC-BT-25)." : "Agrupación de diferenciales: criterio de diseño."}</p>`;
   $("diout").innerHTML = di.est === "OK"
-    ? `<div class="kv"><span>Sección</span><span>${fases === 3 ? 5 : 3}×${ns(di.s)} mm² Cu</span><span>Intensidad</span><span>${nf(di.ib, 2)} A</span><span>ΔU derivación</span><span>${nf(di.du, 2)} %</span><span>ΔU total máx.</span><span>${dutot != null ? nf(dutot, 2) + " %" : "PENDIENTE"}</span><span>Hilo de mando</span><span>1,5 mm² rojo</span><span>Tubo</span><span>Ø ≥ ${DIR.tubo_diametro_min_mm} mm</span></div>
-       <p class="note">ITC-BT-15: mín. 6 mm², cables no propagadores del incendio. Comprobada con el IGA; la protección de la DI son los fusibles de CGP/CPM.</p>`
-    : `<p class="note"><span class="b ${EST_B[di.est]}">${di.est}</span> ${esc(di.motivo)}</p>`;
+    ? `<div class="kv"><span>Sección</span><span>${fases === 3 ? 5 : 3}×${ns(di.s)} mm² Cu</span><span>Intensidad</span><span>${nf(di.ib, 2)} A</span><span>ΔU derivación</span><span>${nf(di.du, 2)} %</span><span>ΔU total máx.</span><span>${dutot != null ? nf(dutot, 2) + " %" : "PENDIENTE"}</span><span>Hilo de mando</span><span>1,5 mm² rojo</span><span>Tubo</span><span>Ø ${di.tubo} mm</span>${di.s_ide != null ? `<span>REBT / i-DE 1,5×IGA</span><span>${ns(di.s_rebt)} / ${ns(di.s_ide)} mm²</span>` : ""}${di.lmax != null ? `<span>L máx. UFD</span><span>${di.lmax} m</span>` : ""}<span>Caja</span><span>${esc(caja.caja)}</span><span>Fusibles</span><span>${esc(caja.fusible.startsWith("PENDIENTE") ? "PENDIENTE" : caja.fusible)}</span></div>
+       <p class="note">ITC-BT-15: mín. 6 mm², cables no propagadores del incendio. Comprobada con el IGA; la protección de la DI son los fusibles de CGP/CPM.</p>${(di.notas || []).map((n) => `<p class="note">${esc(n)}</p>`).join("")}`
+    : `<p class="note"><span class="b ${EST_B[di.est]}">${di.est}</span> ${esc(di.motivo)}</p>${(di.notas || []).map((n) => `<p class="note">${esc(n)}</p>`).join("")}`;
 
   // KPIs
   const nok = okRows.length;
@@ -270,18 +275,18 @@ function todo() {
   const datos = { tit: $("r-tit").value.trim(), dir: $("r-dir").value.trim(), mun: $("r-mun").value.trim(), ref: $("r-ref").value.trim(), fecha: new Date().toLocaleDateString("es-ES") };
   const tipoTxt = { unif: "Vivienda unifamiliar", edif: "Vivienda en edificio", local: "Local u oficina" }[tipo];
   const titulo = tipoTxt, subtitulo = `${fases === 3 ? "Trifásica 230/400 V" : "Monofásica 230 V"} · ${viv ? "electrificación " + grado.toLowerCase() : nf(Pprev) + " W"} · ${nf(Pprev)} W`;
-  const svg = unifilarSVG({ iga, fases, grupos, di, spd, datos, titulo, subtitulo });
+  const svg = unifilarSVG({ iga, fases, grupos, di, spd, datos, titulo, subtitulo, caja });
   $("unif").innerHTML = svg;
-  const mat = listaMateriales(rows, di, fases, grupos, iga, spd);
+  const mat = listaMateriales(rows, di, fases, grupos, iga, spd, caja);
   $("mat").innerHTML = matHTML(mat);
   const meta = `Motor eléctrico v${META.engine_version} (huella ${META.engine_sha256.slice(0, 12)}, ${META.source_commit}); tablas ${META.tables.join(", ")}; ITC-BT-15, 23, 25 Tabla 2 y 52 y Guía BT-19 Tabla D transcritas del BOE y de la Guía el 04/12/2026.`;
   $("meta").textContent = meta;
-  informe({ viv, fases, iga, Pprev, grado, sup, rows, grupos, di, spd, svg, mat, avisos, meta, datos, titulo, subtitulo, dutot, nok,
+  informe({ caja, distTxt: $("dist").selectedOptions[0].text, viv, fases, iga, Pprev, grado, sup, rows, grupos, di, spd, svg, mat, avisos, meta, datos, titulo, subtitulo, dutot, nok,
     obra: $("obra").selectedOptions[0].text, suministro: $("fases").selectedOptions[0].text, red: $("acom").selectedOptions[0].text,
     dilinea: $("dilinea").selectedOptions[0] ? $("dilinea").selectedOptions[0].text : "", dimet: $("dimet").selectedOptions[0].text,
     dimax: T2["rebt/rebt_limites_lga_di"].caida_tension_max_pct[$("dilinea").value] });
 }
-["tipo", "fases", "obra", "acom", "sutil", "calef", "aa", "auto", "secad", "irve", "mas", "metodo", "ais", "gam", "dilinea", "dilen", "dimet", "iga", "ploc", "sloc", "r-tit", "r-dir", "r-mun", "r-ref"]
+["dist", "cpmins", "tipo", "fases", "obra", "acom", "sutil", "calef", "aa", "auto", "secad", "irve", "mas", "metodo", "ais", "gam", "dilinea", "dilen", "dimet", "iga", "ploc", "sloc", "r-tit", "r-dir", "r-mun", "r-ref"]
   .forEach((id) => $(id).addEventListener("input", todo));
 $("tipo").addEventListener("change", () => { if ($("tipo").value === "local" && !locales.length) $("ejemplo").click(); });
 $("bpdf").onclick = () => { todo(); window.print(); };

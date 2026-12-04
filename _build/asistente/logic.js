@@ -158,14 +158,55 @@ function extrasLoc() {
   return out;
 }
 function calcDI(Pprev, fases) {
-  const L = Number($("dilen").value) || null, iga = Number($("iga").value), met = $("dimet").value;
-  if (!L) return { est: "PENDIENTE", motivo: "falta la longitud de la derivación individual", iga };
+  const L = Number($("dilen").value) || null, iga = Number($("iga").value), met = $("dimet").value, dist = $("dist").value;
+  const out = { iga, L, dist, notas: [] };
+  if (!L) return { ...out, est: "PENDIENTE", motivo: "falta la longitud de la derivación individual" };
   try {
-    const material = "Cu", ais = met === "ENT" ? "XLPE" : $("ais").value;
-    const r = linea({ P: Pprev, fases, L, In: iga, line: $("dilinea").value, metodo: met, ais, material });
-    if (r.sel == null) return { est: "NO CUMPLE", motivo: "ninguna sección hasta 120 mm²", iga };
-    const s = Math.max(r.sel, DIR.seccion_minima_mm2);
-    return { est: "OK", s, du: caida(fases, L, r.ib, s), ib: r.ib, L, iga, ais };
-  } catch (e) { return { est: "SIN DATO", motivo: e.message, iga }; }
+    const material = "Cu", ais = met === "ENT" ? "XLPE" : $("ais").value, line = $("dilinea").value;
+    const r = linea({ P: Pprev, fases, L, In: iga, line, metodo: met, ais, material });
+    if (r.sel == null) return { ...out, est: "NO CUMPLE", motivo: "ninguna sección hasta 120 mm²" };
+    let s = Math.max(r.sel, DIR.seccion_minima_mm2), du = caida(fases, L, r.ib, s);
+    Object.assign(out, { s_rebt: s, ib: r.ib, ais });
+    if (dist === "ide") {
+      // MT 2.80.12 ed. 5, Cap. II apdo. 4: la DI se calcula para una potencia no inferior a 1,5 × la nominal del IGA
+      const k = DISTR.ide.di_criterio_1_5.factor, P15 = k * (fases === 3 ? iga * 400 * Math.sqrt(3) : iga * 230);
+      const ib15 = (fases === 3 ? E.designCurrentThreePhase : E.designCurrentSinglePhase)(P15, fases === 3 ? 400 : 230, 1, 1);
+      const r15 = linea({ P: P15, fases, L, In: ib15, line, metodo: met, ais, material });
+      if (r15.sel == null) return { ...out, est: "NO CUMPLE", motivo: `criterio i-DE (${nf(P15)} W): ninguna sección hasta 120 mm²` };
+      Object.assign(out, { P15, ib15, s_ide: r15.sel, du15: caida(fases, L, ib15, Math.max(s, r15.sel)) });
+      s = Math.max(s, r15.sel); du = caida(fases, L, r.ib, s);
+      out.notas.push(`i-DE (MT 2.80.12 ed. 5, Cap. II apdo. 4): DI calculada para ${nf(P15)} W = 1,5 × IGA → ${ns(r15.sel)} mm²; REBT con la potencia prevista → ${ns(out.s_rebt)} mm². Se adopta ${ns(s)} mm².`);
+    }
+    let tubo = DIR.tubo_diametro_min_mm;
+    if (dist === "ufd" && line === "DI_contadores_totalmente_concentrados") {
+      const t = DISTR.ufd.di_tabla15, f = fases === 3 ? "tri" : "mono", j = t.In_A.indexOf(iga), fila = t[f][String(s)];
+      if (fila && j >= 0) {
+        out.lmax = fila[j]; tubo = Math.max(tubo, t.tubo_mm[f][String(s)]);
+        out.notas.push(`UFD (ES.0100 ed. 5, Tabla 15): con ${ns(s)} mm² e IGA ${iga} A, longitud máxima ${fila[j]} m; tubo Ø ${t.tubo_mm[f][String(s)]} mm. Fusibles de 63 A, solo contra cortocircuitos.`);
+        if (L > fila[j]) out.aviso = `Longitud ${nf(L, 1)} m mayor que la máxima de ${fila[j]} m de la Tabla 15 de UFD para ${ns(s)} mm² e IGA ${iga} A: subir sección.`;
+      } else out.notas.push("UFD Tabla 15: sin fila para esta sección o IGA; comprobación no aplicable.");
+    }
+    return { ...out, est: out.aviso ? "NO CUMPLE" : "OK", motivo: out.aviso, s, du, tubo };
+  } catch (e) { return { ...out, est: "SIN DATO", motivo: e.message }; }
+}
+
+// ---------- caja de protección y medida según la distribuidora (un solo usuario) ----------
+function cajaDistribuidora(tipo, fases, Pprev, iga) {
+  const dist = $("dist").value, emp = $("cpmins").value === "Empotrable";
+  if (dist === "otra") return { caja: "PENDIENTE", fusible: "PENDIENTE", base: "Distribuidora sin especificaciones transcritas: consultar sus normas particulares." };
+  if (tipo === "edif") return { caja: "CGP + centralización de contadores (del edificio)", fusible: dist === "ufd" ? "63 A (UFD, Tabla 15)" : "PENDIENTE: lo fija la distribuidora",
+    base: dist === "ufd" ? DISTR.ufd.di_tabla15._cita : "MT 2.80.12: fusibles de la DI en la centralización; calibre no tabulado" };
+  const I = fases === 3 ? Pprev / (400 * Math.sqrt(3)) : Pprev / 230;
+  if (dist === "ide") {
+    const F = DISTR.ide.cpm_tabla1.filas, pick = (suf, ins) => F.find((x) => x.designacion.startsWith(suf) && x.instalacion === ins);
+    const ins = emp ? "Empotrable" : "Intemperie";
+    let f;
+    if (fases === 1) f = I <= 63 ? pick("CPM1", ins) : null;
+    else f = I > 63 ? pick("CMT-300E", "Empotrable") : pick("CPM2", ins);
+    return { caja: f ? f.designacion : "PENDIENTE", fusible: "PENDIENTE: calibre que fija i-DE (bases BUC 00)", base: `NI 42.72.00 ed. 5, Tabla 1${f ? " · " + f.suministro : ""}` };
+  }
+  const F = DISTR.ufd.cpm_tabla11.filas;
+  const cod = fases === 1 ? (Pprev <= 14490 ? F[0] : null) : Pprev <= 15000 ? F[1] : I <= 63 ? F[2] : F[3];
+  return { caja: cod ? cod[0] : "PENDIENTE", fusible: "PENDIENTE: calibre que fija UFD", base: `ES.0100 ed. 5, Tabla 11${cod ? " · " + cod[1] : ""}` };
 }
 
