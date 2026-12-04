@@ -70,6 +70,10 @@ footer a{color:#fff}
       <option value="DI_contadores_concentrados_en_mas_de_un_lugar">Derivación individual, contadores en más de un lugar (ΔU máx. 0,5 %)</option>
       <option value="LGA_centralizaciones_parciales">LGA, centralizaciones parciales (ΔU máx. 1 %)</option>
       <option value="LGA_contadores_totalmente_centralizados">LGA, contadores totalmente centralizados (ΔU máx. 0,5 %)</option>
+      <option value="interior_no_vivienda_alumbrado">Local, oficina o industria · alumbrado (ΔU máx. 3 %)</option>
+      <option value="interior_no_vivienda_otros_usos">Local, oficina o industria · demás usos (ΔU máx. 5 %)</option>
+      <option value="industrial_trafo_propio_alumbrado">Industria con transformador propio · alumbrado (ΔU máx. 4,5 %)</option>
+      <option value="industrial_trafo_propio_otros_usos">Industria con transformador propio · demás usos (ΔU máx. 6,5 %)</option>
     </select>
     <div id="circwrap">
       <label for="circ">Tipo de circuito (ITC-BT-25, Tabla 1)</label>
@@ -112,13 +116,16 @@ footer a{color:#fff}
       <option value="C">C · Cable multiconductor directamente sobre la pared</option>
       <option value="E">E · Cable multiconductor al aire libre (p. ej., bandeja perforada)</option>
       <option value="F">F · Cables unipolares en contacto mutuo al aire libre</option>
+      <option value="ENT">Enterrado bajo tubo (Guía BT-19, Tabla D) · solo XLPE</option>
     </select>
     <div class="row">
       <div><label for="ins">Aislamiento</label>
-        <select id="ins"><option value="PVC">PVC (70 °C)</option><option value="XLPE">XLPE / EPR (90 °C)</option></select></div>
+        <select id="ins"><option value="PVC">PVC (70 °C)</option><option value="XLPE">XLPE / EPR (90 °C)</option></select>
+        <label for="mat">Conductor</label>
+        <select id="mat"><option value="Cu">Cobre</option><option value="Al">Aluminio (solo enterrado bajo tubo)</option></select></div>
       <div><label for="gamma">Conductividad del cobre γ (m/Ω·mm²)</label>
-        <select id="gamma"><option value="56">56 (a 20 °C)</option><option value="48" selected>48 (a 70 °C)</option><option value="44">44 (a 90 °C)</option></select>
-        <div class="hint">Criterio de cálculo: elígela según la temperatura de servicio que supongas.</div></div>
+        <select id="gamma"><option value="20">a 20 °C</option><option value="70" selected>a 70 °C</option><option value="90">a 90 °C</option></select>
+        <div class="hint" id="gammahint">Criterio de cálculo: elígela según la temperatura de servicio que supongas.</div></div>
     </div>
     <div class="row">
       <div><label for="arr">Agrupamiento (Guía BT-19, Tabla E)</label>
@@ -159,7 +166,7 @@ footer a{color:#fff}
       <li><strong>Caída de tensión</strong>, fórmula resistiva, frente al límite del tramo (ITC-BT-14, 15, 19 y 25). En circuitos interiores se calcula con I<sub>n</sub>; en LGA y DI, con I<sub>b</sub>.</li>
       <li><strong>Sección mínima</strong> de LGA (10 mm² Cu) y DI (6 mm²), y en viviendas la de cada tipo de circuito de la ITC-BT-25 (Tabla 1), con su magnetotérmico y su potencia máxima.</li>
     </ul>
-    <p class="note" style="margin-bottom:.6rem"><strong>No comprueba</strong>: cortocircuito y poder de corte, protección térmica del conductor en cortocircuito, selectividad, el circuito C13 de recarga de vehículo eléctrico (ITC-BT-52), aluminio, cables enterrados, temperaturas ambiente distintas de 40 °C, secciones mayores de 120 mm² ni la reactancia del cable. Si una combinación no está en la tabla, la calculadora lo dice y no da resultado.</p>
+    <p class="note" style="margin-bottom:.6rem"><strong>No comprueba</strong>: cortocircuito y poder de corte, protección térmica del conductor en cortocircuito, selectividad, el circuito C13 de recarga de vehículo eléctrico (ITC-BT-52), aluminio al aire, cables directamente enterrados o con otras condiciones de terreno, agrupamiento de circuitos enterrados, temperaturas ambiente distintas de 40 °C, secciones mayores de 120 mm² ni la reactancia del cable. Si una combinación no está en la tabla, la calculadora lo dice y no da resultado.</p>
     <p class="note">Las intensidades admisibles salen de la Guía BT-19 (feb. 2009, rev. 2), Tabla A (UNE 20460-5-523:2004). La ITC-BT-02 vigente remite a la UNE-HD 60364-5-52:2022; la equivalencia entre ambas ediciones no está verificada, y por eso cada resultado lleva el aviso E-006. Es una herramienta de orientación, no un proyecto ni una memoria técnica. <a href="/calculos-tecnicos#contacto">Si necesitas el cálculo firmado para legalizar, te lo hacemos.</a></p>
     <p class="note" style="margin-top:.6rem" id="meta"></p>
   </section>
@@ -173,6 +180,7 @@ footer a{color:#fff}
 <script>
 const TABLES = /*__TABLES__*/null;
 const META = /*__META__*/null;
+const EXTRA = /*__EXTRA__*/null;
 </script>
 <script>
 /*__ENGINE__*/
@@ -180,7 +188,50 @@ const META = /*__META__*/null;
 <script>
 (function () {
   "use strict";
-  const E = NexellEngine(TABLES);
+  // Límites ITC-BT-19 apdo. 2.2.2 para otras instalaciones (tabla propia, fuente en EXTRA): se añaden a los del motor sin tocar los existentes.
+  const TABLES2 = JSON.parse(JSON.stringify(TABLES));
+  Object.assign(TABLES2["rebt/rebt_limites_lga_di"].caida_tension_max_pct, EXTRA.cdt.caida_tension_max_pct);
+  const E = NexellEngine(TABLES2);
+  const TD = EXTRA.tablaD, GAM = EXTRA.cdt.conductividad_m_ohm_mm2;
+  function evalEnterrado(x) {
+    // Misma secuencia que evaluateDrawnLine del motor, con Iz de la Tabla D de la Guía BT-19 (enterrado bajo tubo, XLPE).
+    if (x.insulation !== "XLPE") throw new E.MissingNormativeData("La Tabla D (enterrado bajo tubo) solo da valores para XLPE.");
+    if (x.n_circuits !== 1) throw new E.MissingNormativeData("Enterrado: sin factores de agrupamiento transcritos (Tabla I de la guía). Solo un circuito.");
+    const three = x.phases === 3, loaded = three ? 3 : 2;
+    const ampOf = (sec) => {
+      const v = TD.columnas[`${loaded}_XLPE_${x.material}`][String(sec).replace(".", ",")];
+      if (v === undefined || v === null) throw new E.MissingNormativeData(`Sin valor en la Tabla D para ${String(sec).replace(".", ",")} mm² ${x.material}`);
+      return { iz_table_A: v, grouping_factor: 1, iz_A: v, sources: [TD._fuente], provenance: "TABLE", warnings: [E.EDITION_WARNING],
+        conditions: [TD._condiciones], key: { section_mm2: sec, material: x.material } };
+    };
+    const ib = (three ? E.designCurrentThreePhase : E.designCurrentSinglePhase)(x.power_W, x.voltage_V, x.cos_phi, 1);
+    const [iVd, basis] = x.line === "interior_vivienda" ? [x.in_A, "In — ITC-BT-25"] : [ib, "Ib (previsión ITC-BT-10) — ITC-BT-14/15 §3"];
+    const vdf = three ? E.voltageDropThreePhase : E.voltageDropSinglePhase;
+    if (x.section_mm2 > 120) throw new E.MissingNormativeData("Sección > 120 mm²: caída con reactancia no implementada.");
+    const amp = ampOf(x.section_mm2);
+    const vd = vdf(x.length_m, iVd, x.section_mm2, x.voltage_V, x.conductivity, x.cos_phi);
+    const check = E.checkLine({ ib_A: ib, in_A: x.in_A, device: x.device, amp, section_mm2: x.section_mm2, drop_percent: vd.drop_percent, line: x.line, material: x.material });
+    const cands = []; let sel = null, unknown = false;
+    for (const s of E.STANDARD_SECTIONS.filter((v) => v <= 120)) {
+      if (TD.columnas[`${loaded}_XLPE_${x.material}`][String(s).replace(".", ",")] === null) { cands.push([s, "SIN_DATO: la Tabla D no da esta sección (–)"]); continue; }
+      let a; try { a = ampOf(s); } catch (e) { cands.push([s, "SIN_DATO: " + e.message]); unknown = true; continue; }
+      const d = vdf(x.length_m, iVd, s, x.voltage_V, x.conductivity, x.cos_phi);
+      const c = E.checkLine({ ib_A: ib, in_A: x.in_A, device: x.device, amp: a, section_mm2: s, drop_percent: d.drop_percent, line: x.line, material: x.material });
+      if (c.status === "FAIL") { cands.push([s, "FAIL: " + c.findings.filter((f) => f.severity === "ERROR").map((f) => f.code).join(", ")]); continue; }
+      cands.push([s, c.status]); sel = s; break;
+    }
+    const nc = E.NOT_YET_CHECKED.concat(unknown ? ["minimalidad_no_demostrada"] : []);
+    return { ib_A: ib, amp, i2_A: E.i2Of(x.device, x.in_A), vd, vd_current_A: iVd, vd_current_basis: basis, check,
+      selection: { section_mm2: sel, candidates: cands, minimal_proven: !unknown, not_checked: nc } };
+  }
+  function aplicarMaterial() {
+    const ent = $("method").value === "ENT";
+    if (ent) { $("ins").value = "XLPE"; } else { $("mat").value = "Cu"; }
+    $("ins").disabled = ent; $("mat").disabled = !ent; $("arr").disabled = ent; if (ent) $("n").value = "1"; $("n").disabled = ent;
+    const m = $("mat").value, t = $("gamma").value;
+    [...$("gamma").options].forEach((o) => { o.textContent = `${GAM[m][o.value]} (a ${o.value} °C)`; });
+    $("gammahint").textContent = `Conductividad del ${m === "Cu" ? "cobre" : "aluminio"} según la Guía BT, Anexo 2, Tabla 3. Elige la temperatura de servicio que supongas.${ent ? " Enterrado: condiciones de la Tabla D (terreno a 25 °C, 1,5 K·m/W, 70 cm)." : ""}`;
+  }
   const $ = (id) => document.getElementById(id);
   const nf = (x, d) => Number(x).toLocaleString("es-ES", { minimumFractionDigits: d, maximumFractionDigits: d });
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -256,13 +307,14 @@ const META = /*__META__*/null;
   function run() {
     aplicarCircuito();
     aplicarPrevision();
+    aplicarMaterial();
     autoIn();
     const circ = $("line").value === "interior_vivienda" ? $("circ").value : "";
     const three = $("phases").value === "3";
     const x = {
       phases: three ? 3 : 1, voltage_V: three ? 400 : 230,
       power_W: Number($("power").value), cos_phi: Number($("cos").value), length_m: Number($("len").value),
-      method: $("method").value, insulation: $("ins").value, conductivity: Number($("gamma").value),
+      method: $("method").value, insulation: $("ins").value, material: $("mat").value, conductivity: GAM[$("mat").value][$("gamma").value],
       arrangement: $("arr").value, n_circuits: Number($("n").value),
       device: $("dev").value, in_A: $("in").value === "auto" ? inAuto : Number($("in").value), section_mm2: Number($("sec").value), line: $("line").value,
     };
@@ -274,7 +326,7 @@ const META = /*__META__*/null;
     }
     if ($("in").value === "auto" && !inAuto) { out.innerHTML = `<h2>Resultado</h2><div class="res-main"><span class="badge warn">Sin protección</span><p style="margin-top:.5rem">No se puede elegir automáticamente la intensidad nominal con estos datos.</p></div>`; return; }
     let r;
-    try { r = E.evaluateDrawnLine(x); }
+    try { r = x.method === "ENT" ? evalEnterrado(x) : E.evaluateDrawnLine(x); }
     catch (e) {
       const t = e instanceof E.MissingNormativeData ? "Sin dato normativo" : "Dato no válido";
       out.innerHTML = `<h2>Resultado</h2><div class="res-main"><span class="badge warn">${t}</span><p style="margin-top:.5rem">${esc(e.message)}</p></div>`;
@@ -295,7 +347,7 @@ const META = /*__META__*/null;
     const status = failSel ? `<span class="badge err">La sección elegida no cumple</span>` : `<span class="badge ok">La sección elegida cumple lo comprobado</span>`;
     const why = circ && smin >= sel.section_mm2 ? `mínimo de la ITC-BT-25 para ${circ}` + (smin > sel.section_mm2 ? ` (por cálculo bastarían ${nf(sel.section_mm2, sel.section_mm2 % 1 ? 1 : 0)} mm²)` : " y cálculo") : "por cálculo" + (circ ? ` (mínimo ITC-BT-25 para ${circ}: ${nf(smin, smin % 1 ? 1 : 0)} mm²)` : "");
     const main = sel.section_mm2
-      ? `<div class="sub">Sección mínima a instalar</div><div class="big">${nf(fin, fin % 1 ? 1 : 0)} mm²</div><div class="sub">Cobre, ${x.insulation}, método ${x.method} · ${why}${sel.minimal_proven ? "" : " · no se puede asegurar que sea la mínima"}</div>`
+      ? `<div class="sub">Sección mínima a instalar</div><div class="big">${nf(fin, fin % 1 ? 1 : 0)} mm²</div><div class="sub">${x.material === "Al" ? "Aluminio" : "Cobre"}, ${x.insulation}, ${x.method === "ENT" ? "enterrado bajo tubo" : "método " + x.method} · ${why}${sel.minimal_proven ? "" : " · no se puede asegurar que sea la mínima"}</div>`
       : `<div class="big" style="font-size:1.3rem">Ninguna sección hasta 120 mm² cumple</div><div class="sub">Revisa la protección, la longitud o el método de instalación.</div>`;
     const notChecked = [...new Set((r.check.not_checked || []).concat(sel.not_checked || []))].map((k) => NC[k] || k);
     out.innerHTML = `<h2>Resultado</h2>
