@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de sección de cable y caída de tensión (REBT) | Nexell</title>
+<meta name="description" content="Calcula la sección mínima de un cable de cobre por intensidad admisible, protección contra sobrecargas y caída de tensión según el REBT y la Guía BT-19. Gratis, en el navegador.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="https://nexell.es/calculadora-seccion-cable.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--blue-dark:#162A36;--blue:#1F3B4D;--gray:#6C7A86;--green:#69BE28;--light:#F4F7F9;--line:#DEE2E6;--red:#C62828;--amber:#B26A00}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,-apple-system,BlinkMacSystemFont,sans-serif;color:var(--blue);line-height:1.55;background:#fff}
+nav{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line);padding:.4rem 1.5rem;display:flex;justify-content:space-between;align-items:center}
+nav img{height:96px}
+.nav-cta{background:var(--green);color:#fff;padding:.5rem 1.1rem;border-radius:4px;font-weight:600;font-size:.9rem;text-decoration:none}
+.hero{background:var(--blue);color:#fff;padding:2.2rem 1.5rem 2rem;text-align:center}
+.hero h1{font-family:'Plus Jakarta Sans',sans-serif;font-size:2rem;font-weight:800;letter-spacing:-.5px;max-width:820px;margin:0 auto .6rem}
+.hero p{max-width:720px;margin:0 auto;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:1.8rem 1.2rem 3rem;display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+@media (max-width:860px){.wrap{grid-template-columns:1fr}.hero h1{font-size:1.6rem}}
+@media (max-width:520px){.row{grid-template-columns:1fr;gap:0}nav img{height:64px}.hero p{font-size:.92rem}}
+.card{border:1px solid var(--line);border-radius:8px;padding:1.3rem;background:#fff}
+.card h2{font-family:'Plus Jakarta Sans',sans-serif;font-size:1.15rem;font-weight:800;margin-bottom:.9rem}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+label{display:block;font-size:.8rem;font-weight:600;color:var(--blue);margin:.65rem 0 .25rem}
+.hint{font-size:.75rem;color:var(--gray);margin-top:.2rem}
+input,select{width:100%;padding:.55rem .6rem;border:1px solid #C9D1D8;border-radius:5px;font:inherit;font-size:.92rem;background:#fff;color:var(--blue)}
+input:focus,select:focus{outline:2px solid var(--green);border-color:var(--green)}
+.res-main{background:var(--light);border-radius:8px;padding:1.1rem;margin-bottom:1rem}
+.res-main .big{font-family:'Plus Jakarta Sans',sans-serif;font-size:2.2rem;font-weight:800}
+.res-main .sub{color:var(--gray);font-size:.85rem}
+.kv{display:grid;grid-template-columns:1fr auto;gap:.3rem .8rem;font-size:.9rem;margin:.6rem 0}
+.kv div:nth-child(even){text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.badge{display:inline-block;font-size:.72rem;font-weight:700;padding:.15rem .5rem;border-radius:4px;letter-spacing:.3px}
+.ok{background:#E8F5E0;color:#2E6B0F}.err{background:#FDECEC;color:var(--red)}.warn{background:#FFF4E0;color:var(--amber)}
+ul.find{list-style:none;margin:.4rem 0 1rem}
+ul.find li{font-size:.85rem;padding:.45rem .6rem;border-left:3px solid var(--line);margin-bottom:.35rem;background:#FAFBFC}
+ul.find li.e{border-color:var(--red)}ul.find li.w{border-color:var(--amber)}
+table{width:100%;border-collapse:collapse;font-size:.82rem;margin:.4rem 0 1rem}
+th,td{text-align:left;padding:.3rem .4rem;border-bottom:1px solid var(--line)}
+h3{font-size:.9rem;font-weight:700;margin:1rem 0 .3rem}
+.note{font-size:.8rem;color:var(--gray)}
+.full{grid-column:1/-1}
+.cta{display:inline-block;margin-top:.8rem;background:var(--blue);color:#fff;padding:.7rem 1.3rem;border-radius:5px;text-decoration:none;font-weight:600}
+footer{background:var(--blue-dark);color:#cfd8de;text-align:center;font-size:.8rem;padding:1.5rem}
+footer a{color:#fff}
+</style>
+</head>
+<body>
+<nav>
+  <a href="/"><img src="logo-nexell-instalaciones.png" alt="Nexell Instalaciones"></a>
+  <a class="nav-cta" href="/calculos-tecnicos#contacto">Encargar cálculo completo</a>
+</nav>
+<header class="hero">
+  <h1>Calculadora de sección de cable y caída de tensión</h1>
+  <p>Sección mínima de un cable de cobre en una instalación de vivienda: intensidad admisible (Guía BT-19), protección contra sobrecargas (Guía BT-22) y caída de tensión (REBT). Todo se calcula en tu navegador; no se envía ningún dato.</p>
+</header>
+
+<main class="wrap">
+  <section class="card">
+    <h2>Datos de la línea</h2>
+    <label for="line">Tramo</label>
+    <select id="line">
+      <option value="interior_vivienda">Circuito interior de vivienda (ΔU máx. 3 %)</option>
+      <option value="DI_unico_usuario_sin_LGA">Derivación individual, un solo usuario sin LGA (ΔU máx. 1,5 %)</option>
+      <option value="DI_contadores_totalmente_concentrados">Derivación individual, contadores totalmente concentrados (ΔU máx. 1 %)</option>
+      <option value="DI_contadores_concentrados_en_mas_de_un_lugar">Derivación individual, contadores en más de un lugar (ΔU máx. 0,5 %)</option>
+      <option value="LGA_centralizaciones_parciales">LGA, centralizaciones parciales (ΔU máx. 1 %)</option>
+      <option value="LGA_contadores_totalmente_centralizados">LGA, contadores totalmente centralizados (ΔU máx. 0,5 %)</option>
+    </select>
+    <div class="row">
+      <div><label for="phases">Suministro</label>
+        <select id="phases"><option value="1">Monofásico 230 V</option><option value="3">Trifásico 400 V</option></select></div>
+      <div><label for="power">Potencia de cálculo (W)</label><input id="power" type="number" min="0" step="1" value="5750">
+        <div class="hint">Previsión según ITC-BT-10 o potencia del receptor.</div></div>
+    </div>
+    <div class="row">
+      <div><label for="cos">cos φ</label><input id="cos" type="number" min="0.01" max="1" step="0.01" value="1"></div>
+      <div><label for="len">Longitud del tramo (m)</label><input id="len" type="number" min="0.1" step="0.1" value="25"></div>
+    </div>
+
+    <h2 style="margin-top:1.3rem">Cable e instalación</h2>
+    <label for="method">Método de instalación (Guía BT-19, Tabla A)</label>
+    <select id="method">
+      <option value="A1">A1 · Conductores aislados en tubo empotrado en pared térmicamente aislante</option>
+      <option value="A2">A2 · Cable multiconductor en tubo empotrado en pared térmicamente aislante</option>
+      <option value="B1" selected>B1 · Conductores aislados en tubo en montaje superficial o empotrado en obra</option>
+      <option value="B2">B2 · Cable multiconductor en tubo en montaje superficial o empotrado en obra</option>
+      <option value="C">C · Cable multiconductor directamente sobre la pared</option>
+      <option value="E">E · Cable multiconductor al aire libre (p. ej., bandeja perforada)</option>
+      <option value="F">F · Cables unipolares en contacto mutuo al aire libre</option>
+    </select>
+    <div class="row">
+      <div><label for="ins">Aislamiento</label>
+        <select id="ins"><option value="PVC">PVC (70 °C)</option><option value="XLPE">XLPE / EPR (90 °C)</option></select></div>
+      <div><label for="gamma">Conductividad del cobre γ (m/Ω·mm²)</label>
+        <select id="gamma"><option value="56">56 (a 20 °C)</option><option value="48" selected>48 (a 70 °C)</option><option value="44">44 (a 90 °C)</option></select>
+        <div class="hint">Criterio de cálculo: elígela según la temperatura de servicio que supongas.</div></div>
+    </div>
+    <div class="row">
+      <div><label for="arr">Agrupamiento (Guía BT-19, Tabla E)</label>
+        <select id="arr">
+          <option value="1_empotrados_o_embutidos">Empotrados o embutidos</option>
+          <option value="2_capa_unica_pared_suelo_superficie_sin_perforar">Capa única sobre pared, suelo o superficie sin perforar</option>
+          <option value="3_capa_unica_bajo_techo">Capa única bajo techo</option>
+          <option value="4_capa_unica_bandeja_perforada">Capa única en bandeja perforada</option>
+          <option value="5_capa_unica_bandeja_escalera_abrazaderas">Capa única en bandeja escalera o abrazaderas</option>
+        </select></div>
+      <div><label for="n">Nº de circuitos agrupados</label><input id="n" type="number" min="1" step="1" value="1"></div>
+    </div>
+
+    <h2 style="margin-top:1.3rem">Protección</h2>
+    <div class="row">
+      <div><label for="dev">Dispositivo</label>
+        <select id="dev">
+          <option value="MCB_UNE_EN_60898">Magnetotérmico (UNE-EN 60898)</option>
+          <option value="RCBO_UNE_EN_61009">Diferencial-magnetotérmico (UNE-EN 61009)</option>
+          <option value="CB_UNE_EN_60947_2">Interruptor automático industrial (UNE-EN 60947-2)</option>
+          <option value="FUSE_gG">Fusible gG</option>
+        </select></div>
+      <div><label for="in">Intensidad nominal In (A)</label>
+        <select id="in"></select></div>
+    </div>
+    <label for="sec">Sección a comprobar (mm²)</label>
+    <select id="sec"></select>
+    <div class="hint">La calculadora comprueba esta sección y además busca la mínima que cumple.</div>
+  </section>
+
+  <section class="card" id="out" aria-live="polite"></section>
+
+  <section class="card full">
+    <h2>Qué calcula y qué no</h2>
+    <p class="note" style="margin-bottom:.6rem">La herramienta aplica tres comprobaciones a cada sección normalizada, de menor a mayor, y se queda con la primera que las cumple todas:</p>
+    <ul class="note" style="margin:0 0 .8rem 1.2rem">
+      <li><strong>Sobrecarga</strong> (Guía BT-22): I<sub>b</sub> ≤ I<sub>n</sub> ≤ I<sub>z</sub> y I<sub>2</sub> ≤ 1,45·I<sub>z</sub>.</li>
+      <li><strong>Caída de tensión</strong>, fórmula resistiva, frente al límite del tramo (ITC-BT-14, 15, 19 y 25). En circuitos interiores se calcula con I<sub>n</sub>; en LGA y DI, con I<sub>b</sub>.</li>
+      <li><strong>Sección mínima</strong> de LGA (10 mm² Cu) y DI (6 mm²).</li>
+    </ul>
+    <p class="note" style="margin-bottom:.6rem"><strong>No comprueba</strong>: cortocircuito y poder de corte, protección térmica del conductor en cortocircuito, selectividad, secciones mínimas por circuito de la ITC-BT-25 (Tabla 1), aluminio, cables enterrados, temperaturas ambiente distintas de 40 °C, secciones mayores de 120 mm² ni la reactancia del cable. Si una combinación no está en la tabla, la calculadora lo dice y no da resultado.</p>
+    <p class="note">Las intensidades admisibles salen de la Guía BT-19 (feb. 2009, rev. 2), Tabla A (UNE 20460-5-523:2004). La ITC-BT-02 vigente remite a la UNE-HD 60364-5-52:2022; la equivalencia entre ambas ediciones no está verificada, y por eso cada resultado lleva el aviso E-006. Es una herramienta de orientación, no un proyecto ni una memoria técnica. <a href="/calculos-tecnicos#contacto">Si necesitas el cálculo firmado para legalizar, te lo hacemos.</a></p>
+    <p class="note" style="margin-top:.6rem" id="meta"></p>
+  </section>
+</main>
+
+<footer>
+  <p><a href="/">Nexell Instalaciones</a> · Nexell Instalaciones y Obras S.L. · CIF B87004370 · R.I. 206529</p>
+  <p><a href="/aviso-legal">Aviso legal</a> · <a href="/politica-privacidad">Privacidad</a></p>
+</footer>
+
+<script>
+const TABLES = {"rebt/guia_bt_19_tabla_a_cu": {"_fuente": "Guía Técnica de Aplicación GUÍA-BT-19, Ministerio de Industria, Turismo y Comercio, Edición feb 09, Revisión 2, apdo. 2.2.3, Tabla A (= UNE 20460-5-523:2004 Tabla A.52-1bis + secciones 400-630 calculadas)", "_texto_consultado": "https://industria.gob.es/Calidad-Industrial/seguridadindustrial/instalacionesindustriales/baja-tension/Documents/bt/guia_bt_19_feb09R2.pdf (descargado 03/11/2026, pág. 9)", "_alcance": "SOLO cobre, NO enterrado, temperatura ambiente 40 °C en aire. Aluminio, enterrados y otras temperaturas: NO cubiertos por esta tabla → el motor lanza MissingNormativeData.", "_aviso_edicion": "La ITC-BT-19 del REBT inserta como Tabla 1 la tabla de UNE 20460-5-523:1994; la guía recomienda la edición 2004 (esta). Verificar si la actualización de ITC-BT-02 (BOE-A-2025-6773) cambia la norma de referencia (UNE-HD 60364-5-52). PENDIENTE.", "_aviso_celda": "Sección 400 mm², columna 9 = 699 A en la fuente (mayor que columna 10 = 645 A, incoherente con la progresión). Transcrito tal cual; se marca como sospechoso.", "_nota_aislamiento": "Cables Z1 (poliolefina termoplástica) equivalen a PVC (V) a efectos de Iz (nota de la Tabla A).", "_metodos": "Tabla B de la guía (pág. 10). B1 = unipolares en tubo empotrado en obra / en huecos de obra / conductos cerrados; B2 = multiconductores en tubo; C = sobre pared o bandeja no perforada; E/F = bandeja perforada / al aire.", "_edicion": "GUÍA-BT-19 feb09 R2", "_fecha_consulta": "2026-11-03", "metodo_columna": {"A1": {"3_PVC": 3, "2_PVC": 4, "3_XLPE": 6, "2_XLPE": 7}, "A2": {"3_PVC": 2, "2_PVC": 3, "3_XLPE": 5, "2_XLPE": 6}, "B1": {"3_PVC": 5, "2_PVC": 6, "3_XLPE": 8, "2_XLPE": 10}, "B2": {"3_PVC": 4, "2_PVC": 5, "3_XLPE": 7, "2_XLPE": 8}, "C": {"3_PVC": 6, "2_PVC": 8, "3_XLPE": 9, "2_XLPE": 11}, "E": {"3_PVC": 7, "2_PVC": 9, "3_XLPE": 10, "2_XLPE": 12}, "F": {"3_PVC": 8, "2_PVC": 10, "3_XLPE": 11, "2_XLPE": 13}}, "columnas": {"2": {"1.5": 11.0, "2.5": 15.0, "4": 20.0, "6": 25.0, "10": 34.0, "16": 45.0, "25": 59.0, "35": null, "50": null, "70": null, "95": null, "120": null, "150": null, "185": null, "240": null, "300": null, "400": null, "500": null, "630": null}, "3": {"1.5": 11.5, "2.5": 16.0, "4": 21.0, "6": 27.0, "10": 37.0, "16": 49.0, "25": 64.0, "35": 77.0, "50": 94.0, "70": null, "95": null, "120": null, "150": null, "185": null, "240": null, "300": null, "400": null, "500": null, "630": null}, "4": {"1.5": 13.0, "2.5": 17.5, "4": 23.0, "6": 30.0, "10": 40.0, "16": 54.0, "25": 70.0, "35": 86.0, "50": 103.0, "70": null, "95": null, "120": null, "150": null, "185": null, "240": null, "300": null, "400": null, "500": null, "630": null}, "5": {"1.5": 13.5, "2.5": 18.5, "4": 24.0, "6": 32.0, "10": 44.0, "16": 59.0, "25": 77.0, "35": 96.0, "50": 117.0, "70": 149.0, "95": 180.0, "120": 208.0, "150": 236.0, "185": 268.0, "240": 315.0, "300": 361.0, "400": 431.0, "500": 493.0, "630": 565.0}, "6": {"1.5": 15.0, "2.5": 21.0, "4": 27.0, "6": 36.0, "10": 50.0, "16": 66.0, "25": 84.0, "35": 104.0, "50": 125.0, "70": 160.0, "95": 194.0, "120": 225.0, "150": 260.0, "185": 297.0, "240": 350.0, "300": 401.0, "400": 480.0, "500": 551.0, "630": 632.0}, "7": {"1.5": 16.0, "2.5": 22.0, "4": 30.0, "6": 37.0, "10": 52.0, "16": 70.0, "25": 88.0, "35": 110.0, "50": 133.0, "70": 171.0, "95": 207.0, "120": 240.0, "150": 278.0, "185": 317.0, "240": 374.0, "300": 430.0, "400": 515.0, "500": 592.0, "630": 681.0}, "8": {"1.5": 16.5, "2.5": 23.0, "4": 31.0, "6": 40.0, "10": 54.0, "16": 73.0, "25": 95.0, "35": 119.0, "50": 145.0, "70": 185.0, "95": 224.0, "120": 260.0, "150": 299.0, "185": 341.0, "240": 401.0, "300": 461.0, "400": 552.0, "500": 633.0, "630": 728.0}, "9": {"1.5": 19.0, "2.5": 26.0, "4": 34.0, "6": 44.0, "10": 60.0, "16": 81.0, "25": 103.0, "35": 127.0, "50": 155.0, "70": 199.0, "95": 241.0, "120": 280.0, "150": 322.0, "185": 368.0, "240": 435.0, "300": 500.0, "400": 699.0, "500": 687.0, "630": 790.0}, "10": {"1.5": 20.0, "2.5": 26.5, "4": 36.0, "6": 46.0, "10": 65.0, "16": 87.0, "25": 110.0, "35": 137.0, "50": 167.0, "70": 214.0, "95": 259.0, "120": 301.0, "150": 343.0, "185": 391.0, "240": 468.0, "300": 538.0, "400": 645.0, "500": 741.0, "630": 853.0}, "11": {"1.5": 21.0, "2.5": 29.0, "4": 38.0, "6": 49.0, "10": 68.0, "16": 91.0, "25": 116.0, "35": 144.0, "50": 175.0, "70": 224.0, "95": 271.0, "120": 314.0, "150": 363.0, "185": 415.0, "240": 490.0, "300": 563.0, "400": 674.0, "500": 774.0, "630": 890.0}, "12": {"1.5": 24.0, "2.5": 33.0, "4": 45.0, "6": 57.0, "10": 76.0, "16": 105.0, "25": 123.0, "35": 154.0, "50": 188.0, "70": 244.0, "95": 296.0, "120": 348.0, "150": 404.0, "185": 464.0, "240": 552.0, "300": 638.0, "400": 770.0, "500": 889.0, "630": 1028.0}, "13": {"1.5": null, "2.5": null, "4": null, "6": null, "10": null, "16": null, "25": 140.0, "35": 174.0, "50": 210.0, "70": 269.0, "95": 327.0, "120": 380.0, "150": 438.0, "185": 500.0, "240": 590.0, "300": 678.0, "400": 812.0, "500": 931.0, "630": 1071.0}}, "celdas_sospechosas": [{"seccion": 400, "columna": 9}]}, "rebt/guia_bt_19_agrupamiento": {"_fuente": "GUÍA-BT-19 feb 09 R2, Tabla E (= UNE 20460-5-523:2004 Tabla A.52-3), pág. 13", "_texto_consultado": "https://industria.gob.es/.../guia_bt_19_feb09R2.pdf (03/11/2026)", "_notas": "No se aplica reducción si el tramo paralelo es < 2 m. Factores para grupos homogéneos cargados por igual. Para más de 9 circuitos en refs 2-5: sin reducción adicional.", "_edicion": "GUÍA-BT-19 feb09 R2", "_fecha_consulta": "2026-11-03", "_alcance": "Factores por agrupamiento de circuitos (Tabla E). No cubre capas (Tabla F), tubos en contacto (G) ni agrupación de tubos (H).", "circuitos": [1, 2, 3, 4, 6, 9, 12, 16, 20], "disposicion": {"1_empotrados_o_embutidos": [1.0, 0.8, 0.7, 0.7, 0.55, 0.5, 0.45, 0.4, 0.4], "2_capa_unica_pared_suelo_superficie_sin_perforar": [1.0, 0.85, 0.8, 0.75, 0.7, 0.7, null, null, null], "3_capa_unica_bajo_techo": [0.95, 0.8, 0.7, 0.7, 0.65, 0.6, null, null, null], "4_capa_unica_bandeja_perforada": [1.0, 0.9, 0.8, 0.75, 0.75, 0.7, null, null, null], "5_capa_unica_bandeja_escalera_abrazaderas": [1.0, 0.85, 0.8, 0.8, 0.8, 0.8, null, null, null]}}, "rebt/guia_bt_22_sobrecarga": {"_fuente": "GUÍA-BT-22 Edición oct 05 Revisión 1 (protección contra sobreintensidades), condiciones de sobrecarga", "_texto_consultado": "https://industria.gob.es/.../guia_bt_22_oct05R1.pdf (03/11/2026)", "_edicion": "GUÍA-BT-22 oct05 R1", "_fecha_consulta": "2026-11-03", "_alcance": "Condiciones de protección contra sobrecarga y valores I2/If por tipo de dispositivo. No cubre cortocircuito.", "condiciones": ["IB <= In <= Iz", "I2 <= 1,45 Iz"], "I2_sobre_In": {"MCB_UNE_EN_60898": 1.45, "RCBO_UNE_EN_61009": 1.45, "CB_UNE_EN_60947_2": 1.3}, "fusible_gG_If_sobre_In": [{"In_min_excl": 4, "In_max_excl": 16, "factor": 1.9}, {"In_min": 16, "factor": 1.6}, {"In_max": 4, "factor": 2.1}]}, "rebt/rebt_limites_lga_di": {"_fuente": "REBT RD 842/2002 (texto consolidado BOE-A-2002-18099): ITC-BT-14 apdo. 3, ITC-BT-15 apdo. 3, ITC-BT-25 / ITC-BT-19 apdo. 2.2.2", "_texto_consultado": "https://www.boe.es/buscar/act.php?id=BOE-A-2002-18099 (03/11/2026)", "_nota_interior": "ITC-BT-25: ΔU calculada con I = In del interruptor automático y longitud al punto más alejado; compensable con la DI según esquema.", "_edicion": "RD 842/2002 texto consolidado BOE-A-2002-18099", "_fecha_consulta": "2026-11-03", "_alcance": "Límites de caída de tensión LGA/DI/interior y secciones mínimas LGA/DI. No cubre mínimos interiores por circuito (ITC-BT-25 Tabla 1).", "caida_tension_max_pct": {"LGA_contadores_totalmente_centralizados": 0.5, "LGA_centralizaciones_parciales": 1.0, "DI_contadores_concentrados_en_mas_de_un_lugar": 0.5, "DI_contadores_totalmente_concentrados": 1.0, "DI_unico_usuario_sin_LGA": 1.5, "interior_vivienda": 3.0}, "seccion_minima_mm2": {"LGA_cobre": 10, "LGA_aluminio": 16, "DI": 6}}};
+const META = {"engine_sha256": "7e0e05c678957f83bd882141fe16cebbc14cef354f35acc0d222fb7852d849b4", "engine_version": "0.2.0", "tables": ["rebt/guia_bt_19_tabla_a_cu", "rebt/guia_bt_19_agrupamiento", "rebt/guia_bt_22_sobrecarga", "rebt/rebt_limites_lga_di"], "source_commit": "nexelldox-mep 046c61c"};
+</script>
+<script>
+/* NEXELLdox — motor eléctrico para el navegador.
+ *
+ * Traducción línea a línea de nexell/electrical/{current,ampacity,voltage_drop,sizing}.py (RULE_VERSION 0.2.0).
+ * Usa EXACTAMENTE las mismas tablas JSON de nexell/regulations/rebt/ (las inyecta scripts/build_web.py).
+ * Paridad comprobada contra el motor Python en tests/test_web_engine_parity.py: si este archivo y el Python
+ * divergen en un solo caso, el test falla. El motor Python es la referencia.
+ *
+ * Ningún número sale de aquí sin tabla y regla trazables; lo que la tabla no cubre lanza MissingNormativeData.
+ */
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) module.exports = factory;
+  else root.NexellEngine = factory;
+})(typeof self !== "undefined" ? self : this, function (T) {
+  "use strict";
+  const TA = T["rebt/guia_bt_19_tabla_a_cu"], TE = T["rebt/guia_bt_19_agrupamiento"];
+  const P = T["rebt/guia_bt_22_sobrecarga"], L = T["rebt/rebt_limites_lga_di"];
+  const RULE_VERSION = "0.2.0";
+  const METHODS = ["A1", "A2", "B1", "B2", "C", "E", "F"], INSULATIONS = ["PVC", "XLPE"], MATERIALS = ["Cu", "Al"];
+  const NOT_YET_CHECKED = ["cortocircuito_Ik_y_poder_de_corte", "proteccion_termica_conductor_cc", "selectividad"];
+  const STANDARD_SECTIONS = [1.5, 2.5, 4, 6, 10, 16, 25, 35, 50, 70, 95, 120, 150, 185, 240, 300, 400, 500, 630];
+  const RESISTIVE_MAX_SECTION_MM2 = 120;
+  const EDITION_WARNING = "Iz según GUÍA-BT-19 feb09 R2 Tabla A (UNE 20460-5-523:2004). ITC-BT-02 (Res. 20/03/2025) remite a " +
+    "UNE-HD 60364-5-52:2022+A12:2023; equivalencia no verificada. La edición aplicable depende de la fecha " +
+    "y régimen transitorio del expediente.";
+
+  class MissingNormativeData extends Error { constructor(m) { super(m); this.name = "MissingNormativeData"; } }
+
+  // --- validate.py ---
+  function finite(name, v) {
+    if (typeof v !== "number" || !Number.isFinite(v)) throw new RangeError(`${name}: valor no numérico o no finito: ${v}`);
+    return v;
+  }
+  function positive(name, v) { finite(name, v); if (v <= 0) throw new RangeError(`${name} debe ser > 0, recibido ${v}`); return v; }
+  function nonNegative(name, v) { finite(name, v); if (v < 0) throw new RangeError(`${name} no puede ser negativo, recibido ${v}`); return v; }
+  function unitInterval(name, v) { finite(name, v); if (!(v > 0 && v <= 1)) throw new RangeError(`${name} fuera de (0, 1]: ${v}`); return v; }
+
+  // --- current.py ---
+  function _ccheck(p, u, c, e) { nonNegative("potencia", p); positive("tensión", u); unitInterval("cos φ", c); unitInterval("rendimiento", e); }
+  function designCurrentSinglePhase(p, u, cos = 1, eff = 1) { _ccheck(p, u, cos, eff); return p / (u * cos * eff); }
+  function designCurrentThreePhase(p, u, cos = 1, eff = 1) { _ccheck(p, u, cos, eff); return p / (Math.sqrt(3) * u * cos * eff); }
+
+  // --- ampacity.py ---
+  function fmt(s) { return Number.isInteger(s) ? String(s) : String(s); }
+  function nCircuits(n) {
+    if (typeof n !== "number" || !Number.isFinite(n) || !Number.isInteger(n)) throw new RangeError(`n_circuits debe ser un entero ≥ 1, recibido ${n}`);
+    if (n < 1) throw new RangeError(`n_circuits debe ser ≥ 1, recibido ${n}`);
+    return n;
+  }
+  function buildKey(section, material, insulation, loaded, method, buried, ambient, arrangement, n) {
+    positive("sección", section); finite("temperatura ambiente", ambient);
+    if (ambient <= -273.15) throw new RangeError(`temperatura ambiente imposible: ${ambient} °C`);
+    if (!MATERIALS.includes(material)) throw new RangeError(`material no admitido: ${material}`);
+    if (!INSULATIONS.includes(insulation)) throw new RangeError(`aislamiento no admitido: ${insulation}`);
+    if (!METHODS.includes(method)) throw new RangeError(`método no admitido: ${method}`);
+    if (loaded !== 2 && loaded !== 3) throw new RangeError("Conductores cargados: 2 (monofásico) o 3 (trifásico)");
+    if (typeof buried !== "boolean") throw new RangeError("buried debe ser booleano");
+    if (typeof arrangement !== "string" || !(arrangement.trim() in TE.disposicion)) throw new RangeError(`disposición no reconocida (GUÍA-BT-19 Tabla E): ${arrangement}`);
+    return { section_mm2: section, material, insulation, loaded_conductors: loaded, method, buried, ambient_C: ambient, arrangement, n_circuits: nCircuits(n) };
+  }
+  function column(method, loaded, insulation) {
+    const c = (TA.metodo_columna[method] || {})[`${loaded}_${insulation}`];
+    if (c === undefined) throw new MissingNormativeData(`Combinación no cubierta: ${method} ${loaded}_${insulation}`);
+    return c;
+  }
+  function izTable(section, method, loaded, insulation, material = "Cu", buried = false, ambient = 40) {
+    const k = buildKey(section, material, insulation, loaded, method, buried, ambient, "1_empotrados_o_embutidos", 1);
+    if (k.material !== "Cu") throw new MissingNormativeData("Aluminio: la Tabla A de la GUÍA-BT-19 solo cubre cobre. Fuente pública para Al no disponible.");
+    if (k.buried) throw new MissingNormativeData("Instalación enterrada: fuera de la Tabla A. Fuente pendiente (ITC-BT-07 / GUÍA-BT-19 Tabla D).");
+    if (k.ambient_C !== 40) throw new MissingNormativeData("Temperatura ≠ 40 °C: la guía no publica factores de temperatura. Fuente pública no disponible.");
+    const val = TA.columnas[String(column(method, loaded, insulation))][fmt(k.section_mm2)];
+    if (val === undefined || val === null) throw new MissingNormativeData(`Sin valor en Tabla A para ${section} mm² en método ${method} ${loaded}_${insulation}`);
+    return val;
+  }
+  function groupingFactor(arrangement, n) {
+    n = nCircuits(n);
+    const row = TE.disposicion[arrangement];
+    if (!row) throw new MissingNormativeData(`Disposición desconocida: ${arrangement}`);
+    const ns = TE.circuitos;
+    for (let i = 0; i < ns.length; i++) if (ns[i] >= n && row[i] !== null) return row[i];
+    const published = row.filter((f) => f !== null);
+    if (arrangement !== "1_empotrados_o_embutidos" && n > 9) return published[published.length - 1];
+    throw new MissingNormativeData(`Sin factor para ${n} circuitos en ${arrangement}`);
+  }
+  function correctedIz(section, method, loaded, insulation, arrangement = "1_empotrados_o_embutidos", n = 1, material = "Cu", buried = false, ambient = 40) {
+    const key = buildKey(section, material, insulation, loaded, method, buried, ambient, arrangement, n);
+    const base = izTable(section, method, loaded, insulation, material, buried, ambient);
+    const f = groupingFactor(arrangement, key.n_circuits);
+    const col = column(method, loaded, insulation);
+    const warnings = [EDITION_WARNING];
+    if (TA.celdas_sospechosas.some((c) => c.seccion === key.section_mm2 && c.columna === col))
+      warnings.push(`Celda sospechosa en la fuente: ${fmt(key.section_mm2)} mm², columna ${col}`);
+    return { iz_table_A: base, grouping_factor: f, iz_A: base * f, sources: [TA._fuente, TE._fuente], provenance: "TABLE",
+      warnings, conditions: [`Tabla A: ${TA._alcance}`, `Tabla E: ${TE._notas}`], key };
+  }
+
+  // --- voltage_drop.py ---
+  function _vcheck(l, i, s, u, g, c) { positive("longitud", l); positive("sección", s); positive("tensión", u); positive("conductividad", g); nonNegative("intensidad", i); unitInterval("cos φ", c); }
+  function voltageDropSinglePhase(l, i, s, u, g, cos = 1) { _vcheck(l, i, s, u, g, cos); const du = 2 * l * i * cos / (g * s); return { drop_V: du, drop_percent: 100 * du / u, method: "resistivo_monofasico", conductivity: g }; }
+  function voltageDropThreePhase(l, i, s, u, g, cos = 1) { _vcheck(l, i, s, u, g, cos); const du = Math.sqrt(3) * l * i * cos / (g * s); return { drop_V: du, drop_percent: 100 * du / u, method: "resistivo_trifasico", conductivity: g }; }
+
+  // --- sizing.py ---
+  function finding(code, severity, message, rule_id, evidence, extra = {}) {
+    return Object.assign({ code, severity, message, rule_id, rule_version: RULE_VERSION, evidence, layer: "DETERMINISTIC",
+      blocks_documents: true, blocks_legalization: true, recommendation: "" }, extra);
+  }
+  function i2Of(device, inA) {
+    if (device === "FUSE_gG") { const k = inA >= 16 ? 1.6 : inA > 4 ? 1.9 : 2.1; return k * inA; }
+    const r = P.I2_sobre_In[device];
+    if (r === undefined) throw new MissingNormativeData(`Dispositivo sin I2 tabulado: ${device}`);
+    return r * inA;
+  }
+  function round3(x) { return Math.round(x * 1000) / 1000; }
+  function checkOverload(ib, inA, amp, device, node = "") {
+    nonNegative("Ib", ib); positive("In", inA); positive("Iz", amp.iz_A);
+    const out = [], iz = amp.iz_A;
+    for (const w of amp.warnings) {
+      if (w === EDITION_WARNING) out.push(finding("E-006", "WARNING", w, "ITC-BT-02 / GUÍA-BT-19", { Iz_tabla: amp.iz_table_A },
+        { recommendation: "Verificar Iz contra la edición aplicable al expediente.", affected_nodes: [node] }));
+      else out.push(finding("E-005", "WARNING", `Dato de tabla con incertidumbre: ${w}`, "GUÍA-BT-19 Tabla A", { Iz_tabla: amp.iz_table_A },
+        { recommendation: "Confirmar la celda en la norma UNE de origen antes de usar este valor.", affected_nodes: [node] }));
+    }
+    const ev = { Ib: ib, In: inA, Iz: round3(iz), Iz_tabla: amp.iz_table_A, factor_agrupamiento: amp.grouping_factor };
+    if (ib > inA) out.push(finding("E-011", "ERROR", "Ib > In: la protección dispara en servicio normal.", "GUÍA-BT-22 cond.1", ev, { recommendation: "Aumentar In (y comprobar Iz).", affected_nodes: [node] }));
+    if (inA > iz) out.push(finding("E-012", "ERROR", "In > Iz: la protección no protege el cable contra sobrecarga.", "GUÍA-BT-22 cond.1", ev, { recommendation: "Aumentar sección o reducir In.", affected_nodes: [node] }));
+    const i2 = i2Of(device, inA);
+    if (i2 > 1.45 * iz) out.push(finding("E-013", "ERROR", "I2 > 1,45·Iz: condición 2 de sobrecarga no cumplida.", "GUÍA-BT-22 cond.2",
+      Object.assign({}, ev, { I2: i2, "1,45Iz": 1.45 * iz }), { recommendation: "Aumentar sección o cambiar dispositivo.", affected_nodes: [node] }));
+    return out;
+  }
+  function pyFixed3(x) { return x.toFixed(3); }
+  function pyFloat(x) { return Number.isInteger(x) ? x.toFixed(1) : String(x); }  // str(float) de Python para valores de tabla
+  function checkVoltageDrop(pct, line, node = "") {
+    nonNegative("caída de tensión %", pct);
+    const lim = L.caida_tension_max_pct[line];
+    if (lim === undefined) throw new MissingNormativeData(`Tipo de línea sin límite: ${line}`);
+    if (pct > lim) return [finding("E-021", "ERROR", `Caída de tensión ${pyFixed3(pct)} % > ${pyFloat(lim)} % (${line}).`, "REBT ITC-BT-14/15/25",
+      { dU_pct: pct, limite_pct: lim }, { recommendation: "Aumentar sección o reducir longitud.", affected_nodes: [node] })];
+    return [];
+  }
+  function checkMinSection(s, line, material = "Cu", node = "") {
+    positive("sección", s);
+    const m = L.seccion_minima_mm2;
+    let mn;
+    if (line.startsWith("LGA")) mn = material === "Cu" ? m.LGA_cobre : m.LGA_aluminio;
+    else if (line.startsWith("DI")) mn = m.DI;
+    else return [];
+    if (s < mn) return [finding("E-015", "ERROR", `Sección ${s} mm² < mínimo reglamentario ${mn} mm².`, "REBT ITC-BT-14/15 apdo. 3", { S: s, S_min: mn }, { affected_nodes: [node] })];
+    return [];
+  }
+  function checkLine({ ib_A, in_A, device, amp, section_mm2, drop_percent, line, material = "Cu", node = "" }) {
+    if (!amp.key) throw new RangeError("Ampacity sin identidad de conductor: no se puede comprobar una línea con ella");
+    if (amp.key.section_mm2 !== positive("sección", section_mm2) || amp.key.material !== material)
+      throw new RangeError(`Iz calculada para otro conductor: ${amp.key.section_mm2} mm² ${amp.key.material} ≠ línea ${section_mm2} mm² ${material}`);
+    const f = checkOverload(ib_A, in_A, amp, device, node).concat(checkVoltageDrop(drop_percent, line, node), checkMinSection(section_mm2, line, material, node));
+    return { status: f.some((x) => x.severity === "ERROR") ? "FAIL" : "PARTIAL", findings: f, not_checked: NOT_YET_CHECKED.slice() };
+  }
+  function vdCurrent(line, ib, inA) {
+    return line === "interior_vivienda" ? [inA, "In — ITC-BT-25"] : [ib, "Ib (previsión ITC-BT-10) — ITC-BT-14/15 §3"];
+  }
+  function selectMinSection({ ib_A, in_A, device, method, loaded_conductors, insulation, length_m, voltage_V, conductivity, line,
+                              cos_phi = 1, arrangement = "1_empotrados_o_embutidos", n_circuits = 1, material = "Cu", node = "" }) {
+    nonNegative("Ib", ib_A); positive("In", in_A); positive("longitud", length_m);
+    const [iVd, basis] = vdCurrent(line, ib_A, in_A);
+    const cands = [];
+    let unknownBelow = false;
+    const three = loaded_conductors === 3;
+    for (const s of STANDARD_SECTIONS) {
+      let amp;
+      try { amp = correctedIz(s, method, loaded_conductors, insulation, arrangement, n_circuits, material); }
+      catch (e) { if (e instanceof MissingNormativeData) { cands.push([s, `SIN_DATO: ${e.message}`]); unknownBelow = true; continue; } throw e; }
+      if (s > RESISTIVE_MAX_SECTION_MM2) { cands.push([s, "SIN_METODO: caída con reactancia no implementada (Anexo 2 Tabla 1, S > 120 mm²)"]); unknownBelow = true; continue; }
+      const vd = (three ? voltageDropThreePhase : voltageDropSinglePhase)(length_m, iVd, s, voltage_V, conductivity, cos_phi);
+      const chk = checkLine({ ib_A, in_A, device, amp, section_mm2: s, drop_percent: vd.drop_percent, line, material, node });
+      if (chk.status === "FAIL") { cands.push([s, "FAIL: " + chk.findings.filter((f) => f.severity === "ERROR").map((f) => f.code).join(", ")]); continue; }
+      cands.push([s, chk.status]);
+      return { section_mm2: s, check: chk, candidates: cands, minimal_proven: !unknownBelow, vd_current_A: iVd, vd_current_basis: basis,
+        not_checked: NOT_YET_CHECKED.concat(unknownBelow ? ["minimalidad_no_demostrada"] : []) };
+    }
+    return { section_mm2: null, check: null, candidates: cands, minimal_proven: false, vd_current_A: iVd, vd_current_basis: basis, not_checked: NOT_YET_CHECKED.slice() };
+  }
+
+  /** Evaluación completa de una línea dibujada (lo que usa la interfaz). Todas las entradas llegan explícitas. */
+  function evaluateDrawnLine(x) {
+    const three = x.phases === 3;
+    const ib = (three ? designCurrentThreePhase : designCurrentSinglePhase)(x.power_W, x.voltage_V, x.cos_phi, 1);
+    const amp = correctedIz(x.section_mm2, x.method, three ? 3 : 2, x.insulation, x.arrangement, x.n_circuits, "Cu");
+    if (x.section_mm2 > RESISTIVE_MAX_SECTION_MM2) throw new MissingNormativeData("Sección > 120 mm²: caída con reactancia no implementada (Anexo 2 Tabla 1).");
+    const [iVd, basis] = vdCurrent(x.line, ib, x.in_A);
+    const vd = (three ? voltageDropThreePhase : voltageDropSinglePhase)(x.length_m, iVd, x.section_mm2, x.voltage_V, x.conductivity, x.cos_phi);
+    const chk = checkLine({ ib_A: ib, in_A: x.in_A, device: x.device, amp, section_mm2: x.section_mm2, drop_percent: vd.drop_percent, line: x.line, node: x.node || "" });
+    const sel = selectMinSection({ ib_A: ib, in_A: x.in_A, device: x.device, method: x.method, loaded_conductors: three ? 3 : 2, insulation: x.insulation,
+      length_m: x.length_m, voltage_V: x.voltage_V, conductivity: x.conductivity, line: x.line, cos_phi: x.cos_phi, arrangement: x.arrangement, n_circuits: x.n_circuits });
+    return { ib_A: ib, amp, i2_A: i2Of(x.device, x.in_A), vd, vd_current_A: iVd, vd_current_basis: basis, check: chk, selection: sel };
+  }
+
+  return { RULE_VERSION, EDITION_WARNING, NOT_YET_CHECKED, STANDARD_SECTIONS, METHODS, MissingNormativeData,
+    designCurrentSinglePhase, designCurrentThreePhase, izTable, groupingFactor, correctedIz,
+    voltageDropSinglePhase, voltageDropThreePhase, i2Of, checkOverload, checkVoltageDrop, checkMinSection, checkLine,
+    selectMinSection, evaluateDrawnLine, limits: L.caida_tension_max_pct, arrangements: Object.keys(TE.disposicion) };
+});
+
+</script>
+<script>
+(function () {
+  "use strict";
+  const E = NexellEngine(TABLES);
+  const $ = (id) => document.getElementById(id);
+  const nf = (x, d) => Number(x).toLocaleString("es-ES", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const IN_STD = [6, 10, 16, 20, 25, 32, 40, 50, 63, 80, 100, 125, 160, 200, 250];
+  const LIMITS = E.limits;
+  $("in").innerHTML = IN_STD.map((a) => `<option value="${a}"${a === 25 ? " selected" : ""}>${a} A</option>`).join("");
+  $("sec").innerHTML = E.STANDARD_SECTIONS.filter((s) => s <= 120).map((s) => `<option value="${s}"${s === 6 ? " selected" : ""}>${nf(s, s % 1 ? 1 : 0)} mm²</option>`).join("");
+  $("meta").textContent = `Motor eléctrico v${META.engine_version} · huella ${META.engine_sha256.slice(0, 12)} · tablas: ${META.tables.join(", ")} · origen ${META.source_commit}.`;
+
+  const SEV = { ERROR: ["err", "e", "No cumple"], WARNING: ["warn", "w", "Aviso"] };
+  function findings(list) {
+    if (!list.length) return "";
+    return `<ul class="find">${list.map((f) => `<li class="${SEV[f.severity] ? SEV[f.severity][1] : ""}"><span class="badge ${SEV[f.severity] ? SEV[f.severity][0] : ""}">${esc(f.code)}</span> ${esc(f.message)} <span class="note">(${esc(f.rule_id)})</span></li>`).join("")}</ul>`;
+  }
+  function candLabel(st) {
+    if (st === "PARTIAL") return `<span class="badge ok">Cumple</span>`;
+    if (st.startsWith("FAIL")) return `<span class="badge err">No cumple</span> <span class="note">${esc(st.slice(6).split(", ").map((c) => CODES[c] || c).join(" · "))}</span>`;
+    return `<span class="badge warn">Sin dato</span> <span class="note">${esc(st)}</span>`;
+  }
+  const CODES = { "E-011": "Ib > In", "E-012": "In > Iz", "E-013": "I2 > 1,45·Iz", "E-015": "sección menor que el mínimo reglamentario", "E-021": "caída de tensión por encima del límite" };
+  const NC = { cortocircuito_Ik_y_poder_de_corte: "cortocircuito y poder de corte", proteccion_termica_conductor_cc: "protección térmica del conductor en cortocircuito", selectividad: "selectividad", minimalidad_no_demostrada: "no se puede asegurar que sea la mínima (hay secciones menores sin dato)" };
+
+  function run() {
+    const three = $("phases").value === "3";
+    const x = {
+      phases: three ? 3 : 1, voltage_V: three ? 400 : 230,
+      power_W: Number($("power").value), cos_phi: Number($("cos").value), length_m: Number($("len").value),
+      method: $("method").value, insulation: $("ins").value, conductivity: Number($("gamma").value),
+      arrangement: $("arr").value, n_circuits: Number($("n").value),
+      device: $("dev").value, in_A: Number($("in").value), section_mm2: Number($("sec").value), line: $("line").value,
+    };
+    const out = $("out");
+    const falta = [["power", "potencia"], ["cos", "cos φ"], ["len", "longitud"], ["n", "nº de circuitos"]].filter(([id]) => $(id).value.trim() === "").map(([, n]) => n);
+    if (falta.length) {
+      out.innerHTML = `<h2>Resultado</h2><div class="res-main"><span class="badge warn">Falta un dato</span><p style="margin-top:.5rem">Introduce: ${esc(falta.join(", "))}. Sin ese dato no se calcula nada.</p></div>`;
+      return;
+    }
+    let r;
+    try { r = E.evaluateDrawnLine(x); }
+    catch (e) {
+      const t = e instanceof E.MissingNormativeData ? "Sin dato normativo" : "Dato no válido";
+      out.innerHTML = `<h2>Resultado</h2><div class="res-main"><span class="badge warn">${t}</span><p style="margin-top:.5rem">${esc(e.message)}</p></div>`;
+      return;
+    }
+    const sel = r.selection, lim = LIMITS[x.line];
+    const status = r.check.status === "FAIL" ? `<span class="badge err">La sección elegida no cumple</span>` : `<span class="badge ok">La sección elegida cumple lo comprobado</span>`;
+    const main = sel.section_mm2
+      ? `<div class="sub">Sección mínima que cumple lo comprobado</div><div class="big">${nf(sel.section_mm2, sel.section_mm2 % 1 ? 1 : 0)} mm²</div><div class="sub">Cobre, ${x.insulation}, método ${x.method}${sel.minimal_proven ? "" : " · no se puede asegurar que sea la mínima"}</div>`
+      : `<div class="big" style="font-size:1.3rem">Ninguna sección hasta 120 mm² cumple</div><div class="sub">Revisa la protección, la longitud o el método de instalación.</div>`;
+    const notChecked = [...new Set((r.check.not_checked || []).concat(sel.not_checked || []))].map((k) => NC[k] || k);
+    out.innerHTML = `<h2>Resultado</h2>
+      <div class="res-main">${main}</div>
+      ${x.line === "interior_vivienda" ? `<ul class="find"><li class="w"><span class="badge warn">ITC-BT-25</span> En viviendas, la ITC-BT-25 (Tabla 1) fija una sección mínima para cada circuito (alumbrado, tomas, cocina y horno, lavadora, etc.) que puede ser mayor que la de este cálculo. Esta calculadora todavía no la aplica: usa siempre la mayor de las dos.</li></ul>` : ""}
+      <h3>Sección elegida: ${nf(x.section_mm2, x.section_mm2 % 1 ? 1 : 0)} mm² · ${status}</h3>
+      <div class="kv">
+        <div>Intensidad de cálculo I<sub>b</sub></div><div>${nf(r.ib_A, 2)} A</div>
+        <div>Intensidad admisible de tabla</div><div>${nf(r.amp.iz_table_A, 1)} A</div>
+        <div>Factor de agrupamiento</div><div>${nf(r.amp.grouping_factor, 2)}</div>
+        <div>Intensidad admisible I<sub>z</sub></div><div>${nf(r.amp.iz_A, 2)} A</div>
+        <div>I<sub>2</sub> de la protección / 1,45·I<sub>z</sub></div><div>${nf(r.i2_A, 2)} / ${nf(1.45 * r.amp.iz_A, 2)} A</div>
+        <div>Caída de tensión (con ${esc(r.vd_current_basis.split(" ")[0])} = ${nf(r.vd_current_A, 2)} A)</div><div>${nf(r.vd.drop_V, 2)} V · ${nf(r.vd.drop_percent, 2)} %</div>
+        <div>Límite del tramo</div><div>${nf(lim, 1)} %</div>
+      </div>
+      ${findings(r.check.findings)}
+      <h3>Secciones probadas</h3>
+      <table><thead><tr><th>Sección</th><th>Resultado</th></tr></thead><tbody>
+        ${sel.candidates.map(([s, st]) => `<tr><td>${nf(s, s % 1 ? 1 : 0)} mm²</td><td>${candLabel(st)}</td></tr>`).join("")}
+      </tbody></table>
+      <p class="note"><strong>Sin comprobar:</strong> ${esc(notChecked.join("; "))}.${x.line === "interior_vivienda" ? " Tampoco la sección mínima del circuito según la ITC-BT-25 (Tabla 1)." : ""}</p>
+      <a class="cta" href="/calculos-tecnicos#contacto">Necesito el cálculo completo y firmado</a>`;
+  }
+  document.querySelectorAll("input,select").forEach((el) => el.addEventListener("input", run));
+  run();
+})();
+</script>
+</body>
+</html>

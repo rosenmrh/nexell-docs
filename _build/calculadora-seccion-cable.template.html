@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de sección de cable y caída de tensión (REBT) | Nexell</title>
+<meta name="description" content="Calcula la sección mínima de un cable de cobre por intensidad admisible, protección contra sobrecargas y caída de tensión según el REBT y la Guía BT-19. Gratis, en el navegador.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="https://nexell.es/calculadora-seccion-cable.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--blue-dark:#162A36;--blue:#1F3B4D;--gray:#6C7A86;--green:#69BE28;--light:#F4F7F9;--line:#DEE2E6;--red:#C62828;--amber:#B26A00}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,-apple-system,BlinkMacSystemFont,sans-serif;color:var(--blue);line-height:1.55;background:#fff}
+nav{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line);padding:.4rem 1.5rem;display:flex;justify-content:space-between;align-items:center}
+nav img{height:96px}
+.nav-cta{background:var(--green);color:#fff;padding:.5rem 1.1rem;border-radius:4px;font-weight:600;font-size:.9rem;text-decoration:none}
+.hero{background:var(--blue);color:#fff;padding:2.2rem 1.5rem 2rem;text-align:center}
+.hero h1{font-family:'Plus Jakarta Sans',sans-serif;font-size:2rem;font-weight:800;letter-spacing:-.5px;max-width:820px;margin:0 auto .6rem}
+.hero p{max-width:720px;margin:0 auto;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:1.8rem 1.2rem 3rem;display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+@media (max-width:860px){.wrap{grid-template-columns:1fr}.hero h1{font-size:1.6rem}}
+@media (max-width:520px){.row{grid-template-columns:1fr;gap:0}nav img{height:64px}.hero p{font-size:.92rem}}
+.card{border:1px solid var(--line);border-radius:8px;padding:1.3rem;background:#fff}
+.card h2{font-family:'Plus Jakarta Sans',sans-serif;font-size:1.15rem;font-weight:800;margin-bottom:.9rem}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+label{display:block;font-size:.8rem;font-weight:600;color:var(--blue);margin:.65rem 0 .25rem}
+.hint{font-size:.75rem;color:var(--gray);margin-top:.2rem}
+input,select{width:100%;padding:.55rem .6rem;border:1px solid #C9D1D8;border-radius:5px;font:inherit;font-size:.92rem;background:#fff;color:var(--blue)}
+input:focus,select:focus{outline:2px solid var(--green);border-color:var(--green)}
+.res-main{background:var(--light);border-radius:8px;padding:1.1rem;margin-bottom:1rem}
+.res-main .big{font-family:'Plus Jakarta Sans',sans-serif;font-size:2.2rem;font-weight:800}
+.res-main .sub{color:var(--gray);font-size:.85rem}
+.kv{display:grid;grid-template-columns:1fr auto;gap:.3rem .8rem;font-size:.9rem;margin:.6rem 0}
+.kv div:nth-child(even){text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.badge{display:inline-block;font-size:.72rem;font-weight:700;padding:.15rem .5rem;border-radius:4px;letter-spacing:.3px}
+.ok{background:#E8F5E0;color:#2E6B0F}.err{background:#FDECEC;color:var(--red)}.warn{background:#FFF4E0;color:var(--amber)}
+ul.find{list-style:none;margin:.4rem 0 1rem}
+ul.find li{font-size:.85rem;padding:.45rem .6rem;border-left:3px solid var(--line);margin-bottom:.35rem;background:#FAFBFC}
+ul.find li.e{border-color:var(--red)}ul.find li.w{border-color:var(--amber)}
+table{width:100%;border-collapse:collapse;font-size:.82rem;margin:.4rem 0 1rem}
+th,td{text-align:left;padding:.3rem .4rem;border-bottom:1px solid var(--line)}
+h3{font-size:.9rem;font-weight:700;margin:1rem 0 .3rem}
+.note{font-size:.8rem;color:var(--gray)}
+.full{grid-column:1/-1}
+.cta{display:inline-block;margin-top:.8rem;background:var(--blue);color:#fff;padding:.7rem 1.3rem;border-radius:5px;text-decoration:none;font-weight:600}
+footer{background:var(--blue-dark);color:#cfd8de;text-align:center;font-size:.8rem;padding:1.5rem}
+footer a{color:#fff}
+</style>
+</head>
+<body>
+<nav>
+  <a href="/"><img src="logo-nexell-instalaciones.png" alt="Nexell Instalaciones"></a>
+  <a class="nav-cta" href="/calculos-tecnicos#contacto">Encargar cálculo completo</a>
+</nav>
+<header class="hero">
+  <h1>Calculadora de sección de cable y caída de tensión</h1>
+  <p>Sección mínima de un cable de cobre en una instalación de vivienda: intensidad admisible (Guía BT-19), protección contra sobrecargas (Guía BT-22) y caída de tensión (REBT). Todo se calcula en tu navegador; no se envía ningún dato.</p>
+</header>
+
+<main class="wrap">
+  <section class="card">
+    <h2>Datos de la línea</h2>
+    <label for="line">Tramo</label>
+    <select id="line">
+      <option value="interior_vivienda">Circuito interior de vivienda (ΔU máx. 3 %)</option>
+      <option value="DI_unico_usuario_sin_LGA">Derivación individual, un solo usuario sin LGA (ΔU máx. 1,5 %)</option>
+      <option value="DI_contadores_totalmente_concentrados">Derivación individual, contadores totalmente concentrados (ΔU máx. 1 %)</option>
+      <option value="DI_contadores_concentrados_en_mas_de_un_lugar">Derivación individual, contadores en más de un lugar (ΔU máx. 0,5 %)</option>
+      <option value="LGA_centralizaciones_parciales">LGA, centralizaciones parciales (ΔU máx. 1 %)</option>
+      <option value="LGA_contadores_totalmente_centralizados">LGA, contadores totalmente centralizados (ΔU máx. 0,5 %)</option>
+    </select>
+    <div class="row">
+      <div><label for="phases">Suministro</label>
+        <select id="phases"><option value="1">Monofásico 230 V</option><option value="3">Trifásico 400 V</option></select></div>
+      <div><label for="power">Potencia de cálculo (W)</label><input id="power" type="number" min="0" step="1" value="5750">
+        <div class="hint">Previsión según ITC-BT-10 o potencia del receptor.</div></div>
+    </div>
+    <div class="row">
+      <div><label for="cos">cos φ</label><input id="cos" type="number" min="0.01" max="1" step="0.01" value="1"></div>
+      <div><label for="len">Longitud del tramo (m)</label><input id="len" type="number" min="0.1" step="0.1" value="25"></div>
+    </div>
+
+    <h2 style="margin-top:1.3rem">Cable e instalación</h2>
+    <label for="method">Método de instalación (Guía BT-19, Tabla A)</label>
+    <select id="method">
+      <option value="A1">A1 · Conductores aislados en tubo empotrado en pared térmicamente aislante</option>
+      <option value="A2">A2 · Cable multiconductor en tubo empotrado en pared térmicamente aislante</option>
+      <option value="B1" selected>B1 · Conductores aislados en tubo en montaje superficial o empotrado en obra</option>
+      <option value="B2">B2 · Cable multiconductor en tubo en montaje superficial o empotrado en obra</option>
+      <option value="C">C · Cable multiconductor directamente sobre la pared</option>
+      <option value="E">E · Cable multiconductor al aire libre (p. ej., bandeja perforada)</option>
+      <option value="F">F · Cables unipolares en contacto mutuo al aire libre</option>
+    </select>
+    <div class="row">
+      <div><label for="ins">Aislamiento</label>
+        <select id="ins"><option value="PVC">PVC (70 °C)</option><option value="XLPE">XLPE / EPR (90 °C)</option></select></div>
+      <div><label for="gamma">Conductividad del cobre γ (m/Ω·mm²)</label>
+        <select id="gamma"><option value="56">56 (a 20 °C)</option><option value="48" selected>48 (a 70 °C)</option><option value="44">44 (a 90 °C)</option></select>
+        <div class="hint">Criterio de cálculo: elígela según la temperatura de servicio que supongas.</div></div>
+    </div>
+    <div class="row">
+      <div><label for="arr">Agrupamiento (Guía BT-19, Tabla E)</label>
+        <select id="arr">
+          <option value="1_empotrados_o_embutidos">Empotrados o embutidos</option>
+          <option value="2_capa_unica_pared_suelo_superficie_sin_perforar">Capa única sobre pared, suelo o superficie sin perforar</option>
+          <option value="3_capa_unica_bajo_techo">Capa única bajo techo</option>
+          <option value="4_capa_unica_bandeja_perforada">Capa única en bandeja perforada</option>
+          <option value="5_capa_unica_bandeja_escalera_abrazaderas">Capa única en bandeja escalera o abrazaderas</option>
+        </select></div>
+      <div><label for="n">Nº de circuitos agrupados</label><input id="n" type="number" min="1" step="1" value="1"></div>
+    </div>
+
+    <h2 style="margin-top:1.3rem">Protección</h2>
+    <div class="row">
+      <div><label for="dev">Dispositivo</label>
+        <select id="dev">
+          <option value="MCB_UNE_EN_60898">Magnetotérmico (UNE-EN 60898)</option>
+          <option value="RCBO_UNE_EN_61009">Diferencial-magnetotérmico (UNE-EN 61009)</option>
+          <option value="CB_UNE_EN_60947_2">Interruptor automático industrial (UNE-EN 60947-2)</option>
+          <option value="FUSE_gG">Fusible gG</option>
+        </select></div>
+      <div><label for="in">Intensidad nominal In (A)</label>
+        <select id="in"></select></div>
+    </div>
+    <label for="sec">Sección a comprobar (mm²)</label>
+    <select id="sec"></select>
+    <div class="hint">La calculadora comprueba esta sección y además busca la mínima que cumple.</div>
+  </section>
+
+  <section class="card" id="out" aria-live="polite"></section>
+
+  <section class="card full">
+    <h2>Qué calcula y qué no</h2>
+    <p class="note" style="margin-bottom:.6rem">La herramienta aplica tres comprobaciones a cada sección normalizada, de menor a mayor, y se queda con la primera que las cumple todas:</p>
+    <ul class="note" style="margin:0 0 .8rem 1.2rem">
+      <li><strong>Sobrecarga</strong> (Guía BT-22): I<sub>b</sub> ≤ I<sub>n</sub> ≤ I<sub>z</sub> y I<sub>2</sub> ≤ 1,45·I<sub>z</sub>.</li>
+      <li><strong>Caída de tensión</strong>, fórmula resistiva, frente al límite del tramo (ITC-BT-14, 15, 19 y 25). En circuitos interiores se calcula con I<sub>n</sub>; en LGA y DI, con I<sub>b</sub>.</li>
+      <li><strong>Sección mínima</strong> de LGA (10 mm² Cu) y DI (6 mm²).</li>
+    </ul>
+    <p class="note" style="margin-bottom:.6rem"><strong>No comprueba</strong>: cortocircuito y poder de corte, protección térmica del conductor en cortocircuito, selectividad, secciones mínimas por circuito de la ITC-BT-25 (Tabla 1), aluminio, cables enterrados, temperaturas ambiente distintas de 40 °C, secciones mayores de 120 mm² ni la reactancia del cable. Si una combinación no está en la tabla, la calculadora lo dice y no da resultado.</p>
+    <p class="note">Las intensidades admisibles salen de la Guía BT-19 (feb. 2009, rev. 2), Tabla A (UNE 20460-5-523:2004). La ITC-BT-02 vigente remite a la UNE-HD 60364-5-52:2022; la equivalencia entre ambas ediciones no está verificada, y por eso cada resultado lleva el aviso E-006. Es una herramienta de orientación, no un proyecto ni una memoria técnica. <a href="/calculos-tecnicos#contacto">Si necesitas el cálculo firmado para legalizar, te lo hacemos.</a></p>
+    <p class="note" style="margin-top:.6rem" id="meta"></p>
+  </section>
+</main>
+
+<footer>
+  <p><a href="/">Nexell Instalaciones</a> · Nexell Instalaciones y Obras S.L. · CIF B87004370 · R.I. 206529</p>
+  <p><a href="/aviso-legal">Aviso legal</a> · <a href="/politica-privacidad">Privacidad</a></p>
+</footer>
+
+<script>
+const TABLES = /*__TABLES__*/null;
+const META = /*__META__*/null;
+</script>
+<script>
+/*__ENGINE__*/
+</script>
+<script>
+(function () {
+  "use strict";
+  const E = NexellEngine(TABLES);
+  const $ = (id) => document.getElementById(id);
+  const nf = (x, d) => Number(x).toLocaleString("es-ES", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const IN_STD = [6, 10, 16, 20, 25, 32, 40, 50, 63, 80, 100, 125, 160, 200, 250];
+  const LIMITS = E.limits;
+  $("in").innerHTML = IN_STD.map((a) => `<option value="${a}"${a === 25 ? " selected" : ""}>${a} A</option>`).join("");
+  $("sec").innerHTML = E.STANDARD_SECTIONS.filter((s) => s <= 120).map((s) => `<option value="${s}"${s === 6 ? " selected" : ""}>${nf(s, s % 1 ? 1 : 0)} mm²</option>`).join("");
+  $("meta").textContent = `Motor eléctrico v${META.engine_version} · huella ${META.engine_sha256.slice(0, 12)} · tablas: ${META.tables.join(", ")} · origen ${META.source_commit}.`;
+
+  const SEV = { ERROR: ["err", "e", "No cumple"], WARNING: ["warn", "w", "Aviso"] };
+  function findings(list) {
+    if (!list.length) return "";
+    return `<ul class="find">${list.map((f) => `<li class="${SEV[f.severity] ? SEV[f.severity][1] : ""}"><span class="badge ${SEV[f.severity] ? SEV[f.severity][0] : ""}">${esc(f.code)}</span> ${esc(f.message)} <span class="note">(${esc(f.rule_id)})</span></li>`).join("")}</ul>`;
+  }
+  function candLabel(st) {
+    if (st === "PARTIAL") return `<span class="badge ok">Cumple</span>`;
+    if (st.startsWith("FAIL")) return `<span class="badge err">No cumple</span> <span class="note">${esc(st.slice(6).split(", ").map((c) => CODES[c] || c).join(" · "))}</span>`;
+    return `<span class="badge warn">Sin dato</span> <span class="note">${esc(st)}</span>`;
+  }
+  const CODES = { "E-011": "Ib > In", "E-012": "In > Iz", "E-013": "I2 > 1,45·Iz", "E-015": "sección menor que el mínimo reglamentario", "E-021": "caída de tensión por encima del límite" };
+  const NC = { cortocircuito_Ik_y_poder_de_corte: "cortocircuito y poder de corte", proteccion_termica_conductor_cc: "protección térmica del conductor en cortocircuito", selectividad: "selectividad", minimalidad_no_demostrada: "no se puede asegurar que sea la mínima (hay secciones menores sin dato)" };
+
+  function run() {
+    const three = $("phases").value === "3";
+    const x = {
+      phases: three ? 3 : 1, voltage_V: three ? 400 : 230,
+      power_W: Number($("power").value), cos_phi: Number($("cos").value), length_m: Number($("len").value),
+      method: $("method").value, insulation: $("ins").value, conductivity: Number($("gamma").value),
+      arrangement: $("arr").value, n_circuits: Number($("n").value),
+      device: $("dev").value, in_A: Number($("in").value), section_mm2: Number($("sec").value), line: $("line").value,
+    };
+    const out = $("out");
+    const falta = [["power", "potencia"], ["cos", "cos φ"], ["len", "longitud"], ["n", "nº de circuitos"]].filter(([id]) => $(id).value.trim() === "").map(([, n]) => n);
+    if (falta.length) {
+      out.innerHTML = `<h2>Resultado</h2><div class="res-main"><span class="badge warn">Falta un dato</span><p style="margin-top:.5rem">Introduce: ${esc(falta.join(", "))}. Sin ese dato no se calcula nada.</p></div>`;
+      return;
+    }
+    let r;
+    try { r = E.evaluateDrawnLine(x); }
+    catch (e) {
+      const t = e instanceof E.MissingNormativeData ? "Sin dato normativo" : "Dato no válido";
+      out.innerHTML = `<h2>Resultado</h2><div class="res-main"><span class="badge warn">${t}</span><p style="margin-top:.5rem">${esc(e.message)}</p></div>`;
+      return;
+    }
+    const sel = r.selection, lim = LIMITS[x.line];
+    const status = r.check.status === "FAIL" ? `<span class="badge err">La sección elegida no cumple</span>` : `<span class="badge ok">La sección elegida cumple lo comprobado</span>`;
+    const main = sel.section_mm2
+      ? `<div class="sub">Sección mínima que cumple lo comprobado</div><div class="big">${nf(sel.section_mm2, sel.section_mm2 % 1 ? 1 : 0)} mm²</div><div class="sub">Cobre, ${x.insulation}, método ${x.method}${sel.minimal_proven ? "" : " · no se puede asegurar que sea la mínima"}</div>`
+      : `<div class="big" style="font-size:1.3rem">Ninguna sección hasta 120 mm² cumple</div><div class="sub">Revisa la protección, la longitud o el método de instalación.</div>`;
+    const notChecked = [...new Set((r.check.not_checked || []).concat(sel.not_checked || []))].map((k) => NC[k] || k);
+    out.innerHTML = `<h2>Resultado</h2>
+      <div class="res-main">${main}</div>
+      ${x.line === "interior_vivienda" ? `<ul class="find"><li class="w"><span class="badge warn">ITC-BT-25</span> En viviendas, la ITC-BT-25 (Tabla 1) fija una sección mínima para cada circuito (alumbrado, tomas, cocina y horno, lavadora, etc.) que puede ser mayor que la de este cálculo. Esta calculadora todavía no la aplica: usa siempre la mayor de las dos.</li></ul>` : ""}
+      <h3>Sección elegida: ${nf(x.section_mm2, x.section_mm2 % 1 ? 1 : 0)} mm² · ${status}</h3>
+      <div class="kv">
+        <div>Intensidad de cálculo I<sub>b</sub></div><div>${nf(r.ib_A, 2)} A</div>
+        <div>Intensidad admisible de tabla</div><div>${nf(r.amp.iz_table_A, 1)} A</div>
+        <div>Factor de agrupamiento</div><div>${nf(r.amp.grouping_factor, 2)}</div>
+        <div>Intensidad admisible I<sub>z</sub></div><div>${nf(r.amp.iz_A, 2)} A</div>
+        <div>I<sub>2</sub> de la protección / 1,45·I<sub>z</sub></div><div>${nf(r.i2_A, 2)} / ${nf(1.45 * r.amp.iz_A, 2)} A</div>
+        <div>Caída de tensión (con ${esc(r.vd_current_basis.split(" ")[0])} = ${nf(r.vd_current_A, 2)} A)</div><div>${nf(r.vd.drop_V, 2)} V · ${nf(r.vd.drop_percent, 2)} %</div>
+        <div>Límite del tramo</div><div>${nf(lim, 1)} %</div>
+      </div>
+      ${findings(r.check.findings)}
+      <h3>Secciones probadas</h3>
+      <table><thead><tr><th>Sección</th><th>Resultado</th></tr></thead><tbody>
+        ${sel.candidates.map(([s, st]) => `<tr><td>${nf(s, s % 1 ? 1 : 0)} mm²</td><td>${candLabel(st)}</td></tr>`).join("")}
+      </tbody></table>
+      <p class="note"><strong>Sin comprobar:</strong> ${esc(notChecked.join("; "))}.${x.line === "interior_vivienda" ? " Tampoco la sección mínima del circuito según la ITC-BT-25 (Tabla 1)." : ""}</p>
+      <a class="cta" href="/calculos-tecnicos#contacto">Necesito el cálculo completo y firmado</a>`;
+  }
+  document.querySelectorAll("input,select").forEach((el) => el.addEventListener("input", run));
+  run();
+})();
+</script>
+</body>
+</html>
