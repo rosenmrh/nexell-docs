@@ -36,18 +36,24 @@ footer{color:var(--gris);font-size:12px;text-align:center;padding:24px 16px}
 <header><img src="/logo-nexell-instalaciones.png" alt="Nexell Instalaciones"><span>Legalización de instalaciones eléctricas · Comunidad de Madrid</span></header>
 <main>
 <h1>Datos para la legalización</h1>
-<p class="intro">Con estos datos preparamos el certificado de instalación (CIE) y la memoria técnica que se presentan en la Comunidad de Madrid. Escríbalos tal como figuran en su DNI/NIE/CIF y en la factura de la luz. La parte técnica la completamos nosotros.</p>
+<p class="intro">Con estos datos preparamos el certificado de instalación (CIE) y la memoria técnica que se presentan en la Comunidad de Madrid. Escríbalos tal como figuran en su documento de identidad o en el NIF de la empresa, y en la factura de la luz. La parte técnica la completamos nosotros.</p>
 
 <form id="ficha" novalidate>
 <fieldset>
 <legend>Titular de la instalación</legend>
 <div class="fila">
- <div class="c4"><label for="t_nif">NIF / NIE / CIF</label><input id="t_nif" required autocomplete="off"><div class="error" id="e_t_nif"></div></div>
- <div class="c8"><label for="t_nombre">Nombre o razón social</label><input id="t_nombre" required></div>
+ <div class="c4"><label for="t_tipo_persona">Tipo de persona</label><select id="t_tipo_persona" required>
+  <option value="">— elegir —</option><option value="fisica">Persona física</option><option value="juridica">Persona jurídica (empresa, comunidad de propietarios…)</option></select></div>
+ <div class="c4"><label for="t_tipo_doc">Tipo de documento</label><select id="t_tipo_doc" required><option value="">— elija tipo de persona —</option></select></div>
+ <div class="c4"><label for="t_nif">Número de documento</label><input id="t_nif" required autocomplete="off"><div class="error" id="e_t_nif"></div></div>
 </div>
-<div class="fila">
- <div class="c6"><label for="t_apellido1">Primer apellido <span class="opc">(si es persona)</span></label><input id="t_apellido1"></div>
- <div class="c6"><label for="t_apellido2">Segundo apellido <span class="opc">(si es persona)</span></label><input id="t_apellido2"></div>
+<div class="fila solo-fisica">
+ <div class="c4"><label for="t_nombre_f">Nombre</label><input id="t_nombre_f" required></div>
+ <div class="c4"><label for="t_apellido1">Primer apellido</label><input id="t_apellido1" required></div>
+ <div class="c4"><label for="t_apellido2">Segundo apellido <span class="opc">(opc.)</span></label><input id="t_apellido2"></div>
+</div>
+<div class="fila solo-juridica oculto">
+ <div class="c12"><label for="t_razon">Razón social</label><input id="t_razon" required></div>
 </div>
 <div class="fila">
  <div class="c3"><label for="t_tipo_via">Tipo de vía</label><select id="t_tipo_via" required data-lista="tipo_via"></select></div>
@@ -72,11 +78,21 @@ footer{color:var(--gris);font-size:12px;text-align:center;padding:24px 16px}
 </div>
 </fieldset>
 
-<fieldset>
-<legend>Representante <span class="opc" style="font-weight:400">(solo si firma otra persona en nombre del titular, p. ej. administrador de la empresa)</span></legend>
+<fieldset id="bloque_repr">
+<legend>Representante</legend>
+<div class="check solo-fisica"><input type="checkbox" id="con_repr"><label for="con_repr" style="font-weight:400">El titular actúa mediante representante</label></div>
+<p class="ayuda solo-juridica oculto" style="margin:0 0 10px">Persona que firma en nombre de la empresa o comunidad (administrador, apoderado, presidente…).</p>
+<div id="repr" class="oculto">
 <div class="fila">
- <div class="c8"><label for="r_nombre">Nombre y apellidos <span class="opc">(opc.)</span></label><input id="r_nombre"></div>
- <div class="c4"><label for="r_nif">NIF / NIE <span class="opc">(opc.)</span></label><input id="r_nif" autocomplete="off"><div class="error" id="e_r_nif"></div></div>
+ <div class="c4"><label for="r_nombre">Nombre</label><input id="r_nombre" required></div>
+ <div class="c4"><label for="r_apellido1">Primer apellido</label><input id="r_apellido1" required></div>
+ <div class="c4"><label for="r_apellido2">Segundo apellido <span class="opc">(opc.)</span></label><input id="r_apellido2"></div>
+</div>
+<div class="fila">
+ <div class="c4"><label for="r_tipo_doc">Tipo de documento</label><select id="r_tipo_doc" required><option value="">— elegir —</option><option value="DNI">DNI</option><option value="NIE">NIE</option></select></div>
+ <div class="c4"><label for="r_nif">Número de documento</label><input id="r_nif" required autocomplete="off"><div class="error" id="e_r_nif"></div></div>
+ <div class="c4"><label for="r_cargo">En calidad de <span class="opc">(opc.)</span></label><input id="r_cargo" placeholder="Administrador, apoderado…"></div>
+</div>
 </div>
 </fieldset>
 
@@ -144,6 +160,28 @@ function llenar(sel){
 }
 document.querySelectorAll("select[data-lista]").forEach(llenar);
 
+var DOCS = {fisica: [["DNI","DNI"],["NIE","NIE"]], juridica: [["NIF","NIF (antes CIF)"]]};
+function tipoPersona(){ return $("t_tipo_persona").value; }
+function actualizaPersona(){
+  var tp = tipoPersona(), sel = $("t_tipo_doc");
+  sel.innerHTML = "";
+  var o = document.createElement("option"); o.value = ""; o.textContent = tp ? "— elegir —" : "— elija tipo de persona —"; sel.appendChild(o);
+  (DOCS[tp] || []).forEach(function(d){ var x = document.createElement("option"); x.value = d[0]; x.textContent = d[1]; sel.appendChild(x); });
+  if ((DOCS[tp] || []).length === 1) sel.value = DOCS[tp][0][0];
+  document.querySelectorAll(".solo-fisica").forEach(function(e){ e.classList.toggle("oculto", tp === "juridica"); });
+  document.querySelectorAll(".solo-juridica").forEach(function(e){ e.classList.toggle("oculto", tp !== "juridica"); });
+  $("repr").classList.toggle("oculto", !(tp === "juridica" || (tp === "fisica" && $("con_repr").checked)));
+}
+$("t_tipo_persona").addEventListener("change", actualizaPersona);
+$("con_repr").addEventListener("change", actualizaPersona);
+// Documento según su tipo: DNI 8 cifras + letra; NIE X/Y/Z + 7 cifras + letra; NIF de persona jurídica letra + 7 cifras + control
+function docValido(tipo, v){
+  v = v.toUpperCase().replace(/[\s.-]/g, "");
+  if (tipo === "DNI") return /^\d{8}[A-Z]$/.test(v) && nifValido(v);
+  if (tipo === "NIE") return /^[XYZ]\d{7}[A-Z]$/.test(v) && nifValido(v);
+  if (tipo === "NIF") return /^[ABCDEFGHJNPQRSUVW]\d{7}[0-9A-J]$/.test(v) && nifValido(v);
+  return false;
+}
 // NIF (DNI), NIE y CIF: letra o dígito de control (Orden EHA/451/2008 para el CIF; tabla de 23 letras para DNI/NIE)
 function nifValido(v){
   v = v.toUpperCase().replace(/[\s-]/g, "");
@@ -188,8 +226,9 @@ $("ficha").addEventListener("submit", function(ev){
     var vacio = e.type === "checkbox" ? !e.checked : e.value.trim() === "";
     e.classList.toggle("mal", vacio); if (vacio) ok = false;
   });
-  ok = marca("t_nif", nifValido(txt("t_nif")), "NIF/NIE/CIF no válido: revise números y letra.") && ok;
-  if (txt("r_nif")) ok = marca("r_nif", nifValido(txt("r_nif")), "NIF/NIE no válido.") && ok;
+  ok = marca("t_nif", docValido(txt("t_tipo_doc"), txt("t_nif")), "Documento no válido para el tipo elegido: revise números y letra.") && ok;
+  var conRepr = !$("repr").classList.contains("oculto");
+  if (conRepr) ok = marca("r_nif", docValido(txt("r_tipo_doc"), txt("r_nif")), "Documento no válido para el tipo elegido.") && ok;
   ok = marca("t_cp", /^(0[1-9]|[1-4]\d|5[0-2])\d{3}$/.test(txt("t_cp")), "Código postal de 5 cifras.") && ok;
   if (!$("igual").checked) ok = marca("e_cp", /^28\d{3}$/.test(txt("e_cp")), "El emplazamiento debe estar en la Comunidad de Madrid (CP 28xxx).") && ok;
   ok = marca("t_correo", /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(txt("t_correo")), "Correo no válido.") && ok;
@@ -198,8 +237,12 @@ $("ficha").addEventListener("submit", function(ev){
   if (!ok){ res.className = "aviso mal"; res.textContent = "Revise los campos marcados en rojo."; res.scrollIntoView({behavior:"smooth", block:"center"}); return; }
 
   var direccion = ["tipo_via","via","numero","bloque","escalera","piso","puerta","localidad","cp"];
-  var titular = seccion("t_", ["nif","nombre","apellido1","apellido2"].concat(direccion, ["provincia","telefono","movil","correo"]));
-  titular.nif = titular.nif.toUpperCase().replace(/[\s-]/g, "");
+  var juridica = tipoPersona() === "juridica";
+  var titular = seccion("t_", ["nif"].concat(juridica ? [] : ["apellido1","apellido2"], direccion, ["provincia","telefono","movil","correo"]));
+  titular.nombre = juridica ? txt("t_razon") : txt("t_nombre_f");
+  titular.nif = titular.nif.toUpperCase().replace(/[\s.-]/g, "");
+  titular.tipo_persona = juridica ? "juridica" : "fisica";
+  titular.tipo_documento = txt("t_tipo_doc");
   var empl = $("igual").checked ? {} : seccion("e_", direccion);
   if ($("igual").checked) direccion.forEach(function(k){ if (titular[k] !== undefined) empl[k] = titular[k]; });
   var inst = {tipo: txt("i_tipo"), actuacion: txt("i_actuacion"), suministro: txt("i_suministro"),
@@ -209,7 +252,11 @@ $("ficha").addEventListener("submit", function(ev){
                _cliente: {potencia_contratada_kw: numero("c_pot_actual"), potencia_necesaria_kw: numero("c_pot_deseada"),
                           observaciones: txt("c_observaciones") || null, enviado: new Date().toISOString(),
                           acepta_privacidad: true}};
-  if (txt("r_nombre") || txt("r_nif")) ficha.representante = seccion("r_", ["nombre","nif"]);
+  if (conRepr){
+    ficha.representante = {nombre: [txt("r_nombre"), txt("r_apellido1"), txt("r_apellido2")].filter(Boolean).join(" "),
+                           nif: txt("r_nif").toUpperCase().replace(/[\s.-]/g, ""), tipo_documento: txt("r_tipo_doc")};
+    if (txt("r_cargo")) ficha.representante.cargo = txt("r_cargo");
+  }
 
   var b = $("enviar"); b.disabled = true; b.textContent = "Enviando…";
   var hp = f.querySelector('input[name="ndx_hp"]');
