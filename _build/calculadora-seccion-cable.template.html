@@ -76,6 +76,21 @@ footer a{color:#fff}
       <select id="circ"></select>
       <div class="hint" id="circhint"></div>
     </div>
+    <div id="prevwrap">
+      <label for="prev">Previsión de potencia (ITC-BT-10)</label>
+      <select id="prev">
+        <option value="BASICA">Electrificación básica · mínimo 5.750 W por vivienda</option>
+        <option value="ELEVADA">Electrificación elevada · mínimo 9.200 W por vivienda</option>
+        <option value="">Introducir la potencia a mano</option>
+      </select>
+      <div class="row" id="lgawrap">
+        <div><label for="nviv">Nº de viviendas</label><input id="nviv" type="number" min="1" step="1" value="10"></div>
+        <div><label for="otros">Servicios generales, locales y garajes (W)</label><input id="otros" type="number" min="0" step="1" value="0">
+          <div class="hint">Dato del proyectista (ITC-BT-10, apdos. 3.2 a 3.4), sin simultaneidad.</div></div>
+      </div>
+      <label style="display:flex;gap:.4rem;align-items:center;font-weight:500" id="nocwrap"><input type="checkbox" id="noc" style="width:auto"> Instalación prevista para tarifa nocturna (simultaneidad = nº de viviendas)</label>
+      <div class="hint" id="prevhint"></div>
+    </div>
     <div class="row">
       <div><label for="phases">Suministro</label>
         <select id="phases"><option value="1">Monofásico 230 V</option><option value="3">Trifásico 400 V</option></select></div>
@@ -127,7 +142,7 @@ footer a{color:#fff}
           <option value="FUSE_gG">Fusible gG</option>
         </select></div>
       <div><label for="in">Intensidad nominal In (A)</label>
-        <select id="in"></select></div>
+        <select id="in"></select><div class="hint" id="inhint"></div></div>
     </div>
     <label for="sec">Sección a comprobar (mm²)</label>
     <select id="sec"></select>
@@ -179,15 +194,49 @@ const META = /*__META__*/null;
     const viv = $("line").value === "interior_vivienda";
     $("circwrap").style.display = viv ? "" : "none";
     const c = viv ? $("circ").value : "";
+    if (!c && $("in").disabled) $("in").value = "auto";   // al salir de un circuito tipificado, la protección vuelve a automática
     $("phases").disabled = !!c; $("in").disabled = !!c; $("dev").disabled = !!c;
     if (c) { $("phases").value = "1"; $("dev").value = "MCB_UNE_EN_60898"; $("in").value = String(v25(c, "interruptor_automatico_A")); }
     $("circhint").textContent = c
       ? `Tabla 1: magnetotérmico de ${v25(c, "interruptor_automatico_A")} A y sección mínima de ${nf(v25(c, "seccion_minima_mm2"), v25(c, "seccion_minima_mm2") % 1 ? 1 : 0)} mm² en cobre, a 230 V.${pmax25(c) ? ` Potencia máxima por circuito: ${nf(pmax25(c), 0)} W.` : ""} C6, C7 y C12 son circuitos adicionales de tipo C1, C2, C3/C4 o C5: elige el tipo que corresponda.`
       : "";
   }
+  const T10 = TABLES["rebt/itc_bt_10_tabla1"];
+  function cs10(n, noc) {
+    if (noc) return n;
+    return n <= 21 ? Number(T10.tabla[String(n)]) : 15.3 + (n - 21) * 0.5;   // ITC-BT-10 apdo. 3.1, Tabla 1
+  }
+  function aplicarPrevision() {
+    const line = $("line").value, lga = line.startsWith("LGA"), di = line.startsWith("DI");
+    $("prevwrap").style.display = lga || di ? "" : "none";
+    $("lgawrap").style.display = lga ? "" : "none"; $("nocwrap").style.display = lga ? "flex" : "none";
+    const g = lga || di ? $("prev").value : "";
+    $("power").readOnly = !!g;
+    if (!g) { $("prevhint").textContent = ""; return; }
+    const pv = T10.electrificacion[g + "_W"];
+    if (di) {
+      $("power").value = String(pv);
+      $("prevhint").textContent = `Potencia a prever: ${nf(pv, 0)} W (ITC-BT-10, apdo. 2.2). Es el mínimo reglamentario; si la vivienda va a tener más, introdúcela a mano.`;
+    } else {
+      const n = Number($("nviv").value), o = Number($("otros").value || 0);
+      if (!Number.isInteger(n) || n < 1) { $("prevhint").textContent = "Nº de viviendas no válido."; $("power").value = ""; return; }
+      const cs = cs10(n, $("noc").checked), pvv = cs * pv;
+      $("power").value = String(Math.round((pvv + o) * 100) / 100);
+      $("prevhint").textContent = `Viviendas: ${nf(cs, 1)} × ${nf(pv, 0)} W = ${nf(pvv, 0)} W (coeficiente de simultaneidad de la Tabla 1, apdo. 3.1) + ${nf(o, 0)} W de servicios generales, locales y garajes.`;
+    }
+  }
   const IN_STD = [6, 10, 16, 20, 25, 32, 40, 50, 63, 80, 100, 125, 160, 200, 250];
   const LIMITS = E.limits;
-  $("in").innerHTML = IN_STD.map((a) => `<option value="${a}"${a === 25 ? " selected" : ""}>${a} A</option>`).join("");
+  $("in").innerHTML = `<option value="auto" selected>Automático (primer calibre ≥ Ib)</option>` + IN_STD.map((a) => `<option value="${a}">${a} A</option>`).join("");
+  let inAuto = null;
+  function autoIn() {
+    inAuto = null;
+    if ($("in").value !== "auto" || $("in").disabled) { $("inhint").textContent = ""; return; }
+    const three = $("phases").value === "3", P = Number($("power").value), c = Number($("cos").value);
+    let ib; try { ib = (three ? E.designCurrentThreePhase : E.designCurrentSinglePhase)(P, three ? 400 : 230, c, 1); } catch (e) { $("inhint").textContent = ""; return; }
+    inAuto = IN_STD.find((a) => a >= ib) || null;
+    $("inhint").textContent = inAuto ? `Se toma In = ${inAuto} A, el primer calibre normalizado de la lista que no es menor que Ib = ${nf(ib, 2)} A. Comprueba que existe en la gama del dispositivo elegido.` : "Ib supera el mayor calibre de la lista (250 A).";
+  }
   $("sec").innerHTML = E.STANDARD_SECTIONS.filter((s) => s <= 120).map((s) => `<option value="${s}"${s === 6 ? " selected" : ""}>${nf(s, s % 1 ? 1 : 0)} mm²</option>`).join("");
   $("meta").textContent = `Motor eléctrico v${META.engine_version} · huella ${META.engine_sha256.slice(0, 12)} · tablas: ${META.tables.join(", ")} · origen ${META.source_commit}. Tabla 1 de la ITC-BT-25 contrastada con el texto consolidado del BOE (BOE-A-2002-18099) el 04/12/2026: coinciden los 10 circuitos.`;
 
@@ -206,6 +255,8 @@ const META = /*__META__*/null;
 
   function run() {
     aplicarCircuito();
+    aplicarPrevision();
+    autoIn();
     const circ = $("line").value === "interior_vivienda" ? $("circ").value : "";
     const three = $("phases").value === "3";
     const x = {
@@ -213,7 +264,7 @@ const META = /*__META__*/null;
       power_W: Number($("power").value), cos_phi: Number($("cos").value), length_m: Number($("len").value),
       method: $("method").value, insulation: $("ins").value, conductivity: Number($("gamma").value),
       arrangement: $("arr").value, n_circuits: Number($("n").value),
-      device: $("dev").value, in_A: Number($("in").value), section_mm2: Number($("sec").value), line: $("line").value,
+      device: $("dev").value, in_A: $("in").value === "auto" ? inAuto : Number($("in").value), section_mm2: Number($("sec").value), line: $("line").value,
     };
     const out = $("out");
     const falta = [["power", "potencia"], ["cos", "cos φ"], ["len", "longitud"], ["n", "nº de circuitos"]].filter(([id]) => $(id).value.trim() === "").map(([, n]) => n);
@@ -221,6 +272,7 @@ const META = /*__META__*/null;
       out.innerHTML = `<h2>Resultado</h2><div class="res-main"><span class="badge warn">Falta un dato</span><p style="margin-top:.5rem">Introduce: ${esc(falta.join(", "))}. Sin ese dato no se calcula nada.</p></div>`;
       return;
     }
+    if ($("in").value === "auto" && !inAuto) { out.innerHTML = `<h2>Resultado</h2><div class="res-main"><span class="badge warn">Sin protección</span><p style="margin-top:.5rem">No se puede elegir automáticamente la intensidad nominal con estos datos.</p></div>`; return; }
     let r;
     try { r = E.evaluateDrawnLine(x); }
     catch (e) {
