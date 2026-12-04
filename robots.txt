@@ -1,4 +1,4 @@
-# robots.txt — nexelldox.com
+# robots.txt — nexell.es
 # Oficina Técnica Virtual de Nexell Instalaciones
 
 User-agent: *
@@ -17,4 +17,4 @@ Disallow: /email-templates/
 Disallow: /formularios-oficiales/
 
 # Sitemap
-Sitemap: https://nexelldox.com/sitemap.xml
+Sitemap: https://nexell.es/sitemap.xml
