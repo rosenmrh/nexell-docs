@@ -1,23 +1,13 @@
-/* Nexell — Phone Ofuscation (anti-scraping)
- * El numero se reconstruye en el DOM via JS.
- * Bots que parsean HTML crudo no lo encuentran.
- * Google Bot ejecuta JS → SEO intacto.
+/* Nexell — contacto por WhatsApp.
+ * El teléfono NO se muestra en la web (decisión de Rosen, 04/12/2026): solo el botón de WhatsApp.
+ * El número se reconstruye aquí para el enlace wa.me y no aparece como texto en ninguna página.
  */
 (function(){
   var _p=['491','585','672','34'];
   var _n=_p[3]+_p[2]+_p[1]+_p[0];
-  var telFull='+'+_n;
-  var telDisplay=_n.substring(2,5)+' '+_n.substring(5,8)+' '+_n.substring(8);
-  var waUrl='https://wa.me/'+_n+'?text='+encodeURIComponent('Hola, necesito información sobre legalización de instalaciones');
-  window._ndxTelDisplay=telDisplay;
+  var waUrl='https://wa.me/'+_n+'?text='+encodeURIComponent('Hola, necesito información sobre una instalación');
   document.querySelectorAll('[data-ndx-tel]').forEach(function(el){
-    var t=el.getAttribute('data-ndx-tel');
-    if(t==='link'){el.href='tel:'+telFull;el.textContent=telDisplay;}
-    else if(t==='link-full'){el.href='tel:'+telFull;el.textContent=telFull;}
-    else if(t==='text'){el.textContent=telDisplay;}
-    else if(t==='wa'){el.href=waUrl;}
-    else if(t==='call-bar'){el.href='tel:'+telFull;}
+    if(el.getAttribute('data-ndx-tel')==='wa'){el.href=waUrl;}
+    else{el.remove();}
   });
-  var s=document.querySelector('script[type="application/ld+json"]');
-  if(s){try{var d=JSON.parse(s.textContent);d.telephone=telFull;s.textContent=JSON.stringify(d);}catch(e){}}
 })();

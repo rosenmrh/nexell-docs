@@ -285,8 +285,8 @@
     {
       "page": "/",
       "pageTitle": "Nexell — Legalización de Instalaciones",
-      "section": "Qué firmamos y qué va con ingeniero",
-      "anchor": "que-firmamos-y-que-va-con-ingeniero",
+      "section": "Qué firmamos y qué necesita proyecto",
+      "anchor": "que-firmamos-y-que-necesita-proyecto",
       "snippet": "No vendemos firmas. Se firma lo que se diseña, se controla y se prueba. La memoria se hace antes de ejecutar; el...",
       "keywords": "legalización"
     },
@@ -687,7 +687,7 @@
       "pageTitle": "Legalizar Aire Acondicionado",
       "section": "Requiere proyecto técnico",
       "anchor": "requiere-proyecto-tecnico",
-      "snippet": "El proyecto lo redacta y firma un técnico titulado competente (artículo 16 del RITE). Lo hacemos con un ingeniero...",
+      "snippet": "El proyecto lo redacta y firma un técnico titulado competente (artículo 16 del RITE).",
       "keywords": "RITE aire acondicionado climatización legalización split térmica"
     },
     {
@@ -2429,8 +2429,8 @@
     {
       "page": "/direccion-tecnica",
       "pageTitle": "Dirección Técnica Externa",
-      "section": "Va con ingeniero colaborador",
-      "anchor": "va-con-ingeniero-colaborador",
+      "section": "Necesita técnico titulado competente",
+      "anchor": "necesita-tecnico-titulado-competente",
       "snippet": "Instalaciones que exigen proyecto de técnico titulado competente",
       "keywords": "DT dirección técnica registro industrial"
     },
