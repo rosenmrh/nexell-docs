@@ -1,0 +1,286 @@
+// ---------- tabla de circuitos ----------
+const EST_B = { OK: "ok", "OK CON AVISO": "warn", "NO CUMPLE": "err", "SIN DATO": "warn", PENDIENTE: "pend" };
+const nombreDe = (r) => r.nombre || NOMBRES[r.id.split(".")[0]] || NOMBRES[r.base] || "";
+const polos = (f) => (f === 3 ? "4P" : "2P");
+const CORTO = { C1: "Alumbrado", C2: "Tomas generales", C3: "Cocina y horno", C4: "Lavadora, lavavaj. y termo", C5: "Baño y aux. cocina", C6: "Alumbrado", C7: "Tomas generales",
+  C8: "Calefacción", C9: "Climatización", C10: "Secadora", C11: "Domótica", C12: "Adicional", C13: "Recarga VE" };
+const corto = (r) => (r.base === "C13" ? "Recarga VE" : r.nombre && !r.base ? r.nombre : CORTO[r.id.split(".")[0]] || CORTO[r.base] || nombreDe(r));
+function pintaCircuitos(rows, viv) {
+  $("ctab").innerHTML = `<thead><tr><th>Circ.</th><th>Uso</th>${viv ? '<th class="n">Pts</th>' : ""}<th class="n">P (W)</th><th class="n">PIA (A)</th><th class="n">L (m)</th>${viv ? '<th class="n">S mín</th>' : ""}<th class="n">S (mm²)</th><th class="n">ΔU (%)</th>${viv ? '<th class="n">Tubo Ø</th>' : ""}<th>Estado</th></tr></thead><tbody>` +
+    rows.map((r) => {
+      const pin = r.editP ? `<input type="number" min="0" data-p="${r.base}" value="${r.base === "C11" ? (potencias.C11 ?? "") : (r.Ptot ?? "")}" placeholder="W" title="Potencia total">` : r.P != null ? nf(r.P, 0) : "—";
+      const c13 = r.base === "C13" ? ` <select data-c13="1" title="Interruptor de la recarga">${(r.fases === 3 ? C13T.trifasico_230_400V : C13T.monofasico_230V).map(([a, w]) => `<option value="${a}"${a === c13ia ? " selected" : ""}>${a} A · ${nf(w)} W</option>`).join("")}</select>` : "";
+      const cls = r.est === "NO CUMPLE" ? "err" : r.est === "OK" ? "" : "warn";
+      return `<tr class="${cls}"><td class="cid">${esc(r.id)}</td><td>${esc(nombreDe(r))}${r.base && r.id.startsWith("C12") ? ` <span class="hint">(${r.base})</span>` : ""}${c13}</td>${viv ? `<td class="n mono">${r.n ?? "—"}</td>` : ""}
+        <td class="n mono">${pin}</td><td class="n mono">${r.In ?? "—"}</td><td class="n"><input type="number" min="0.5" step="0.5" data-len="${r.id}" value="${r.L ?? ""}" placeholder="m"></td>
+        ${viv ? `<td class="n mono">${r.smin != null ? ns(r.smin) : "—"}</td>` : ""}<td class="n mono big">${r.s != null ? ns(r.s) : "—"}</td>
+        <td class="n mono">${r.du != null ? nf(r.du, 2) : "—"}</td>${viv ? `<td class="n mono">${r.tubo ?? "—"}</td>` : ""}
+        <td><span class="b ${EST_B[r.est]}" title="${esc(r.err || r.motivo || r.aviso || "")}">${r.est}</span></td></tr>`;
+    }).join("") + "</tbody>";
+}
+$("ctab").addEventListener("change", (ev) => {
+  const el = ev.target;
+  if (el.dataset.len) largos[el.dataset.len] = el.value === "" ? null : Number(el.value);
+  else if (el.dataset.p) potencias[el.dataset.p] = el.value === "" ? null : Number(el.value);
+  else if (el.dataset.c13) c13ia = Number(el.value);
+  todo();
+});
+
+// ---------- sobretensiones: siempre en el cuadro ----------
+function sobretensiones(rows, fases) {
+  const aer = $("acom").value === "aer", irve = rows.some((r) => r.base === "C13"), base = [];
+  if (aer) base.push("Transitorias obligatorias: alimentación por línea aérea (ITC-BT-23 apdo. 3.2).");
+  if (irve) base.push(`Transitorias y temporales obligatorias en la recarga (ITC-BT-52 apdo. 6.4); temporales previstas para ${SOB.irve_temporales_max_fase_neutro_V} V fase-neutro.`);
+  if (!aer && !irve) base.push("Situación natural (ITC-BT-23 apdo. 3.1): la norma no la exige. Se instala por criterio Nexell para proteger los equipos.");
+  return { obligatoria: aer || irve, polos: fases === 3 ? "3P+N" : "1P+N", base,
+    texto: `Protector combinado ${fases === 3 ? "3P+N" : "1P+N"}: transitorias tipo 2 + permanentes`,
+    nivel: `Nivel de protección Up ≤ ${nf(SOB.tension_soportada_impulsos_230_400V_kV.II, 1)} kV (CRITERIO: categoría II de la Tabla 1 de la ITC-BT-23)` };
+}
+
+// ---------- símbolos (IEC 60617 simplificado) ----------
+const SW = 'stroke="#111" stroke-width="1.4" fill="none"';
+const ln = (x1, y1, x2, y2, o = "") => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" ${SW} ${o}/>`;
+const tx = (x, y, s, o = "") => `<text x="${x}" y="${y}" font-family="Inter,Arial,sans-serif" font-size="9.5" fill="#111" ${o}>${esc(s)}</text>`;
+function symBreaker(x, y, h = 40) {
+  return ln(x, y, x, y + 11) + ln(x - 4, y + 7, x + 4, y + 15) + ln(x + 4, y + 7, x - 4, y + 15) + ln(x, y + h - 11, x - 12, y + 13) + ln(x, y + h - 11, x, y + h);
+}
+function symDiff(x, y, h = 46) {
+  return symBreaker(x, y, h - 8) + `<ellipse cx="${x}" cy="${y + h - 4}" rx="9" ry="3.6" ${SW}/>` + ln(x, y + h - 8, x, y + h) + ln(x - 9, y + h - 4, x - 15, y + h - 4) + ln(x - 15, y + h - 4, x - 15, y + 22, 'stroke-dasharray="2 2"') + ln(x - 15, y + 22, x - 7, y + 22, 'stroke-dasharray="2 2"');
+}
+function symFuse(x, y, h = 30) { return `<rect x="${x - 5}" y="${y}" width="10" height="${h}" ${SW}/>` + ln(x, y - 4, x, y + h + 4); }
+function symSPD(x, y) {
+  return `<rect x="${x - 11}" y="${y}" width="22" height="34" ${SW}/>` + `<polyline points="${x + 4},${y + 5} ${x - 4},${y + 17} ${x + 4},${y + 17} ${x - 4},${y + 29}" ${SW}/>` + `<polyline points="${x - 6},${y + 25} ${x - 4},${y + 29} ${x},${y + 26}" ${SW}/>`;
+}
+function symEarth(x, y) { return ln(x, y, x, y + 8) + ln(x - 10, y + 8, x + 10, y + 8) + ln(x - 6, y + 12, x + 6, y + 12) + ln(x - 2, y + 16, x + 2, y + 16); }
+function slashes(x, y, k) { let s = ""; for (let i = 0; i < k; i++) s += ln(x - 5, y + i * 4 + 4, x + 5, y + i * 4 - 2); return s; }
+
+// ---------- esquema unifilar ----------
+function unifilarSVG(U) {
+  const circs = U.grupos.flatMap((g) => g.c), n = Math.max(circs.length, 1), CW = 86, LM = 168;
+  const W = Math.max(900, LM + n * CW + 80), FX = 78, TY = 430, RH = 17, H = TY + RH * 7 + 34 + 112;
+  let s = `<rect x="5" y="5" width="${W - 10}" height="${H - 10}" fill="#fff" stroke="#111" stroke-width="1.6"/>`;
+  const nc = U.fases === 3 ? 5 : 3;
+  // alimentación
+  s += tx(FX - 12, 26, "RED DE DISTRIBUCIÓN · ACOMETIDA (ITC-BT-11, distribuidora)", 'font-weight="700"');
+  s += ln(FX, 32, FX, 46) + symFuse(FX, 50) + tx(FX + 14, 64, "CGP / CPM · fusibles de la distribuidora");
+  s += ln(FX, 84, FX, 98) + `<rect x="${FX - 15}" y="98" width="30" height="20" ${SW}/>` + tx(FX, 112, "kWh", 'text-anchor="middle" font-size="8.5"') + tx(FX + 22, 112, "Equipo de medida");
+  s += ln(FX, 118, FX, 172) + slashes(FX, 136, nc + 1);
+  const d = U.di;
+  s += tx(FX + 14, 138, d.s ? `Derivación individual ${nc}×${ns(d.s)} mm² Cu ${d.ais === "XLPE" ? "RZ1-K / H07Z1-K" : "H07Z1-K (AS)"}` : "Derivación individual · PENDIENTE", 'font-weight="600"');
+  s += tx(FX + 14, 151, d.s ? `+ hilo de mando 1,5 mm² · tubo Ø ≥ ${DIR.tubo_diametro_min_mm} mm · L = ${nf(d.L, 1)} m · ΔU = ${nf(d.du, 2)} %` : esc(d.motivo || ""));
+  s += symBreaker(FX, 172) + tx(FX + 16, 190, `IGA ${polos(U.fases)} ${U.iga} A`, 'font-weight="700"') + tx(FX + 16, 202, "corte omnipolar");
+  const xs = []; let x = LM;
+  U.grupos.forEach((g) => { xs.push(x); x += g.c.length * CW; });
+  const busEnd = U.grupos.length ? xs[xs.length - 1] + U.grupos[U.grupos.length - 1].c.length * CW / 2 : FX + 40;
+  s += ln(FX, 212, FX, 232) + `<line x1="${FX}" y1="232" x2="${busEnd}" y2="232" stroke="#111" stroke-width="2.6"/>`;
+  // sobretensiones
+  s += ln(FX, 232, FX, 250) + symSPD(FX, 250) + symEarth(FX, 284);
+  s += tx(FX, 316, "SPD", 'text-anchor="middle" font-weight="700"') + tx(FX, 328, U.spd.polos + " · T2 + perm.", 'text-anchor="middle" font-size="8.5"');
+  s += tx(FX, 340, U.spd.obligatoria ? "obligatorio" : "criterio Nexell", 'text-anchor="middle" font-size="8.5"');
+  // grupos diferenciales
+  U.grupos.forEach((g, gi) => {
+    const gx = xs[gi], gw = g.c.length * CW, cx = gx + gw / 2;
+    s += ln(cx, 232, cx, 250) + symDiff(cx, 250) + tx(cx + 14, 268, `ID ${polos(g.c[0] && g.c[0].fases === 3 ? 3 : U.fases)} ${g.In} A`, 'font-weight="700"') + tx(cx + 14, 280, `30 mA${g.claseA ? " · clase A" : ""}`);
+    const x1 = gx + CW / 2, x2 = gx + gw - CW / 2;
+    s += ln(cx, 296, cx, 318) + `<line x1="${Math.min(x1, cx)}" y1="318" x2="${Math.max(x2, cx)}" y2="318" stroke="#111" stroke-width="2"/>`;
+    g.c.forEach((c, ci) => {
+      const px = gx + CW / 2 + ci * CW;
+      s += ln(px, 318, px, 334) + symBreaker(px, 334) + tx(px + 10, 352, `${c.In ?? "?"} A`, 'font-weight="700"') + tx(px + 10, 364, c.fases === 3 ? "4P" : "1P+N", 'font-size="8.5"');
+      s += ln(px, 374, px, TY) + slashes(px, 396, c.fases === 3 ? 5 : 3) + `<polygon points="${px - 3},${TY - 6} ${px + 3},${TY - 6} ${px},${TY}" fill="#111"/>`;
+    });
+  });
+  // tabla bajo el esquema
+  const filas = [["Circuito", (c) => c.id, 1, true], ["Uso", (c) => corto(c), 2], ["Potencia (W)", (c) => (c.P != null ? nf(c.P) : "—"), 1],
+    ["Protección", (c) => `PIA ${c.In ?? "?"} A`, 1], ["Sección (mm²)", (c) => (c.s != null ? `${c.fases === 3 ? 5 : 3}×${ns(c.s)}` : "PENDIENTE"), 1, true],
+    ["Tubo Ø (mm)", (c) => (c.tubo ?? "—"), 1], ["Longitud (m)", (c) => (c.L != null ? nf(c.L, 1) : "PENDIENTE"), 1], ["ΔU (%)", (c) => (c.du != null ? nf(c.du, 2) : "—"), 1]];
+  let y = TY; const xR = LM + n * CW;
+  s += `<rect x="14" y="${TY}" width="${xR - 14}" height="${RH * 7 + 34}" fill="none" stroke="#111" stroke-width="1.2"/>`;
+  filas.forEach(([lab, f, hh, bold]) => {
+    const h = RH * hh;
+    s += `<rect x="14" y="${y}" width="${LM - 14}" height="${h}" fill="#EEF2F5" stroke="#111" stroke-width=".6"/>` + tx(20, y + 12, lab, 'font-weight="600" font-size="9"');
+    circs.forEach((c, i) => {
+      const cx = LM + i * CW + CW / 2, v = String(f(c));
+      s += `<rect x="${LM + i * CW}" y="${y}" width="${CW}" height="${h}" fill="none" stroke="#111" stroke-width=".6"/>`;
+      if (hh === 2) { const w = v.split(" "), l1 = [], l2 = []; w.forEach((p) => ((l1.concat(p).join(" ")).length <= 15 && !l2.length ? l1 : l2).push(p));
+        const a2 = l2.join(" "); s += tx(cx, y + 13, l1.join(" "), 'text-anchor="middle" font-size="8.5"') + tx(cx, y + 26, a2.length > 16 ? a2.slice(0, 15) + "…" : a2, 'text-anchor="middle" font-size="8.5"'); }
+      else s += tx(cx, y + 12, v, `text-anchor="middle" font-size="9"${bold ? ' font-weight="700"' : ""}${v === "PENDIENTE" ? ' fill="#A86200"' : ""}`);
+    });
+    y += h;
+  });
+  // cajetín
+  const CY = H - 100, C = [14, 214, W * 0.62, W * 0.84, W - 14];
+  s += `<rect x="14" y="${CY}" width="${W - 28}" height="86" fill="none" stroke="#111" stroke-width="1.4"/>`;
+  for (let i = 1; i < 4; i++) s += ln(C[i], CY, C[i], CY + 86, 'stroke-width="1"');
+  s += `<image href="${LOGO}" x="${C[0] + 12}" y="${CY + 8}" width="176" height="70" preserveAspectRatio="xMidYMid meet"/>`;
+  s += tx(C[1] + 10, CY + 20, "ESQUEMA UNIFILAR", 'font-weight="700" font-size="13"') + tx(C[1] + 10, CY + 36, "Cuadro general de mando y protección", 'font-size="10.5"');
+  s += tx(C[1] + 10, CY + 54, U.titulo) + tx(C[1] + 10, CY + 68, U.subtitulo) + tx(C[1] + 10, CY + 80, "Nexell Instalaciones y Obras S.L. · R.I. 206529", 'font-size="8.5" fill="#444"');
+  const dd = U.datos, pv = (v) => v || "PENDIENTE";
+  [["Titular", pv(dd.tit)], ["Emplazamiento", pv(dd.dir)], ["Municipio", pv(dd.mun)]].forEach(([k, v], i) => { s += tx(C[2] + 8, CY + 18 + i * 25, k, 'font-size="8" fill="#555"') + tx(C[2] + 8, CY + 30 + i * 25, v.slice(0, 40), `font-weight="600"${v === "PENDIENTE" ? ' fill="#A86200"' : ""}`); });
+  [["Referencia", pv(dd.ref)], ["Fecha", dd.fecha], ["Escala · Plano", "S/E · 1/1"]].forEach(([k, v], i) => { s += tx(C[3] + 8, CY + 18 + i * 25, k, 'font-size="8" fill="#555"') + tx(C[3] + 8, CY + 30 + i * 25, v, `font-weight="600"${v === "PENDIENTE" ? ' fill="#A86200"' : ""}`); });
+  return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Esquema unifilar">${s}</svg>`;
+}
+
+// ---------- materiales ----------
+function listaMateriales(rows, di, fases, grupos, iga, spd) {
+  const cab = {}, tub = {}, add = (o, k, v) => { o[k] = (o[k] || 0) + v; };
+  rows.forEach((r) => { if (r.s == null || r.L == null) return; add(cab, `H07V-K ${ns(r.s)} mm² (circuitos)`, (r.fases === 3 ? 5 : 3) * r.L); if (r.tubo) add(tub, `Tubo Ø ${r.tubo} mm (circuitos)`, r.L); });
+  if (di && di.s) { add(cab, `${di.ais === "XLPE" ? "RZ1-K 0,6/1 kV" : "H07Z1-K (AS)"} ${ns(di.s)} mm² (derivación individual)`, (fases === 3 ? 5 : 3) * di.L); add(cab, "H07Z1-K (AS) 1,5 mm² rojo (hilo de mando)", di.L); add(tub, `Tubo Ø ≥ ${DIR.tubo_diametro_min_mm} mm (derivación individual)`, di.L); }
+  const prot = [[`Interruptor general automático ${polos(fases)} ${iga} A`, 1], [`Protector contra sobretensiones combinado ${spd.polos} (transitorias tipo 2 + permanentes)`, 1]];
+  grupos.forEach((g) => prot.push([`Interruptor diferencial ${polos(g.c[0] && g.c[0].fases === 3 ? 3 : fases)} ${g.In} A 30 mA${g.claseA ? " clase A" : ""}`, 1]));
+  const pias = {}; rows.forEach((r) => { if (r.In) add(pias, `Interruptor automático ${r.fases === 3 ? "4P" : "1P+N"} ${r.In} A curva C`, 1); });
+  Object.entries(pias).sort().forEach(([k, v]) => prot.push([k, v]));
+  return { cab: Object.entries(cab), tub: Object.entries(tub), prot };
+}
+const matHTML = (m, cls = "ct") => {
+  const t = (h, a, u) => `<table class="${cls}" style="margin-bottom:8px"><thead><tr><th>${h}</th><th class="n">${u}</th></tr></thead><tbody>${a.map(([k, v]) => `<tr><td>${esc(k)}</td><td class="n mono">${Number.isInteger(v) ? v : nf(v, 1)}</td></tr>`).join("") || `<tr><td colspan="2" class="hint">PENDIENTE: faltan longitudes</td></tr>`}</tbody></table>`;
+  return t("Cable", m.cab, "m") + t("Tubo", m.tub, "m") + t("Aparamenta del cuadro", m.prot, "ud") +
+    `<p class="hint">Metros netos, sin mermas. Conductores por circuito: fase, neutro y protección (tres fases, neutro y protección en trifásico). La curva C de los automáticos es criterio habitual de vivienda, no exigencia de la tabla.</p>`;
+};
+
+// ---------- informe ----------
+function informe(R) {
+  const pv = (v) => (v ? esc(v) : '<span class="pend">PENDIENTE</span>');
+  const head = (hoja) => `<div class="rhead"><div><img src="${LOGO}" alt="Nexell Instalaciones"></div>
+    <div><h1>Informe de diseño · Instalación eléctrica de baja tensión</h1><div class="sub">${esc(R.titulo)} · ${esc(R.subtitulo)}</div><div class="sub">Nexell Instalaciones y Obras S.L. · CIF B87004370 · R.I. 206529 · nexell.es</div><div class="sub">Informe de diseño previo: no sustituye a la memoria técnica de diseño ni al proyecto.</div></div>
+    <div><dl><dt>Ref.</dt><dd>${pv(R.datos.ref)}</dd><dt>Fecha</dt><dd>${esc(R.datos.fecha)}</dd><dt>Hoja</dt><dd>${hoja} / 4</dd></dl></div></div>`;
+  const tr4 = (a) => a.map(([k1, v1, k2, v2]) => `<tr><td class="l">${k1}</td><td>${v1}</td><td class="l">${k2}</td><td>${v2}</td></tr>`).join("");
+  const di = R.di;
+  const p1 = `<section class="pg">${head(1)}
+    <h3>1. Datos de la instalación</h3><table class="dat">${tr4([
+      ["Titular", pv(R.datos.tit), "Referencia", pv(R.datos.ref)],
+      ["Emplazamiento", pv(R.datos.dir), "Municipio", pv(R.datos.mun)],
+      ["Tipo", esc(R.titulo), "Obra", esc(R.obra)],
+      ["Suministro", esc(R.suministro), "Red de alimentación", esc(R.red)],
+      [R.viv ? "Grado de electrificación" : "Superficie", esc(R.grado), R.viv ? "Superficie útil" : "Potencia mín. ITC-BT-10", esc(R.sup)],
+      ["Potencia prevista", `${nf(R.Pprev)} W`, "Interruptor general", `${polos(R.fases)} ${R.iga} A`],
+      ["Caída máx. total", R.dutot != null ? `${nf(R.dutot, 2)} % (DI + circuito más desfavorable)` : '<span class="pend">PENDIENTE</span>', "Circuitos conformes", `${R.nok} de ${R.rows.length}`]])}</table>
+    <h3>2. Cuadro general de mando y protección</h3><table class="dat"><thead><tr><th>Aparato</th><th>Características</th><th>Protege</th><th>Base</th></tr></thead><tbody>
+      <tr><td>Interruptor general automático</td><td>${polos(R.fases)} ${R.iga} A, corte omnipolar</td><td>Toda la instalación</td><td>${R.viv ? "ITC-BT-25 apdo. 2.1 (mín. 25 A); potencia = capacidad del IGA (ITC-BT-10 apdo. 2.2)" : "Calibre inmediato superior a la intensidad prevista"}</td></tr>
+      <tr><td>Protector contra sobretensiones</td><td>${esc(R.spd.texto)}. ${esc(R.spd.nivel)}</td><td>Toda la instalación</td><td>${R.spd.base.map(esc).join("<br>")}</td></tr>
+      ${R.grupos.map((g, i) => `<tr><td>Interruptor diferencial ID${i + 1}</td><td>${polos(g.c[0] && g.c[0].fases === 3 ? 3 : R.fases)} ${g.In} A · 30 mA${g.claseA ? " · clase A" : ""}</td><td>${g.c.map((c) => c.id).join(", ")}</td><td>${g.claseA ? "Exclusivo de la recarga (ITC-BT-52)" : R.viv ? "≤ 5 circuitos por diferencial; In ≥ IGA (ITC-BT-25)" : "Criterio de diseño"}</td></tr>`).join("")}
+    </tbody></table>
+    <h3>3. Derivación individual</h3><table class="dat">${tr4([
+      ["Contadores", esc(R.dilinea), "Instalación", esc(R.dimet)],
+      ["Sección", di.s ? `${R.fases === 3 ? 5 : 3}×${ns(di.s)} mm² Cu + hilo de mando 1,5 mm² rojo` : '<span class="pend">PENDIENTE</span>', "Longitud", di.L ? `${nf(di.L, 1)} m` : '<span class="pend">PENDIENTE</span>'],
+      ["Intensidad (potencia prevista)", di.ib ? `${nf(di.ib, 2)} A` : "—", "Caída de tensión", di.du != null ? `${nf(di.du, 2)} % (máx. ${nf(R.dimax, 1)} %)` : "—"],
+      ["Tubo", `Ø ≥ ${DIR.tubo_diametro_min_mm} mm, ampliable al 100 %`, "Cables", "No propagadores del incendio, baja emisión de humos (ITC-BT-15)"]])}</table></section><section class="pg">${head(2)}
+    <h3>4. Circuitos</h3><table class="dat"><thead><tr><th>Circ.</th><th>Uso</th>${R.viv ? '<th class="n">Pts</th>' : ""}<th class="n">P (W)</th><th class="n">PIA (A)</th><th class="n">L (m)</th><th class="n">S (mm²)</th>${R.viv ? '<th class="n">Tubo Ø</th>' : ""}<th class="n">ΔU (%)</th><th>Estado</th></tr></thead><tbody>
+      ${R.rows.map((r) => `<tr><td><b>${esc(r.id)}</b></td><td>${esc(nombreDe(r))}</td>${R.viv ? `<td class="n">${r.n ?? "—"}</td>` : ""}<td class="n">${r.P != null ? nf(r.P) : "—"}</td><td class="n">${r.In ?? "—"}</td><td class="n">${r.L != null ? nf(r.L, 1) : '<span class="pend">PEND.</span>'}</td><td class="n"><b>${r.s != null ? ns(r.s) : "—"}</b></td>${R.viv ? `<td class="n">${r.tubo ?? "—"}</td>` : ""}<td class="n">${r.du != null ? nf(r.du, 2) : "—"}</td><td>${r.est}</td></tr>`).join("")}
+    </tbody></table>
+    <h3>5. Avisos, supuestos y pendientes</h3><ul>${R.avisos.map((a) => `<li>${esc(a)}</li>`).join("")}</ul></section>`;
+  const p2 = `<section class="pg land">${head(3)}<h3>6. Esquema unifilar</h3><div class="unif" style="margin-top:3mm">${R.svg}</div></section>`;
+  const m = R.mat;
+  const p3 = `<section class="pg">${head(4)}<h3>7. Lista de materiales</h3>${matHTML(m, "dat")}
+    <h3>8. Alcance y base normativa</h3><ul>
+      <li>REBT (RD 842/2002), texto consolidado BOE-A-2002-18099: ITC-BT-10, 15, 19, 23, 25 y 52; Guía técnica BT-19 (Tablas A y D) y BT-22.</li>
+      <li>No se han comprobado cortocircuito, poder de corte, selectividad ni puesta a tierra. Temperatura ambiente de referencia 40 °C.</li>
+      <li>Herramienta de diseño previo: no sustituye a la memoria técnica de diseño ni al proyecto, que firma el instalador habilitado o el técnico competente.</li>
+      <li>${esc(R.meta)}</li></ul></section>`;
+  $("informe").innerHTML = p1 + p2 + p3;
+}
+
+// ---------- todo ----------
+function todo() {
+  const tipo = $("tipo").value, viv = tipo !== "local", fases = Number($("fases").value);
+  $("s-viv").style.display = viv ? "" : "none"; $("s-loc").style.display = viv ? "none" : "";
+  document.querySelectorAll(".vivonly").forEach((el) => { el.style.display = viv ? "" : "none"; });
+  const edif = tipo === "edif";
+  $("irve").disabled = edif; if (edif) $("irve").checked = false; $("irvewrap").classList.toggle("off", edif);
+  $("irvetxt").textContent = edif ? "desde el garaje" : tipo === "local" ? "ITC-BT-52 · clase A" : "C13 · ITC-BT-52";
+  $("irvenota").textContent = edif ? "En edificio la recarga se alimenta desde el garaje según los esquemas de la ITC-BT-52 (apdo. 3), no desde el cuadro de la vivienda." : "";
+  const opts = tipo === "unif" ? [["DI_unico_usuario_sin_LGA", "Un solo usuario, sin LGA (ΔU ≤ 1,5 %)"]]
+    : [["DI_contadores_totalmente_concentrados", "Totalmente concentrados (ΔU ≤ 1 %)"], ["DI_contadores_concentrados_en_mas_de_un_lugar", "En más de un lugar (ΔU ≤ 0,5 %)"], ["DI_unico_usuario_sin_LGA", "Un solo usuario, sin LGA (ΔU ≤ 1,5 %)"]];
+  const prevDI = $("dilinea").value;
+  $("dilinea").innerHTML = opts.map(([v, t]) => `<option value="${v}"${v === prevDI ? " selected" : ""}>${t}</option>`).join("");
+
+  let rows, Pprev, A = null, grado = "—", sup = "—";
+  if (viv) {
+    A = analiza();
+    const sum = estancias.reduce((a, e) => a + (EST[e.tipo].medida === "S" && e.m ? e.m : 0), 0);
+    $("sutilhint").textContent = sum ? `Suma de estancias: ${nf(sum, 1)} m²` : "";
+    const gmin = T10.electrificacion[A.grado + "_W"], igaMin = A.grado === "ELEVADA" ? 40 : 25;
+    const igas = (fases === 3 ? [16, 20, 25, 32, 40, 50, 63] : [25, 32, 40, 50, 63]).filter((a) => (fases === 3 ? a * 400 * Math.sqrt(3) : a * 230) >= gmin);
+    const prevIga = Number($("iga").value);
+    $("iga").innerHTML = igas.map((a) => `<option value="${a}"${a === prevIga ? " selected" : ""}>${polos(fases)} ${a} A · ${nf(fases === 3 ? a * 400 * Math.sqrt(3) : a * 230)} W</option>`).join("");
+    if (!igas.includes(prevIga)) $("iga").value = String(fases === 3 ? igas[0] : igaMin);
+    const iga = Number($("iga").value);
+    Pprev = fases === 3 ? iga * 400 * Math.sqrt(3) : iga * 230;
+    $("igahint").textContent = `Mín. ${nf(gmin)} W (${A.grado === "ELEVADA" ? "elevada" : "básica"})${fases === 1 ? " · mono hasta 14.490 W" : ""}`;
+    grado = A.grado === "ELEVADA" ? "Elevada" : "Básica"; sup = A.S ? `${nf(A.S, 1)} m²` : "PENDIENTE";
+    rows = calcViv(A).rows;
+  } else {
+    rows = calcLoc();
+    const S = Number($("sloc").value) || 0, pmin = Math.max(100 * S, 3450), sumP = locales.reduce((a, c) => a + (c.P || 0), 0);
+    $("ploc").placeholder = String(Math.max(pmin, sumP));
+    Pprev = Number($("ploc").value) || Math.max(pmin, sumP);
+    const ib = (fases === 3 ? E.designCurrentThreePhase : E.designCurrentSinglePhase)(Pprev, fases === 3 ? 400 : 230, 1, 1);
+    const igas = IN_STD.filter((a) => a >= ib), prevIga = Number($("iga").value);
+    $("iga").innerHTML = igas.map((a) => `<option value="${a}"${a === prevIga ? " selected" : ""}>${polos(fases)} ${a} A</option>`).join("");
+    if (!igas.includes(prevIga) && igas.length) $("iga").value = String(igas[0]);
+    $("igahint").textContent = `Prevista ${nf(Pprev)} W · mín. ${nf(pmin)} W (ITC-BT-10 3.3)`;
+    grado = `${nf(S, 1)} m²`; sup = `${nf(pmin)} W (100 W/m², mín. 3.450 W)`;
+  }
+  rows.forEach((r) => { if (r.fases == null) r.fases = 1; });
+  pintaCircuitos(rows, viv);
+
+  const iga = Number($("iga").value), di = calcDI(Pprev, fases);
+  const okRows = rows.filter((r) => r.est.startsWith("OK"));
+  const worst = okRows.filter((r) => r.du != null).reduce((m, r) => Math.max(m, r.du), 0);
+  const dutot = di.est === "OK" && okRows.length === rows.length && rows.length ? di.du + worst : null;
+  const spd = sobretensiones(rows, fases);
+
+  // diferenciales
+  const generales = rows.filter((r) => r.base !== "C13"), c13r = rows.find((r) => r.base === "C13");
+  const ngr = Math.max(1, Math.ceil(generales.length / 5)), per = Math.ceil(generales.length / ngr), idIn = ID_STD.find((a) => a >= iga) || iga;
+  const grupos = [];
+  for (let g = 0; g < ngr; g++) { const c = generales.slice(per * g, per * (g + 1)); if (c.length) grupos.push({ In: idIn, c }); }
+  if (c13r) grupos.push({ In: ID_STD.find((a) => a >= c13r.In) || c13r.In, c: [c13r], claseA: true });
+
+  // avisos
+  const avisos = [], fl = [];
+  if (viv && A.falta.length) avisos.push("Falta: " + A.falta.join("; ") + ".");
+  rows.forEach((r) => { if (r.aviso) avisos.push(`${r.id}: ${r.aviso}`); if (!r.est.startsWith("OK")) avisos.push(`${r.id} · ${r.est}: ${r.err || r.motivo || ""}`); });
+  if (di.est !== "OK") avisos.push(`Derivación individual · ${di.est}: ${di.motivo}`);
+  if (viv && fases === 1 && Pprev > 14490) avisos.push("Monofásico por encima de 14.490 W: la ITC-BT-10 apdo. 6 lo limita a esa potencia.");
+  if (viv) avisos.push("ITC-BT-25 Tabla 1 nota 5: secciones mínimas para dos conductores y tierra, PVC bajo tubo empotrado; la sección adoptada es la mayor entre el mínimo y el cálculo.");
+  avisos.push(E.EDITION_WARNING);
+  avisos.push(spd.nivel + ".");
+  $("cfind").innerHTML = avisos.map((a) => `<li class="${/NO CUMPLE/.test(a) ? "e" : /PENDIENTE|Falta|SUPUESTO|SIN DATO/.test(a) ? "w" : "i"}">${esc(a)}</li>`).join("");
+
+  // cuadro (panel derecho)
+  const ico = (k) => `<svg viewBox="0 0 34 34">${k === "b" ? symBreaker(17, -3, 40) : k === "d" ? symDiff(20, -6, 44) : symSPD(17, 0)}</svg>`;
+  $("cuadro").innerHTML = `<div class="dev">${ico("b")}<div><b>IGA ${polos(fases)} ${iga} A</b><p>Corte omnipolar${viv ? " · ITC-BT-25 2.1" : ""}</p></div></div>
+    <div class="dev">${ico("s")}<div><b>Sobretensiones ${spd.polos}</b> <span class="b ${spd.obligatoria ? "err" : "nrm"}">${spd.obligatoria ? "OBLIGATORIO" : "CRITERIO"}</span><p>Combinado: transitorias T2 + permanentes. ${esc(spd.base.join(" "))}</p></div></div>
+    ${grupos.map((g, i) => `<div class="dev">${ico("d")}<div><b>ID${i + 1} ${g.In} A · 30 mA${g.claseA ? " · clase A" : ""}</b><p class="mono">${g.c.map((c) => c.id).join(" · ")}</p></div></div>`).join("")}
+    <p class="note">${viv ? "Un diferencial por cada 5 circuitos como máximo; In ≥ IGA (ITC-BT-25)." : "Agrupación de diferenciales: criterio de diseño."}</p>`;
+  $("diout").innerHTML = di.est === "OK"
+    ? `<div class="kv"><span>Sección</span><span>${fases === 3 ? 5 : 3}×${ns(di.s)} mm² Cu</span><span>Intensidad</span><span>${nf(di.ib, 2)} A</span><span>ΔU derivación</span><span>${nf(di.du, 2)} %</span><span>ΔU total máx.</span><span>${dutot != null ? nf(dutot, 2) + " %" : "PENDIENTE"}</span><span>Hilo de mando</span><span>1,5 mm² rojo</span><span>Tubo</span><span>Ø ≥ ${DIR.tubo_diametro_min_mm} mm</span></div>
+       <p class="note">ITC-BT-15: mín. 6 mm², cables no propagadores del incendio. Comprobada con el IGA; la protección de la DI son los fusibles de CGP/CPM.</p>`
+    : `<p class="note"><span class="b ${EST_B[di.est]}">${di.est}</span> ${esc(di.motivo)}</p>`;
+
+  // KPIs
+  const nok = okRows.length;
+  $("kpis").innerHTML = [[viv ? grado : "Local", viv ? "Electrificación" : "Superficie " + grado], [nf(Pprev) + " W", "Potencia prevista"], [`${iga} A`, "IGA"],
+    [dutot != null ? nf(dutot, 2) + " %" : "—", "ΔU total máx."], [`${nok}/${rows.length}`, "Circuitos OK", nok === rows.length && rows.length ? "ok" : "ko"]]
+    .map(([v, l, c]) => `<div class="kpi ${c || ""}"><b class="mono">${esc(v)}</b><span>${esc(l)}</span></div>`).join("");
+
+  // esquema, materiales, informe
+  const datos = { tit: $("r-tit").value.trim(), dir: $("r-dir").value.trim(), mun: $("r-mun").value.trim(), ref: $("r-ref").value.trim(), fecha: new Date().toLocaleDateString("es-ES") };
+  const tipoTxt = { unif: "Vivienda unifamiliar", edif: "Vivienda en edificio", local: "Local u oficina" }[tipo];
+  const titulo = tipoTxt, subtitulo = `${fases === 3 ? "Trifásica 230/400 V" : "Monofásica 230 V"} · ${viv ? "electrificación " + grado.toLowerCase() : nf(Pprev) + " W"} · ${nf(Pprev)} W`;
+  const svg = unifilarSVG({ iga, fases, grupos, di, spd, datos, titulo, subtitulo });
+  $("unif").innerHTML = svg;
+  const mat = listaMateriales(rows, di, fases, grupos, iga, spd);
+  $("mat").innerHTML = matHTML(mat);
+  const meta = `Motor eléctrico v${META.engine_version} (huella ${META.engine_sha256.slice(0, 12)}, ${META.source_commit}); tablas ${META.tables.join(", ")}; ITC-BT-15, 23, 25 Tabla 2 y 52 y Guía BT-19 Tabla D transcritas del BOE y de la Guía el 04/12/2026.`;
+  $("meta").textContent = meta;
+  informe({ viv, fases, iga, Pprev, grado, sup, rows, grupos, di, spd, svg, mat, avisos, meta, datos, titulo, subtitulo, dutot, nok,
+    obra: $("obra").selectedOptions[0].text, suministro: $("fases").selectedOptions[0].text, red: $("acom").selectedOptions[0].text,
+    dilinea: $("dilinea").selectedOptions[0] ? $("dilinea").selectedOptions[0].text : "", dimet: $("dimet").selectedOptions[0].text,
+    dimax: T2["rebt/rebt_limites_lga_di"].caida_tension_max_pct[$("dilinea").value] });
+}
+["tipo", "fases", "obra", "acom", "sutil", "calef", "aa", "auto", "secad", "irve", "mas", "metodo", "ais", "gam", "dilinea", "dilen", "dimet", "iga", "ploc", "sloc", "r-tit", "r-dir", "r-mun", "r-ref"]
+  .forEach((id) => $(id).addEventListener("input", todo));
+$("tipo").addEventListener("change", () => { if ($("tipo").value === "local" && !locales.length) $("ejemplo").click(); });
+$("bpdf").onclick = () => { todo(); window.print(); };
+$("ejemplo").click();
