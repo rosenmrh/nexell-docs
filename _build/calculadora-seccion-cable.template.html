@@ -71,6 +71,11 @@ footer a{color:#fff}
       <option value="LGA_centralizaciones_parciales">LGA, centralizaciones parciales (ΔU máx. 1 %)</option>
       <option value="LGA_contadores_totalmente_centralizados">LGA, contadores totalmente centralizados (ΔU máx. 0,5 %)</option>
     </select>
+    <div id="circwrap">
+      <label for="circ">Tipo de circuito (ITC-BT-25, Tabla 1)</label>
+      <select id="circ"></select>
+      <div class="hint" id="circhint"></div>
+    </div>
     <div class="row">
       <div><label for="phases">Suministro</label>
         <select id="phases"><option value="1">Monofásico 230 V</option><option value="3">Trifásico 400 V</option></select></div>
@@ -137,9 +142,9 @@ footer a{color:#fff}
     <ul class="note" style="margin:0 0 .8rem 1.2rem">
       <li><strong>Sobrecarga</strong> (Guía BT-22): I<sub>b</sub> ≤ I<sub>n</sub> ≤ I<sub>z</sub> y I<sub>2</sub> ≤ 1,45·I<sub>z</sub>.</li>
       <li><strong>Caída de tensión</strong>, fórmula resistiva, frente al límite del tramo (ITC-BT-14, 15, 19 y 25). En circuitos interiores se calcula con I<sub>n</sub>; en LGA y DI, con I<sub>b</sub>.</li>
-      <li><strong>Sección mínima</strong> de LGA (10 mm² Cu) y DI (6 mm²).</li>
+      <li><strong>Sección mínima</strong> de LGA (10 mm² Cu) y DI (6 mm²), y en viviendas la de cada tipo de circuito de la ITC-BT-25 (Tabla 1), con su magnetotérmico y su potencia máxima.</li>
     </ul>
-    <p class="note" style="margin-bottom:.6rem"><strong>No comprueba</strong>: cortocircuito y poder de corte, protección térmica del conductor en cortocircuito, selectividad, secciones mínimas por circuito de la ITC-BT-25 (Tabla 1), aluminio, cables enterrados, temperaturas ambiente distintas de 40 °C, secciones mayores de 120 mm² ni la reactancia del cable. Si una combinación no está en la tabla, la calculadora lo dice y no da resultado.</p>
+    <p class="note" style="margin-bottom:.6rem"><strong>No comprueba</strong>: cortocircuito y poder de corte, protección térmica del conductor en cortocircuito, selectividad, el circuito C13 de recarga de vehículo eléctrico (ITC-BT-52), aluminio, cables enterrados, temperaturas ambiente distintas de 40 °C, secciones mayores de 120 mm² ni la reactancia del cable. Si una combinación no está en la tabla, la calculadora lo dice y no da resultado.</p>
     <p class="note">Las intensidades admisibles salen de la Guía BT-19 (feb. 2009, rev. 2), Tabla A (UNE 20460-5-523:2004). La ITC-BT-02 vigente remite a la UNE-HD 60364-5-52:2022; la equivalencia entre ambas ediciones no está verificada, y por eso cada resultado lleva el aviso E-006. Es una herramienta de orientación, no un proyecto ni una memoria técnica. <a href="/calculos-tecnicos#contacto">Si necesitas el cálculo firmado para legalizar, te lo hacemos.</a></p>
     <p class="note" style="margin-top:.6rem" id="meta"></p>
   </section>
@@ -164,11 +169,27 @@ const META = /*__META__*/null;
   const $ = (id) => document.getElementById(id);
   const nf = (x, d) => Number(x).toLocaleString("es-ES", { minimumFractionDigits: d, maximumFractionDigits: d });
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const T25 = TABLES["rebt/itc_bt_25_tabla1"];
+  const TIPOS = ["C1", "C2", "C3", "C4", "C5", "C8", "C9", "C10", "C11"];
+  $("circ").innerHTML = TIPOS.map((c) => `<option value="${c}"${c === "C3" ? " selected" : ""}>${esc(T25.circuitos[c].circuito.texto)}</option>`).join("")
+    + `<option value="">Otro circuito interior (sin tipo de la Tabla 1)</option>`;
+  const v25 = (c, k) => (T25.circuitos[c][k] || {}).valor;
+  const pmax25 = (c) => { const n = (T25.circuitos[c].potencia_prevista_por_toma_W || {}).notas || []; const k = n.find((x) => x === "2" || x === "4"); return k ? T25.notas[k].valores[0].valor : null; };
+  function aplicarCircuito() {
+    const viv = $("line").value === "interior_vivienda";
+    $("circwrap").style.display = viv ? "" : "none";
+    const c = viv ? $("circ").value : "";
+    $("phases").disabled = !!c; $("in").disabled = !!c; $("dev").disabled = !!c;
+    if (c) { $("phases").value = "1"; $("dev").value = "MCB_UNE_EN_60898"; $("in").value = String(v25(c, "interruptor_automatico_A")); }
+    $("circhint").textContent = c
+      ? `Tabla 1: magnetotérmico de ${v25(c, "interruptor_automatico_A")} A y sección mínima de ${nf(v25(c, "seccion_minima_mm2"), v25(c, "seccion_minima_mm2") % 1 ? 1 : 0)} mm² en cobre, a 230 V.${pmax25(c) ? ` Potencia máxima por circuito: ${nf(pmax25(c), 0)} W.` : ""} C6, C7 y C12 son circuitos adicionales de tipo C1, C2, C3/C4 o C5: elige el tipo que corresponda.`
+      : "";
+  }
   const IN_STD = [6, 10, 16, 20, 25, 32, 40, 50, 63, 80, 100, 125, 160, 200, 250];
   const LIMITS = E.limits;
   $("in").innerHTML = IN_STD.map((a) => `<option value="${a}"${a === 25 ? " selected" : ""}>${a} A</option>`).join("");
   $("sec").innerHTML = E.STANDARD_SECTIONS.filter((s) => s <= 120).map((s) => `<option value="${s}"${s === 6 ? " selected" : ""}>${nf(s, s % 1 ? 1 : 0)} mm²</option>`).join("");
-  $("meta").textContent = `Motor eléctrico v${META.engine_version} · huella ${META.engine_sha256.slice(0, 12)} · tablas: ${META.tables.join(", ")} · origen ${META.source_commit}.`;
+  $("meta").textContent = `Motor eléctrico v${META.engine_version} · huella ${META.engine_sha256.slice(0, 12)} · tablas: ${META.tables.join(", ")} · origen ${META.source_commit}. Tabla 1 de la ITC-BT-25 contrastada con el texto consolidado del BOE (BOE-A-2002-18099) el 04/12/2026: coinciden los 10 circuitos.`;
 
   const SEV = { ERROR: ["err", "e", "No cumple"], WARNING: ["warn", "w", "Aviso"] };
   function findings(list) {
@@ -184,6 +205,8 @@ const META = /*__META__*/null;
   const NC = { cortocircuito_Ik_y_poder_de_corte: "cortocircuito y poder de corte", proteccion_termica_conductor_cc: "protección térmica del conductor en cortocircuito", selectividad: "selectividad", minimalidad_no_demostrada: "no se puede asegurar que sea la mínima (hay secciones menores sin dato)" };
 
   function run() {
+    aplicarCircuito();
+    const circ = $("line").value === "interior_vivienda" ? $("circ").value : "";
     const three = $("phases").value === "3";
     const x = {
       phases: three ? 3 : 1, voltage_V: three ? 400 : 230,
@@ -206,14 +229,26 @@ const META = /*__META__*/null;
       return;
     }
     const sel = r.selection, lim = LIMITS[x.line];
-    const status = r.check.status === "FAIL" ? `<span class="badge err">La sección elegida no cumple</span>` : `<span class="badge ok">La sección elegida cumple lo comprobado</span>`;
+    const smin = circ ? v25(circ, "seccion_minima_mm2") : null;
+    const fin = sel.section_mm2 && smin ? Math.max(sel.section_mm2, smin) : sel.section_mm2;
+    const extra = [];
+    if (circ) {
+      const pm = pmax25(circ);
+      if (pm && x.power_W > pm) extra.push({ code: "ITC-BT-25", severity: "ERROR", message: `La potencia (${nf(x.power_W, 0)} W) supera la máxima permitida por circuito ${circ} (${nf(pm, 0)} W).`, rule_id: "ITC-BT-25 Tabla 1, nota " + (pm === 5750 ? "2" : "4") });
+      if (x.section_mm2 < smin) extra.push({ code: "ITC-BT-25", severity: "ERROR", message: `La sección elegida (${nf(x.section_mm2, x.section_mm2 % 1 ? 1 : 0)} mm²) es menor que la mínima del circuito ${circ} (${nf(smin, smin % 1 ? 1 : 0)} mm²).`, rule_id: "ITC-BT-25 Tabla 1" });
+      extra.push({ code: "Nota 5", severity: "WARNING", message: T25.notas["5"].literal.replace(/^\(5\)\s*/, ""), rule_id: "ITC-BT-25 Tabla 1" });
+      if (circ === "C4") extra.push({ code: "Nota 6", severity: "WARNING", message: T25.notas["6"].literal.replace(/^\(6\)\s*/, ""), rule_id: "ITC-BT-25 Tabla 1" });
+    }
+    const failSel = r.check.status === "FAIL" || extra.some((f) => f.severity === "ERROR");
+    const status = failSel ? `<span class="badge err">La sección elegida no cumple</span>` : `<span class="badge ok">La sección elegida cumple lo comprobado</span>`;
+    const why = circ && smin >= sel.section_mm2 ? `mínimo de la ITC-BT-25 para ${circ}` + (smin > sel.section_mm2 ? ` (por cálculo bastarían ${nf(sel.section_mm2, sel.section_mm2 % 1 ? 1 : 0)} mm²)` : " y cálculo") : "por cálculo" + (circ ? ` (mínimo ITC-BT-25 para ${circ}: ${nf(smin, smin % 1 ? 1 : 0)} mm²)` : "");
     const main = sel.section_mm2
-      ? `<div class="sub">Sección mínima que cumple lo comprobado</div><div class="big">${nf(sel.section_mm2, sel.section_mm2 % 1 ? 1 : 0)} mm²</div><div class="sub">Cobre, ${x.insulation}, método ${x.method}${sel.minimal_proven ? "" : " · no se puede asegurar que sea la mínima"}</div>`
+      ? `<div class="sub">Sección mínima a instalar</div><div class="big">${nf(fin, fin % 1 ? 1 : 0)} mm²</div><div class="sub">Cobre, ${x.insulation}, método ${x.method} · ${why}${sel.minimal_proven ? "" : " · no se puede asegurar que sea la mínima"}</div>`
       : `<div class="big" style="font-size:1.3rem">Ninguna sección hasta 120 mm² cumple</div><div class="sub">Revisa la protección, la longitud o el método de instalación.</div>`;
     const notChecked = [...new Set((r.check.not_checked || []).concat(sel.not_checked || []))].map((k) => NC[k] || k);
     out.innerHTML = `<h2>Resultado</h2>
       <div class="res-main">${main}</div>
-      ${x.line === "interior_vivienda" ? `<ul class="find"><li class="w"><span class="badge warn">ITC-BT-25</span> En viviendas, la ITC-BT-25 (Tabla 1) fija una sección mínima para cada circuito (alumbrado, tomas, cocina y horno, lavadora, etc.) que puede ser mayor que la de este cálculo. Esta calculadora todavía no la aplica: usa siempre la mayor de las dos.</li></ul>` : ""}
+      ${x.line === "interior_vivienda" && !circ ? `<ul class="find"><li class="w"><span class="badge warn">ITC-BT-25</span> Circuito sin tipo de la Tabla 1: no se ha aplicado ninguna sección mínima de la ITC-BT-25. Si el circuito es de uno de los tipos de la tabla, elígelo arriba.</li></ul>` : ""}
       <h3>Sección elegida: ${nf(x.section_mm2, x.section_mm2 % 1 ? 1 : 0)} mm² · ${status}</h3>
       <div class="kv">
         <div>Intensidad de cálculo I<sub>b</sub></div><div>${nf(r.ib_A, 2)} A</div>
@@ -224,12 +259,12 @@ const META = /*__META__*/null;
         <div>Caída de tensión (con ${esc(r.vd_current_basis.split(" ")[0])} = ${nf(r.vd_current_A, 2)} A)</div><div>${nf(r.vd.drop_V, 2)} V · ${nf(r.vd.drop_percent, 2)} %</div>
         <div>Límite del tramo</div><div>${nf(lim, 1)} %</div>
       </div>
-      ${findings(r.check.findings)}
+      ${findings(extra.filter((f) => f.severity === "ERROR").concat(r.check.findings, extra.filter((f) => f.severity !== "ERROR")))}
       <h3>Secciones probadas</h3>
       <table><thead><tr><th>Sección</th><th>Resultado</th></tr></thead><tbody>
         ${sel.candidates.map(([s, st]) => `<tr><td>${nf(s, s % 1 ? 1 : 0)} mm²</td><td>${candLabel(st)}</td></tr>`).join("")}
       </tbody></table>
-      <p class="note"><strong>Sin comprobar:</strong> ${esc(notChecked.join("; "))}.${x.line === "interior_vivienda" ? " Tampoco la sección mínima del circuito según la ITC-BT-25 (Tabla 1)." : ""}</p>
+      <p class="note"><strong>Sin comprobar:</strong> ${esc(notChecked.join("; "))}.${x.line === "interior_vivienda" ? " Tampoco el número de puntos de utilización ni el tubo (Tablas 1 y 2 de la ITC-BT-25), ni el circuito C13 de recarga (ITC-BT-52)." : ""}</p>
       <a class="cta" href="/calculos-tecnicos#contacto">Necesito el cálculo completo y firmado</a>`;
   }
   document.querySelectorAll("input,select").forEach((el) => el.addEventListener("input", run));
