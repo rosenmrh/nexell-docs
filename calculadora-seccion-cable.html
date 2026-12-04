@@ -45,6 +45,19 @@ h3{font-size:.9rem;font-weight:700;margin:1rem 0 .3rem}
 .note{font-size:.8rem;color:var(--gray)}
 .full{grid-column:1/-1}
 .cta{display:inline-block;margin-top:.8rem;background:var(--blue);color:#fff;padding:.7rem 1.3rem;border-radius:5px;text-decoration:none;font-weight:600}
+.tools{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.8rem}
+.btn2{border:1px solid var(--blue);background:#fff;color:var(--blue);padding:.55rem 1rem;border-radius:5px;font:inherit;font-weight:600;font-size:.88rem;cursor:pointer}
+.print-only{display:none}
+@media print{
+  nav,.hero,.tools,.cta,footer,#datos{display:none!important}
+  body{font-size:10.5pt}
+  .wrap{display:block;padding:0}
+  .card{border:none;padding:0;margin-bottom:10pt}
+  .print-only{display:block}
+  .rep-h{font-family:'Plus Jakarta Sans',sans-serif;font-size:15pt;font-weight:800;margin-bottom:4pt}
+  .res-main{border:1px solid #ccc}
+  table,ul.find li{page-break-inside:avoid}
+}
 footer{background:var(--blue-dark);color:#cfd8de;text-align:center;font-size:.8rem;padding:1.5rem}
 footer a{color:#fff}
 </style>
@@ -60,7 +73,7 @@ footer a{color:#fff}
 </header>
 
 <main class="wrap">
-  <section class="card">
+  <section class="card" id="datos">
     <h2>Datos de la línea</h2>
     <label for="line">Tramo</label>
     <select id="line">
@@ -569,9 +582,41 @@ const EXTRA = {"tablaD": {"_fuente": "Guía Técnica de Aplicación GUÍA-BT-19 
         ${sel.candidates.map(([s, st]) => `<tr><td>${nf(s, s % 1 ? 1 : 0)} mm²</td><td>${candLabel(st)}</td></tr>`).join("")}
       </tbody></table>
       <p class="note"><strong>Sin comprobar:</strong> ${esc(notChecked.join("; "))}.${x.line === "interior_vivienda" ? " Tampoco el número de puntos de utilización ni el tubo (Tablas 1 y 2 de la ITC-BT-25), ni el circuito C13 de recarga (ITC-BT-52)." : ""}</p>
+      <div class="tools"><button class="btn2" type="button" id="bpdf">Descargar informe (PDF)</button><button class="btn2" type="button" id="blink">Copiar enlace de este cálculo</button></div>
       <a class="cta" href="/calculos-tecnicos#contacto">Necesito el cálculo completo y firmado</a>`;
+    out.insertAdjacentHTML("afterbegin", `<div class="print-only"><div class="rep-h">Informe de cálculo de línea · Nexell Instalaciones</div>
+      <p class="note">Generado el ${new Date().toLocaleString("es-ES")} con la calculadora de nexell.es. Herramienta de orientación: no es un proyecto ni una memoria técnica.</p>
+      <h3>Datos de entrada</h3><table><tbody>${resumenEntradas().map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join("")}</tbody></table></div>`);
+    out.insertAdjacentHTML("beforeend", `<div class="print-only"><p class="note">${esc($("meta").textContent)}</p><p class="note">Enlace: ${esc(location.href)}</p></div>`);
+    $("bpdf").onclick = () => window.print();
+    $("blink").onclick = async () => { try { await navigator.clipboard.writeText(location.href); $("blink").textContent = "Enlace copiado"; } catch (e) { prompt("Copia el enlace:", location.href); } };
   }
-  document.querySelectorAll("input,select").forEach((el) => el.addEventListener("input", run));
+  const CAMPOS = ["line", "circ", "prev", "nviv", "otros", "noc", "phases", "power", "cos", "len", "method", "ins", "mat", "gamma", "arr", "n", "dev", "in", "sec"];
+  function resumenEntradas() {
+    const lab = (id) => (document.querySelector(`label[for="${id}"]`) || { textContent: id }).textContent.trim();
+    return CAMPOS.filter((id) => { const el = $(id); return el && el.offsetParent !== null; })
+      .map((id) => { const el = $(id); return [lab(id), el.type === "checkbox" ? (el.checked ? "Sí" : "No") : el.tagName === "SELECT" ? el.options[el.selectedIndex].textContent + (id === "in" && el.value === "auto" && inAuto ? ` → ${inAuto} A` : "") : el.value]; });
+  }
+  function guardarURL() {
+    const q = new URLSearchParams();
+    CAMPOS.forEach((id) => { const el = $(id); if (el) q.set(id, el.type === "checkbox" ? (el.checked ? "1" : "0") : el.value); });
+    history.replaceState(null, "", "#" + q.toString());
+  }
+  function cargarURL() {
+    if (location.hash.length < 2) return;
+    const q = new URLSearchParams(location.hash.slice(1));
+    // en dos pasadas: los selectores que cambian otros campos primero
+    for (const pass of [0, 1]) CAMPOS.forEach((id) => {
+      const el = $(id); if (!el || !q.has(id)) return;
+      const v = q.get(id);
+      if (el.type === "checkbox") el.checked = v === "1";
+      else if (el.tagName === "SELECT") { if ([...el.options].some((o) => o.value === v)) el.value = v; }
+      else el.value = v;
+      if (pass === 0) { aplicarCircuito(); aplicarPrevision(); aplicarMaterial(); }
+    });
+  }
+  document.querySelectorAll("input,select").forEach((el) => el.addEventListener("input", () => { run(); guardarURL(); }));
+  cargarURL();
   run();
 })();
 </script>
