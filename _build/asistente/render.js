@@ -56,8 +56,8 @@ function slashes(x, y, k) { let s = ""; for (let i = 0; i < k; i++) s += ln(x - 
 
 // ---------- esquema unifilar ----------
 function unifilarSVG(U) {
-  const circs = U.grupos.flatMap((g) => g.c), n = Math.max(circs.length, 1), CW = 86, LM = 168;
-  const W = Math.max(900, LM + n * CW + 80), FX = 78, TY = 430, RH = 17, H = TY + RH * 7 + 34 + 112;
+  const circs = U.grupos.flatMap((g) => g.c), n = Math.max(circs.length, 1), LM = 168, FX = 78, TY = 430, RH = 17, H = TY + RH * 7 + 34 + 112;
+  const CW = Math.max(86, Math.min(130, (H * 1.45 - LM - 80) / n)), W = Math.max(900, LM + n * CW + 80);  // ocupa la hoja A4 apaisada
   let s = `<rect x="5" y="5" width="${W - 10}" height="${H - 10}" fill="#fff" stroke="#111" stroke-width="1.6"/>`;
   const nc = U.fases === 3 ? 5 : 3;
   // alimentación
@@ -111,12 +111,12 @@ function unifilarSVG(U) {
   const CY = H - 100, C = [14, 214, W * 0.62, W * 0.84, W - 14];
   s += `<rect x="14" y="${CY}" width="${W - 28}" height="86" fill="none" stroke="#111" stroke-width="1.4"/>`;
   for (let i = 1; i < 4; i++) s += ln(C[i], CY, C[i], CY + 86, 'stroke-width="1"');
-  s += `<image href="${LOGO}" x="${C[0] + 12}" y="${CY + 8}" width="176" height="70" preserveAspectRatio="xMidYMid meet"/>`;
+  s += `<image href="${LOGO}" x="${C[0] + 40}" y="${CY + 20}" width="120" height="46" preserveAspectRatio="xMidYMid meet"/>`;
   s += tx(C[1] + 10, CY + 20, "ESQUEMA UNIFILAR", 'font-weight="700" font-size="13"') + tx(C[1] + 10, CY + 36, "Cuadro general de mando y protección", 'font-size="10.5"');
   s += tx(C[1] + 10, CY + 54, U.titulo) + tx(C[1] + 10, CY + 68, U.subtitulo) + tx(C[1] + 10, CY + 80, "Nexell Instalaciones y Obras S.L. · R.I. 206529", 'font-size="8.5" fill="#444"');
   const dd = U.datos, pv = (v) => v || "PENDIENTE";
   [["Titular", pv(dd.tit)], ["Emplazamiento", pv(dd.dir)], ["Municipio", pv(dd.mun)]].forEach(([k, v], i) => { s += tx(C[2] + 8, CY + 18 + i * 25, k, 'font-size="8" fill="#555"') + tx(C[2] + 8, CY + 30 + i * 25, v.slice(0, 40), `font-weight="600"${v === "PENDIENTE" ? ' fill="#A86200"' : ""}`); });
-  [["Referencia", pv(dd.ref)], ["Fecha", dd.fecha], ["Escala · Plano", "S/E · 1/1"]].forEach(([k, v], i) => { s += tx(C[3] + 8, CY + 18 + i * 25, k, 'font-size="8" fill="#555"') + tx(C[3] + 8, CY + 30 + i * 25, v, `font-weight="600"${v === "PENDIENTE" ? ' fill="#A86200"' : ""}`); });
+  [["Referencia", pv(dd.ref)], ["Fecha", dd.fecha], ["Escala · Hoja", "S/E · 3 / 4"]].forEach(([k, v], i) => { s += tx(C[3] + 8, CY + 18 + i * 25, k, 'font-size="8" fill="#555"') + tx(C[3] + 8, CY + 30 + i * 25, v, `font-weight="600"${v === "PENDIENTE" ? ' fill="#A86200"' : ""}`); });
   return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Esquema unifilar">${s}</svg>`;
 }
 
@@ -140,12 +140,14 @@ const matHTML = (m, cls = "ct") => {
 // ---------- informe ----------
 function informe(R) {
   const pv = (v) => (v ? esc(v) : '<span class="pend">PENDIENTE</span>');
-  const head = (hoja) => `<div class="rhead"><div><img src="${LOGO}" alt="Nexell Instalaciones"></div>
-    <div><h1>Informe de diseño · Instalación eléctrica de baja tensión</h1><div class="sub">${esc(R.titulo)} · ${esc(R.subtitulo)}</div><div class="sub">Nexell Instalaciones y Obras S.L. · CIF B87004370 · R.I. 206529 · nexell.es</div><div class="sub">Informe de diseño previo: no sustituye a la memoria técnica de diseño ni al proyecto.</div></div>
-    <div><dl><dt>Ref.</dt><dd>${pv(R.datos.ref)}</dd><dt>Fecha</dt><dd>${esc(R.datos.fecha)}</dd><dt>Hoja</dt><dd>${hoja} / 4</dd></dl></div></div>`;
+  const head = () => `<div class="rhead"><div><h1>Informe de diseño · Instalación eléctrica de baja tensión</h1><div class="sub">${esc(R.titulo)} · ${esc(R.subtitulo)}</div></div>
+    <div><dl><dt>Titular</dt><dd>${pv(R.datos.tit)}</dd><dt>Ref.</dt><dd>${pv(R.datos.ref)}</dd><dt>Fecha</dt><dd>${esc(R.datos.fecha)}</dd></dl></div></div>`;
+  const foot = (hoja) => `<div class="rfoot"><div class="lg"><img src="${LOGO}" alt="Nexell Instalaciones"></div>
+    <div><b>Nexell Instalaciones y Obras S.L.</b> · CIF B87004370 · R.I. 206529 · nexell.es<br>Informe de diseño previo generado con el asistente de nexell.es: no sustituye a la memoria técnica de diseño ni al proyecto.</div>
+    <div class="hj">Hoja<br><b>${hoja} / 4</b></div></div>`;
   const tr4 = (a) => a.map(([k1, v1, k2, v2]) => `<tr><td class="l">${k1}</td><td>${v1}</td><td class="l">${k2}</td><td>${v2}</td></tr>`).join("");
   const di = R.di;
-  const p1 = `<section class="pg">${head(1)}
+  const p1 = `<section class="pg">${head()}
     <h3>1. Datos de la instalación</h3><table class="dat">${tr4([
       ["Titular", pv(R.datos.tit), "Referencia", pv(R.datos.ref)],
       ["Emplazamiento", pv(R.datos.dir), "Municipio", pv(R.datos.mun)],
@@ -163,19 +165,19 @@ function informe(R) {
       ["Contadores", esc(R.dilinea), "Instalación", esc(R.dimet)],
       ["Sección", di.s ? `${R.fases === 3 ? 5 : 3}×${ns(di.s)} mm² Cu + hilo de mando 1,5 mm² rojo` : '<span class="pend">PENDIENTE</span>', "Longitud", di.L ? `${nf(di.L, 1)} m` : '<span class="pend">PENDIENTE</span>'],
       ["Intensidad (potencia prevista)", di.ib ? `${nf(di.ib, 2)} A` : "—", "Caída de tensión", di.du != null ? `${nf(di.du, 2)} % (máx. ${nf(R.dimax, 1)} %)` : "—"],
-      ["Tubo", `Ø ≥ ${DIR.tubo_diametro_min_mm} mm, ampliable al 100 %`, "Cables", "No propagadores del incendio, baja emisión de humos (ITC-BT-15)"]])}</table></section><section class="pg">${head(2)}
+      ["Tubo", `Ø ≥ ${DIR.tubo_diametro_min_mm} mm, ampliable al 100 %`, "Cables", "No propagadores del incendio, baja emisión de humos (ITC-BT-15)"]])}</table>${foot(1)}</section><section class="pg">${head()}
     <h3>4. Circuitos</h3><table class="dat"><thead><tr><th>Circ.</th><th>Uso</th>${R.viv ? '<th class="n">Pts</th>' : ""}<th class="n">P (W)</th><th class="n">PIA (A)</th><th class="n">L (m)</th><th class="n">S (mm²)</th>${R.viv ? '<th class="n">Tubo Ø</th>' : ""}<th class="n">ΔU (%)</th><th>Estado</th></tr></thead><tbody>
       ${R.rows.map((r) => `<tr><td><b>${esc(r.id)}</b></td><td>${esc(nombreDe(r))}</td>${R.viv ? `<td class="n">${r.n ?? "—"}</td>` : ""}<td class="n">${r.P != null ? nf(r.P) : "—"}</td><td class="n">${r.In ?? "—"}</td><td class="n">${r.L != null ? nf(r.L, 1) : '<span class="pend">PEND.</span>'}</td><td class="n"><b>${r.s != null ? ns(r.s) : "—"}</b></td>${R.viv ? `<td class="n">${r.tubo ?? "—"}</td>` : ""}<td class="n">${r.du != null ? nf(r.du, 2) : "—"}</td><td>${r.est}</td></tr>`).join("")}
     </tbody></table>
-    <h3>5. Avisos, supuestos y pendientes</h3><ul>${R.avisos.map((a) => `<li>${esc(a)}</li>`).join("")}</ul></section>`;
-  const p2 = `<section class="pg land">${head(3)}<h3>6. Esquema unifilar</h3><div class="unif" style="margin-top:3mm">${R.svg}</div></section>`;
+    <h3>5. Avisos, supuestos y pendientes</h3><ul>${R.avisos.map((a) => `<li>${esc(a)}</li>`).join("")}</ul>${foot(2)}</section>`;
+  const p2 = `<section class="pg land"><div class="unif">${R.svg}</div></section>`;
   const m = R.mat;
-  const p3 = `<section class="pg">${head(4)}<h3>7. Lista de materiales</h3>${matHTML(m, "dat")}
+  const p3 = `<section class="pg">${head()}<h3>7. Lista de materiales</h3>${matHTML(m, "dat")}
     <h3>8. Alcance y base normativa</h3><ul>
       <li>REBT (RD 842/2002), texto consolidado BOE-A-2002-18099: ITC-BT-10, 15, 19, 23, 25 y 52; Guía técnica BT-19 (Tablas A y D) y BT-22.</li>
       <li>No se han comprobado cortocircuito, poder de corte, selectividad ni puesta a tierra. Temperatura ambiente de referencia 40 °C.</li>
       <li>Herramienta de diseño previo: no sustituye a la memoria técnica de diseño ni al proyecto, que firma el instalador habilitado o el técnico competente.</li>
-      <li>${esc(R.meta)}</li></ul></section>`;
+      <li>${esc(R.meta)}</li></ul>${foot(4)}</section>`;
   $("informe").innerHTML = p1 + p2 + p3;
 }
 

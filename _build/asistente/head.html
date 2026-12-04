@@ -94,15 +94,19 @@ table{width:100%;border-collapse:collapse}
   body{background:#fff;font-size:9.5pt}
   .bar,.app{display:none!important}
   .print-only{display:block}
-  .pg{break-after:page}.pg:last-child{break-after:auto}
+  .pg{break-after:page;display:flex;flex-direction:column;min-height:272mm}.pg:last-child{break-after:auto}
+  .pg.land{min-height:0}
   .pg.land{page:land}
 }
 .rep{font-size:9.5pt;color:#111}
-.rhead{display:grid;grid-template-columns:52mm 1fr 46mm;border:.8pt solid #222;margin-bottom:4mm}
-.rhead>div{padding:2.5mm 3mm;border-right:.6pt solid #222}.rhead>div:last-child{border-right:none}
-.rhead img{width:100%;height:auto;display:block}
-.rhead h1{font-size:13pt;margin-bottom:1mm}.rhead .sub{font-size:8.5pt;color:#444}
-.rhead dl{display:grid;grid-template-columns:auto 1fr;gap:.6mm 2mm;font-size:8pt}.rhead dt{color:#555}.rhead dd{font-weight:600}
+.rhead{display:grid;grid-template-columns:1fr 58mm;border:.8pt solid #222;margin-bottom:3mm}
+.rhead>div{padding:2.2mm 3mm}.rhead>div:last-child{border-left:.6pt solid #222}
+.rhead h1{font-size:12.5pt;margin-bottom:1mm}.rhead .sub{font-size:8.5pt;color:#444}
+.rhead dl{display:grid;grid-template-columns:auto 1fr;gap:.5mm 2mm;font-size:8pt}.rhead dt{color:#555}.rhead dd{font-weight:600}
+.rfoot{margin-top:auto;display:grid;grid-template-columns:30mm 1fr 16mm;border:.8pt solid #222;font-size:7.4pt;color:#333;align-items:center}
+.rfoot>div{padding:1.5mm 2.5mm}.rfoot>div+div{border-left:.6pt solid #222}
+.rfoot .lg img{height:9mm;width:auto;display:block;margin:auto}
+.rfoot .hj{text-align:center;font-size:7pt}.rfoot .hj b{font-size:9pt}
 .rep h3{font-size:9.5pt;text-transform:uppercase;letter-spacing:.05em;background:#162A36;color:#fff;padding:1.2mm 2.5mm;margin:4mm 0 0}
 .dat{width:100%;border-collapse:collapse;font-size:8.6pt}
 .dat td,.dat th{border:.5pt solid #555;padding:1.1mm 1.8mm;vertical-align:top;text-align:left}
@@ -111,6 +115,6 @@ table{width:100%;border-collapse:collapse}
 .dat td.n,.dat th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .pend{color:#A86200;font-weight:700}
 .rep ul{margin:1.5mm 0 0 4mm;font-size:8.3pt}.rep li{margin-bottom:.8mm}
-.rep .unif{text-align:center}.rep .unif svg{height:132mm;width:auto;max-width:100%}
+.rep .unif{text-align:center}.rep .unif svg{height:188mm;width:auto;max-width:100%}
 </style>
 </head>
