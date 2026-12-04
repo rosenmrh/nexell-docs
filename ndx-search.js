@@ -1,4 +1,4 @@
-/* Nexell Dox — Site Search (ndx-search.js)
+/* Nexell — Site Search (ndx-search.js)
  * Pre-built JSON index, vanilla JS, zero dependencies.
  * Search icon in nav → overlay → dropdown results.
  * Accent-insensitive, multi-word, scored.
@@ -106,7 +106,7 @@
         overlay.innerHTML =
             '<div class="ndx-search-box">' +
                 ICON_SEARCH +
-                '<input type="text" class="ndx-search-input" placeholder="Buscar en Nexell Dox..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">' +
+                '<input type="text" class="ndx-search-input" placeholder="Buscar en Nexell..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">' +
                 '<button class="ndx-search-close" aria-label="Cerrar">\u00d7</button>' +
             '</div>' +
             '<div class="ndx-search-results"></div>';

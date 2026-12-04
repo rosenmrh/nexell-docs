@@ -1,4 +1,4 @@
-/* Nexell Dox — Phone Ofuscation (anti-scraping)
+/* Nexell — Phone Ofuscation (anti-scraping)
  * El numero se reconstruye en el DOM via JS.
  * Bots que parsean HTML crudo no lo encuentran.
  * Google Bot ejecuta JS → SEO intacto.

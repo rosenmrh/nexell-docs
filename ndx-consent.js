@@ -1,4 +1,4 @@
-/* Nexell Dox — consentimiento de cookies publicitarias (LSSI art. 22.2).
+/* Nexell — consentimiento de cookies publicitarias (LSSI art. 22.2).
    Google Ads NO se carga hasta que el usuario acepta. Sin aceptación no hay etiqueta, cookies ni conversiones. */
 (function () {
     var KEY = 'ndx_consent_ads', ADS_ID = 'AW-17992598707', loaded = false;

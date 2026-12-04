@@ -1,4 +1,4 @@
-/* Nexell Dox — filtro básico contra envíos automatizados de formularios.
+/* Nexell — filtro básico contra envíos automatizados de formularios.
    Campo trampa oculto + tiempo mínimo antes de enviar. No sustituye a la validación en el receptor. */
 (function () {
     var loaded = Date.now();
