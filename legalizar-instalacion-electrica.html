@@ -2,20 +2,7 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <!-- Google tag (gtag.js) - Google Ads -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=AW-17992598707"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'AW-17992598707');
-    </script>
-<!-- Google Ads Conversion Tracking -->
-<script>
-function ndx_track_form(){gtag('event','conversion',{'send_to':'AW-17992598707/ALwKCOypjIMcELOJxYND','value':350.0,'currency':'EUR'});}
-function ndx_track_call(){gtag('event','conversion',{'send_to':'AW-17992598707/6Y-BCO-pjIMcELOJxYND','value':1.0,'currency':'EUR'});}
-document.addEventListener('click',function(e){var l=e.target.closest('a[href^="tel:"]');if(l)ndx_track_call();});
-</script>
+    <script src="/ndx-consent.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Legalizar Instalación Eléctrica Madrid | MTD, CIE y Boletín REBT 2026</title>
     <meta name="description" content="Legaliza tu instalación eléctrica en Madrid con memoria técnica REBT, boletín eléctrico y CIE. Viviendas, locales e industria. Comunidad de Madrid. Empresa habilitada R.I. 206529. Pide presupuesto.">
@@ -64,47 +51,68 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
 
     <!-- Schema.org FAQPage -->
     <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        "mainEntity": [
-            {
-                "@type": "Question",
-                "name": "Cual es la diferencia entre una Memoria Técnica de Diseño y un Proyecto?",
-                "acceptedAnswer": { "@type": "Answer", "text": "La MTD es un documento simplificado que pueden firmar instaladores autorizados, válida para instalaciones de hasta 100 kW en baja tensión. El Proyecto es un documento más complejo firmado por un ingeniero, obligatorio para instalaciones de más de 100 kW o aquellas que requieran alimentacion en media tensión." }
-            },
-            {
-                "@type": "Question",
-                "name": "Cuándo necesito un proyecto en vez de una MTD?",
-                "acceptedAnswer": { "@type": "Answer", "text": "Se necesita proyecto técnico cuando la potencia prevista supera los 100 kW, cuando se requiere suministro en media tensión, o en instalaciones especiales como locales de pública concurrencia con aforo superior a determinados umbrales definidos en la ITC-BT-28 del REBT." }
-            },
-            {
-                "@type": "Question",
-                "name": "Qué es el CIE o Certificado de Instalación Eléctrica?",
-                "acceptedAnswer": { "@type": "Answer", "text": "El CIE (Certificado de Instalación Eléctrica), también conocido como boletín eléctrico, es el documento que certifica que una instalación eléctrica cumple con las condiciones técnicas y de seguridad del REBT. Lo emite el instalador autorizado tras verificar la instalación." }
-            },
-            {
-                "@type": "Question",
-                "name": "Cuánto tarda la legalización de una instalación eléctrica?",
-                "acceptedAnswer": { "@type": "Answer", "text": "La documentación técnica (MTD y cálculos) se entrega a la mayor brevedad. La presentación ante Industria y la obtencion del número de registro depende de cada comunidad autónoma, normalmente entre 1 y 3 semanas." }
-            },
-            {
-                "@type": "Question",
-                "name": "Cuánto cuesta legalizar una instalación eléctrica?",
-                "acceptedAnswer": { "@type": "Answer", "text": "La MTD eléctrica para vivienda o local tiene un coste de entre 250 y 400 euros. Para instalaciones industriales, el precio oscila entre 600 y 1.200 euros dependiendo de la complejidad. El pack de legalización completo (MTD + CIE + tramites) cuesta entre 400 y 700 euros." }
-            },
-            {
-                "@type": "Question",
-                "name": "Puedo dar de alta la luz sin boletín eléctrico?",
-                "acceptedAnswer": { "@type": "Answer", "text": "No. La distribuidora exige un CIE (Certificado de Instalación Eléctrica) vigente para nuevos suministros o cambios de potencia. Si tu instalación es antigua y no tiene boletín, necesitas regularizarla primero con una MTD y un nuevo CIE." }
-            },
-            {
-                "@type": "Question",
-                "name": "Cada cuánto hay que pasar la inspección eléctrica?",
-                "acceptedAnswer": { "@type": "Answer", "text": "Según la ITC-BT-05 del REBT, la inspección periódica por OCA es obligatoria cada 5 años para instalaciones de más de 100 kW, locales de pública concurrencia e instalaciones comunes de edificios. Para viviendas individuales con potencia inferior a 100 kW no existe periodicidad obligatoria salvo inspección inicial." }
+{
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+        {
+            "@type": "Question",
+            "name": "¿Cual es la diferencia entre MTD y proyecto eléctrico?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "La MTD es la documentación de las instalaciones que no precisan proyecto y la redacta la empresa instaladora o un técnico titulado competente. El proyecto lo firma un técnico titulado competente. Cuál corresponde depende del tipo de instalación y de su potencia, según la tabla de la ITC-BT-04: no hay un límite único de 100 kW."
             }
-        ]
-    }
+        },
+        {
+            "@type": "Question",
+            "name": "¿Cuando se necesita proyecto en vez de MTD?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Según la ITC-BT-04, entre otros casos: industrias de más de 20 kW; viviendas unifamiliares de más de 50 kW; edificios de viviendas, locales comerciales y oficinas de más de 100 kW por caja general de protección; locales de pública concurrencia, sin límite de potencia; locales con riesgo de incendio o explosión, excepto aparcamientos, sin límite de potencia; aparcamientos con ventilación forzada, o con ventilación natural de más de 5 plazas. Los proyectos se hacen con un ingeniero colaborador."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "¿Qué es el CIE o boletín eléctrico?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "El CIE (Certificado de Instalación Eléctrica) es el documento con el que la empresa instaladora acredita que la instalación cumple el REBT. Lo emite la empresa instaladora que ha ejecutado la instalación, después de hacer las verificaciones."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "¿Cuánto tarda todo el proceso?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "El plazo de elaboración se indica en el presupuesto, una vez revisada la información de la instalación. La tramitación ante la Administración depende de cada comunidad autónoma."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "¿Cuánto cuesta legalizar mi instalación eléctrica?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "La MTD para vivienda o local cuesta entre 250 y 400 euros. El pack completo de legalización (MTD + CIE + trámites) oscila entre 400 y 700 euros. Para instalaciones industriales, el precio se sitúa entre 600 y 1.200 euros. Solicita presupuesto sin compromiso con los datos de tu instalación."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "¿Puedo dar de alta la luz sin boletín eléctrico?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Para un suministro nuevo, no: el artículo 18 del REBT exige entregar a la empresa suministradora una copia del certificado de instalación registrado. En cambios de potencia o de titular de instalaciones existentes depende del caso; consúltanos."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "¿Cada cuánto hay que pasar la inspección eléctrica?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Según la ITC-BT-05, cada 5 años las instalaciones que precisaron inspección inicial (industrias con proyecto de más de 100 kW, locales de pública concurrencia, locales con riesgo de incendio o explosión de clase I salvo aparcamientos de menos de 25 plazas, locales mojados de más de 25 kW, piscinas de más de 10 kW, quirófanos, alumbrado exterior de más de 5 kW y estaciones de recarga con proyecto) y cada 10 años las instalaciones comunes de edificios de viviendas de más de 100 kW. Las viviendas individuales no tienen inspección periódica obligatoria en el REBT."
+            }
+        }
+    ]
+}
     </script>
 
     <!-- BreadcrumbList -->
@@ -326,15 +334,15 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
         <div class="three-col" style="margin-top: 1.5rem;">
             <div class="info-card">
                 <h4>Instalación nueva</h4>
-                <p>Toda instalación eléctrica nueva en vivienda, local, oficina o nave requiere MTD o proyecto para su puesta en servicio y contratación de suministro.</p>
+                <p>Toda instalación eléctrica nueva requiere documentación técnica (Memoria Técnica de Diseño o proyecto, según la ITC-BT-04) y certificado de instalación antes de su puesta en servicio.</p>
             </div>
             <div class="info-card">
                 <h4>Reforma importante</h4>
-                <p>Reformas que modifiquen la configuración de la instalación o afecten a más del 50% de los circuitos existentes deben legalizarse como nueva instalación.</p>
+                <p>Las ampliaciones y modificaciones se documentan con Memoria Técnica de Diseño o con proyecto según el apartado 3.2 de la ITC-BT-04.</p>
             </div>
             <div class="info-card">
                 <h4>Ampliación de potencia</h4>
-                <p>Si necesitas aumentar la potencia contratada por encima de la prevista en la instalación original, es necesario actualizar la documentación y el boletín.</p>
+                <p>Si necesitas más potencia de la prevista en la instalación original, hay que comprobar si la instalación la admite y, en su caso, documentar la ampliación.</p>
             </div>
         </div>
     </div>
@@ -344,29 +352,29 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
 <section class="bg-light">
     <div class="content-block">
         <h2>Memoria Técnica de Diseño vs Proyecto eléctrico</h2>
-        <p>El REBT distingue dos tipos de documentación técnica según la potencia y el tipo de instalación:</p>
+        <p>El REBT distingue dos tipos de documentación técnica. No hay un límite único de potencia: depende del tipo de instalación, según la tabla del apartado 3 de la ITC-BT-04.</p>
         <div class="two-col" style="margin-top: 1.5rem;">
             <div>
                 <h3>Memoria Técnica de Diseño (MTD)</h3>
-                <p>Documento simplificado válido para la mayoria de instalaciones residenciales y comerciales. Se aplica en instalaciones de hasta 100 kW de potencia prevista en baja tensión.</p>
+                <p>Se aplica a las instalaciones nuevas, ampliaciones y modificaciones que no están en ninguno de los grupos de la ITC-BT-04 que precisan proyecto. Ejemplos:</p>
                 <ul>
-                    <li>Viviendas (electrificacion básica y elevada)</li>
-                    <li>Locales comerciales de hasta 100 kW</li>
-                    <li>Oficinas y pequenos talleres</li>
-                    <li>Garajes de hasta 25 plazas</li>
+                    <li>Viviendas unifamiliares de hasta 50 kW</li>
+                    <li>Edificios de viviendas, locales comerciales y oficinas sin pública concurrencia, hasta 100 kW por caja general de protección</li>
+                    <li>Industrias de hasta 20 kW</li>
+                    <li>Aparcamientos con ventilación natural de hasta 5 plazas</li>
                 </ul>
-                <p>La MTD la puede firmar un instalador autorizado con la categoría correspondiente. Nexell Dox cuenta con R.I. 206529 (especialista en baja tensión).</p>
+                <p>La MTD la redacta la empresa instaladora de la categoría que corresponda o un técnico titulado competente (ITC-BT-04, apartado 2.2). Técnico responsable de Nexell Dox: instalador en baja tensión, categoría especialista (R.I. 206529).</p>
             </div>
             <div>
                 <h3>Proyecto técnico</h3>
-                <p>Documento más completo, obligatorio para instalaciones de mayor envergadura. Requiere la firma de un ingeniero competente.</p>
+                <p>Lo redacta y firma un técnico titulado competente. Lo precisan, entre otras (ITC-BT-04, apartado 3.1):</p>
                 <ul>
-                    <li>Instalaciones de más de 100 kW</li>
-                    <li>Locales de pública concurrencia (según ITC-BT-28)</li>
-                    <li>Instalaciones en locales con riesgo de incendio o explosion</li>
-                    <li>Lineas de alimentacion en media tensión</li>
+                    <li>Industrias de más de 20 kW y viviendas unifamiliares de más de 50 kW</li>
+                    <li>Locales de pública concurrencia, sin límite de potencia</li>
+                    <li>Locales con riesgo de incendio o explosión (excepto aparcamientos), sin límite de potencia</li>
+                    <li>Edificios de viviendas, comerciales y de oficinas de más de 100 kW por caja general de protección; aparcamientos con ventilación forzada o con ventilación natural de más de 5 plazas; alumbrado exterior, piscinas y fuentes de más de 5 kW</li>
                 </ul>
-                <p>Nexell Dox puede gestionar proyectos electricos a traves de su red de ingenieros colaboradores.</p>
+                <p>Los proyectos eléctricos se hacen con un ingeniero colaborador.</p>
             </div>
         </div>
     </div>
@@ -378,16 +386,16 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
         <h2>Qué incluye nuestra documentación eléctrica</h2>
         <p>Cada legalización incluye toda la documentación exigida por la normativa vigente:</p>
         <ul>
-            <li><strong>Memoria técnica de diseño</strong>: descripcion de la instalación, cuadros de cargas, secciones de cable, protecciones, esquema unifilar</li>
-            <li><strong>Cálculos justificativos</strong>: intensidades, caidas de tensión, cortocircuito, selectividad de protecciones</li>
-            <li><strong>Esquema unifilar</strong>: representacion grafica de la instalación desde el CGP hasta cada circuito</li>
+            <li><strong>Memoria técnica de diseño</strong>: descripción de la instalación, cuadros de cargas, secciones de cable, protecciones, esquema unifilar</li>
+            <li><strong>Cálculos justificativos</strong>: intensidades, caídas de tensión, cortocircuito, selectividad de protecciones</li>
+            <li><strong>Esquema unifilar</strong>: representación gráfica de la instalación desde el CGP hasta cada circuito</li>
             <li><strong>Certificado de Instalación Eléctrica (CIE)</strong>: boletín oficial que certifica el cumplimiento del REBT</li>
-            <li><strong>Instrucciones de uso y mantenimiento</strong>: según ITC-BT-05</li>
+            <li><strong>Instrucciones de uso y mantenimiento</strong>: según el artículo 19 del REBT</li>
         </ul>
 
         <div class="highlight-box">
-            <h4>Qué es el CIE (boletín eléctrico)?</h4>
-            <p>El Certificado de Instalación Eléctrica es el documento oficial que acredita que una instalación cumple con el REBT. Es imprescindible para dar de alta el suministro eléctrico, y la distribuidora lo exigira antes de activar el contador. Tiene una vigencia de 20 años para viviendas.</p>
+            <h4>¿Qué es el CIE (boletín eléctrico)?</h4>
+            <p>El Certificado de Instalación Eléctrica es el documento con el que la empresa instaladora acredita que la instalación se ha ejecutado conforme al REBT y que se han hecho las verificaciones. Para un suministro nuevo, el artículo 18 del REBT obliga a entregar a la empresa suministradora una copia del certificado registrado.</p>
         </div>
     </div>
 </section>
@@ -398,15 +406,15 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
         <h2>Riesgos de no legalizar tu instalación eléctrica</h2>
         <p>Una instalación eléctrica sin documentación ni registro ante Industria expone al titular a consecuencias económicas, legales y de seguridad:</p>
         <ul>
-            <li><strong>Sanciones económicas</strong>: La Ley 21/1992, de Industria, tipifica como infraccion la puesta en servicio de instalaciones sin documentación. Infracciones leves: de 600 a 6.000 euros. Infracciones graves: de 6.001 a 60.000 euros.</li>
-            <li><strong>Seguro</strong>: La compania de seguros puede denegar la indemnizacion por incendio o dano eléctrico si la instalación no esta registrada en Industria. Sin boletín eléctrico vigente, la instalación se considera irregular a efectos del seguro.</li>
-            <li><strong>Venta o alquiler</strong>: Sin un CIE (boletín eléctrico) vigente, no se puede dar de alta un nuevo suministro eléctrico con la distribuidora. Esto bloquea operaciones de compraventa y nuevos contratos de alquiler.</li>
-            <li><strong>Incendios</strong>: Aproximadamente el 25% de los incendios domésticos tienen origen eléctrico (datos de la Asociacion Profesional de Técnicos de Bomberos). Una instalación sin revisar ni documentar multiplica el riesgo de cortocircuito y sobrecarga.</li>
-            <li><strong>Inspección periódica</strong>: Las instalaciones de potencia superior a 100 kW, locales de pública concurrencia y las instalaciones antiguas (más de 20 años en vivienda) requieren inspección por un Organismo de Control Autorizado (OCA) cada 5 años según la ITC-BT-05.</li>
+            <li><strong>Sanciones económicas</strong>: La Ley 21/1992, de Industria, tipifica como infracción la puesta en servicio de instalaciones sin documentación. Infracciones leves: hasta 60.000 euros. Infracciones graves: hasta 6.000.000 euros.</li>
+            <li><strong>Seguro</strong>: la cobertura depende de las condiciones de cada póliza. Tener la documentación reglamentaria evita discusiones sobre el estado de la instalación.</li>
+            <li><strong>Suministro</strong>: para un suministro nuevo, la empresa suministradora necesita la copia del certificado de instalación registrado (artículo 18 del REBT).</li>
+            
+            <li><strong>Inspección periódica</strong>: la ITC-BT-05 la exige cada 5 años en las instalaciones que precisaron inspección inicial (por ejemplo, locales de pública concurrencia o industrias con proyecto de más de 100 kW) y cada 10 años en las instalaciones comunes de edificios de viviendas de más de 100 kW.</li>
         </ul>
         <div class="highlight-box warning">
             <h4>Instalaciones antiguas</h4>
-            <p>Si tu vivienda tiene más de 20 años y la instalación nunca ha sido revisada, es muy recomendable actualizar la documentación. Además de la obligación legal, una instalación antigua puede tener cableado deteriorado, protecciones insuficientes y ausencia de toma de tierra, lo que supone un riesgo real para las personas.</p>
+            <p>El REBT no impone una inspección periódica a las viviendas individuales. Aún así, una instalación antigua puede tener cableado deteriorado, protecciones insuficientes o carecer de toma de tierra. Un diagnóstico técnico permite saber en qué estado está y qué hay que corregir.</p>
         </div>
     </div>
 </section>
@@ -418,25 +426,25 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
         <p>La legalización de instalaciones eléctricas en baja tensión se rige por el siguiente marco normativo:</p>
 
         <h3>REBT (RD 842/2002)</h3>
-        <p>El Reglamento Electrotécnico para Baja Tensión es la norma principal. Incluye 51 Instrucciones Técnicas Complementarias (ITC-BT) que regulan todos los aspectos de las instalaciones eléctricas.</p>
+        <p>El Reglamento Electrotécnico para Baja Tensión es la norma principal. Sus Instrucciones Técnicas Complementarias (ITC-BT) regulan cada aspecto de las instalaciones.</p>
 
         <h3>ITC-BT-04: Documentación y tramitación</h3>
-        <p>Define cuando se necesita Memoria Técnica de Diseño (MTD) y cuando es obligatorio un proyecto técnico. MTD: instalaciones de hasta 100 kW de potencia prevista. Proyecto: instalaciones de 100 kW o más, o con características especiales.</p>
+        <p>Define qué instalaciones precisan proyecto (tabla del apartado 3, por tipo de instalación y potencia) y cuáles se documentan con Memoria Técnica de Diseño (todas las demás, apartado 4).</p>
 
         <h3>ITC-BT-05: Verificaciones e inspecciones</h3>
-        <p>Establece la inspección inicial obligatoria para determinadas instalaciones y la inspección periódica cada 5 años para instalaciones de más de 100 kW, locales de pública concurrencia e instalaciones comunes de edificios de viviendas.</p>
+        <p>Establece qué instalaciones precisan inspección inicial por organismo de control y la inspección periódica: cada 5 años las que precisaron inspección inicial y cada 10 años las instalaciones comunes de edificios de viviendas de más de 100 kW.</p>
 
-        <h3>ITC-BT-10: Prevision de cargas</h3>
-        <p>Define las potencias minimas de las viviendas. Electrificacion básica: 5.750 W por vivienda. Electrificacion elevada: 9.200 W. Estas cifras determinan el dimensionado del cuadro, las protecciones y el cableado.</p>
+        <h3>ITC-BT-10: Previsión de cargas</h3>
+        <p>Define la previsión de cargas. En viviendas: electrificación básica, no inferior a 5.750 W; electrificación elevada, no inferior a 9.200 W.</p>
 
         <h3>ITC-BT-19: Prescripciones para cables</h3>
-        <p>Establece los tipos de cable permitidos y las caidas de tensión maximas admisibles: 3% para alumbrado y 5% para otros usos, medidas desde el origen de la instalación.</p>
+        <p>Fija las caídas de tensión máximas en la instalación interior: 3 % en viviendas; en el resto, 3 % para alumbrado y 5 % para los demás usos.</p>
 
         <h3>ITC-BT-25: Circuitos en viviendas</h3>
-        <p>Define los circuitos mínimos obligatorios en viviendas (C1 a C12): alumbrado, tomas generales, cocina y horno, lavadora/lavavajillas, bano, y circuitos adicionales en electrificacion elevada.</p>
+        <p>Define los circuitos de las viviendas: C1 a C5 en electrificación básica, C6 a C12, según los casos, en electrificación elevada, y C13 como circuito adicional para la recarga de vehículos eléctricos cuando está prevista.</p>
 
         <h3>ITC-BT-28: Locales de pública concurrencia</h3>
-        <p>Las instalaciones en locales de pública concurrencia (bares, restaurantes, salas de espectaculos, centros comerciales) siempre requieren inspección inicial por OCA, independientemente de su potencia.</p>
+        <p>Las instalaciones en locales de pública concurrencia precisan proyecto (ITC-BT-04) e inspección inicial por organismo de control (ITC-BT-05), con independencia de su potencia.</p>
     </div>
 </section>
 
@@ -448,17 +456,17 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
         <div class="two-col" style="margin-top: 1.5rem;">
             <div>
                 <h3>1. Recogida de datos</h3>
-                <p>Recopilamos toda la información necesaria: esquema unifilar de la instalación, potencias previstas, secciones de cables, protecciones existentes y datos del titular. Si no dispones del esquema, con fotos del cuadro eléctrico y la instalación es suficiente para reconstruirlo.</p>
+                <p>Recopilamos los datos de la instalación: potencias previstas, circuitos, secciones, protecciones y datos del titular. Las fotos sirven para presupuestar; la documentación se elabora tras comprobar la instalación.</p>
 
                 <h3>2. Elaboración de la MTD</h3>
-                <p>Nuestro equipo técnico redacta la Memoria Técnica de Diseño con todos los cálculos justificativos: intensidades admisibles, caida de tensión en cada circuito, corriente de cortocircuito y selectividad de protecciones. Se incluye el esquema unifilar completo.</p>
+                <p>Se redacta la Memoria Técnica de Diseño con los cálculos justificativos (intensidades admisibles, caída de tensión, protecciones) y el esquema unifilar.</p>
             </div>
             <div>
                 <h3>3. Emisión del CIE</h3>
-                <p>El Certificado de Instalación Eléctrica (boletín eléctrico) es emitido por instalador autorizado tras verificar que la instalación cumple con el REBT. Este documento es imprescindible para dar de alta el suministro con la distribuidora.</p>
+                <p>El Certificado de Instalación Eléctrica lo emite la empresa instaladora que ha ejecutado la instalación y ha realizado las verificaciones. Nosotros lo emitimos solo en instalaciones que hemos controlado y probado.</p>
 
                 <h3>4. Registro en Industria</h3>
-                <p>La documentación se presenta ante el órgano competente de Industria de tu comunidad autónoma. La tramitación puede ser telematica o presencial según la CCAA. En Madrid, se realiza a traves del portal de la Comunidad de Madrid.</p>
+                <p>La documentación se presenta ante el órgano competente de la comunidad autónoma. En la Comunidad de Madrid se tramita a través de una Entidad de Inspección y Control Industrial (EICI).</p>
             </div>
         </div>
     </div>
@@ -468,19 +476,19 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
 <section class="bg-light">
     <div class="content-block" style="text-align: center;">
         <h2>Precios de legalización eléctrica</h2>
-        <p style="max-width: 600px; margin: 0 auto 1rem; color: var(--nexell-gray);">Precios cerrados y sin sorpresas. Incluyen toda la documentación técnica necesaria.</p>
+        <p style="max-width: 600px; margin: 0 auto 1rem; color: var(--nexell-gray);">Precios orientativos. El precio cerrado se da en el presupuesto, una vez vista la instalación.</p>
         <div class="pricing-grid">
             <div class="pricing-card">
                 <span class="pricing-tag">MTD Vivienda / Local</span>
                 <div class="pricing-amount">250 - 400 <span>EUR</span></div>
                 <p class="pricing-desc">MTD + esquema unifilar + cálculos</p>
-                <p class="pricing-desc" style="font-size: 0.8rem;">Hasta 100 kW en baja tensión</p>
+                <p class="pricing-desc" style="font-size: 0.8rem;">Instalaciones que no precisan proyecto</p>
             </div>
             <div class="pricing-card featured">
                 <span class="pricing-tag green">Pack Legalización</span>
                 <div class="pricing-amount">400 - 700 <span>EUR</span></div>
                 <p class="pricing-desc">MTD + CIE + tramitación Industria</p>
-                <p class="pricing-desc" style="font-size: 0.8rem;">Solucion completa llave en mano</p>
+                <p class="pricing-desc" style="font-size: 0.8rem;">Solución completa llave en mano</p>
             </div>
             <div class="pricing-card">
                 <span class="pricing-tag">MTD Industrial</span>
@@ -498,9 +506,9 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
     <div class="container">
         <h2 class="section-title">Quién está detrás de Nexell Dox</h2>
         <div style="max-width:720px;margin:0 auto;text-align:center;">
-            <p style="font-size:1.05rem;color:#334155;line-height:1.8;margin-bottom:1.2rem;">Nexell Dox es el servicio de documentación técnica de <strong>Nexell Instalaciones</strong> (Nexell Instalaciones y Obras S.L.), empresa instaladora habilitada con <strong>Registro Industrial n.º 206529</strong>.</p>
-            <p style="font-size:1.05rem;color:#334155;line-height:1.8;margin-bottom:1.2rem;">Contamos con un Director Técnico habilitado (R.I. 206529) que firma personalmente cada documento. Habilitaciones activas: <strong>REBT</strong> (especialista en baja tensión), <strong>RITE</strong> (instalaciones térmicas) y <strong>RSIF</strong> (sistemas frigoríficos, nivel 1). Más de 20 años de experiencia en el sector.</p>
-            <p style="font-size:0.95rem;color:#64748B;">CIF B87004370 · Agremia n.º 57532 · Seguro de RC vigente</p>
+            <p style="font-size:1.05rem;color:#334155;line-height:1.8;margin-bottom:1.2rem;">Nexell Dox es la oficina técnica de instalaciones de <strong>Nexell Instalaciones</strong> (Nexell Instalaciones y Obras S.L.), inscrita en el Registro Industrial de la Comunidad de Madrid con el <strong>n.º 206529</strong>.</p>
+            <p style="font-size:1.05rem;color:#334155;line-height:1.8;margin-bottom:1.2rem;">Técnico responsable: <strong>Técnico habilitado RITE / REBT especialista / RSIF / Gas cat. B</strong>, con certificado de manipulación de gases fluorados para cualquier carga y más de 20 años de experiencia en instalaciones. No se vende firma: se firma lo que se diseña, se controla y se prueba. Lo que exige técnico titulado competente se hace con un ingeniero colaborador.</p>
+            <p style="font-size:0.95rem;color:#64748B;">CIF B87004370 · R.I. 206529 (Comunidad de Madrid)</p>
         </div>
     </div>
 </section>
@@ -513,32 +521,32 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
 
         <div style="max-width: 750px; margin: 0 auto;">
             <div class="faq-item">
-                <button class="faq-question">Cual es la diferencia entre MTD y proyecto eléctrico?</button>
-                <div class="faq-answer"><div class="faq-answer-inner">La MTD es un documento simplificado que puede firmar un instalador autorizado, válida para instalaciones de hasta 100 kW. El proyecto es más completo, requiere firma de ingeniero y es obligatorio a partir de 100 kW, en locales de pública concurrencia o en instalaciones con riesgo especial. En la práctica, la mayoria de viviendas y locales se resuelven con MTD.</div></div>
+                <button class="faq-question">¿Cual es la diferencia entre MTD y proyecto eléctrico?</button>
+                <div class="faq-answer"><div class="faq-answer-inner">La MTD es la documentación de las instalaciones que no precisan proyecto y la redacta la empresa instaladora o un técnico titulado competente. El proyecto lo firma un técnico titulado competente. Cuál corresponde depende del tipo de instalación y de su potencia, según la tabla de la ITC-BT-04: no hay un límite único de 100 kW.</div></div>
             </div>
             <div class="faq-item">
-                <button class="faq-question">Cuando se necesita proyecto en vez de MTD?</button>
-                <div class="faq-answer"><div class="faq-answer-inner">Se necesita proyecto cuando la potencia prevista supera los 100 kW, en locales de pública concurrencia (bares, restaurantes con cierto aforo, salas de espectaculos), instalaciones con riesgo de incendio o explosion, y alimentaciones en media tensión. Para estos casos, Nexell Dox coordina con ingenieros colaboradores.</div></div>
+                <button class="faq-question">¿Cuando se necesita proyecto en vez de MTD?</button>
+                <div class="faq-answer"><div class="faq-answer-inner">Según la ITC-BT-04, entre otros casos: industrias de más de 20 kW; viviendas unifamiliares de más de 50 kW; edificios de viviendas, locales comerciales y oficinas de más de 100 kW por caja general de protección; locales de pública concurrencia, sin límite de potencia; locales con riesgo de incendio o explosión, excepto aparcamientos, sin límite de potencia; aparcamientos con ventilación forzada, o con ventilación natural de más de 5 plazas. Los proyectos se hacen con un ingeniero colaborador.</div></div>
             </div>
             <div class="faq-item">
-                <button class="faq-question">Qué es el CIE o boletín eléctrico?</button>
-                <div class="faq-answer"><div class="faq-answer-inner">El CIE (Certificado de Instalación Eléctrica) es el boletín oficial que acredita que tu instalación cumple con el REBT. Lo necesitas para dar de alta el suministro, para cambios de potencia y para la inspección periódica. Lo emite un instalador autorizado tras verificar que la instalación esta correctamente ejecutada.</div></div>
+                <button class="faq-question">¿Qué es el CIE o boletín eléctrico?</button>
+                <div class="faq-answer"><div class="faq-answer-inner">El CIE (Certificado de Instalación Eléctrica) es el documento con el que la empresa instaladora acredita que la instalación cumple el REBT. Lo emite la empresa instaladora que ha ejecutado la instalación, después de hacer las verificaciones.</div></div>
             </div>
             <div class="faq-item">
-                <button class="faq-question">Cuánto tarda todo el proceso?</button>
-                <div class="faq-answer"><div class="faq-answer-inner">Plazos agiles una vez recibida toda la información necesaria, en muchos casos entre 24 y 48 horas. La tramitación ante Industria varia según la comunidad autónoma: en Madrid suele ser entre 1 y 2 semanas con tramitación telematica. En total, el proceso completo puede resolverse en 2-3 semanas.</div></div>
+                <button class="faq-question">¿Cuánto tarda todo el proceso?</button>
+                <div class="faq-answer"><div class="faq-answer-inner">El plazo de elaboración se indica en el presupuesto, una vez revisada la información de la instalación. La tramitación ante la Administración depende de cada comunidad autónoma.</div></div>
             </div>
             <div class="faq-item">
-                <button class="faq-question">Cuánto cuesta legalizar mi instalación eléctrica?</button>
-                <div class="faq-answer"><div class="faq-answer-inner">La MTD para vivienda o local cuesta entre 250 y 400 euros. El pack completo de legalización (MTD + CIE + tramites) oscila entre 400 y 700 euros. Para instalaciones industriales, el precio se situa entre 600 y 1.200 euros. Solicita presupuesto sin compromiso con los datos de tu instalación.</div></div>
+                <button class="faq-question">¿Cuánto cuesta legalizar mi instalación eléctrica?</button>
+                <div class="faq-answer"><div class="faq-answer-inner">La MTD para vivienda o local cuesta entre 250 y 400 euros. El pack completo de legalización (MTD + CIE + trámites) oscila entre 400 y 700 euros. Para instalaciones industriales, el precio se sitúa entre 600 y 1.200 euros. Solicita presupuesto sin compromiso con los datos de tu instalación.</div></div>
             </div>
             <div class="faq-item">
-                <button class="faq-question">Puedo dar de alta la luz sin boletín eléctrico?</button>
-                <div class="faq-answer"><div class="faq-answer-inner">No. La distribuidora exige un CIE (Certificado de Instalación Eléctrica) vigente para activar nuevos suministros o tramitar cambios de potencia. Si tu instalación es antigua y no tiene boletín, necesitas regularizarla primero con una MTD y un nuevo CIE antes de poder contratar o modificar el suministro eléctrico.</div></div>
+                <button class="faq-question">¿Puedo dar de alta la luz sin boletín eléctrico?</button>
+                <div class="faq-answer"><div class="faq-answer-inner">Para un suministro nuevo, no: el artículo 18 del REBT exige entregar a la empresa suministradora una copia del certificado de instalación registrado. En cambios de potencia o de titular de instalaciones existentes depende del caso; consúltanos.</div></div>
             </div>
             <div class="faq-item">
-                <button class="faq-question">Cada cuánto hay que pasar la inspección eléctrica?</button>
-                <div class="faq-answer"><div class="faq-answer-inner">Según la ITC-BT-05 del REBT, la inspección periódica por un Organismo de Control Autorizado (OCA) es obligatoria cada 5 años para: instalaciones de potencia superior a 100 kW, locales de pública concurrencia (bares, restaurantes, salas de espectaculos), e instalaciones comunes de edificios de viviendas con potencia superior a 100 kW. Para viviendas individuales con potencia inferior a 100 kW, no existe periodicidad obligatoria salvo la inspección inicial en los casos que la requieran.</div></div>
+                <button class="faq-question">¿Cada cuánto hay que pasar la inspección eléctrica?</button>
+                <div class="faq-answer"><div class="faq-answer-inner">Según la ITC-BT-05, cada 5 años las instalaciones que precisaron inspección inicial (industrias con proyecto de más de 100 kW, locales de pública concurrencia, locales con riesgo de incendio o explosión de clase I salvo aparcamientos de menos de 25 plazas, locales mojados de más de 25 kW, piscinas de más de 10 kW, quirófanos, alumbrado exterior de más de 5 kW y estaciones de recarga con proyecto) y cada 10 años las instalaciones comunes de edificios de viviendas de más de 100 kW. Las viviendas individuales no tienen inspección periódica obligatoria en el REBT.</div></div>
             </div>
         </div>
     </div>
@@ -590,7 +598,7 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
                         </select>
                     </div>
                     <div class="form-group">
-                        <label>Tipo de actuacion *</label>
+                        <label>Tipo de actuación *</label>
                         <select name="tipo_actuacion" required>
                             <option value="">Selecciona...</option>
                             <option value="nueva">Nueva instalación</option>
@@ -634,7 +642,7 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
                     </div>
                     <div class="form-row">
                         <div class="form-group">
-                            <label>Necesita cálculos electricos?</label>
+                            <label>Necesita cálculos eléctricos?</label>
                             <select name="necesita_calculos">
                                 <option value="">Selecciona...</option>
                                 <option value="si">Si</option>
@@ -646,8 +654,8 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
                             <label>MTD o Proyecto?</label>
                             <select name="mtd_o_proyecto">
                                 <option value="">Selecciona...</option>
-                                <option value="mtd">MTD (hasta 100 kW)</option>
-                                <option value="proyecto">Proyecto (más de 100 kW)</option>
+                                <option value="mtd">MTD</option>
+                                <option value="proyecto">Proyecto</option>
                                 <option value="no-se">No estoy seguro</option>
                             </select>
                         </div>
@@ -658,11 +666,11 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
                     <input type="text" name="ubicacion" placeholder="Ej: Madrid, Alcobendas" required>
                 </div>
                 <div class="form-group">
-                    <label>�C�mo nos has encontrado?</label>
+                    <label>¿Cómo nos has encontrado?</label>
                     <select name="como_encontrado">
                         <option value="">Selecciona...</option>
                         <option value="google">Google</option>
-                        <option value="recomendacion">Recomendaci�n</option>
+                        <option value="recomendacion">Recomendación</option>
                         <option value="agremia">Agremia</option>
                         <option value="linkedin">LinkedIn</option>
                         <option value="otro">Otro</option>
@@ -674,7 +682,7 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
                 </div>
                 <div class="form-checkbox required">
                     <input type="checkbox" id="acepta-privacidad" name="acepta_privacidad" required>
-                    <label for="acepta-privacidad">He leido y acepto la <a href="/politica-privacidad" target="_blank">Política de Privacidad</a> y las <a href="/condiciones-servicio" target="_blank">Condiciones de Servicio</a>. *</label>
+                    <label for="acepta-privacidad">He leído y acepto la <a href="/politica-privacidad" target="_blank">Política de Privacidad</a> y las <a href="/condiciones-servicio" target="_blank">Condiciones de Servicio</a>. *</label>
                 </div>
                 <div class="form-checkbox">
                     <input type="checkbox" id="acepta-comercial" name="acepta_comercial">
@@ -805,6 +813,7 @@ document.getElementById('solicitud-form').addEventListener('submit', function(e)
 <div class="mobile-call-bar">
     <a href="#" data-ndx-tel="call-bar"><span>Llámanos ahora</span> <span data-ndx-tel="text"></span></a>
 </div>
+<script src="/ndx-form-guard.js"></script>
 <script src="/ndx-phone.js"></script>
 <script src="/ndx-search.js"></script>
 </body>

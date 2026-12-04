@@ -2,20 +2,7 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <!-- Google tag (gtag.js) - Google Ads -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=AW-17992598707"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'AW-17992598707');
-    </script>
-<!-- Google Ads Conversion Tracking -->
-<script>
-function ndx_track_form(){gtag('event','conversion',{'send_to':'AW-17992598707/ALwKCOypjIMcELOJxYND','value':150.0,'currency':'EUR'});}
-function ndx_track_call(){gtag('event','conversion',{'send_to':'AW-17992598707/6Y-BCO-pjIMcELOJxYND','value':1.0,'currency':'EUR'});}
-document.addEventListener('click',function(e){var l=e.target.closest('a[href^="tel:"]');if(l)ndx_track_call();});
-</script>
+    <script src="/ndx-consent.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cálculos Técnicos para Instaladores | REBT y RITE | Nexell Dox</title>
     <meta name="description" content="Cálculos eléctricos y térmicos bajo demanda para instaladores. Previsión de cargas, secciones, protecciones y cargas térmicas. Empresa habilitada R.I. 206529. Desde 100 € + IVA.">
@@ -44,7 +31,7 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
         "@context": "https://schema.org",
         "@type": "Service",
         "name": "Cálculos Técnicos para Instaladores",
-        "description": "Servicio de cálculos eléctricos y térmicos bajo demanda para instaladores. Previsión de cargas según REBT, cálculo de secciones y protecciones, cargas térmicas según RITE. Entrega en formato Excel editable + PDF firmado.",
+        "description": "Servicio de cálculos eléctricos y térmicos bajo demanda para instaladores. Previsión de cargas según REBT, cálculo de secciones y protecciones, cargas térmicas según RITE. Entrega en Excel editable y PDF.",
         "provider": {
             "@type": "ProfessionalService",
             "name": "Nexell Dox",
@@ -64,37 +51,52 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
 
     <!-- Schema.org FAQPage -->
     <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        "mainEntity": [
-            {
-                "@type": "Question",
-                "name": "¿Qué formato de entrega tienen los cálculos?",
-                "acceptedAnswer": { "@type": "Answer", "text": "Los cálculos se entregan en doble formato: Excel editable para tu uso interno y PDF firmado con R.I. 206529 para presentar ante Industria o la OCA." }
-            },
-            {
-                "@type": "Question",
-                "name": "¿Puedo usar los cálculos para presentar ante Industria?",
-                "acceptedAnswer": { "@type": "Answer", "text": "Sí. Los cálculos se entregan firmados por empresa instaladora habilitada con Registro Industrial n.º 206529, por lo que son válidos para su presentación ante Industria." }
-            },
-            {
-                "@type": "Question",
-                "name": "¿Hacéis auditoría de cálculos de terceros?",
-                "acceptedAnswer": { "@type": "Answer", "text": "Sí. Revisamos cálculos elaborados por terceros y emitimos un informe de conformidad o una lista detallada de correcciones necesarias." }
-            },
-            {
-                "@type": "Question",
-                "name": "¿Cuánto tardáis en entregar?",
-                "acceptedAnswer": { "@type": "Answer", "text": "Los cálculos básicos (vivienda o local sencillo) se entregan en 48 horas. Para cálculos complejos (industriales o combinados), el plazo depende del alcance y se confirma en el presupuesto." }
-            },
-            {
-                "@type": "Question",
-                "name": "¿Incluís correcciones?",
-                "acceptedAnswer": { "@type": "Answer", "text": "Sí. Si Industria o la OCA solicita cambios o aclaraciones sobre los cálculos entregados, las correcciones están incluidas en el precio sin coste adicional." }
+{
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+        {
+            "@type": "Question",
+            "name": "¿Qué formato de entrega tienen los cálculos?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Los cálculos se entregan en doble formato: Excel editable para tu uso interno y PDF con hipótesis y resultados, para incorporar a la documentación que firma la empresa instaladora responsable de la instalación."
             }
-        ]
-    }
+        },
+        {
+            "@type": "Question",
+            "name": "¿Puedo usar los cálculos para presentar ante Industria?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Sirven de base, pero no se presentan solos. Ante la Administración se presenta la memoria técnica o el proyecto, que pueden incorporar estos cálculos. La memoria la firma la empresa instaladora o un técnico titulado competente en baja tensión (ITC-BT-04), y un instalador habilitado o un técnico titulado competente en instalaciones térmicas (artículo 17 del RITE). El proyecto lo firma siempre un técnico titulado competente."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "¿Hacéis auditoría de cálculos de terceros?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Sí. Revisamos cálculos elaborados por terceros y emitimos un informe de conformidad o una lista detallada de correcciones necesarias."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "¿Cuánto tardáis en entregar?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "El plazo depende del alcance y se confirma en el presupuesto."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "¿Incluís correcciones?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Sí: si hay un error en nuestros cálculos, la corrección está incluida en el precio. Los cambios por modificaciones de la instalación se presupuestan aparte."
+            }
+        }
+    ]
+}
     </script>
 
     <!-- BreadcrumbList -->
@@ -301,7 +303,7 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
             <span class="badge">Empresa habilitada R.I. 206529</span>
         </div>
         <h1>Cálculos técnicos bajo demanda</h1>
-        <p class="hero-sub">Previsión de cargas, secciones, protecciones y cálculos térmicos. Elaborados por empresa habilitada con R.I. 206529. Entrega en formato Excel + PDF.</p>
+        <p class="hero-sub">Previsión de cargas, secciones, protecciones y cálculos térmicos, con hipótesis y normativa de referencia. Entrega en Excel y PDF.</p>
         <p class="hero-price">Desde 100 € + IVA</p>
         <a href="#contacto" class="cta-btn">Solicitar cálculo</a>
     </div>
@@ -311,7 +313,7 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
 <section>
     <div class="content-block">
         <h2>¿Qué incluye el servicio de cálculos técnicos?</h2>
-        <p>Cada encargo incluye cálculos completos, trazables a normativa y listos para presentar ante Industria o la OCA:</p>
+        <p>Cada encargo incluye los cálculos con sus hipótesis y la norma de referencia de cada resultado. Son un documento de trabajo: la documentación reglamentaria la firma quien diseña y controla la instalación.</p>
 
         <div class="three-col" style="margin-top: 1.5rem;">
             <div class="info-card">
@@ -324,7 +326,7 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
             </div>
             <div class="info-card">
                 <h4>Carga térmica según RITE</h4>
-                <p>Cálculo de cargas térmicas de refrigeración y calefacción según IT 1.2.4.1 del RITE, con condiciones exteriores de diseño.</p>
+                <p>Cálculo de cargas térmicas de refrigeración y calefacción con las condiciones de diseño del RITE (IT 1.1 e IT 1.2), con condiciones exteriores de diseño.</p>
             </div>
             <div class="info-card">
                 <h4>Selección de equipos de climatización</h4>
@@ -332,11 +334,11 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
             </div>
             <div class="info-card">
                 <h4>Doble formato: Excel + PDF</h4>
-                <p>Entrega en Excel editable para tu uso interno y PDF firmado con R.I. 206529 para presentación oficial.</p>
+                <p>Entrega en Excel editable para tu uso interno y PDF con hipótesis y resultados para incorporar a tu documentación.</p>
             </div>
             <div class="info-card">
                 <h4>Correcciones incluidas</h4>
-                <p>Si Industria o la OCA solicita cambios o aclaraciones, las correcciones están incluidas sin coste adicional.</p>
+                <p>Si hay un error en nuestros cálculos, la corrección está incluida.</p>
             </div>
         </div>
     </div>
@@ -350,11 +352,11 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
         <div class="two-col" style="margin-top: 1.5rem;">
             <div class="info-card">
                 <h4>Cálculo eléctrico — Local comercial 120 m²</h4>
-                <p>Previsión de cargas según ITC-BT-10, cálculo de secciones por caída de tensión, selección de protecciones diferenciales y magnetotérmicas. Entrega: Excel + PDF. Plazo: 48h.</p>
+                <p>Previsión de cargas según ITC-BT-10, cálculo de secciones por caída de tensión, selección de protecciones diferenciales y magnetotérmicas. Entrega: Excel + PDF.</p>
             </div>
             <div class="info-card">
                 <h4>Carga térmica — Vivienda unifamiliar 180 m²</h4>
-                <p>Cálculo según IT 1.2.4.1 del RITE, selección de equipos de climatización, caudales de ventilación según CTE DB-HS3. Entrega: Excel + PDF. Plazo: 48h.</p>
+                <p>Cálculo con las condiciones de diseño del RITE (IT 1.1 e IT 1.2), selección de equipos de climatización, caudales de ventilación según CTE DB-HS3. Entrega: Excel + PDF.</p>
             </div>
         </div>
     </div>
@@ -363,7 +365,7 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
 <!-- GARANTÍAS -->
 <section>
     <div class="content-block">
-        <h2>Garantías de nuestros cálculos</h2>
+        <h2>Cómo trabajamos los cálculos</h2>
         <p>Cada cálculo que entregamos cumple con criterios estrictos de calidad y trazabilidad:</p>
         <div class="two-col" style="margin-top: 1.5rem;">
             <div>
@@ -375,10 +377,10 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
             </div>
             <div>
                 <h3>Doble formato de entrega</h3>
-                <p>Excel editable para que puedas adaptar los datos a tu documentación interna, más PDF firmado con R.I. 206529 válido para presentación ante Industria y la OCA.</p>
+                <p>Excel editable para que puedas adaptar los datos a tu documentación interna, más PDF con hipótesis y resultados, para incorporar a la documentación que firma la empresa instaladora responsable de la instalación.</p>
 
                 <h3>Correcciones incluidas</h3>
-                <p>Si Industria o la OCA solicita cambios, aclaraciones o ampliaciones sobre los cálculos entregados, las correcciones están incluidas en el precio sin coste adicional.</p>
+                <p>Si hay un error en nuestros cálculos, la corrección está incluida en el precio.</p>
             </div>
         </div>
 
@@ -393,7 +395,7 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
 <section class="bg-light">
     <div class="content-block" style="text-align: center;">
         <h2>Precios de cálculos técnicos</h2>
-        <p style="max-width: 600px; margin: 0 auto 1rem; color: var(--nexell-gray);">Precios cerrados y sin sorpresas. Todos los precios + IVA.</p>
+        <p style="max-width: 600px; margin: 0 auto 1rem; color: var(--nexell-gray);">Precios orientativos, + IVA. El precio cerrado se da en el presupuesto.</p>
         <div class="pricing-grid">
             <div class="pricing-card">
                 <span class="pricing-tag">Básico</span>
@@ -423,9 +425,9 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
     <div class="container">
         <h2 class="section-title">Quién está detrás de Nexell Dox</h2>
         <div style="max-width:720px;margin:0 auto;text-align:center;">
-            <p style="font-size:1.05rem;color:#334155;line-height:1.8;margin-bottom:1.2rem;">Nexell Dox es el servicio de documentación técnica de <strong>Nexell Instalaciones</strong> (Nexell Instalaciones y Obras S.L.), empresa instaladora habilitada con <strong>Registro Industrial n.º 206529</strong>.</p>
-            <p style="font-size:1.05rem;color:#334155;line-height:1.8;margin-bottom:1.2rem;">Contamos con un Director Técnico habilitado (R.I. 206529) que firma personalmente cada documento. Habilitaciones activas: <strong>REBT</strong> (especialista en baja tensión), <strong>RITE</strong> (instalaciones térmicas) y <strong>RSIF</strong> (sistemas frigoríficos, nivel 1). Más de 20 años de experiencia en el sector.</p>
-            <p style="font-size:0.95rem;color:#64748B;">CIF B87004370 · Agremia n.º 57532 · Seguro de RC vigente</p>
+            <p style="font-size:1.05rem;color:#334155;line-height:1.8;margin-bottom:1.2rem;">Nexell Dox es la oficina técnica de instalaciones de <strong>Nexell Instalaciones</strong> (Nexell Instalaciones y Obras S.L.), inscrita en el Registro Industrial de la Comunidad de Madrid con el <strong>n.º 206529</strong>.</p>
+            <p style="font-size:1.05rem;color:#334155;line-height:1.8;margin-bottom:1.2rem;">Técnico responsable: <strong>Técnico habilitado RITE / REBT especialista / RSIF / Gas cat. B</strong>, con certificado de manipulación de gases fluorados para cualquier carga y más de 20 años de experiencia en instalaciones. No se vende firma: se firma lo que se diseña, se controla y se prueba. Lo que exige técnico titulado competente se hace con un ingeniero colaborador.</p>
+            <p style="font-size:0.95rem;color:#64748B;">CIF B87004370 · R.I. 206529 (Comunidad de Madrid)</p>
         </div>
     </div>
 </section>
@@ -439,11 +441,11 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
         <div style="max-width: 750px; margin: 0 auto;">
             <div class="faq-item">
                 <button class="faq-question">¿Qué formato de entrega tienen los cálculos?</button>
-                <div class="faq-answer"><div class="faq-answer-inner">Los cálculos se entregan en doble formato: Excel editable para tu uso interno y PDF firmado con R.I. 206529 para presentar ante Industria o la OCA.</div></div>
+                <div class="faq-answer"><div class="faq-answer-inner">Los cálculos se entregan en doble formato: Excel editable para tu uso interno y PDF con hipótesis y resultados, para incorporar a la documentación que firma la empresa instaladora responsable de la instalación.</div></div>
             </div>
             <div class="faq-item">
                 <button class="faq-question">¿Puedo usar los cálculos para presentar ante Industria?</button>
-                <div class="faq-answer"><div class="faq-answer-inner">Sí. Los cálculos se entregan firmados por empresa instaladora habilitada con Registro Industrial n.º 206529, por lo que son válidos para su presentación ante Industria.</div></div>
+                <div class="faq-answer"><div class="faq-answer-inner">Sirven de base, pero no se presentan solos. Ante la Administración se presenta la memoria técnica o el proyecto, que pueden incorporar estos cálculos. La memoria la firma la empresa instaladora o un técnico titulado competente en baja tensión (ITC-BT-04), y un instalador habilitado o un técnico titulado competente en instalaciones térmicas (artículo 17 del RITE). El proyecto lo firma siempre un técnico titulado competente.</div></div>
             </div>
             <div class="faq-item">
                 <button class="faq-question">¿Hacéis auditoría de cálculos de terceros?</button>
@@ -451,11 +453,11 @@ document.addEventListener('click',function(e){var l=e.target.closest('a[href^="t
             </div>
             <div class="faq-item">
                 <button class="faq-question">¿Cuánto tardáis en entregar?</button>
-                <div class="faq-answer"><div class="faq-answer-inner">Los cálculos básicos (vivienda o local sencillo) se entregan en 48 horas. Para cálculos complejos (industriales o combinados), el plazo depende del alcance y se confirma en el presupuesto.</div></div>
+                <div class="faq-answer"><div class="faq-answer-inner">El plazo depende del alcance y se confirma en el presupuesto.</div></div>
             </div>
             <div class="faq-item">
                 <button class="faq-question">¿Incluís correcciones?</button>
-                <div class="faq-answer"><div class="faq-answer-inner">Sí. Si Industria o la OCA solicita cambios o aclaraciones sobre los cálculos entregados, las correcciones están incluidas en el precio sin coste adicional.</div></div>
+                <div class="faq-answer"><div class="faq-answer-inner">Sí: si hay un error en nuestros cálculos, la corrección está incluida en el precio. Los cambios por modificaciones de la instalación se presupuestan aparte.</div></div>
             </div>
         </div>
     </div>
@@ -647,6 +649,7 @@ document.getElementById('solicitud-form').addEventListener('submit', function(e)
 <div class="mobile-call-bar">
     <a href="#" data-ndx-tel="call-bar"><span>Llámanos ahora</span> <span data-ndx-tel="text"></span></a>
 </div>
+<script src="/ndx-form-guard.js"></script>
 <script src="/ndx-phone.js"></script>
 <script src="/ndx-search.js"></script>
 </body>
