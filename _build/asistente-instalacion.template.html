@@ -31,6 +31,12 @@ input:focus,select:focus{outline:2px solid var(--green);border-color:var(--green
 .hint,.note{font-size:.8rem;color:var(--gray)}
 .badge{display:inline-block;font-size:.72rem;font-weight:700;padding:.15rem .5rem;border-radius:4px}
 .ok{background:#E8F5E0;color:#2E6B0F}.err{background:#FDECEC;color:var(--red)}.warn{background:#FFF4E0;color:var(--amber)}.pend{background:#EEF1F4;color:var(--gray)}
+.eq{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.6rem}
+.eqc{display:flex;gap:.7rem;align-items:flex-start;border:2px solid var(--line);border-radius:8px;padding:.8rem .9rem;cursor:pointer;margin:0;font-weight:500}
+.eqc input{width:1.25rem;height:1.25rem;margin-top:.1rem;accent-color:var(--green);flex:none}
+.eqc strong{display:block;font-size:.95rem}.eqc em{display:block;font-style:normal;font-size:.78rem;color:var(--gray)}
+.eqc:has(input:checked){border-color:var(--green);background:#F3FAEE}
+.eqc.off{opacity:.45;cursor:not-allowed}
 .grado{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;background:var(--light);border-radius:8px;padding:1rem;margin-top:.8rem}
 .grado .big{font-family:'Plus Jakarta Sans',sans-serif;font-size:1.6rem;font-weight:800}
 table{width:100%;border-collapse:collapse;font-size:.84rem}
@@ -81,8 +87,22 @@ footer a{color:#fff}
     </div>
   </section>
 
+  <section class="step" id="s-eq">
+    <h2><span class="num">2</span>Equipamiento</h2>
+    <p class="hint">Marca lo que lleva la instalación. Cada opción añade su circuito y, en vivienda, puede subir la electrificación a elevada.</p>
+    <div class="eq">
+      <label class="eqc" id="w-calef"><input type="checkbox" id="calef"><span><strong>Calefacción eléctrica</strong><em>C8 · máx. 5.750 W por circuito</em></span></label>
+      <label class="eqc" id="w-aa"><input type="checkbox" id="aa"><span><strong>Aire acondicionado</strong><em>C9 · máx. 5.750 W por circuito</em></span></label>
+      <label class="eqc" id="irvewrap"><input type="checkbox" id="irve"><span><strong>Recarga de vehículo eléctrico</strong><em id="irvetxt">C13 · diferencial clase A exclusivo · ITC-BT-52</em></span></label>
+      <label class="eqc vivonly"><input type="checkbox" id="secad"><span><strong>Secadora independiente</strong><em>C10</em></span></label>
+      <label class="eqc vivonly"><input type="checkbox" id="auto"><span><strong>Domótica o gestión de energía</strong><em>C11 · máx. 2.300 W</em></span></label>
+      <label class="eqc vivonly"><input type="checkbox" id="mas"><span><strong>Más electrodomésticos</strong><em>otro circuito tipo C3 (C12)</em></span></label>
+    </div>
+    <p class="note" id="irvenota" style="margin-top:.5rem"></p>
+  </section>
+
   <section class="step" id="s-viv">
-    <h2><span class="num">2</span>Estancias y equipamiento</h2>
+    <h2><span class="num">3</span>Estancias</h2>
     <p class="hint">Añade cada estancia con su superficie (o la longitud, en pasillos). Los puntos de luz y las tomas mínimos salen de la Tabla 2 de la ITC-BT-25.</p>
     <div id="estancias" style="margin-top:.6rem"></div>
     <div class="btns no-print">
@@ -93,22 +113,12 @@ footer a{color:#fff}
     <p class="note" id="ejemplotag" style="margin-top:.3rem"></p>
     <div class="grid" style="margin-top:.8rem">
       <div><label for="sutil">Superficie útil total (m²)</label><input id="sutil" type="number" min="1" step="0.1"><div class="hint" id="sutilhint"></div></div>
-      <div>
-        <label class="chk"><input type="checkbox" id="calef"> Calefacción eléctrica</label>
-        <label class="chk"><input type="checkbox" id="aa"> Aire acondicionado</label>
-        <label class="chk"><input type="checkbox" id="auto"> Automatización, gestión de la energía o seguridad</label>
-      </div>
-      <div>
-        <label class="chk"><input type="checkbox" id="secad"> Secadora independiente</label>
-        <label class="chk" id="irvewrap"><input type="checkbox" id="irve"> Recarga de vehículo eléctrico</label>
-        <label class="chk"><input type="checkbox" id="mas"> Más electrodomésticos de los básicos (otro circuito C3 o C4)</label>
-      </div>
     </div>
     <div class="grado" id="grado"></div>
   </section>
 
   <section class="step" id="s-loc">
-    <h2><span class="num">2</span>Circuitos del local</h2>
+    <h2><span class="num">3</span>Circuitos del local</h2>
     <p class="hint">El REBT no fija circuitos mínimos para locales: añade los tuyos. Caída máxima del 3 % en alumbrado y del 5 % en los demás usos (ITC-BT-19, apdo. 2.2.2).</p>
     <div class="scroll"><table id="loctab"><thead><tr><th>Circuito</th><th>Uso</th><th class="n">Potencia (W)</th><th>Fases</th><th></th></tr></thead><tbody></tbody></table></div>
     <div class="btns no-print"><button class="btn" type="button" id="addloc">Añadir circuito</button></div>
@@ -116,7 +126,7 @@ footer a{color:#fff}
   </section>
 
   <section class="step">
-    <h2><span class="num">3</span>Circuitos, secciones y caída de tensión</h2>
+    <h2><span class="num">4</span>Circuitos, secciones y caída de tensión</h2>
     <div class="grid" style="margin-bottom:.6rem">
       <div><label for="metodo">Instalación de los circuitos</label>
         <select id="metodo"><option value="B1">B1 · Conductores en tubo empotrado en obra o superficial</option><option value="A1">A1 · En tubo empotrado en pared aislante</option><option value="B2">B2 · Cable multiconductor en tubo</option><option value="C">C · Cable sobre pared</option></select></div>
@@ -129,7 +139,7 @@ footer a{color:#fff}
   </section>
 
   <section class="step">
-    <h2><span class="num">4</span>Derivación individual y acometida</h2>
+    <h2><span class="num">5</span>Derivación individual y acometida</h2>
     <div class="grid">
       <div><label for="dilinea">Contadores</label>
         <select id="dilinea"></select></div>
@@ -143,13 +153,13 @@ footer a{color:#fff}
   </section>
 
   <section class="step">
-    <h2><span class="num">5</span>Cuadro de protecciones y esquema unifilar</h2>
+    <h2><span class="num">6</span>Cuadro de protecciones y esquema unifilar</h2>
     <div id="cuadro"></div>
     <div id="unifilar" style="margin-top:.8rem"></div>
   </section>
 
   <section class="step">
-    <h2><span class="num">6</span>Lista de materiales</h2>
+    <h2><span class="num">7</span>Lista de materiales</h2>
     <div class="scroll" id="mat"></div>
     <p class="note" style="margin-top:.4rem">Metros sin mermas ni recortes. Conductores: fase, neutro y protección por circuito (más dos fases en trifásico). Cables no propagadores del incendio y de baja emisión de humos en la derivación individual (ITC-BT-15).</p>
   </section>
@@ -366,7 +376,29 @@ function calcLoc() {
       row.s = row.scalc = r.sel; row.du = caida(c.fases, row.L, ib, row.s); row.est = "OK"; row.tubo = null;
     } catch (e) { row.est = "SIN DATO"; row.motivo = e.message; }
     return row;
-  });
+  }).concat(extrasLoc());
+}
+function extrasLoc() {
+  const metodo = $("metodo").value, ais = $("ais").value, fs = Number($("fases").value), out = [];
+  const mk = (id, base, nombre, P, In, fases) => {
+    const row = { id, base, nombre, P, In, fases, L: largos[id] ?? null, est: "PENDIENTE", editP: base !== "C13", Ptot: P };
+    if (P == null) { row.motivo = "falta la potencia"; return row; }
+    row.ib = (fases === 3 ? E.designCurrentThreePhase : E.designCurrentSinglePhase)(P, fases === 3 ? 400 : 230, 1, 1);
+    if (row.In == null) row.In = IN_STD.find((a) => a >= row.ib) || null;
+    if (!row.In) { row.est = "SIN DATO"; row.motivo = "Ib > 125 A"; return row; }
+    if (row.L == null) { row.motivo = "falta la longitud"; return row; }
+    try {
+      const r = linea({ P, fases, L: row.L, In: row.In, line: "interior_no_vivienda_otros_usos", metodo, ais });
+      if (r.sel == null) { row.est = "NO CUMPLE"; row.motivo = "ninguna sección hasta 120 mm²"; return row; }
+      row.s = row.scalc = r.sel; row.du = caida(fases, row.L, row.ib, row.s); row.est = "OK";
+    } catch (e) { row.est = "SIN DATO"; row.motivo = e.message; }
+    return row;
+  };
+  if ($("calef").checked) out.push(mk("LC8", "C8", "Calefacción", potencias.C8 ?? null, null, (potencias.C8 ?? 0) > 5750 && fs === 3 ? 3 : 1));
+  if ($("aa").checked) out.push(mk("LC9", "C9", "Aire acondicionado", potencias.C9 ?? null, null, (potencias.C9 ?? 0) > 5750 && fs === 3 ? 3 : 1));
+  if ($("irve").checked) { const tab = fs === 3 ? C13T.trifasico_230_400V : C13T.monofasico_230V, f = tab.find(([a]) => a === c13ia) || tab[0];
+    c13ia = f[0]; out.push(mk("LC13", "C13", "Recarga de vehículo eléctrico", f[1], f[0], fs)); }
+  return out;
 }
 function pintaLocTab() {
   $("loctab").querySelector("tbody").innerHTML = locales.map((c, i) => `<tr><td><input data-l="${i}" data-k="nombre" value="${esc(c.nombre)}" style="max-width:180px"></td>
@@ -386,7 +418,7 @@ function pintaCircuitos(rows, viv) {
   $("ctab").innerHTML = `<thead><tr><th>Circuito</th><th>Uso</th>${viv ? '<th class="n">Puntos</th>' : ""}<th class="n">Potencia (W)</th><th class="n">PIA (A)</th><th class="n">Longitud (m)</th>${viv ? '<th class="n">Sección mín. (mm²)</th>' : ""}<th class="n">Sección (mm²)</th><th class="n">ΔU</th>${viv ? '<th class="n">Tubo (mm)</th>' : ""}<th>Estado</th></tr></thead><tbody>` +
     rows.map((r) => {
       const pin = r.editP ? `<input type="number" min="0" data-p="${r.base}" value="${r.base === "C11" ? (potencias.C11 ?? "") : (r.Ptot ?? "")}" title="Potencia total del ${r.base}">` : r.P != null ? nf(r.P, 0) : "—";
-      const c13 = r.base === "C13" ? `<br><select data-c13="1" style="max-width:150px">${C13T.monofasico_230V.map(([a, w]) => `<option value="${a}"${a === c13ia ? " selected" : ""}>${a} A · ${nf(w)} W</option>`).join("")}</select>` : "";
+      const c13 = r.base === "C13" ? `<br><select data-c13="1" style="max-width:150px">${(r.fases === 3 ? C13T.trifasico_230_400V : C13T.monofasico_230V).map(([a, w]) => `<option value="${a}"${a === c13ia ? " selected" : ""}>${a} A · ${nf(w)} W</option>`).join("")}</select>` : "";
       return `<tr><td><strong>${esc(r.id)}</strong></td><td>${esc(r.nombre || NOMBRES[r.id.split(".")[0]] || NOMBRES[r.base] || "")}${r.base && r.id.startsWith("C12") ? ` (tipo ${r.base})` : ""}${c13}</td>${viv ? `<td class="n">${r.n ?? "—"}</td>` : ""}
         <td class="n">${pin}</td><td class="n">${r.In ?? "—"}</td><td class="n"><input type="number" min="0.5" step="0.5" data-len="${r.id}" value="${r.L ?? ""}"></td>
         ${viv ? `<td class="n">${r.smin != null ? ns(r.smin) : "—"}</td>` : ""}<td class="n"><strong>${r.s != null ? ns(r.s) : "—"}</strong>${r.s != null && r.smin != null && r.scalc < r.smin ? '<br><span class="hint">mín. ITC-BT-25</span>' : ""}</td>
@@ -465,7 +497,11 @@ function materiales(rows, di, fasesDI, grupos, iga, sobre) {
 function todo() {
   const tipo = $("tipo").value, viv = tipo !== "local", fases = Number($("fases").value);
   $("s-viv").style.display = viv ? "" : "none"; $("s-loc").style.display = viv ? "none" : "";
-  $("irvewrap").style.display = tipo === "unif" ? "flex" : "none";
+  document.querySelectorAll(".vivonly").forEach((el) => { el.style.display = viv ? "" : "none"; });
+  const edif = tipo === "edif";
+  $("irve").disabled = edif; if (edif) $("irve").checked = false; $("irvewrap").classList.toggle("off", edif);
+  $("irvetxt").textContent = edif ? "en edificio no va en el cuadro de la vivienda" : tipo === "local" ? "circuito exclusivo · diferencial clase A · ITC-BT-52" : "C13 · diferencial clase A exclusivo · ITC-BT-52";
+  $("irvenota").textContent = edif ? "Vivienda en edificio: la recarga se alimenta desde el garaje según los esquemas de la ITC-BT-52 (apdo. 3), no desde un circuito del cuadro de la vivienda; el C13 de la ITC-BT-25 es de viviendas unifamiliares." : "";
   // contadores / tipo de línea de la DI
   const opts = tipo === "unif" ? [["DI_unico_usuario_sin_LGA", "Un solo usuario, sin LGA (ΔU ≤ 1,5 %)"]]
     : [["DI_contadores_totalmente_concentrados", "Contadores totalmente concentrados (ΔU ≤ 1 %)"], ["DI_contadores_concentrados_en_mas_de_un_lugar", "Contadores en más de un lugar (ΔU ≤ 0,5 %)"], ["DI_unico_usuario_sin_LGA", "Un solo usuario, sin LGA (ΔU ≤ 1,5 %)"]];
@@ -529,7 +565,7 @@ function todo() {
   const grupos = [];
   for (let g = 0; g < ngr; g++) grupos.push({ In: idIn, c: generales.slice(Math.ceil(generales.length / ngr) * g, Math.ceil(generales.length / ngr) * (g + 1)) });
   if (c13r) grupos.push({ In: ID_STD.find((a) => a >= c13r.In) || c13r.In, c: [c13r], claseA: true });
-  const irve = viv && A && A.circ.some((c) => c.base === "C13");
+  const irve = rows.some((r) => r.base === "C13");
   const trans = $("acom").value === "aer" || irve, temp = irve;
   const sobre = trans && temp ? "combinado: transitorias + permanentes" : trans ? "transitorias" : null;
   $("cuadro").innerHTML = `<ul class="find">
