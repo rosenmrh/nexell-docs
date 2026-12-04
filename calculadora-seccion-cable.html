@@ -175,6 +175,15 @@ footer a{color:#fff}
       <div><label for="in">Intensidad nominal In (A)</label>
         <select id="in"></select><div class="hint" id="inhint"></div></div>
     </div>
+    <h2 style="margin-top:1.3rem">Protección contra sobretensiones</h2>
+    <label for="acom">Alimentación de la instalación</label>
+    <select id="acom">
+      <option value="sub">Red subterránea en su totalidad</option>
+      <option value="pant">Incluye línea aérea aislada con pantalla metálica a tierra en sus dos extremos</option>
+      <option value="aer">Se alimenta por, o incluye, una línea aérea con conductores desnudos o aislados</option>
+    </select>
+    <label style="display:flex;gap:.4rem;align-items:center;font-weight:500;margin-top:.6rem"><input type="checkbox" id="irve" style="width:auto"> La instalación tiene recarga de vehículo eléctrico (ITC-BT-52)</label>
+    <div id="sobre" class="hint" style="font-size:.82rem;color:var(--blue);margin-top:.5rem"></div>
     <label for="sec">Sección a comprobar (mm²)</label>
     <select id="sec"></select>
     <div class="hint">La calculadora comprueba esta sección y además busca la mínima que cumple.</div>
@@ -188,6 +197,7 @@ footer a{color:#fff}
     <ul class="note" style="margin:0 0 .8rem 1.2rem">
       <li><strong>Sobrecarga</strong> (Guía BT-22): I<sub>b</sub> ≤ I<sub>n</sub> ≤ I<sub>z</sub> y I<sub>2</sub> ≤ 1,45·I<sub>z</sub>.</li>
       <li><strong>Caída de tensión</strong>, fórmula resistiva, frente al límite del tramo (ITC-BT-14, 15, 19 y 25). En circuitos interiores se calcula con I<sub>n</sub>; en LGA y DI, con I<sub>b</sub>.</li>
+      <li><strong>Protección contra sobretensiones</strong>: cuándo es obligatoria la de transitorias (ITC-BT-23) y la de temporales (ITC-BT-52, recarga de vehículos).</li>
       <li><strong>Sección mínima</strong> de LGA (10 mm² Cu) y DI (6 mm²), y en viviendas la de cada tipo de circuito de la ITC-BT-25 (Tabla 1), con su magnetotérmico y su potencia máxima.</li>
     </ul>
     <p class="note" style="margin-bottom:.6rem"><strong>No comprueba</strong>: cortocircuito y poder de corte, protección térmica del conductor en cortocircuito, selectividad, el circuito C13 de recarga de vehículo eléctrico (ITC-BT-52), aluminio al aire, cables directamente enterrados o con otras condiciones de terreno, agrupamiento de circuitos enterrados, temperaturas ambiente distintas de 40 °C, secciones mayores de 120 mm² ni la reactancia del cable. Si una combinación no está en la tabla, la calculadora lo dice y no da resultado.</p>
@@ -543,7 +553,22 @@ const EXTRA = {"tablaD": {"_fuente": "Guía Técnica de Aplicación GUÍA-BT-19 
   const CODES = { "E-011": "Ib > In", "E-012": "In > Iz", "E-013": "I2 > 1,45·Iz", "E-015": "sección menor que el mínimo reglamentario", "E-021": "caída de tensión por encima del límite" };
   const NC = { cortocircuito_Ik_y_poder_de_corte: "cortocircuito y poder de corte", proteccion_termica_conductor_cc: "protección térmica del conductor en cortocircuito", selectividad: "selectividad", minimalidad_no_demostrada: "no se puede asegurar que sea la mínima (hay secciones menores sin dato)" };
 
+  function sobretensiones() {
+    const a = $("acom").value, irve = $("irve").checked;
+    const trans = a === "aer";
+    const out = [];
+    out.push(trans || irve
+      ? "<strong>Transitorias: obligatoria</strong> " + (trans ? "en el origen de la instalación (ITC-BT-23, apdo. 3.2, situación controlada)." : "en los circuitos de la instalación de recarga (ITC-BT-52, apdo. 6.4), cerca del origen o en el cuadro principal.")
+      : "<strong>Transitorias: no exigida</strong> (ITC-BT-23, apdo. 3.1, situación natural). Recomendable si importa la continuidad de servicio o el valor de los equipos (apdo. 3.2).");
+    out.push(irve
+      ? "<strong>Temporales (permanentes): obligatoria</strong> en los circuitos de la instalación de recarga, junto con las transitorias (ITC-BT-52, apdo. 6.4): protector combinado, previsto para sobretensiones entre fase y neutro de hasta 440 V."
+      : "<strong>Temporales (permanentes):</strong> el REBT no las exige con carácter general fuera de la recarga de vehículos (ITC-BT-52). Comprueba las normas particulares de la distribuidora.");
+    out.push("Conexión en redes TT (viviendas): entre cada conductor, incluido el neutro, y la tierra de la instalación (ITC-BT-23, apdo. 3.2). Nivel de protección inferior a la tensión soportada a impulsos de los equipos que se van a instalar.");
+    $("sobre").innerHTML = out.map((t) => `<p style="margin:.3rem 0">${t}</p>`).join("");
+    return out.map((t) => t.replace(/<[^>]+>/g, ""));
+  }
   function run() {
+    sobretensiones();
     aplicarCircuito();
     aplicarPrevision();
     aplicarMaterial();
@@ -613,12 +638,13 @@ const EXTRA = {"tablaD": {"_fuente": "Guía Técnica de Aplicación GUÍA-BT-19 
       <a class="cta" href="/calculos-tecnicos#contacto">Necesito el cálculo completo y firmado</a>`;
     out.insertAdjacentHTML("afterbegin", `<div class="print-only"><div class="rep-h">Informe de cálculo de línea · Nexell Instalaciones</div>
       <p class="note">Generado el ${new Date().toLocaleString("es-ES")} con la calculadora de nexell.es. Herramienta de orientación: no es un proyecto ni una memoria técnica.</p>
-      <h3>Datos de entrada</h3><table><tbody>${resumenEntradas().map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join("")}</tbody></table></div>`);
+      <h3>Datos de entrada</h3><table><tbody>${resumenEntradas().map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join("")}</tbody></table>
+      <h3>Protección contra sobretensiones</h3><ul class="note">${sobretensiones().map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div>`);
     out.insertAdjacentHTML("beforeend", `<div class="print-only"><p class="note">${esc($("meta").textContent)}</p><p class="note">Enlace: ${esc(location.href)}</p></div>`);
     $("bpdf").onclick = () => window.print();
     $("blink").onclick = async () => { try { await navigator.clipboard.writeText(location.href); $("blink").textContent = "Enlace copiado"; } catch (e) { prompt("Copia el enlace:", location.href); } };
   }
-  const CAMPOS = ["line", "circ", "prev", "nviv", "otros", "noc", "phases", "power", "cos", "len", "method", "ins", "mat", "gamma", "arr", "n", "dev", "in", "sec"];
+  const CAMPOS = ["acom", "irve", "line", "circ", "prev", "nviv", "otros", "noc", "phases", "power", "cos", "len", "method", "ins", "mat", "gamma", "arr", "n", "dev", "in", "sec"];
   function resumenEntradas() {
     const lab = (id) => (document.querySelector(`label[for="${id}"]`) || { textContent: id }).textContent.trim();
     return CAMPOS.filter((id) => { const el = $(id); return el && el.offsetParent !== null; })
