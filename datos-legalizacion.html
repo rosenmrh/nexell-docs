@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Datos para la legalización de su instalación eléctrica | Nexell Instalaciones</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Formulario de datos del titular y del emplazamiento para tramitar la legalización de la instalación eléctrica en la Comunidad de Madrid.">
+<link rel="icon" href="/logo-nexell-instalaciones.png">
+<style>
+:root{--azul:#1F3B4D;--azul-osc:#162A36;--gris:#6C7A86;--verde:#69BE28;--claro:#F4F7F9;--rojo:#B3261E}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--azul-osc);background:var(--claro);line-height:1.45}
+header{background:#fff;border-bottom:1px solid #dde3e8;padding:12px 20px;display:flex;align-items:center;gap:14px}
+header img{height:34px}header span{color:var(--gris);font-size:14px}
+main{max-width:860px;margin:24px auto;padding:0 16px}
+h1{font-size:24px;margin:0 0 6px;color:var(--azul)}p.intro{color:var(--gris);margin:0 0 18px}
+fieldset{background:#fff;border:1px solid #dde3e8;border-radius:10px;padding:16px 18px 6px;margin:0 0 16px}
+legend{font-weight:700;color:var(--azul);padding:0 6px}
+.fila{display:grid;grid-template-columns:repeat(12,1fr);gap:10px;margin-bottom:10px}
+.c2{grid-column:span 2}.c3{grid-column:span 3}.c4{grid-column:span 4}.c6{grid-column:span 6}.c8{grid-column:span 8}.c12{grid-column:span 12}
+label{display:block;font-size:13px;font-weight:600;margin-bottom:3px}label .opc{font-weight:400;color:var(--gris)}
+input,select,textarea{width:100%;padding:8px 9px;border:1px solid #c5cfd8;border-radius:6px;font-size:15px;background:#fff;color:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--verde);border-color:var(--verde)}
+.ayuda{font-size:12px;color:var(--gris);margin-top:2px}.error{font-size:12px;color:var(--rojo);margin-top:2px;min-height:14px}
+input.mal{border-color:var(--rojo)}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:6px 0 12px}.check input{width:auto;margin-top:3px}
+button{background:var(--verde);color:#fff;border:0;border-radius:8px;padding:12px 22px;font-size:16px;font-weight:700;cursor:pointer}
+button:disabled{opacity:.6;cursor:default}
+.oculto{display:none}.aviso{background:#fff;border-left:4px solid var(--verde);padding:12px 14px;border-radius:6px;margin:12px 0}
+.aviso.mal{border-left-color:var(--rojo)}
+footer{color:var(--gris);font-size:12px;text-align:center;padding:24px 16px}
+@media(max-width:640px){.c2,.c3,.c4,.c6,.c8{grid-column:span 12}}
+</style>
+</head>
+<body>
+<header><img src="/logo-nexell-instalaciones.png" alt="Nexell Instalaciones"><span>Legalización de instalaciones eléctricas · Comunidad de Madrid</span></header>
+<main>
+<h1>Datos para la legalización</h1>
+<p class="intro">Con estos datos preparamos el certificado de instalación (CIE) y la memoria técnica que se presentan en la Comunidad de Madrid. Escríbalos tal como figuran en su DNI/NIE/CIF y en la factura de la luz. La parte técnica la completamos nosotros.</p>
+
+<form id="ficha" novalidate>
+<fieldset>
+<legend>Titular de la instalación</legend>
+<div class="fila">
+ <div class="c4"><label for="t_nif">NIF / NIE / CIF</label><input id="t_nif" required autocomplete="off"><div class="error" id="e_t_nif"></div></div>
+ <div class="c8"><label for="t_nombre">Nombre o razón social</label><input id="t_nombre" required></div>
+</div>
+<div class="fila">
+ <div class="c6"><label for="t_apellido1">Primer apellido <span class="opc">(si es persona)</span></label><input id="t_apellido1"></div>
+ <div class="c6"><label for="t_apellido2">Segundo apellido <span class="opc">(si es persona)</span></label><input id="t_apellido2"></div>
+</div>
+<div class="fila">
+ <div class="c3"><label for="t_tipo_via">Tipo de vía</label><select id="t_tipo_via" required data-lista="tipo_via"></select></div>
+ <div class="c6"><label for="t_via">Nombre de la vía</label><input id="t_via" required></div>
+ <div class="c3"><label for="t_numero">Número</label><input id="t_numero" required></div>
+</div>
+<div class="fila">
+ <div class="c3"><label for="t_bloque">Bloque <span class="opc">(opc.)</span></label><input id="t_bloque"></div>
+ <div class="c3"><label for="t_escalera">Escalera <span class="opc">(opc.)</span></label><input id="t_escalera"></div>
+ <div class="c3"><label for="t_piso">Piso <span class="opc">(opc.)</span></label><input id="t_piso"></div>
+ <div class="c3"><label for="t_puerta">Puerta <span class="opc">(opc.)</span></label><input id="t_puerta"></div>
+</div>
+<div class="fila">
+ <div class="c6"><label for="t_localidad">Localidad</label><input id="t_localidad" required></div>
+ <div class="c3"><label for="t_provincia">Provincia</label><input id="t_provincia" required></div>
+ <div class="c3"><label for="t_cp">Código postal</label><input id="t_cp" required inputmode="numeric" maxlength="5"><div class="error" id="e_t_cp"></div></div>
+</div>
+<div class="fila">
+ <div class="c4"><label for="t_movil">Móvil</label><input id="t_movil" required inputmode="tel"></div>
+ <div class="c4"><label for="t_telefono">Otro teléfono <span class="opc">(opc.)</span></label><input id="t_telefono" inputmode="tel"></div>
+ <div class="c4"><label for="t_correo">Correo electrónico</label><input id="t_correo" type="email" required><div class="error" id="e_t_correo"></div></div>
+</div>
+</fieldset>
+
+<fieldset>
+<legend>Representante <span class="opc" style="font-weight:400">(solo si firma otra persona en nombre del titular, p. ej. administrador de la empresa)</span></legend>
+<div class="fila">
+ <div class="c8"><label for="r_nombre">Nombre y apellidos <span class="opc">(opc.)</span></label><input id="r_nombre"></div>
+ <div class="c4"><label for="r_nif">NIF / NIE <span class="opc">(opc.)</span></label><input id="r_nif" autocomplete="off"><div class="error" id="e_r_nif"></div></div>
+</div>
+</fieldset>
+
+<fieldset>
+<legend>Emplazamiento de la instalación</legend>
+<div class="check"><input type="checkbox" id="igual"><label for="igual" style="font-weight:400">Es la misma dirección del titular</label></div>
+<div id="emplazamiento">
+<div class="fila">
+ <div class="c3"><label for="e_tipo_via">Tipo de vía</label><select id="e_tipo_via" required data-lista="tipo_via"></select></div>
+ <div class="c6"><label for="e_via">Nombre de la vía</label><input id="e_via" required></div>
+ <div class="c3"><label for="e_numero">Número</label><input id="e_numero" required></div>
+</div>
+<div class="fila">
+ <div class="c3"><label for="e_bloque">Bloque <span class="opc">(opc.)</span></label><input id="e_bloque"></div>
+ <div class="c3"><label for="e_escalera">Escalera <span class="opc">(opc.)</span></label><input id="e_escalera"></div>
+ <div class="c3"><label for="e_piso">Piso <span class="opc">(opc.)</span></label><input id="e_piso"></div>
+ <div class="c3"><label for="e_puerta">Puerta <span class="opc">(opc.)</span></label><input id="e_puerta"></div>
+</div>
+<div class="fila">
+ <div class="c8"><label for="e_localidad">Localidad</label><input id="e_localidad" required></div>
+ <div class="c4"><label for="e_cp">Código postal</label><input id="e_cp" required inputmode="numeric" maxlength="5"><div class="error" id="e_e_cp"></div></div>
+</div>
+</div>
+</fieldset>
+
+<fieldset>
+<legend>Instalación</legend>
+<div class="fila">
+ <div class="c6"><label for="i_tipo">Tipo de instalación</label><select id="i_tipo" required data-lista="tipo_instalacion"></select></div>
+ <div class="c6"><label for="i_actuacion">¿Qué se hace?</label><select id="i_actuacion" required data-lista="actuacion"></select><div class="ayuda">Nueva · Modificación · Ampliación de potencia (con o sin modificación)</div></div>
+</div>
+<div class="fila">
+ <div class="c8"><label for="i_cups">CUPS <span class="opc">(en la factura de la luz; si es nueva, déjelo vacío)</span></label><input id="i_cups" autocomplete="off" maxlength="22" placeholder="ES0021000000000000XX"><div class="error" id="e_i_cups"></div></div>
+ <div class="c4"><label for="i_suministro">Suministro</label><select id="i_suministro" required data-lista="suministro"></select></div>
+</div>
+<div class="fila">
+ <div class="c12"><label for="i_distribuidora">Distribuidora</label><select id="i_distribuidora" required data-lista="distribuidora"></select><div class="ayuda">Se rellena sola con el CUPS.</div></div>
+</div>
+<div class="fila">
+ <div class="c4"><label for="i_superficie">Superficie útil (m²)</label><input id="i_superficie" type="number" min="1" step="0.01" required></div>
+ <div class="c4"><label for="c_pot_actual">Potencia contratada ahora (kW) <span class="opc">(opc.)</span></label><input id="c_pot_actual" type="number" min="0" step="0.001"></div>
+ <div class="c4"><label for="c_pot_deseada">Potencia que necesita (kW) <span class="opc">(opc.)</span></label><input id="c_pot_deseada" type="number" min="0" step="0.001"></div>
+</div>
+<div class="fila"><div class="c12"><label for="c_observaciones">Observaciones <span class="opc">(opc.)</span></label><textarea id="c_observaciones" rows="3"></textarea></div></div>
+</fieldset>
+
+<div class="check"><input type="checkbox" id="acepta" required><label for="acepta" style="font-weight:400">He leído la <a href="/politica-privacidad.html" target="_blank">política de privacidad</a> y autorizo el uso de estos datos para tramitar la legalización ante la Comunidad de Madrid y la distribuidora.</label></div>
+<div id="resultado" class="aviso oculto"></div>
+<button type="submit" id="enviar">Enviar datos</button>
+</form>
+</main>
+<footer>Nexell Instalaciones · Empresa instaladora habilitada R.I. 206529 · tramites@nexell.es</footer>
+<script>
+var LISTAS = {"tipo_via": ["CALLE", "ACCESO", "ACUEDUCTO", "AERODROMO", "AEROPUERTO", "ALAMEDA", "ALMACEN", "ALTO", "APARTAMENTO", "ARROYO", "AUTOVIA", "AVENIDA", "BAJADA", "BARRANCO", "BARRIADA", "BARRIO", "BASILICA", "BLOQUE", "BULEVAR", "CALLEJA", "CALLEJON", "CAMINO", "CAMPAMENTO", "CANAL", "CANTON", "CAÑADA", "CARRERA", "CARRETERA", "CARRIL", "CERRO", "COLONIA", "COSTANILLA", "CUESTA", "DEHESA", "FINCA", "GLORIETA", "GRAN VIA", "PARAJE", "PARCELA", "PARQUE", "PASADIZO", "PASAJE", "PASEO", "PLAZA", "PLAZUELA", "POBLADO", "POLIGONO", "RINCON", "RINCONADA", "RONDA", "ROTONDA", "SECTOR", "SENDA", "TRASERA", "TRAVESIA", "URBANIZACION", "VEREDA", "VIA"], "actuacion": ["Nueva", "Modificación", "Ampliación con o sin modif."], "tipo_instalacion": ["AUTOCONSUMO", "LOCALES HÚMEDOS", "LOCALES POLVORIENTOS", "LOCALES CON RIESGO DE CORROSIÓN", "BOMBAS DE EXTRACCIÓN O ELEVACIÓN DE AGUA", "LOCAL MOJADO", "GENERACION SOLAR FOTOVOLTAICA", "GENERACION SOLAR TERMOELÉCTRICA", "AEROGENERADORES", "GENERACION GRUPOS ELECTRÓGENOS FIJOS", "GRUPOS ELECTRÓGENOS PORTÁTILES", "COGENERACIÓN", "CONVERTIDORES", "CONDUCTORES AISLADOS PARA CALDEO -", "TEMP.  ALIMENTA MAQUINA OBRAS CONSTRUCCIÓN", "TEMP. EN LOCALES O EMPLAZAMIENTOS ABIERTOS", "VIVIENDA", "LOCAL/OFICINA (NO LPC)", "INSTALACIONES DE ENLACE", "INSTALACIONES COMUNES", "GARAJE VENTILACIÓN FORZADA", "GARAJE VENTILACIÓN NATURAL", "LPC - CINES", "LPC- TEATROS", "LPC- AUDITORIOS", "LPC- PLAZAS DE TOROS", "LPC- HIPÓDROMOS", "LPC- PARQUES DE ATRACCIONES", "LPC- SALAS DE FIESTA", "LPC- DISCOTECAS", "LPC- SALAS DE JUEGOS DE AZAR", "LPC- ESTADIOS Y PABELLONES DEPORTIVOS", "LPC- CANODROMOS", "LPC- PARQUES ACUATICOS", "LPC- FERIAS FIJAS", "LPC- BINGOS", "LPC- CIRCOS", "LPC- OTROS", "LPC- TEMPLOS", "LPC- MUSEOS", "LPC- SALAS DE CONFERENCIAS Y CONGRESOS", "LPC- CASINOS", "LPC- HOTELES", "LPC- HOSTALES", "LPC- BARES, RESTAURANTES O SIMILARES", "LPC- ASILOS", "LPC- GUARDERÍAS", "LPC- HOSPITALES, CLÍNICAS, AMBUL., CENTROS SALUD", "LPC- ESTACIONES DE VIAJEROS", "LPC- ESTACIONAMIENTOS SUBTERRÁNEOS", "LPC- ESTABLECIMIENTOS COMERCIALES", "LPC- AGRUP. ESTAB. EN CENTROS COMERCIALES", "LPC- AEROPUERTOS", "LPC- BIBLIOTECAS", "LPC- CLUBES SOCIALES Y DEPORTIVOS", "LPC- CENTROS DE ENSEÑANZA", "LPC- CONSULTORIOS MÉDICOS", "LPC- OFICINAS CON PRESENCIA DE PÚBLICO", "LPC- RESIDENCIAS DE ESTUDIANTES", "LPC- GIMNASIOS", "LPC- SALAS DE EXPOSICIONES", "LPC- CENTROS CULTURALES", "LPC- OTROS", "LPC-OTROS LOCALES BD2/BD3/BD4", "LPC- OTROS (OCUPACIÓN > 100)", "MÁQUINAS DE ELEVACIÓN Y TRANSPORTE", "INSTALACIONES QUE UTILICEN TENSIONES ESPECIALES", "DESTINADAS A RÓTULOS LUMINOSOS", "CERCAS ELÉCTRICAS", "ALUMBRADO EXTERIOR PÚBLICO", "ALUMBRADO EXTERIOR PRIVADO", "MOBILIARIO URBANO", "LOCAL CON RIESGO INCENDIO O EXPLOSIÓN, NO GARAJE", "QUIROFANOS Y SALAS DE INTERVENCION -", "PISCINAS", "FUENTES", "INFRAESTRUCTURA DE RECARGA VEHICULO ELECTRICO", "INDUSTRIAS Y OTROS ESTABLECIMIENTOS INDUSTRIALES", "OTRAS NO CONTEMPLADAS"], "suministro": ["Monofásico", "Trifásico"], "distribuidora": ["0021 I-DE REDES ELÉCTRICAS INTELIGENTES", "0022 UFD DISTRIBUCIÓN ELECTRICIDAD", "0026 HIDROCANTÁBRICO DISTRIBUCIÓN ELÉCTRICA", "0483 DISTRIBUCIÓN ELÉCTRICA DEL TAJUÑA", "0494 DISTRIBUCIÓN ELÉCTRICA EL POZO DEL TIO RAIMUNDO, S.L.U", "0314 HIDROELÉCTRICA VEGA, S.A.", "ES UNA INSTALACIÓN AISLADA"]};
+var WEBHOOK = "https://hook.eu1.make.com/wis5g3cdf7gavoprd7dh1891nakknhhm";
+var LETRAS = "TRWAGMYFPDXBNJZSQVHLCKE";
+var COD_DISTRIB = {"0021": 0, "0022": 1, "0026": 2, "0483": 3, "0494": 4, "0314": 5};
+
+function $(id){ return document.getElementById(id); }
+function txt(id){ var e = $(id); return e ? e.value.trim() : ""; }
+function llenar(sel){
+  var l = LISTAS[sel.getAttribute("data-lista")];
+  var o = document.createElement("option"); o.value = ""; o.textContent = "— elegir —"; sel.appendChild(o);
+  l.forEach(function(v){ var x = document.createElement("option"); x.value = v; x.textContent = v; sel.appendChild(x); });
+}
+document.querySelectorAll("select[data-lista]").forEach(llenar);
+
+// NIF (DNI), NIE y CIF: letra o dígito de control (Orden EHA/451/2008 para el CIF; tabla de 23 letras para DNI/NIE)
+function nifValido(v){
+  v = v.toUpperCase().replace(/[\s-]/g, "");
+  var m = v.match(/^(\d{8})([A-Z])$/); if (m) return LETRAS[parseInt(m[1], 10) % 23] === m[2];
+  m = v.match(/^([XYZ])(\d{7})([A-Z])$/); if (m) return LETRAS[parseInt("XYZ".indexOf(m[1]) + m[2], 10) % 23] === m[3];
+  m = v.match(/^([ABCDEFGHJNPQRSUVW])(\d{7})([0-9A-J])$/);
+  if (m){
+    var d = m[2], s = 0;
+    for (var i = 0; i < 7; i++){ var n = parseInt(d[i], 10); if (i % 2 === 0){ n *= 2; s += Math.floor(n / 10) + n % 10; } else s += n; }
+    var c = (10 - s % 10) % 10, ctl = m[3];
+    return ctl === String(c) || ctl === "JABCDEFGHI"[c];
+  }
+  return false;
+}
+// CUPS: ES + 16 cifras + 2 letras de control (resto módulo 529, misma tabla que el modelo oficial del CIE)
+function cupsValido(v){
+  var m = v.match(/^ES(\d{16})([A-Z]{2})(\d[FPCRXYZ]|[0-9A-Z]{2})?$/); if (!m) return false;
+  var r = Number(BigInt(m[1]) % 529n);
+  return LETRAS[Math.floor(r / 23)] + LETRAS[r % 23] === m[2];
+}
+function marca(id, ok, msg){ $(id).classList.toggle("mal", !ok); var e = $("e_" + id); if (e) e.textContent = ok ? "" : msg; return ok; }
+
+$("i_cups").addEventListener("input", function(){
+  this.value = this.value.toUpperCase().replace(/\s/g, "");
+  var i = COD_DISTRIB[this.value.substr(2, 4)];
+  if (i !== undefined) $("i_distribuidora").value = LISTAS.distribuidora[i];
+});
+$("igual").addEventListener("change", function(){ $("emplazamiento").classList.toggle("oculto", this.checked); });
+
+function seccion(pref, claves){
+  var o = {};
+  claves.forEach(function(k){ var v = txt(pref + k); if (v !== "") o[k] = v; });
+  return o;
+}
+function numero(id){ var v = txt(id); return v === "" ? null : Number(v.replace(",", ".")); }
+
+$("ficha").addEventListener("submit", function(ev){
+  ev.preventDefault();
+  var ok = true, f = this;
+  f.querySelectorAll("[required]").forEach(function(e){
+    if (e.closest(".oculto")) return;
+    var vacio = e.type === "checkbox" ? !e.checked : e.value.trim() === "";
+    e.classList.toggle("mal", vacio); if (vacio) ok = false;
+  });
+  ok = marca("t_nif", nifValido(txt("t_nif")), "NIF/NIE/CIF no válido: revise números y letra.") && ok;
+  if (txt("r_nif")) ok = marca("r_nif", nifValido(txt("r_nif")), "NIF/NIE no válido.") && ok;
+  ok = marca("t_cp", /^(0[1-9]|[1-4]\d|5[0-2])\d{3}$/.test(txt("t_cp")), "Código postal de 5 cifras.") && ok;
+  if (!$("igual").checked) ok = marca("e_cp", /^28\d{3}$/.test(txt("e_cp")), "El emplazamiento debe estar en la Comunidad de Madrid (CP 28xxx).") && ok;
+  ok = marca("t_correo", /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(txt("t_correo")), "Correo no válido.") && ok;
+  if (txt("i_cups")) ok = marca("i_cups", cupsValido(txt("i_cups")), "CUPS no válido: compruebe las cifras y las dos letras.") && ok;
+  var res = $("resultado");
+  if (!ok){ res.className = "aviso mal"; res.textContent = "Revise los campos marcados en rojo."; res.scrollIntoView({behavior:"smooth", block:"center"}); return; }
+
+  var direccion = ["tipo_via","via","numero","bloque","escalera","piso","puerta","localidad","cp"];
+  var titular = seccion("t_", ["nif","nombre","apellido1","apellido2"].concat(direccion, ["provincia","telefono","movil","correo"]));
+  titular.nif = titular.nif.toUpperCase().replace(/[\s-]/g, "");
+  var empl = $("igual").checked ? {} : seccion("e_", direccion);
+  if ($("igual").checked) direccion.forEach(function(k){ if (titular[k] !== undefined) empl[k] = titular[k]; });
+  var inst = {tipo: txt("i_tipo"), actuacion: txt("i_actuacion"), suministro: txt("i_suministro"),
+              distribuidora: txt("i_distribuidora"), superficie_m2: numero("i_superficie")};
+  if (txt("i_cups")) inst.cups = txt("i_cups");
+  var ficha = {titular: titular, emplazamiento: empl, instalacion: inst,
+               _cliente: {potencia_contratada_kw: numero("c_pot_actual"), potencia_necesaria_kw: numero("c_pot_deseada"),
+                          observaciones: txt("c_observaciones") || null, enviado: new Date().toISOString(),
+                          acepta_privacidad: true}};
+  if (txt("r_nombre") || txt("r_nif")) ficha.representante = seccion("r_", ["nombre","nif"]);
+
+  var b = $("enviar"); b.disabled = true; b.textContent = "Enviando…";
+  var hp = f.querySelector('input[name="ndx_hp"]');
+  fetch(WEBHOOK, {method: "POST", headers: {"Content-Type": "application/json"},
+                  body: JSON.stringify({origen: "cliente", ficha_json: JSON.stringify(ficha), web: hp ? hp.value : "",
+                                        referencia: [empl.tipo_via, empl.via, empl.numero].filter(Boolean).join(" ") + " - " + titular.nombre})})
+  .then(function(r){ if (!r.ok) throw new Error(r.status);
+    res.className = "aviso"; res.textContent = "Datos recibidos. Le contactaremos para completar la parte técnica y la firma.";
+    f.querySelectorAll("fieldset").forEach(function(x){ x.disabled = true; }); b.textContent = "Enviado"; })
+  .catch(function(){ b.disabled = false; b.textContent = "Enviar datos";
+    res.className = "aviso mal"; res.textContent = "No se ha podido enviar. Inténtelo de nuevo o escriba a tramites@nexell.es."; });
+});
+</script>
+<script src="/ndx-form-guard.js"></script>
+</body>
+</html>
