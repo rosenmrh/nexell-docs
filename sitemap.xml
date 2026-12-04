@@ -72,6 +72,13 @@
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://nexell.es/calculadora-seccion-cable.html</loc>
+    <xhtml:link rel="alternate" hreflang="es-ES" href="https://nexell.es/calculadora-seccion-cable.html" />
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
     <loc>https://nexell.es/ofertas-licitaciones</loc>
     <xhtml:link rel="alternate" hreflang="es-ES" href="https://nexell.es/ofertas-licitaciones" />
     <lastmod>2026-12-03</lastmod>

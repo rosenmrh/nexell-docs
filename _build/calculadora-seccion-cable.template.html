@@ -4,8 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Calculadora de sección de cable y caída de tensión (REBT) | Nexell</title>
-<meta name="description" content="Calcula la sección mínima de un cable de cobre por intensidad admisible, protección contra sobrecargas y caída de tensión según el REBT y la Guía BT-19. Gratis, en el navegador.">
-<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Calcula la sección de cable de una instalación eléctrica según el REBT: intensidad admisible, protección contra sobrecargas, caída de tensión y mínimos de la ITC-BT-25. Viviendas, locales, LGA y derivaciones individuales. Gratis.">
+<meta name="robots" content="index, follow">
+<meta name="keywords" content="calculadora sección cable, cálculo caída de tensión, sección cable REBT, ITC-BT-25 secciones mínimas, ITC-BT-19 intensidad admisible, calculadora derivación individual, sección cable enterrado">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://nexell.es/calculadora-seccion-cable.html">
+<meta property="og:title" content="Calculadora de sección de cable y caída de tensión (REBT)">
+<meta property="og:description" content="Sección mínima de cable por intensidad admisible, sobrecarga, caída de tensión y mínimos de la ITC-BT-25. Gratis, en el navegador.">
+<meta property="og:image" content="https://nexell.es/logo-nexell-instalaciones.png">
+<meta property="og:locale" content="es_ES">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "WebApplication", "name": "Calculadora de sección de cable y caída de tensión", "url": "https://nexell.es/calculadora-seccion-cable.html", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Cualquiera (navegador)", "inLanguage": "es-ES", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "provider": {"@type": "Organization", "name": "Nexell Instalaciones", "url": "https://nexell.es"}}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Qué sección de cable necesita el circuito de cocina y horno?", "acceptedAnswer": {"@type": "Answer", "text": "Es el circuito C3 de la ITC-BT-25: magnetotérmico de 25 A y sección mínima de 6 mm² de cobre (Tabla 1). Esa sección corresponde a dos conductores y tierra con aislamiento de PVC bajo tubo empotrado en obra; con otras condiciones de instalación o tramos largos puede hacer falta más, por intensidad admisible o por caída de tensión."}}, {"@type": "Question", "name": "¿Cuál es la caída de tensión máxima permitida?", "acceptedAnswer": {"@type": "Answer", "text": "En circuitos interiores de vivienda, el 3 %. En otras instalaciones, el 3 % en alumbrado y el 5 % en los demás usos, o el 4,5 % y el 6,5 % si la industria tiene transformador propio (ITC-BT-19). En la derivación individual, del 0,5 % al 1,5 % según cómo estén los contadores, y en la línea general de alimentación, el 0,5 % o el 1 % (ITC-BT-14 y 15)."}}, {"@type": "Question", "name": "¿Qué potencia hay que prever en una vivienda?", "acceptedAnswer": {"@type": "Answer", "text": "La ITC-BT-10 fija como mínimo 5.750 W en electrificación básica y 9.200 W en elevada, y hace corresponder la potencia con el interruptor general automático. En monofásico, la distribuidora está obligada a suministrar hasta 14.490 W a 230 V (63 A); por encima, lo habitual es trifásico."}}, {"@type": "Question", "name": "¿Por qué no basta con la sección mínima del reglamento?", "acceptedAnswer": {"@type": "Answer", "text": "Porque el mínimo de la ITC-BT-25 está dado para unas condiciones concretas. La sección también tiene que soportar la intensidad sin calentarse (intensidad admisible según el método de instalación y el agrupamiento), estar protegida por el magnetotérmico y no superar la caída de tensión del tramo. La calculadora comprueba las tres cosas y se queda con la mayor."}}, {"@type": "Question", "name": "¿Sirve este cálculo para legalizar la instalación?", "acceptedAnswer": {"@type": "Answer", "text": "No. Es una herramienta de orientación. Para legalizar hace falta la memoria técnica de diseño o el proyecto, con todas las comprobaciones (también cortocircuito y selectividad) y firmada por quien está habilitado. Nexell Instalaciones la elabora y la tramita."}}]}]</script>
 <link rel="canonical" href="https://nexell.es/calculadora-seccion-cable.html">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -69,7 +77,7 @@ footer a{color:#fff}
 </nav>
 <header class="hero">
   <h1>Calculadora de sección de cable y caída de tensión</h1>
-  <p>Sección mínima de un cable de cobre en una instalación de vivienda: intensidad admisible (Guía BT-19), protección contra sobrecargas (Guía BT-22) y caída de tensión (REBT). Todo se calcula en tu navegador; no se envía ningún dato.</p>
+  <p>Sección mínima de cable para circuitos de vivienda, locales e industria, derivaciones individuales y líneas generales de alimentación: intensidad admisible (Guía BT-19), protección contra sobrecargas (Guía BT-22), caída de tensión y mínimos de la ITC-BT-25. Todo se calcula en tu navegador; no se envía ningún dato.</p>
 </header>
 
 <main class="wrap">
@@ -185,6 +193,19 @@ footer a{color:#fff}
     <p class="note" style="margin-bottom:.6rem"><strong>No comprueba</strong>: cortocircuito y poder de corte, protección térmica del conductor en cortocircuito, selectividad, el circuito C13 de recarga de vehículo eléctrico (ITC-BT-52), aluminio al aire, cables directamente enterrados o con otras condiciones de terreno, agrupamiento de circuitos enterrados, temperaturas ambiente distintas de 40 °C, secciones mayores de 120 mm² ni la reactancia del cable. Si una combinación no está en la tabla, la calculadora lo dice y no da resultado.</p>
     <p class="note">Las intensidades admisibles salen de la Guía BT-19 (feb. 2009, rev. 2), Tabla A (UNE 20460-5-523:2004). La ITC-BT-02 vigente remite a la UNE-HD 60364-5-52:2022; la equivalencia entre ambas ediciones no está verificada, y por eso cada resultado lleva el aviso E-006. Es una herramienta de orientación, no un proyecto ni una memoria técnica. <a href="/calculos-tecnicos#contacto">Si necesitas el cálculo firmado para legalizar, te lo hacemos.</a></p>
     <p class="note" style="margin-top:.6rem" id="meta"></p>
+  </section>
+  <section class="card full">
+    <h2>Preguntas frecuentes</h2>
+    <h3>¿Qué sección de cable necesita el circuito de cocina y horno?</h3>
+    <p class="note" style="font-size:.88rem">Es el circuito C3 de la ITC-BT-25: magnetotérmico de 25 A y sección mínima de 6 mm² de cobre (Tabla 1). Esa sección corresponde a dos conductores y tierra con aislamiento de PVC bajo tubo empotrado en obra; con otras condiciones de instalación o tramos largos puede hacer falta más, por intensidad admisible o por caída de tensión.</p>
+    <h3>¿Cuál es la caída de tensión máxima permitida?</h3>
+    <p class="note" style="font-size:.88rem">En circuitos interiores de vivienda, el 3 %. En otras instalaciones, el 3 % en alumbrado y el 5 % en los demás usos, o el 4,5 % y el 6,5 % si la industria tiene transformador propio (ITC-BT-19). En la derivación individual, del 0,5 % al 1,5 % según cómo estén los contadores, y en la línea general de alimentación, el 0,5 % o el 1 % (ITC-BT-14 y 15).</p>
+    <h3>¿Qué potencia hay que prever en una vivienda?</h3>
+    <p class="note" style="font-size:.88rem">La ITC-BT-10 fija como mínimo 5.750 W en electrificación básica y 9.200 W en elevada, y hace corresponder la potencia con el interruptor general automático. En monofásico, la distribuidora está obligada a suministrar hasta 14.490 W a 230 V (63 A); por encima, lo habitual es trifásico.</p>
+    <h3>¿Por qué no basta con la sección mínima del reglamento?</h3>
+    <p class="note" style="font-size:.88rem">Porque el mínimo de la ITC-BT-25 está dado para unas condiciones concretas. La sección también tiene que soportar la intensidad sin calentarse (intensidad admisible según el método de instalación y el agrupamiento), estar protegida por el magnetotérmico y no superar la caída de tensión del tramo. La calculadora comprueba las tres cosas y se queda con la mayor.</p>
+    <h3>¿Sirve este cálculo para legalizar la instalación?</h3>
+    <p class="note" style="font-size:.88rem">No. Es una herramienta de orientación. Para legalizar hace falta la memoria técnica de diseño o el proyecto, con todas las comprobaciones (también cortocircuito y selectividad) y firmada por quien está habilitado. Nexell Instalaciones la elabora y la tramita.</p>
   </section>
 </main>
 
