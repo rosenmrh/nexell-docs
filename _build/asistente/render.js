@@ -116,7 +116,7 @@ function unifilarSVG(U) {
   s += tx(C[1] + 10, CY + 54, U.titulo) + tx(C[1] + 10, CY + 68, U.subtitulo) + tx(C[1] + 10, CY + 80, "Nexell Instalaciones y Obras S.L. · R.I. 206529", 'font-size="8.5" fill="#444"');
   const dd = U.datos, pv = (v) => v || "PENDIENTE";
   [["Titular", pv(dd.tit)], ["Emplazamiento", pv(dd.dir)], ["Municipio", pv(dd.mun)]].forEach(([k, v], i) => { s += tx(C[2] + 8, CY + 18 + i * 25, k, 'font-size="8" fill="#555"') + tx(C[2] + 8, CY + 30 + i * 25, v.slice(0, 40), `font-weight="600"${v === "PENDIENTE" ? ' fill="#A86200"' : ""}`); });
-  [["Referencia", pv(dd.ref)], ["Fecha", dd.fecha], ["Escala · Hoja", "S/E · 3 / 4"]].forEach(([k, v], i) => { s += tx(C[3] + 8, CY + 18 + i * 25, k, 'font-size="8" fill="#555"') + tx(C[3] + 8, CY + 30 + i * 25, v, `font-weight="600"${v === "PENDIENTE" ? ' fill="#A86200"' : ""}`); });
+  [["Referencia", pv(dd.ref)], ["Fecha", dd.fecha], ["Escala · Hoja", `S/E · ${$("r-papel").value === "a3" ? "A3" : "A4"} · 3 / 4`]].forEach(([k, v], i) => { s += tx(C[3] + 8, CY + 18 + i * 25, k, 'font-size="8" fill="#555"') + tx(C[3] + 8, CY + 30 + i * 25, v, `font-weight="600"${v === "PENDIENTE" ? ' fill="#A86200"' : ""}`); });
   return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Esquema unifilar">${s}</svg>`;
 }
 
@@ -125,7 +125,7 @@ function listaMateriales(rows, di, fases, grupos, iga, spd, caja) {
   const cab = {}, tub = {}, add = (o, k, v) => { o[k] = (o[k] || 0) + v; };
   rows.forEach((r) => { if (r.s == null || r.L == null) return; add(cab, `H07V-K ${ns(r.s)} mm² (circuitos)`, (r.fases === 3 ? 5 : 3) * r.L); if (r.tubo) add(tub, `Tubo Ø ${r.tubo} mm (circuitos)`, r.L); });
   if (di && di.s) { add(cab, `${di.ais === "XLPE" ? "RZ1-K 0,6/1 kV" : "H07Z1-K (AS)"} ${ns(di.s)} mm² (derivación individual)`, (fases === 3 ? 5 : 3) * di.L); add(cab, "H07Z1-K (AS) 1,5 mm² rojo (hilo de mando)", di.L); add(tub, `Tubo Ø ${di.tubo} mm (derivación individual)`, di.L); }
-  const prot = [[`Caja de protección y medida / CGP: ${caja.caja} (la suministra el instalador según la distribuidora)`, 1], [`Interruptor general automático ${polos(fases)} ${iga} A`, 1], [`Protector contra sobretensiones combinado ${spd.polos} (transitorias tipo 2 + permanentes)`, 1]];
+  const prot = [[`Caja de protección y medida / CGP: ${caja.caja} (modelo según la distribuidora)`, 1], [`Interruptor general automático ${polos(fases)} ${iga} A`, 1], [`Protector contra sobretensiones combinado ${spd.polos} (transitorias tipo 2 + permanentes)`, 1]];
   grupos.forEach((g) => prot.push([`Interruptor diferencial ${polos(g.c[0] && g.c[0].fases === 3 ? 3 : fases)} ${g.In} A 30 mA${g.claseA ? " clase A" : ""}`, 1]));
   const pias = {}; rows.forEach((r) => { if (r.In) add(pias, `Interruptor automático ${r.fases === 3 ? "4P" : "1P+N"} ${r.In} A curva C`, 1); });
   Object.entries(pias).sort().forEach(([k, v]) => prot.push([k, v]));
@@ -172,7 +172,7 @@ function informe(R) {
       ${R.rows.map((r) => `<tr><td><b>${esc(r.id)}</b></td><td>${esc(nombreDe(r))}</td>${R.viv ? `<td class="n">${r.n ?? "—"}</td>` : ""}<td class="n">${r.P != null ? nf(r.P) : "—"}</td><td class="n">${r.In ?? "—"}</td><td class="n">${r.L != null ? nf(r.L, 1) : '<span class="pend">PEND.</span>'}</td><td class="n"><b>${r.s != null ? ns(r.s) : "—"}</b></td>${R.viv ? `<td class="n">${r.tubo ?? "—"}</td>` : ""}<td class="n">${r.du != null ? nf(r.du, 2) : "—"}</td><td>${r.est}</td></tr>`).join("")}
     </tbody></table>
     <h3>5. Avisos, supuestos y pendientes</h3><ul>${R.avisos.map((a) => `<li>${esc(a)}</li>`).join("")}</ul>${foot(2)}</section>`;
-  const p2 = `<section class="pg land"><div class="unif">${R.svg}</div></section>`;
+  const p2 = `<section class="pg land${$("r-papel").value === "a3" ? " a3" : ""}"><div class="unif">${R.svg}</div></section>`;
   const m = R.mat;
   const p3 = `<section class="pg">${head()}<h3>7. Lista de materiales</h3>${matHTML(m, "dat")}
     <h3>8. Alcance y base normativa</h3><ul>
@@ -286,7 +286,7 @@ function todo() {
     dilinea: $("dilinea").selectedOptions[0] ? $("dilinea").selectedOptions[0].text : "", dimet: $("dimet").selectedOptions[0].text,
     dimax: T2["rebt/rebt_limites_lga_di"].caida_tension_max_pct[$("dilinea").value] });
 }
-["dist", "cpmins", "tipo", "fases", "obra", "acom", "sutil", "calef", "aa", "auto", "secad", "irve", "mas", "metodo", "ais", "gam", "dilinea", "dilen", "dimet", "iga", "ploc", "sloc", "r-tit", "r-dir", "r-mun", "r-ref"]
+["dist", "cpmins", "tipo", "fases", "obra", "acom", "sutil", "calef", "aa", "auto", "secad", "irve", "mas", "metodo", "ais", "gam", "dilinea", "dilen", "dimet", "iga", "ploc", "sloc", "r-tit", "r-dir", "r-mun", "r-ref", "r-papel"]
   .forEach((id) => $(id).addEventListener("input", todo));
 $("tipo").addEventListener("change", () => { if ($("tipo").value === "local" && !locales.length) $("ejemplo").click(); });
 $("bpdf").onclick = () => { todo(); window.print(); };

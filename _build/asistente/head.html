@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Asistente de instalación eléctrica · REBT | Nexell Instalaciones</title>
 <meta name="description" content="Diseño de la instalación eléctrica de vivienda o local según el REBT: grado de electrificación, circuitos, cuadro de protecciones con sobretensiones, secciones, caída de tensión, derivación individual, esquema unifilar, materiales e informe.">
-<meta name="robots" content="noindex, nofollow">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://nexell.es/asistente-instalacion-electrica.html">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
@@ -90,12 +91,15 @@ table{width:100%;border-collapse:collapse}
 /* ---------- informe ---------- */
 @page{size:A4;margin:12mm}
 @page land{size:A4 landscape;margin:10mm}
+@page landA3{size:A3 landscape;margin:10mm}
 @media print{
   body{background:#fff;font-size:9.5pt}
   .bar,.app{display:none!important}
   .print-only{display:block}
   .pg{break-after:page;display:flex;flex-direction:column;min-height:272mm}.pg:last-child{break-after:auto}
   .pg.land{min-height:0}
+  .pg.land.a3{page:landA3}
+  .pg.land.a3 .unif svg{height:270mm}
   .pg.land{page:land}
 }
 .rep{font-size:9.5pt;color:#111}
