@@ -87,6 +87,10 @@ Una cifra tras «,» o «y» solo es otra ITC si después viene fin (también fi
 
 ## Abierto
 
+- Qué se puede publicar de RITE, CTE y RSIF, y ajustes al pie de las páginas que pide la licencia del BOE:
+  `PUBLICABLE.md`. Los originales oficiales (BOE, codigotecnico.org, guías) están en la biblioteca privada `NORMATIVA/`
+  (fuera de git, con `INDICE.csv` y `LEEME.txt`).
+
 - Otros reglamentos (RITE, CTE, RSIF, RIPCI…): mismo esquema (`_build/normativa/build_<regl>.py`, fuente oficial
   registrada, anclas y tests).
 - Chat: `buscar.json` (texto por apartado) y `anclas.json` sirven de índice para recuperar apartados y citar con enlace.
