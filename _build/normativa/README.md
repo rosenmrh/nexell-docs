@@ -21,7 +21,9 @@ ITC-BT-01 a 52, con tablas y esquemas, copiados del texto consolidado oficial de
 
 - `fuente_rebt.json`: HTML consolidado del BOE (copia archivada en nexelldox-mep, SHA-256 `d59aba42…`, descargado el
   03/11/2026; contrastado con la descarga del 05/12/2026: mismo texto, misma «Última actualización publicada el
-  03/09/2025», que ya incorpora el RD 770/2025), las 63 imágenes del BOE (URL oficial + SHA-256) y las guías.
+  03/09/2025», que ya incorpora el RD 770/2025), las 63 imágenes del BOE (URL oficial + SHA-256), las 5 fórmulas que el
+  BOE trae incrustadas como `data:image` (página, bloque y SHA-256 de los bytes; el generador se detiene si aparece una
+  sin registrar y la página lleva `data-sha256`) y las guías.
 - El texto se copia tal cual. El generador solo añade ids, reescribe las rutas de imagen a la copia local y los enlaces
   relativos del BOE a `https://www.boe.es`.
 

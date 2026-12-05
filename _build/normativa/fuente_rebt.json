@@ -472,6 +472,47 @@
    "fecha_descarga": "2026-12-05"
   }
  ],
+ "formulas_incrustadas": {
+  "_descripcion": "Imágenes de fórmulas que el HTML del BOE trae incrustadas como data:image (no tienen URL propia). Se copian tal cual; SHA-256 de los bytes decodificados. El generador se detiene si aparece una que no está aquí.",
+  "origen": "fuente_html (BOE-A-2002-18099, copia del 2026-11-03)",
+  "lista": [
+   {
+    "pagina": "itc-bt-01",
+    "bloque_boe": "ib",
+    "tipo": "image/png",
+    "sha256": "b0d20cc027266b4ca31b09a6bd30b7f4f9aa94201a45c8f7d803b6282fdf4365",
+    "bytes": 1195
+   },
+   {
+    "pagina": "itc-bt-06",
+    "bloque_boe": "ib-6",
+    "tipo": "image/png",
+    "sha256": "4df9271654fc709652b4b07b89d350cf931ffc78e051bd0d61a2a2645fce18e2",
+    "bytes": 906
+   },
+   {
+    "pagina": "itc-bt-07",
+    "bloque_boe": "ib-7",
+    "tipo": "image/png",
+    "sha256": "4ba8e63e933385ba6ceacd032aae9f40512532bc952539219a338c4d52664d3d",
+    "bytes": 1155
+   },
+   {
+    "pagina": "itc-bt-07",
+    "bloque_boe": "ib-7",
+    "tipo": "image/png",
+    "sha256": "61aee016723221e54cf9eba2722cb630d57a05fdd0897713e787986dae2efa68",
+    "bytes": 1155
+   },
+   {
+    "pagina": "itc-bt-18",
+    "bloque_boe": "ib-18",
+    "tipo": "image/png",
+    "sha256": "76427a2eeb760277fa4e9e67498a0c1f86cddc994547a65371b243993c8c459d",
+    "bytes": 628
+   }
+  ]
+ },
  "guias_ministerio": {
   "_criterio": "Las Guías Técnicas de Aplicación del Ministerio NO se reproducen: solo se enlaza su URL oficial.",
   "indice_url": "https://industria.gob.es/Calidad-Industrial/seguridadindustrial/instalacionesindustriales/baja-tension/Paginas/guia-tecnica-aplicacion.aspx",

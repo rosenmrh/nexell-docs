@@ -21,6 +21,7 @@ Reglas:
 from __future__ import annotations
 
 import argparse
+import base64
 import hashlib
 import html
 import json
@@ -40,6 +41,7 @@ FUENTE_DEF = WEB.parent / "nexelldox-mep" / REG["fuente_html"]["ruta"]
 BOE = "https://www.boe.es"
 URL_OFICIAL = REG["documento"]["url_consolidado"]
 VERSION = REG["version_consolidada"]["fecha"]
+FORMULAS = {f["sha256"] for f in REG["formulas_incrustadas"]["lista"]}
 
 TAGS_OK = {"p", "strong", "em", "sup", "sub", "br", "table", "thead", "tbody", "tfoot", "tr", "td", "th", "col", "colgroup",
            "img", "a", "blockquote", "h4", "h5", "span", "b", "i", "u", "ul", "ol", "li"}
@@ -133,7 +135,12 @@ def limpiar(div: Tag, imgs: dict) -> list[Tag]:
                     if w:
                         t["style"] = f"width:{int(w)}px"
                 elif src.startswith("data:image/"):
+                    cab, _, dat = src.partition(",")
+                    h = sha(base64.b64decode(dat)) if cab.endswith(";base64") else ""
+                    if h not in FORMULAS:
+                        raise SystemExit(f"Fórmula data: sin registrar en fuente_rebt.json (SHA-256 {h or 'no base64'})")
                     t["alt"] = "Fórmula (imagen del BOE)"
+                    t["data-sha256"] = h
                     t.attrs.pop("width", None)
                 else:
                     raise SystemExit(f"Imagen inesperada: {src[:80]}")

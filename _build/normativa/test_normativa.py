@@ -345,6 +345,32 @@ def test_imagenes_locales_registradas():
     assert usadas == set(reg)
 
 
+def test_formulas_incrustadas_registradas_con_sha():
+    """Las fórmulas data:image de las páginas están en fuente_rebt.json (página + SHA-256 de los bytes), y todas se usan."""
+    import base64
+    reg = {(f["pagina"], f["sha256"]) for f in REG["formulas_incrustadas"]["lista"]}
+    usadas = []
+    for f in OUT.glob("*.html"):
+        for im in BeautifulSoup(f.read_text(encoding="utf-8"), "html.parser").find_all("img", src=re.compile(r"^data:")):
+            cab, dat = im["src"].split(",", 1)
+            assert cab == "data:image/png;base64", (f.name, cab)
+            raw = base64.b64decode(dat)
+            usadas.append((f.stem, hashlib.sha256(raw).hexdigest()))
+    assert sorted(usadas) == sorted(reg), set(usadas) ^ reg
+    tam = {f["sha256"]: f["bytes"] for f in REG["formulas_incrustadas"]["lista"]}
+    assert all(tam[h] > 0 for _, h in usadas)
+
+
+def test_formulas_incrustadas_vienen_del_boe(boe):
+    import base64
+    en_boe = set()
+    for d in boe.find_all("div", class_="bloque"):
+        for im in d.find_all("img", src=re.compile(r"^data:")):
+            raw = base64.b64decode(im["src"].split(",", 1)[1])
+            en_boe.add((d["id"], hashlib.sha256(raw).hexdigest(), len(raw)))
+    assert en_boe == {(f["bloque_boe"], f["sha256"], f["bytes"]) for f in REG["formulas_incrustadas"]["lista"]}
+
+
 def test_guias_solo_enlazadas_a_dominio_del_ministerio():
     for f in OUT.glob("*.html"):
         t = f.read_text(encoding="utf-8")
