@@ -163,6 +163,31 @@ def test_enlazar_escapa_html():
     assert r.startswith("&lt;b&gt;<a class=\"cita-rebt\" href=\"/normativa/rebt/itc-bt-19.html#apdo-2-2-2\">") and r.endswith("&lt;/b&gt;")
 
 
+def _fragmento(casos):
+    """Ejecuta fragmento() de buscar.js (el código entre «var sinTilde» y «function pintar», sin DOM)."""
+    js = ("const fs=require('fs');const src=fs.readFileSync(process.argv[1],'utf8');"
+          "const cuerpo=src.slice(src.indexOf('var sinTilde'),src.indexOf('function pintar'));"
+          "const f=new Function(cuerpo+';return fragmento;')();let d='';process.stdin.on('data',x=>d+=x).on('end',()=>{"
+          "process.stdout.write(JSON.stringify(JSON.parse(d).map(c=>f(c[0],c[1]))));});")
+    r = subprocess.run(["node", "-e", js, str(OUT / "buscar.js")], input=json.dumps(casos), capture_output=True, text=True, check=True)
+    return json.loads(r.stdout)
+
+
+def test_buscar_resalta_antes_de_escapar():
+    """El resaltado se hace sobre el texto y luego se escapa: buscar «amp», «quot» o «mark» no rompe entidades ni etiquetas."""
+    import html as h
+    casos = [("R & amp; corriente", ["amp"]), ('el "quot" y la tensión', ["quot"]), ("<mark> marca", ["mark"]),
+             ("caída de tensión < 3 %", ["caida", "tension"]), ("sin coincidencias", ["xyz"])]
+    for (texto, palabras), out in zip(casos, _fragmento(casos)):
+        assert "<" not in re.sub(r"</?mark>", "", out), (texto, out)  # solo <mark> como etiqueta
+        assert h.unescape(re.sub(r"</?mark>", "", out)) == texto, (texto, out)  # el texto se conserva entero
+        marcas = re.findall(r"<mark>(.*?)</mark>", out)
+        for m in marcas:
+            assert any(p in h.unescape(m).lower().replace("í", "i").replace("ó", "o") for p in palabras), (texto, m)
+    assert _fragmento([("R & amp", ["amp"])])[0] == "R &amp; <mark>amp</mark>"
+    assert _fragmento([("caída de tensión", ["caida"])])[0] == "<mark>caída</mark> de tensión"
+
+
 # ------------------------------------------------------------------ 3. texto literal frente al BOE
 def _bloque_boe(boe, pagina):
     bid = ANCLAS["paginas"][pagina]["bloque_boe"]

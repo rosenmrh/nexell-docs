@@ -16,17 +16,23 @@
     return cargando;
   }
 
+  /** Fragmento con las palabras resaltadas. Se busca sobre el texto sin escapar y se escapa cada trozo:
+   *  así «amp», «quot» o «mark» no casan dentro de las entidades ni de las etiquetas. */
   function fragmento(x, palabras) {
     var nx = sinTilde(x), i = nx.indexOf(palabras[0]);
     var a = Math.max(0, i - 80), s = (a ? "…" : "") + x.slice(a, a + 240) + (x.length > a + 240 ? "…" : "");
-    var h = esc(s);
-    palabras.forEach(function (p) {
-      if (p.length < 3) return;
-      var re = new RegExp("(" + p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").split("").map(function (c) {
-        return { a: "[aáà]", e: "[eéè]", i: "[iíï]", o: "[oóò]", u: "[uúü]", n: "[nñ]" }[c] || c; }).join("") + ")", "gi");
-      h = h.replace(re, "<mark>$1</mark>");
+    var alts = palabras.filter(function (p) { return p.length >= 3; }).map(function (p) {
+      return p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").split("").map(function (c) {
+        return { a: "[aáà]", e: "[eéè]", i: "[iíï]", o: "[oóò]", u: "[uúü]", n: "[nñ]" }[c] || c; }).join("");
     });
-    return h;
+    if (!alts.length) return esc(s);
+    var re = new RegExp(alts.join("|"), "gi"), h = "", p = 0, m;
+    while ((m = re.exec(s))) {
+      if (!m[0]) { re.lastIndex++; continue; }
+      h += esc(s.slice(p, m.index)) + "<mark>" + esc(m[0]) + "</mark>";
+      p = m.index + m[0].length;
+    }
+    return h + esc(s.slice(p));
   }
 
   function pintar() {
