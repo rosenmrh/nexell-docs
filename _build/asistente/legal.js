@@ -3,6 +3,7 @@
 // no se rellena: el generador lo deja PENDIENTE. Redondeo para las casillas del MTD (las admite con ese nº de
 // decimales): cargas, intensidades y caídas hacia ARRIBA; potencia máxima admisible hacia ABAJO (criterio conservador).
 var LG_HOOK = "https://hook.eu1.make.com/wis5g3cdf7gavoprd7dh1891nakknhhm";
+var LG_HOOK_FICHAS = "https://hook.eu1.make.com/6cyyivqgx5jkbbgikw4xssvwhdwtl3cm";  // Make «NEXELL OBRAS 3»: lista y lee _FICHAS CLIENTE con la clave
 var LG_FICHA = null, LG_NOMBRE = "";
 var LG_DIST = { "0021": "ide", "0022": "ufd" };
 var LG_TECNICAS = ["circuitos", "cuadro", "protecciones", "di", "prevision_cargas", "resumen_tecnico", "enlace"];
@@ -143,20 +144,44 @@ function pintaLegal() {
 }
 
 ["lg-tipo", "lg-pdc", "lg-fus", "lg-ubic"].forEach((id) => $(id).addEventListener("input", pintaLegal));
+function lgCargar(f, nombre) {
+  if (!f || typeof f !== "object" || !f.titular || !f.emplazamiento) throw new Error("no parece una ficha de cliente (faltan titular o emplazamiento)");
+  LG_FICHA = f; LG_NOMBRE = nombre;
+  // datos del cajetín y del cálculo que fija la ficha (el resto lo decide quien calcula)
+  const t = f.titular, e = f.emplazamiento, i = f.instalacion || {};
+  $("r-tit").value = t.tipo_persona === "juridica" ? (t.nombre || "") : [t.nombre, t.apellido1, t.apellido2].filter(Boolean).join(" ");
+  $("r-dir").value = ficha_dir(e); $("r-mun").value = e.localidad || "";
+  if (i.suministro) $("fases").value = /tri/i.test(i.suministro) ? "3" : "1";
+  if (i.distribuidora) $("dist").value = LG_DIST[String(i.distribuidora).slice(0, 4)] || "otra";
+}
 $("lg-ficha").addEventListener("change", async (ev) => {
   const file = ev.target.files[0]; $("lg-estado").textContent = "";
   if (!file) { LG_FICHA = null; pintaLegal(); return; }
+  try { lgCargar(JSON.parse(await file.text()), file.name); }
+  catch (e) { LG_FICHA = null; $("lg-estado").textContent = "No se puede leer la ficha: " + e.message; }
+  todo();
+});
+async function lgFichas(datos) {
+  const r = await fetch(LG_HOOK_FICHAS, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ clave: $("lg-clave").value.trim(), ...datos }) });
+  const txt = await r.text();
+  try { return JSON.parse(txt); } catch (e) { throw new Error("clave incorrecta o archivo fuera de _FICHAS CLIENTE"); }
+}
+$("lg-buscar").onclick = async () => {
+  const est = $("lg-estado");
+  if (!$("lg-clave").value.trim()) { est.textContent = "Escribe primero la clave."; return; }
+  est.textContent = "Buscando fichas en Drive…";
   try {
-    const f = JSON.parse(await file.text());
-    if (!f || typeof f !== "object" || !f.titular || !f.emplazamiento) throw new Error("no parece una ficha de cliente (faltan titular o emplazamiento)");
-    LG_FICHA = f; LG_NOMBRE = file.name;
-    // datos del cajetín y del cálculo que fija la ficha (el resto lo decide quien calcula)
-    const t = f.titular, e = f.emplazamiento, i = f.instalacion || {};
-    $("r-tit").value = t.tipo_persona === "juridica" ? (t.nombre || "") : [t.nombre, t.apellido1, t.apellido2].filter(Boolean).join(" ");
-    $("r-dir").value = ficha_dir(e); $("r-mun").value = e.localidad || "";
-    if (i.suministro) $("fases").value = /tri/i.test(i.suministro) ? "3" : "1";
-    if (i.distribuidora) $("dist").value = LG_DIST[String(i.distribuidora).slice(0, 4)] || "otra";
-  } catch (e) { LG_FICHA = null; $("lg-estado").textContent = "No se puede leer la ficha: " + e.message; }
+    const L = await lgFichas({ accion: "listar" }), ids = L.ids ? L.ids.split("|") : [], nombres = L.nombres ? L.nombres.split("|") : [];
+    $("lg-drive").innerHTML = `<option value="">— ${ids.length} ficha(s): elige una —</option>` + ids.map((id, k) => `<option value="${esc(id)}">${esc((nombres[k] || id).replace(/^FICHA CLIENTE /, "").replace(/\.json$/, ""))}</option>`).join("");
+    est.textContent = ids.length ? "" : "No hay fichas en _FICHAS CLIENTE.";
+  } catch (e) { est.textContent = "No se pudo buscar: " + e.message; }
+};
+$("lg-drive").addEventListener("change", async (ev) => {
+  const id = ev.target.value, est = $("lg-estado");
+  if (!id) return;
+  est.textContent = "Cargando ficha…";
+  try { lgCargar(await lgFichas({ accion: "leer", id }), ev.target.selectedOptions[0].text); est.textContent = ""; }
+  catch (e) { LG_FICHA = null; est.textContent = "No se puede leer la ficha: " + e.message; }
   todo();
 });
 function ficha_dir(e) { return [[e.tipo_via, e.via, e.numero].filter(Boolean).join(" "), ["bloque", "escalera", "piso", "puerta"].map((k) => e[k]).filter(Boolean).join(" ")].filter(Boolean).join(", "); }
