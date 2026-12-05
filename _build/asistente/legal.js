@@ -42,6 +42,12 @@ var LG_AVISO_PINST = "SUPUESTO: Potencia instalada = U × In del PIA en cada cir
 var LG_AVISO_LOC_DI = "SUPUESTO (págs. 3 y 4): «Tipo» de la derivación individual = «LOC» (texto libre en el impreso, sin lista de códigos; abreviatura por la misma convención que «VIV» del MTD firmado).";
 function lgArriba(x, d) { const k = 10 ** d; return Math.ceil(Math.round(x * k * 1e6) / 1e6) / k; }
 function lgAbajo(x, d) { const k = 10 ** d; return Math.floor(Math.round(x * k * 1e6) / 1e6) / k; }
+// N1 (7.ª revisión): potencia de cálculo de un circuito tal como se imprime en la pág. 5 (kW, 2 decimales hacia arriba) y
+// suma de esas potencias impresas (kW, 2 decimales). El inspector de la EICI suma lo que ve impreso en la pág. 5 y lo compara
+// con la prevista impresa de las págs. 2, 3 y 4; el generador hace la misma comprobación (madrid_mtd.
+// _prevista_y_circuitos_local, sobre los valores que llegan). En un local la prevista sale de esta suma (render.js).
+function lgPcalcKW(P) { return lgArriba(P / 1000, 2); }
+function lgSumaKW(kws) { return Math.round(kws.reduce((a, v) => a + v, 0) * 100) / 100; }
 
 // Código de la pág. 4 (ITC-BT-20) para la derivación individual según el método elegido en el asistente.
 var LG_TIPO_DI = { B1: "T.P.", B2: "T.P.", ENT: "ENTR." };
@@ -106,7 +112,7 @@ function fichaTecnica(U) {
     else if (r.est === "NO CUMPLE") out.errores.push(`${r.id}: NO CUMPLE (${r.motivo || ""})`);
     if (!r.est.startsWith("OK") && r.est !== "NO CUMPLE") out.pendientes.push(`${r.id}: ${r.motivo || r.est}`);
     if (r.aviso) out.avisos.push(`${r.id}: ${r.aviso}`);
-    if (r.P != null) c.P_calc_kW = lgArriba(r.P / 1000, 2);
+    if (r.P != null) c.P_calc_kW = lgPcalcKW(r.P);
     // potencia instalada = U × In del PIA (hacia abajo, como la máxima admisible). SUPUESTO: el impreso de Madrid no
     // define «Potencia total instalada»; es la costumbre del único MTD firmado y legalizado (Senda,
     // tests/golden_cases/senda_perdida_unifamiliar/mtd_literal.json de nexelldox-mep: P_calc = P_adm = P_inst = 230·In
@@ -166,6 +172,12 @@ function paginas234(U, out) {
   const kWadm = lgAbajo((U.fases === 3 ? Math.sqrt(3) * 400 : 230) * U.iga / 1000, 2);
   const kW = U.viv ? lgAbajo(U.Pprev / 1000, 2) : lgArriba(U.Pprev / 1000, 2);
   if (!U.viv && kW > kWadm) out.errores.push(`Potencia prevista ${kW} kW mayor que la admisible del IGA ${kWadm} kW: sube el IGA.`);
+  // N1 (7.ª revisión): en un local, la prevista impresa (págs. 2, 3 y 4) no puede ser menor que la suma de las potencias de
+  // cálculo impresas en la pág. 5. render.js ya la calcula así (y errPrev cubre la escrita a mano); esto es la última
+  // barrera sobre la ficha que sale, con los mismos valores que la ficha lleva.
+  const sumC = lgSumaKW((out.tecnica.circuitos || []).map((c) => c.P_calc_kW).filter((v) => typeof v === "number" && Number.isFinite(v)));
+  if (!U.viv && !U.errPrev && kW < sumC - 1e-9)
+    out.errores.push(`Potencia prevista ${kW} kW (págs. 2, 3 y 4) menor que la suma de las potencias de cálculo de los circuitos impresas en la pág. 5, ${sumC} kW (ITC-BT-10 apdo. ${T10L.apartado_corto}, coeficiente de simultaneidad 1). No se envía.`);
   if (!U.viv) {
     const S = U.locPrev && U.locPrev.S ? U.locPrev.S : 0, Wmin = Math.max(T10L.W_m2 * S, T10L.minimo_W), w = (x) => Math.round(x * 100) / 100;
     if (U.Pprev < Wmin - 1e-9)
