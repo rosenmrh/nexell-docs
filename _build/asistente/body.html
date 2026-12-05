@@ -41,6 +41,7 @@
       <div class="g2" style="margin-top:6px">
         <div><label class="f" for="sutil">Superficie útil (m²)</label><input id="sutil" type="number" min="1" step="0.1"></div>
         <div class="hint" id="sutilhint" style="align-self:end"></div>
+        <div><label class="f" for="plantas">Plantas (opcional)</label><input id="plantas" type="number" min="1" step="1" placeholder="1" title="Número de plantas de la vivienda: lo usa el criterio NEXELL de longitud verosímil (sin dato, 1)"></div>
       </div>
     </section>
 
@@ -80,8 +81,10 @@
           <div><label class="f" for="metodo">Instalación de los circuitos</label><select id="metodo"><option value="B1">B1 · Unipolares en tubo empotrado o superficial</option><option value="A1">A1 · En tubo empotrado en pared aislante</option><option value="B2">B2 · Multiconductor en tubo</option><option value="C">C · Cable sobre pared</option></select></div>
           <div><label class="f" for="ais">Aislamiento</label><select id="ais"><option value="PVC">PVC 70 °C</option><option value="XLPE">XLPE/EPR 90 °C</option></select></div>
           <div><label class="f" for="gam">T.ª conductor (ΔU)</label><select id="gam"><option value="20">20 °C</option><option value="70" selected>70 °C</option><option value="90">90 °C</option></select></div>
+          <div><label class="f" for="curva">Curva de los PIA</label><select id="curva"><option value="">Sin indicar (SUPUESTO: C)</option><option value="B">B · Im 3–5 In</option><option value="C">C · Im 5–10 In</option><option value="D">D · Im 10–20 In</option></select></div>
         </div>
         <table class="ct" id="ctab"></table>
+        <label class="hint" style="display:block;margin:4px 0"><input type="checkbox" id="lconf"> Confirmo que las longitudes largas señaladas (CRITERIO NEXELL, unifamiliar) son reales: recorridos exteriores de la parcela.</label>
         <ul class="finds" id="cfind"></ul>
       </div>
       <div class="view" id="v-unif"><div id="unif"></div></div>
@@ -89,7 +92,8 @@
       <div class="view" id="v-norm">
         <ul class="finds">
           <li class="i"><strong>Aplica:</strong> ITC-BT-10 (previsión de cargas), ITC-BT-15 (derivación individual), ITC-BT-19 y Guía BT-19 (intensidades admisibles y caídas de tensión), Guía BT-22 (sobrecargas), ITC-BT-23 (sobretensiones), ITC-BT-25 Tablas 1 y 2 (circuitos, puntos y protecciones de la vivienda), ITC-BT-52 (recarga de vehículo eléctrico).</li>
-          <li class="w"><strong>No comprueba:</strong> cortocircuito, poder de corte ni selectividad; temperaturas distintas de 40 °C; aluminio al aire; secciones mayores de 120 mm²; puesta a tierra. No sustituye a la memoria técnica de diseño ni al proyecto.</li>
+          <li class="w"><strong>Comprueba además:</strong> longitud máxima de cada circuito por caída de tensión y por cortocircuito (Icc mín &gt; Im, GUÍA-BT-22), tubo según ITC-BT-21 y, como CRITERIO NEXELL (no REBT), longitud verosímil según superficie y plantas.</li>
+          <li class="w"><strong>No comprueba:</strong> poder de corte ni selectividad; I²t del conductor; bornes de aparatos (dato del fabricante); temperaturas distintas de 40 °C; aluminio al aire; secciones mayores de 120 mm²; puesta a tierra. No sustituye a la memoria técnica de diseño ni al proyecto.</li>
           <li class="i"><strong>Acometida:</strong> es red de distribución hasta la CGP (ITC-BT-11). La proyecta y ejecuta la distribuidora según sus normas particulares; en obra nueva se solicita con la potencia prevista. El cálculo empieza en la CGP o CPM.</li>
           <li class="i" id="meta"></li>
         </ul>

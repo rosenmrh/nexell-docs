@@ -2,7 +2,7 @@
 const T2 = TABLES2_PREP();
 function TABLES2_PREP() {
   const t = JSON.parse(JSON.stringify(TABLES));
-  Object.assign(t["rebt/rebt_limites_lga_di"].caida_tension_max_pct, EXTRA.cdt.caida_tension_max_pct);
+  Object.assign(t["rebt/rebt_limites_lga_di"].caida_tension_max_pct, EXTRA.cdt.caida_tension_max_pct, EXTRA.c13.caida_tension_max_pct);
   return t;
 }
 const E = NexellEngine(T2);

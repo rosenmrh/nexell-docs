@@ -1,12 +1,16 @@
 // ---------- tabla de circuitos ----------
-const EST_B = { OK: "ok", "OK CON AVISO": "warn", "NO CUMPLE": "err", "SIN DATO": "warn", PENDIENTE: "pend" };
+const EST_B = { OK: "ok", "OK CON AVISO": "warn", "NO CUMPLE": "err", "NO VEROSÍMIL": "err", "SIN DATO": "warn", PENDIENTE: "pend" };
+// L máx. del circuito con la sección adoptada: la menor entre ΔU y cortocircuito (TASK-010)
+const lmaxTxt = (r) => (r.lmax != null ? nf(r.lmax, 0) : "—");
+const lmaxTit = (r) => (r.lmax != null ? `ΔU: ${nf(r.lmax_du, 1)} m · cortocircuito (curva ${r.curva}, Im ${nf(r.im)} A): ${nf(r.lmax_cc, 1)} m` + (r.lver ? ` · verosímil (CRITERIO NEXELL): ${nf(r.lver.L_vivienda_m, 1)} m` : "") : "");
+const tuboTxt = (r) => r.tubo ?? (r.tuboMotivo && r.tuboMotivo.startsWith("PENDIENTE") ? "PEND." : "—");
 const nombreDe = (r) => r.nombre || NOMBRES[r.id.split(".")[0]] || NOMBRES[r.base] || "";
 const polos = (f) => (f === 3 ? "4P" : "2P");
 const CORTO = { C1: "Alumbrado", C2: "Tomas generales", C3: "Cocina y horno", C4: "Lavadora, lavavaj. y termo", C5: "Baño y aux. cocina", C6: "Alumbrado", C7: "Tomas generales",
   C8: "Calefacción", C9: "Climatización", C10: "Secadora", C11: "Domótica", C12: "Adicional", C13: "Recarga VE" };
 const corto = (r) => (r.base === "C13" ? "Recarga VE" : r.nombre && !r.base ? r.nombre : CORTO[r.id.split(".")[0]] || CORTO[r.base] || nombreDe(r));
 function pintaCircuitos(rows, viv) {
-  $("ctab").innerHTML = `<thead><tr><th>Circ.</th><th>Uso</th>${viv ? '<th class="n">Pts</th>' : ""}<th class="n">P (W)</th><th class="n">PIA (A)</th><th class="n">L (m)</th>${viv ? '<th class="n">S mín</th>' : ""}<th class="n">S (mm²)</th><th class="n">ΔU (%)</th>${viv ? '<th class="n">Tubo Ø</th>' : ""}<th>Estado</th></tr></thead><tbody>` +
+  $("ctab").innerHTML = `<thead><tr><th>Circ.</th><th>Uso</th>${viv ? '<th class="n">Pts</th>' : ""}<th class="n">P (W)</th><th class="n">PIA (A)</th><th class="n">L (m)</th>${viv ? '<th class="n">S mín</th>' : ""}<th class="n">S (mm²)</th><th class="n">ΔU (%)</th><th class="n" title="Longitud máxima con la sección adoptada: menor entre caída de tensión y cortocircuito">L máx.</th><th class="n">Tubo Ø</th><th>Estado</th></tr></thead><tbody>` +
     rows.map((r) => {
       const pin = r.editP ? `<input type="number" min="0" data-p="${r.base}" value="${potencias[r.base] ?? ""}" placeholder="W" title="Potencia total">` : r.P != null ? nf(r.P, 0) : "—";
       const c13 = r.base === "C13" ? ` <select data-c13="1" title="Interruptor de la recarga">${(r.fases === 3 ? C13T.trifasico_230_400V : C13T.monofasico_230V).map(([a, w]) => `<option value="${a}"${a === c13ia ? " selected" : ""}>${a} A · ${nf(w)} W</option>`).join("")}</select>` : "";
@@ -14,8 +18,8 @@ function pintaCircuitos(rows, viv) {
       return `<tr class="${cls}"><td class="cid">${esc(r.id)}</td><td>${esc(nombreDe(r))}${r.base && r.id.startsWith("C12") ? ` <span class="hint">(${r.base})</span>` : ""}${c13}</td>${viv ? `<td class="n mono">${r.n ?? "—"}</td>` : ""}
         <td class="n mono">${pin}</td><td class="n mono">${r.In ?? "—"}</td><td class="n"><input type="number" min="0.5" step="0.5" data-len="${r.id}" value="${r.Lin ?? ""}" placeholder="m"></td>
         ${viv ? `<td class="n mono">${r.smin != null ? ns(r.smin) : "—"}</td>` : ""}<td class="n mono big">${r.s != null ? ns(r.s) : "—"}</td>
-        <td class="n mono">${r.du != null ? nf(r.du, 2) : "—"}</td>${viv ? `<td class="n mono">${r.tubo ?? "—"}</td>` : ""}
-        <td><span class="b ${EST_B[r.est]}" title="${esc(r.err || r.motivo || r.aviso || "")}">${r.est}</span></td></tr>`;
+        <td class="n mono">${r.du != null ? nf(r.du, 2) : "—"}</td><td class="n mono" title="${esc(lmaxTit(r))}">${lmaxTxt(r)}</td><td class="n mono" title="${esc(r.tuboMotivo || "")}">${tuboTxt(r)}</td>
+        <td><span class="b ${EST_B[r.est]}" title="${esc(r.err || r.errVer || r.motivo || r.aviso || r.avisoVer || "")}">${r.est}</span></td></tr>`;
     }).join("") + "</tbody>";
 }
 $("ctab").addEventListener("change", (ev) => {
@@ -92,7 +96,7 @@ function unifilarSVG(U) {
   // tabla bajo el esquema
   const filas = [["Circuito", (c) => c.id, 1, true], ["Uso", (c) => corto(c), 2], ["Potencia (W)", (c) => (c.P != null ? nf(c.P) : "—"), 1],
     ["Protección", (c) => `PIA ${c.In ?? "?"} A`, 1], ["Sección (mm²)", (c) => (c.s != null ? `${c.fases === 3 ? 5 : 3}×${ns(c.s)}` : "PENDIENTE"), 1, true],
-    ["Tubo Ø (mm)", (c) => (c.tubo ?? "—"), 1], ["Longitud (m)", (c) => (c.L != null ? nf(c.L, 1) : "PENDIENTE"), 1], ["ΔU (%)", (c) => (c.du != null ? nf(c.du, 2) : "—"), 1]];
+    ["Tubo Ø (mm)", (c) => tuboTxt(c), 1], ["Longitud (m)", (c) => (c.L != null ? nf(c.L, 1) : "PENDIENTE"), 1], ["ΔU (%)", (c) => (c.du != null ? nf(c.du, 2) : "—"), 1]];
   let y = TY; const xR = LM + n * CW;
   s += `<rect x="14" y="${TY}" width="${xR - 14}" height="${RH * 7 + 34}" fill="none" stroke="#111" stroke-width="1.2"/>`;
   filas.forEach(([lab, f, hh, bold]) => {
@@ -127,14 +131,14 @@ function listaMateriales(rows, di, fases, grupos, iga, spd, caja) {
   if (di && di.s) { add(cab, `${di.met === "B2" ? (di.ais === "XLPE" ? "RZ1-K 0,6/1 kV multiconductor" : "Multiconductor 0,6/1 kV (ITC-BT-15 apdo. 3)") : di.ais === "XLPE" ? "RZ1-K 0,6/1 kV" : "H07Z1-K (AS)"} ${ns(di.s)} mm² (derivación individual)`, (fases === 3 ? 5 : 3) * di.L); add(cab, "H07Z1-K (AS) 1,5 mm² rojo (hilo de mando)", di.L); add(tub, `Tubo Ø ${di.tubo} mm (derivación individual)`, di.L); }
   const prot = [[`Caja de protección y medida / CGP: ${caja.caja} (modelo según la distribuidora)`, 1], [`Interruptor general automático ${polos(fases)} ${iga} A`, 1], [`Protector contra sobretensiones combinado ${spd.polos} (transitorias tipo 2 + permanentes)`, 1]];
   grupos.forEach((g) => prot.push([`Interruptor diferencial ${polos(g.c[0] && g.c[0].fases === 3 ? 3 : fases)} ${g.In} A 30 mA${g.claseA ? " clase A" : ""}`, 1]));
-  const pias = {}; rows.forEach((r) => { if (r.In) add(pias, `Interruptor automático ${r.fases === 3 ? "4P" : "1P+N"} ${r.In} A curva C`, 1); });
+  const cv = curvaPIA(), pias = {}; rows.forEach((r) => { if (r.In) add(pias, `Interruptor automático ${r.fases === 3 ? "4P" : "1P+N"} ${r.In} A curva ${cv.c}${cv.sup ? " (supuesta)" : ""}`, 1); });
   Object.entries(pias).sort().forEach(([k, v]) => prot.push([k, v]));
   return { cab: Object.entries(cab), tub: Object.entries(tub), prot };
 }
 const matHTML = (m, cls = "ct") => {
   const t = (h, a, u) => `<table class="${cls}" style="margin-bottom:8px"><thead><tr><th>${h}</th><th class="n">${u}</th></tr></thead><tbody>${a.map(([k, v]) => `<tr><td>${esc(k)}</td><td class="n mono">${Number.isInteger(v) ? v : nf(v, 1)}</td></tr>`).join("") || `<tr><td colspan="2" class="hint">PENDIENTE: faltan longitudes</td></tr>`}</tbody></table>`;
   return t("Cable", m.cab, "m") + t("Tubo", m.tub, "m") + t("Aparamenta del cuadro", m.prot, "ud") +
-    `<p class="hint">Metros netos, sin mermas. Conductores por circuito: fase, neutro y protección (tres fases, neutro y protección en trifásico). La curva C de los automáticos es criterio habitual de vivienda, no exigencia de la tabla.</p>`;
+    `<p class="hint">Metros netos, sin mermas. Conductores por circuito: fase, neutro y protección (tres fases, neutro y protección en trifásico). La curva de los automáticos es la elegida en «Curva de los PIA»; sin elegir, curva C supuesta (criterio habitual de vivienda, GUÍA-BT-22), no exigencia de la tabla.</p>`;
 };
 
 // ---------- informe ----------
@@ -168,8 +172,8 @@ function informe(R) {
       ["Distribuidora", esc(R.distTxt), "Caja / fusibles", `${R.caja.caja === "PENDIENTE" ? '<span class="pend">PENDIENTE</span>' : esc(R.caja.caja)} · ${esc(R.caja.fusible)}<br><small>${esc(R.caja.base)}</small>`],
       ["Criterio de la distribuidora", di.notas && di.notas.length ? di.notas.map(esc).join("<br>") : "—", "", ""],
       ["Tubo", `Ø ${di.tubo || DIR.tubo_diametro_min_mm} mm, ampliable al 100 %`, "Cables", "No propagadores del incendio, baja emisión de humos (ITC-BT-15)"]])}</table>${foot(1)}</section><section class="pg">${head()}
-    <h3>4. Circuitos</h3><table class="dat"><thead><tr><th>Circ.</th><th>Uso</th>${R.viv ? '<th class="n">Pts</th>' : ""}<th class="n">P (W)</th><th class="n">PIA (A)</th><th class="n">L (m)</th><th class="n">S (mm²)</th>${R.viv ? '<th class="n">Tubo Ø</th>' : ""}<th class="n">ΔU (%)</th><th>Estado</th></tr></thead><tbody>
-      ${R.rows.map((r) => `<tr><td><b>${esc(r.id)}</b></td><td>${esc(nombreDe(r))}</td>${R.viv ? `<td class="n">${r.n ?? "—"}</td>` : ""}<td class="n">${r.P != null ? nf(r.P) : "—"}</td><td class="n">${r.In ?? "—"}</td><td class="n">${r.L != null ? nf(r.L, 1) : '<span class="pend">PEND.</span>'}</td><td class="n"><b>${r.s != null ? ns(r.s) : "—"}</b></td>${R.viv ? `<td class="n">${r.tubo ?? "—"}</td>` : ""}<td class="n">${r.du != null ? nf(r.du, 2) : "—"}</td><td>${r.est}</td></tr>`).join("")}
+    <h3>4. Circuitos</h3><table class="dat"><thead><tr><th>Circ.</th><th>Uso</th>${R.viv ? '<th class="n">Pts</th>' : ""}<th class="n">P (W)</th><th class="n">PIA (A)</th><th class="n">L (m)</th><th class="n">S (mm²)</th><th class="n">Tubo Ø</th><th class="n">ΔU (%)</th><th class="n">L máx. (m)</th><th>Estado</th></tr></thead><tbody>
+      ${R.rows.map((r) => `<tr><td><b>${esc(r.id)}</b></td><td>${esc(nombreDe(r))}</td>${R.viv ? `<td class="n">${r.n ?? "—"}</td>` : ""}<td class="n">${r.P != null ? nf(r.P) : "—"}</td><td class="n">${r.In ?? "—"}</td><td class="n">${r.L != null ? nf(r.L, 1) : '<span class="pend">PEND.</span>'}</td><td class="n"><b>${r.s != null ? ns(r.s) : "—"}</b></td><td class="n">${tuboTxt(r)}</td><td class="n">${r.du != null ? nf(r.du, 2) : "—"}</td><td class="n">${lmaxTxt(r)}</td><td>${r.est}</td></tr>`).join("")}
     </tbody></table>
     <h3>5. Avisos, supuestos y pendientes</h3><ul>${R.avisos.map((a) => `<li>${esc(a)}</li>`).join("")}</ul>${foot(2)}</section>`;
   const p2 = `<section class="pg land${$("r-papel").value === "a3" ? " a3" : ""}"><div class="unif">${R.svg}</div></section>`;
@@ -285,11 +289,24 @@ function todo() {
   if (errPrev) avisos.push(errPrev);
   // un «err» del circuito es NO CUMPLE sea cual sea su estado (H3, 6.ª revisión); lo que además falte se pinta aparte
   rows.forEach((r) => { if (r.aviso) avisos.push(`${r.id}: ${r.aviso}`); if (r.err) avisos.push(`${r.id} · NO CUMPLE: ${r.err}`);
-    if (!r.est.startsWith("OK") && !(r.err && r.est === "NO CUMPLE")) avisos.push(`${r.id} · ${r.est}: ${r.motivo || ""}`); });
+    if (r.errVer) avisos.push(`${r.id} · NO VEROSÍMIL: ${r.errVer}`);
+    if (!r.est.startsWith("OK") && !(r.err && r.est === "NO CUMPLE") && r.est !== "NO VEROSÍMIL") avisos.push(`${r.id} · ${r.est}: ${r.motivo || ""}`);
+    if (r.avisoVer) avisos.push(`${r.id}: ${r.avisoVer}${r.confirmar ? ($("lconf").checked ? " Confirmado por quien instala." : " PENDIENTE de confirmar (casilla bajo la tabla).") : ""}`);
+    if (r.motivoVer) avisos.push(`${r.id}: CRITERIO NEXELL no aplicado, ${r.motivoVer}.`);
+    if (r.bornes) avisos.push(`${r.id}: ${r.bornes}.`);
+    if (r.tuboMotivo && r.tuboMotivo.startsWith("PENDIENTE")) avisos.push(`${r.id} · tubo ${r.tuboMotivo}.`); });
+  // TASK-010: supuestos de tubo, curva y longitud máxima, y transcripción única de las tablas nuevas (viajan a «_avisos»)
+  const cvp = curvaPIA(), conLim = rows.some((r) => r.lmax != null), conTubo = rows.some((r) => r.tubo != null);
+  const critLim = [];
+  if (conLim) critLim.push(`L máx. por circuito = menor entre caída de tensión (ITC-BT-19 apdo. 2.2.2; ITC-BT-25 apdo. 3 con I = In; recarga de VE ITC-BT-52 apdo. 5, 5 %) y cortocircuito (${LCC_CITA}). El REBT no fija una longitud máxima en metros. SUPUESTOS: neutro de igual sección que la fase; trifásico con neutro; U = 0,8 × 230 V al inicio del circuito.`);
+  if (conLim && cvp.sup) critLim.push("SUPUESTO: curva C en todos los PIA (no indicada; GUÍA-BT-22: «habitualmente en las instalaciones de usos domésticos»). Con curva D la L máx. por cortocircuito es la mitad: elige la curva real en «Curva de los PIA».");
+  if (conTubo && ["B1", "A1"].includes($("metodo").value)) critLim.push(`Tubo: ITC-BT-21 Tabla 5 (empotradas) con ${rows.some((r) => r.fases === 3) ? "3 o 5" : "3"} conductores unipolares de la sección adoptada (protección de la misma sección que la fase).${$("metodo").value === "B1" ? " SUPUESTO conservador: B1 puede ir en superficie (Tabla 2), que da un diámetro igual o menor." : ""}`);
+  const wT1 = [...new Set(rows.flatMap((r) => [...(r.wlim || []), ...(r.wtubo || [])]))];
+  critLim.push(...wT1);
   if (di.est !== "OK") avisos.push(`Derivación individual · ${di.est}: ${di.motivo}`);
   avisos.push(...critDist);
   if (caja.fusible.startsWith("PENDIENTE")) avisos.push(`Fusibles de la ${tipo === "edif" ? "derivación individual" : "CPM"}: PENDIENTE, los fija la distribuidora.`);
-  avisos.push(...critCalc);
+  avisos.push(...critCalc, ...critLim);
   $("cfind").innerHTML = avisos.map((a) => `<li class="${/NO CUMPLE/.test(a) ? "e" : /PENDIENTE|Falta|SUPUESTO|SIN DATO/.test(a) ? "w" : "i"}">${esc(a)}</li>`).join("");
 
   // cuadro (panel derecho)
@@ -320,14 +337,14 @@ function todo() {
   const meta = `Motor eléctrico v${META.engine_version} (huella ${META.engine_sha256.slice(0, 12)}, ${META.source_commit}); tablas ${META.tables.join(", ")}; ITC-BT-15, 23, 25 Tabla 2 y 52 y Guía BT-19 Tabla D transcritas del BOE y de la Guía el 04/12/2026.`;
   $("meta").textContent = meta;
   ULTIMO = { tipo, viv, fases, iga, Pprev, grado: A ? A.grado : null, S: A ? A.S : null, falta, errPrev, locPrev, rows, grupos, di, spd, caja, metodo: $("metodo").value, ais: $("ais").value,
-    criterio: [...critDist, ...critCalc] };
+    criterio: [...critDist, ...critCalc, ...critLim] };
   if (typeof pintaLegal === "function") pintaLegal();
   informe({ caja, distTxt: $("dist").selectedOptions[0].text, viv, fases, iga, Pprev, grado, sup, rows, grupos, di, spd, svg, mat, avisos, meta, datos, titulo, subtitulo, dutot, nok,
     obra: $("obra").selectedOptions[0].text, suministro: $("fases").selectedOptions[0].text, red: $("acom").selectedOptions[0].text,
     dilinea: $("dilinea").selectedOptions[0] ? $("dilinea").selectedOptions[0].text : "", dimet: $("dimet").selectedOptions[0].text,
     dimax: T2["rebt/rebt_limites_lga_di"].caida_tension_max_pct[$("dilinea").value] });
 }
-["dist", "cpmins", "tipo", "fases", "obra", "acom", "sutil", "calef", "aa", "auto", "secad", "irve", "mas", "metodo", "ais", "gam", "dilinea", "dilen", "dimet", "iga", "ploc", "sloc", "r-tit", "r-dir", "r-mun", "r-ref", "r-papel"]
+["dist", "cpmins", "tipo", "fases", "obra", "acom", "sutil", "plantas", "curva", "lconf", "calef", "aa", "auto", "secad", "irve", "mas", "metodo", "ais", "gam", "dilinea", "dilen", "dimet", "iga", "ploc", "sloc", "r-tit", "r-dir", "r-mun", "r-ref", "r-papel"]
   .forEach((id) => $(id).addEventListener("input", todo));
 $("tipo").addEventListener("change", () => { if ($("tipo").value === "local" && !locales.length) $("ejemplo").click(); });
 $("bpdf").onclick = () => { todo(); window.print(); };

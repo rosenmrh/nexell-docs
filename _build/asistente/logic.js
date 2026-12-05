@@ -96,11 +96,65 @@ function caida(fases, L, I, S, material = "Cu") {
   return f(L, I, S, fases === 3 ? 400 : 230, GAM[material][$("gam").value], 1).drop_percent;
 }
 
+// ---------- límites de longitud, tubo y verosimilitud (TASK-010) ----------
+// Curva de los PIA: dato si se elige; si no, SUPUESTO declarado curva C (GUÍA-BT-22 pág. 5: «habitualmente en las
+// instalaciones de usos domésticos o análogos»). Nunca un hecho silencioso.
+const curvaPIA = () => ({ c: $("curva").value || "C", sup: !$("curva").value });
+// Tubo: ITC-BT-21 Tabla 5 (empotradas) para A1 y B1. B1 puede ir también en superficie (Tabla 2): SUPUESTO conservador,
+// la Tabla 5 da en todas las celdas con valor un diámetro ≥ que la Tabla 2 (test del motor). Conductores unipolares de
+// igual sección: fase, neutro y protección (3) o tres fases, neutro y protección (5); la protección se toma de la misma
+// sección que la fase (si es menor, la tabla no aplica y la regla del 3× exige el diámetro del cable: FABRICANTE).
+function tuboDe(s, n, metodo) {
+  if (metodo === "C") return { d: null, motivo: "sin tubo (método C, cable sobre pared)" };
+  if (metodo === "B2") return { d: null, motivo: "PENDIENTE: el tubo de un cable multiconductor depende de su diámetro exterior (dato FABRICANTE); las Tablas 2 y 5 de la ITC-BT-21 son de conductores unipolares" };
+  try { const t = E.tubeMinDiameter(s, n, "empotrada"); return { d: t.diameter_mm, ref: t.table, w: t.warnings }; }
+  catch (e) { if (e instanceof E.MissingNormativeData) return { d: null, motivo: "PENDIENTE: " + e.message }; throw e; }
+}
+const LCC_CITA = "GUÍA-BT-22 oct05 R1: Icc mín > Im (pág. 8), L = 0,8·U·S·γ/Im·1/(1+m), γ = 56/1,5 (Cu a 145 °C), Im = extremo superior de la curva (págs. 12–13)";
+// L máx. por ΔU y por cortocircuito con la sección adoptada; L > L máx. por cortocircuito → NO CUMPLE (err).
+function limites(row, { fases, line, I }) {
+  if (row.s == null || row.In == null) return;
+  const cv = curvaPIA(), U = fases === 3 ? 400 : 230, lim = T2["rebt/rebt_limites_lga_di"].caida_tension_max_pct[line];
+  row.lmax_du = E.voltageDropMaxLength(row.s, I, U, GAM.Cu[$("gam").value], lim, fases, 1);
+  // SUPUESTO conservador: neutro de la misma sección que la fase (m = 1); en trifásico, con neutro (da menos que sin él)
+  const cc = E.shortCircuitMaxLength(row.s, row.In, cv.c, 230, null, true, "Cu");
+  row.lmax_cc = cc.L_max_m; row.im = cc.Im_A; row.curva = cv.c; row.lmax = Math.min(row.lmax_du, row.lmax_cc); row.wlim = cc.warnings;
+  if (row.L != null && row.L > row.lmax_cc) {
+    const sm = E.shortCircuitMinSection(row.L, row.In, cv.c, 230, true, "Cu");
+    const e = `L = ${nf(row.L, 1)} m > L máx. por cortocircuito ${nf(row.lmax_cc, 1)} m con ${ns(row.s)} mm² y PIA ${row.In} A curva ${cv.c}${cv.sup ? " (supuesta)" : ""}, Im = ${nf(row.im)} A (${LCC_CITA})${sm ? `: subir a ${ns(sm)} mm² o bajar el PIA` : ""}`;
+    row.err = row.err ? row.err + "; " + e : e;
+  }
+}
+// CRITERIO NEXELL (no REBT, nexell/criterios/longitud_verosimil.json): longitud verosímil por superficie y plantas.
+// Piso en bloque: ERROR (no se envía). Unifamiliar: aviso con confirmación y ERROR por encima del 2.º límite. Local: aviso.
+// C13 / recarga de VE: el esquema 4a sale del cuadro de la vivienda hasta la plaza (ITC-BT-52 apdo. 3.1); sin datos de
+// garaje en la ficha, el criterio de la vivienda solo da aviso, nunca error.
+function verosimil(row, S, tipo) {
+  if (S == null || row.L == null) return;
+  const pl = tipo === "local" ? "" : $("plantas").value.trim(), np = pl === "" ? null : Number(pl);
+  if (np != null && !(Number.isInteger(np) && np >= 1)) { row.motivoVer = `número de plantas no válido (${pl})`; return; }
+  const lim = E.plausibleLength(S, tipo, np), st = E.plausibilityStatus(row.L, lim), irve = row.base === "C13";
+  row.lver = lim;
+  if (st === "OK") return;
+  const txt = E.criterioLongitud.texto_error.replace("{S}", nf(S, S % 1 ? 1 : 0));
+  const sup = lim.plantas_supuestas ? ` (${lim.plantas} planta supuesta)` : ` (${lim.plantas} plantas)`;
+  if (st === "ERROR" && !irve && tipo !== "local") { if (!row.err) row.est = "NO VEROSÍMIL"; row.errVer = `${nf(row.L, 1)} m > ${nf(lim.L_error_m, 1)} m: ${txt}${sup}.`; return; }
+  const ref = irve ? `recarga de VE: el criterio de la vivienda no aplica al recorrido hasta la plaza; ${nf(row.L, 1)} m > ${nf(lim.L_vivienda_m, 1)} m, confirmar con los datos del garaje`
+    : tipo === "local" ? `${nf(row.L, 1)} m > ${nf(lim.L_vivienda_m, 1)} m para un local de ${nf(S)} m²; los casos complejos van a proyecto`
+    : `${nf(row.L, 1)} m > ${nf(lim.L_aviso_m, 1)} m de la vivienda${sup}: recorrido exterior de la parcela (piscina, garaje, jardín)? Confírmalo`;
+  row.avisoVer = `CRITERIO NEXELL (no REBT): ${ref}.`;
+  row.confirmar = !irve && tipo === "unif";
+  if (row.est === "OK") row.est = "OK CON AVISO";
+}
+
 // ---------- vivienda: tabla de circuitos ----------
 function calcViv(A) {
   const metodo = $("metodo").value, ais = $("ais").value, out = [], avisos = [];
   for (const c of A.circ) {
-    const b = c.base, In = b === "C13" ? c13ia : v25(b, "interruptor_automatico_A"), smin = v25(b, "seccion_minima_mm2"), tubo = v25(b, "tubo_diametro_mm");
+    const b = c.base, In = b === "C13" ? c13ia : v25(b, "interruptor_automatico_A"), smin = v25(b, "seccion_minima_mm2");
+    // El Ø de la ITC-BT-25 Tabla 1 (nota 3, «según ITC-BT-19» → ITC-BT-21) corresponde a la sección MÍNIMA: con la sección
+    // adoptada se recalcula con la ITC-BT-21 (TASK-010; antes C8 35 mm² salía con Ø 25 en vez de 40).
+    const tubo = null;
     let P = c.P;
     if (P == null && ["C1", "C2", "C3", "C4", "C5", "C10"].includes(b)) {
       // ITC-BT-25 apdo. 3: I = n × Ia × Fs × Fu, con Ia = potencia por toma / 230 V
@@ -119,11 +173,18 @@ function calcViv(A) {
     if (b !== "C13" && P / 230 > In) { row.aviso = `SUPUESTO: Ib según ITC-BT-25 apdo. 3 = ${nf(P / 230, 1)} A, mayor que el PIA de ${In} A de la Tabla 1; se dimensiona con Ib = ${In} A. Revisar el reparto de cargas del circuito.`; P = In * 230; row.P = P; }
     if (L == null) { row.motivo = Lin == null ? "falta la longitud" : `longitud no válida (${Lin} m)`; out.push(row); continue; }
     try {
-      const r = linea({ P, fases: 1, L, In, line: "interior_vivienda", metodo, ais });
+      // C13: ITC-BT-52 apdo. 5, ΔU ≤ 5 % desde el origen del circuito (cuadro de la vivienda, esquema 4a) al punto de recarga
+      const line = b === "C13" ? "recarga_ve" : "interior_vivienda";
+      const r = linea({ P, fases: 1, L, In, line, metodo, ais });
       row.ib = r.ib;
       if (r.sel == null) { row.est = "NO CUMPLE"; row.motivo = "ninguna sección hasta 120 mm²"; out.push(row); continue; }
       row.scalc = r.sel; row.s = Math.max(r.sel, smin); row.du = caida(1, L, In, row.s);
-      row.est = row.err ? "NO CUMPLE" : row.aviso ? "OK CON AVISO" : "OK";
+      const tb = tuboDe(row.s, 3, metodo); row.tubo = tb.d; row.tuboMotivo = tb.motivo; row.wtubo = tb.w;
+      limites(row, { fases: 1, line, I: In });
+      // bornes: dato FABRICANTE. CRITERIO declarado: si la sección supera la mínima de la Tabla 1, se avisa (sin valores inventados)
+      if (row.s > smin) row.bornes = `sección ${ns(row.s)} mm² > mínima de la Tabla 1 (${ns(smin)} mm²): comprobar en la ficha del fabricante que los bornes del PIA de ${In} A y de la toma admiten ${ns(row.s)} mm² (dato FABRICANTE, no comprobado)`;
+      row.est = row.err ? "NO CUMPLE" : row.aviso || row.bornes ? "OK CON AVISO" : "OK";
+      verosimil(row, A.S, $("tipo").value);
     } catch (e) { row.est = "SIN DATO"; row.motivo = e.message; }
     out.push(row);
   }
@@ -145,7 +206,9 @@ function calcLoc() {
       const line = c.uso === "alum" ? "interior_no_vivienda_alumbrado" : "interior_no_vivienda_otros_usos";
       const r = linea({ P, fases: c.fases, L: row.L, In: row.In, line, metodo, ais });
       if (r.sel == null) { row.est = "NO CUMPLE"; row.motivo = "ninguna sección hasta 120 mm²"; return row; }
-      row.s = row.scalc = r.sel; row.du = caida(c.fases, row.L, ib, row.s); row.est = "OK"; row.tubo = null;
+      row.s = row.scalc = r.sel; row.du = caida(c.fases, row.L, ib, row.s);
+      const tb = tuboDe(row.s, c.fases === 3 ? 5 : 3, metodo); row.tubo = tb.d; row.tuboMotivo = tb.motivo; row.wtubo = tb.w;
+      limites(row, { fases: c.fases, line, I: ib }); row.est = row.err ? "NO CUMPLE" : "OK"; verosimil(row, pos(Number($("sloc").value)), "local");
     } catch (e) { row.est = "SIN DATO"; row.motivo = e.message; }
     return row;
   }).concat(extrasLoc());
@@ -161,9 +224,12 @@ function extrasLoc() {
     if (!row.In) { row.est = "SIN DATO"; row.motivo = "Ib > 125 A"; return row; }
     if (row.L == null) { row.motivo = Lin == null ? "falta la longitud" : `longitud no válida (${Lin} m)`; return row; }
     try {
-      const r = linea({ P, fases, L: row.L, In: row.In, line: "interior_no_vivienda_otros_usos", metodo, ais });
+      const line = base === "C13" ? "recarga_ve" : "interior_no_vivienda_otros_usos";  // C13: ITC-BT-52 apdo. 5 (5 %)
+      const r = linea({ P, fases, L: row.L, In: row.In, line, metodo, ais });
       if (r.sel == null) { row.est = "NO CUMPLE"; row.motivo = "ninguna sección hasta 120 mm²"; return row; }
-      row.s = row.scalc = r.sel; row.du = caida(fases, row.L, row.ib, row.s); row.est = "OK";
+      row.s = row.scalc = r.sel; row.du = caida(fases, row.L, row.ib, row.s);
+      const tb = tuboDe(row.s, fases === 3 ? 5 : 3, metodo); row.tubo = tb.d; row.tuboMotivo = tb.motivo; row.wtubo = tb.w;
+      limites(row, { fases, line, I: row.ib }); row.est = row.err ? "NO CUMPLE" : "OK"; verosimil(row, pos(Number($("sloc").value)), "local");
     } catch (e) { row.est = "SIN DATO"; row.motivo = e.message; }
     return row;
   };
