@@ -1,6 +1,9 @@
 // ---------- tabla de circuitos ----------
 const EST_B = { OK: "ok", "OK CON AVISO": "warn", "NO CUMPLE": "err", "NO VEROSÍMIL": "err", "SIN DATO": "warn", PENDIENTE: "pend" };
 // L máx. del circuito con la sección adoptada: la menor entre ΔU y cortocircuito (TASK-010)
+// N-3: el método gráfico de la GUÍA-BT-22 aplica 0,8·U en el ORIGEN DEL CIRCUITO; la GUÍA-BT-ANEXO 3 pone el 0,8 en el inicio
+// de la instalación del usuario (antes de la DI). Con derivaciones individuales largas la L máx. por cortocircuito puede ser optimista.
+const LCC_ORIGEN = "L máx. por cortocircuito: el método de la GUÍA-BT-22 aplica el 0,8·U en el origen del circuito (cuadro); la GUÍA-BT-ANEXO 3 lo aplica en el inicio de la instalación del usuario, antes de la derivación individual. Con derivaciones individuales largas la L máx. por cortocircuito puede salir optimista: no se descuenta la resistencia de la DI.";
 const lmaxTxt = (r) => (r.lmax != null ? nf(r.lmax, 0) : "—");
 const lmaxTit = (r) => (r.lmax != null ? `ΔU: ${nf(r.lmax_du, 1)} m · cortocircuito (curva ${r.curva}, Im ${nf(r.im)} A): ${nf(r.lmax_cc, 1)} m` + (r.lver ? ` · verosímil (CRITERIO NEXELL): ${nf(r.lver.L_vivienda_m, 1)} m` : "") : "");
 const tuboTxt = (r) => r.tubo ?? (r.tuboMotivo && r.tuboMotivo.startsWith("PENDIENTE") ? "PEND." : "—");
@@ -127,7 +130,7 @@ function unifilarSVG(U) {
 // ---------- materiales ----------
 function listaMateriales(rows, di, fases, grupos, iga, spd, caja) {
   const cab = {}, tub = {}, add = (o, k, v) => { o[k] = (o[k] || 0) + v; };
-  rows.forEach((r) => { if (r.s == null || r.L == null) return; add(cab, `H07V-K ${ns(r.s)} mm² (circuitos)`, (r.fases === 3 ? 5 : 3) * r.L); if (r.tubo) add(tub, `Tubo Ø ${r.tubo} mm (circuitos)`, r.L); });
+  rows.forEach((r) => { if (r.s == null || r.L == null) return; add(cab, r.c13_4a ? `H07Z1-K (AS) ${ns(r.s)} mm² (recarga de VE, cables del tipo de la ITC-BT-15)` : `H07V-K ${ns(r.s)} mm² (circuitos)`, (r.fases === 3 ? 5 : 3) * r.L); if (r.tubo) add(tub, `Tubo Ø ${r.tubo} mm (circuitos)`, r.L); });
   if (di && di.s) { add(cab, `${di.met === "B2" ? (di.ais === "XLPE" ? "RZ1-K 0,6/1 kV multiconductor" : "Multiconductor 0,6/1 kV (ITC-BT-15 apdo. 3)") : di.ais === "XLPE" ? "RZ1-K 0,6/1 kV" : "H07Z1-K (AS)"} ${ns(di.s)} mm² (derivación individual)`, (fases === 3 ? 5 : 3) * di.L); add(cab, "H07Z1-K (AS) 1,5 mm² rojo (hilo de mando)", di.L); add(tub, `Tubo Ø ${di.tubo} mm (derivación individual)`, di.L); }
   const prot = [[`Caja de protección y medida / CGP: ${caja.caja} (modelo según la distribuidora)`, 1], [`Interruptor general automático ${polos(fases)} ${iga} A`, 1], [`Protector contra sobretensiones combinado ${spd.polos} (transitorias tipo 2 + permanentes)`, 1]];
   grupos.forEach((g) => prot.push([`Interruptor diferencial ${polos(g.c[0] && g.c[0].fases === 3 ? 3 : fases)} ${g.In} A 30 mA${g.claseA ? " clase A" : ""}`, 1]));
@@ -298,13 +301,19 @@ function todo() {
   // TASK-010: supuestos de tubo, curva y longitud máxima, y transcripción única de las tablas nuevas (viajan a «_avisos»)
   const cvp = curvaPIA(), conLim = rows.some((r) => r.lmax != null), conTubo = rows.some((r) => r.tubo != null);
   const critLim = [];
-  if (conLim) critLim.push(`L máx. por circuito = menor entre caída de tensión (ITC-BT-19 apdo. 2.2.2; ITC-BT-25 apdo. 3 con I = In; también en la recarga de VE, 3 %) y cortocircuito (${LCC_CITA}). El REBT no fija una longitud máxima en metros. SUPUESTOS: neutro de igual sección que la fase; trifásico con neutro. El factor 0,8 es el de la fórmula de la guía; leerlo como tensión al inicio del circuito reducida al 80 % es interpretación, no cita.`);
+  if (conLim) critLim.push(`L máx. por circuito = menor entre caída de tensión (ITC-BT-19 apdo. 2.2.2${viv ? "; ITC-BT-25 apdo. 3 con I = In, también en la recarga de VE, 3 %" : ""}) y cortocircuito (${LCC_CITA}). El REBT no fija una longitud máxima en metros. SUPUESTOS: neutro de igual sección que la fase; trifásico con neutro. El factor 0,8 es el de la fórmula de la guía; leerlo como tensión al inicio del circuito reducida al 80 % es interpretación, no cita.`);
   if (conLim && cvp.sup) critLim.push("SUPUESTO: curva C en todos los PIA (no indicada; GUÍA-BT-22: «habitualmente en las instalaciones de usos domésticos»). Con curva D la L máx. por cortocircuito es la mitad: elige la curva real en «Curva de los PIA».");
   if (conTubo && ["B1", "A1"].includes($("metodo").value)) critLim.push(`Tubo: ITC-BT-21 Tabla 5 (empotradas) con ${rows.some((r) => r.fases === 3) ? "3 o 5" : "3"} conductores unipolares de la sección adoptada (protección de la misma sección que la fase).${$("metodo").value === "B1" ? " SUPUESTO conservador: B1 puede ir en superficie (Tabla 2), que da un diámetro igual o menor." : ""}`);
   const wT1 = [...new Set(rows.flatMap((r) => [...(r.wlim || []), ...(r.wtubo || [])]))];
   rows.forEach((r) => { if (r.tuboSup) critLim.push(`${r.id}: ${r.tuboSup}.`); });
   // H1 (review): C13 al 3 % con la nota del conflicto entre instrucciones particulares (informativo, viaja a «_avisos»)
-  if (rows.some((r) => r.base === "C13")) critLim.push(C13T.nota_conflicto_caida);
+  // N-1 (2.ª review): la nota del conflicto 3 %/5 % es solo de vivienda; en local el C13 va al 5 % sin conflicto
+  const hayC13 = rows.some((r) => r.base === "C13");
+  if (hayC13 && viv) critLim.push(C13T.nota_conflicto_caida);
+  if (hayC13 && !viv) critLim.push(C13T.nota_caida_local);
+  if (rows.some((r) => r.c13_4a)) critLim.push(C13T.aviso_tubo_4a);
+  // N-3 (2.ª review): dónde se aplica el 0,8
+  if (conLim) critLim.push(LCC_ORIGEN);
   critLim.push(...wT1);
   if (di.est !== "OK") avisos.push(`Derivación individual · ${di.est}: ${di.motivo}`);
   avisos.push(...critDist);

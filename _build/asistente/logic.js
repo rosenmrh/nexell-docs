@@ -148,7 +148,7 @@ function verosimil(row, S, tipo) {
   const txt = E.criterioLongitud.texto_error.replace("{S}", nf(S, S % 1 ? 1 : 0));
   const sup = lim.plantas_supuestas ? ` (${lim.plantas} planta supuesta)` : ` (${lim.plantas} plantas)`;
   if (st === "ERROR" && !irve) { if (!row.err) row.est = "NO VEROSÍMIL"; row.errVer = `${nf(row.L, 1)} m > ${nf(lim.L_error_m, 1)} m: ${txt}${sup}.`; return; }
-  const ref = irve ? `recarga de VE: el criterio de la vivienda no aplica al recorrido hasta la plaza; ${nf(row.L, 1)} m > ${nf(lim.L_vivienda_m, 1)} m, confirmar con los datos del garaje`
+  const ref = irve ? `recarga de VE: el criterio ${tipo === "local" ? "del local" : "de la vivienda"} no aplica al recorrido hasta la plaza; ${nf(row.L, 1)} m > ${nf(lim.L_vivienda_m, 1)} m, confirmar con los datos del garaje`
     : tipo === "local" ? `${nf(row.L, 1)} m > ${nf(lim.L_vivienda_m, 1)} m para un local de ${nf(S)} m²; los casos complejos van a proyecto`
     : `${nf(row.L, 1)} m > ${nf(lim.L_aviso_m, 1)} m de una vivienda de ${nf(S)} m²${sup}: ¿${E.criterioLongitud.texto_confirmacion[tipo]}? Confírmalo`;
   row.avisoVer = `CRITERIO NEXELL (no REBT): ${ref}.`;
@@ -190,6 +190,12 @@ function calcViv(A) {
       if (r.sel == null) { row.est = "NO CUMPLE"; row.motivo = "ninguna sección hasta 120 mm²"; out.push(row); continue; }
       row.scalc = r.sel; row.s = Math.max(r.sel, smin); row.du = caida(1, L, In, row.s);
       const tb = tuboDe(row.s, 3, metodo); row.tubo = tb.d; row.tuboMotivo = tb.motivo; row.wtubo = tb.w; row.tuboSup = tb.sup;
+      // N-2 (2.ª review, decisión del supervisor, lado seguro): C13 de unifamiliar = esquema 4a (ITC-BT-52 apdo. 3.1).
+      // Lectura ambigua (la regla «como una DI» está en el apdo. 3.2): se aplica la más exigente, Ø = máx(ITC-BT-21, 32 mm de
+      // la ITC-BT-15 apdo. 2) y cables del tipo de la ITC-BT-15. Aviso con los literales en «_avisos» (render.js).
+      if (b === "C13") { row.c13_4a = true;
+        if (row.tubo != null) row.tubo = Math.max(row.tubo, DIR.tubo_diametro_min_mm);
+        else if (row.tuboMotivo && row.tuboMotivo.startsWith("PENDIENTE")) row.tuboMotivo += ` (mínimo ${DIR.tubo_diametro_min_mm} mm, ITC-BT-15 apdo. 2)`; }
       limites(row, { fases: 1, line, I: In });
       // bornes: dato FABRICANTE. CRITERIO declarado: si la sección supera la mínima de la Tabla 1, se avisa (sin valores inventados)
       if (row.s > smin) row.bornes = `sección ${ns(row.s)} mm² > mínima de la Tabla 1 (${ns(smin)} mm²): comprobar en la ficha del fabricante que los bornes del PIA de ${In} A y de la toma admiten ${ns(row.s)} mm² (dato FABRICANTE, no comprobado)`;
