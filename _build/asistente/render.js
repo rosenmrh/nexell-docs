@@ -66,7 +66,7 @@ function unifilarSVG(U) {
   s += ln(FX, 84, FX, 98) + `<rect x="${FX - 15}" y="98" width="30" height="20" ${SW}/>` + tx(FX, 112, "kWh", 'text-anchor="middle" font-size="8.5"') + tx(FX + 22, 112, "Equipo de medida");
   s += ln(FX, 118, FX, 172) + slashes(FX, 136, nc + 1);
   const d = U.di;
-  s += tx(FX + 14, 138, d.s ? `Derivación individual ${nc}×${ns(d.s)} mm² Cu ${d.ais === "XLPE" ? "RZ1-K / H07Z1-K" : "H07Z1-K (AS)"}` : "Derivación individual · PENDIENTE", 'font-weight="600"');
+  s += tx(FX + 14, 138, d.s ? `Derivación individual ${nc}×${ns(d.s)} mm² Cu ${d.met === "B2" ? (d.ais === "XLPE" ? "RZ1-K 0,6/1 kV multiconductor" : "multiconductor 0,6/1 kV") : d.ais === "XLPE" ? "RZ1-K / H07Z1-K" : "H07Z1-K (AS)"}` : "Derivación individual · PENDIENTE", 'font-weight="600"');
   s += tx(FX + 14, 151, d.s ? `+ hilo de mando 1,5 mm² · tubo Ø ${d.tubo} mm · L = ${nf(d.L, 1)} m · ΔU = ${nf(d.du, 2)} %` : esc(d.motivo || ""));
   s += symBreaker(FX, 172) + tx(FX + 16, 190, `IGA ${polos(U.fases)} ${U.iga} A`, 'font-weight="700"') + tx(FX + 16, 202, "corte omnipolar");
   const xs = []; let x = LM;
@@ -124,7 +124,7 @@ function unifilarSVG(U) {
 function listaMateriales(rows, di, fases, grupos, iga, spd, caja) {
   const cab = {}, tub = {}, add = (o, k, v) => { o[k] = (o[k] || 0) + v; };
   rows.forEach((r) => { if (r.s == null || r.L == null) return; add(cab, `H07V-K ${ns(r.s)} mm² (circuitos)`, (r.fases === 3 ? 5 : 3) * r.L); if (r.tubo) add(tub, `Tubo Ø ${r.tubo} mm (circuitos)`, r.L); });
-  if (di && di.s) { add(cab, `${di.ais === "XLPE" ? "RZ1-K 0,6/1 kV" : "H07Z1-K (AS)"} ${ns(di.s)} mm² (derivación individual)`, (fases === 3 ? 5 : 3) * di.L); add(cab, "H07Z1-K (AS) 1,5 mm² rojo (hilo de mando)", di.L); add(tub, `Tubo Ø ${di.tubo} mm (derivación individual)`, di.L); }
+  if (di && di.s) { add(cab, `${di.met === "B2" ? (di.ais === "XLPE" ? "RZ1-K 0,6/1 kV multiconductor" : "Multiconductor 0,6/1 kV (ITC-BT-15 apdo. 3)") : di.ais === "XLPE" ? "RZ1-K 0,6/1 kV" : "H07Z1-K (AS)"} ${ns(di.s)} mm² (derivación individual)`, (fases === 3 ? 5 : 3) * di.L); add(cab, "H07Z1-K (AS) 1,5 mm² rojo (hilo de mando)", di.L); add(tub, `Tubo Ø ${di.tubo} mm (derivación individual)`, di.L); }
   const prot = [[`Caja de protección y medida / CGP: ${caja.caja} (modelo según la distribuidora)`, 1], [`Interruptor general automático ${polos(fases)} ${iga} A`, 1], [`Protector contra sobretensiones combinado ${spd.polos} (transitorias tipo 2 + permanentes)`, 1]];
   grupos.forEach((g) => prot.push([`Interruptor diferencial ${polos(g.c[0] && g.c[0].fases === 3 ? 3 : fases)} ${g.In} A 30 mA${g.claseA ? " clase A" : ""}`, 1]));
   const pias = {}; rows.forEach((r) => { if (r.In) add(pias, `Interruptor automático ${r.fases === 3 ? "4P" : "1P+N"} ${r.In} A curva C`, 1); });

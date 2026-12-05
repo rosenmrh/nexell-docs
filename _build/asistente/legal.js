@@ -2,8 +2,9 @@
 // Solo se pasan valores que calcula este asistente. Lo que no calcula (págs. 2–4 del MTD, puesta a tierra, CGP, IGM…)
 // no se rellena: el generador lo deja PENDIENTE. Redondeo para las casillas del MTD (las admite con ese nº de
 // decimales): cargas, intensidades y caídas hacia ARRIBA; potencia máxima admisible hacia ABAJO (criterio conservador).
-// En vivienda la potencia prevista ES la del IGA (ITC-BT-10 apdo. 2.2): se escribe como la admisible (hacia abajo),
-// para que prevista y admisible no difieran solo por el redondeo.
+// Única excepción: en vivienda la potencia prevista ES la del IGA (ITC-BT-10 apdo. 2.2) y se escribe como la admisible
+// (hacia abajo), para que prevista y admisible no difieran solo por el redondeo. Las cargas de la pág. 2 que salen de
+// ella (prevista × coeficiente) se redondean hacia arriba, como las demás cargas.
 // De la ficha del cliente solo pasan sus datos administrativos (lista blanca): el resto lo pone el asistente o queda
 // PENDIENTE, nunca lo que traiga un archivo de Drive.
 var LG_HOOK = "https://hook.eu1.make.com/wis5g3cdf7gavoprd7dh1891nakknhhm";
@@ -27,15 +28,23 @@ function lgNombre(r) {
   return `${r.id} ${LG_NOMBRE_MTD[k] || LG_NOMBRE_MTD[r.base] || ""}`.trim();
 }
 
+var LG_AVISO_PINST = "SUPUESTO: Potencia instalada = U × In del PIA (costumbre del MTD firmado; analogía ITC-BT-52 Tabla 1; sin definición oficial en el impreso de Madrid)";
 function lgArriba(x, d) { const k = 10 ** d; return Math.ceil(Math.round(x * k * 1e6) / 1e6) / k; }
 function lgAbajo(x, d) { const k = 10 ** d; return Math.floor(Math.round(x * k * 1e6) / 1e6) / k; }
 
 // Código de la pág. 4 (ITC-BT-20) para la derivación individual según el método elegido en el asistente.
 var LG_TIPO_DI = { B1: "T.P.", B2: "T.P.", ENT: "ENTR." };
+// Tensión asignada del cable de la derivación individual. ITC-BT-15 apdo. 3 «Cables» (BOE-A-2002-18099, texto
+// consolidado, última actualización 03/09/2025, consultado 05/12/2026): «Los conductores a utilizar serán de cobre o
+// aluminio, aislados y normalmente unipolares, siendo su tensión asignada 450/750 V. […] Para el caso de cables
+// multiconductores o para el caso de derivaciones individuales en el interior de tubos enterrados, el aislamiento de los
+// conductores será de tensión asignada 0,6/1 kV.»  B2 = multiconductor y ENT = enterrada → 0,6/1 aunque el aislamiento
+// sea PVC; B1 con PVC (unipolar H07Z1-K) → 0,45/0,75; B1 con XLPE → 0,6/1 (RZ1-K, el cable que nombra el asistente).
+function lgAislDI(met, ais) { return met === "B2" || met === "ENT" || ais === "XLPE" ? "0,6/1" : "0,45/0,75"; }
 
 // Devuelve { tecnica, instalacion, pendientes, avisos, errores } a partir del último cálculo (ULTIMO).
 function fichaTecnica(U) {
-  const out = { tecnica: {}, instalacion: {}, pendientes: [], avisos: [], errores: [] };
+  const out = { tecnica: {}, instalacion: {}, pendientes: [], avisos: [], errores: [], dist: $("dist") ? $("dist").value : "", viv: !!(U && U.viv) };
   if (!U) { out.errores.push("el asistente aún no ha calculado"); return out; }
   const tension = U.fases === 3 ? 400 : 230;
   if (!U.viv) out.errores.push("Local u oficina: la pág. 5 del MTD de Madrid solo tiene tablas de circuitos de viviendas, servicios generales e instalaciones industriales; falta decidir dónde van los de un local. No se envía.");
@@ -60,10 +69,12 @@ function fichaTecnica(U) {
     else if (!r.est.startsWith("OK")) out.pendientes.push(`${r.id}: ${r.motivo || r.est}`);
     if (r.aviso) out.avisos.push(`${r.id}: ${r.aviso}`);
     if (r.P != null) c.P_calc_kW = lgArriba(r.P / 1000, 2);
-    // potencia instalada: tomas × potencia por toma (ITC-BT-25 Tabla 1, sin Fs ni Fu); en C8, C9, C11 y C13, la potencia del receptor
-    const pt = r.base ? v25(r.base, "potencia_prevista_por_toma_W") : null;
-    if (["C1", "C2", "C3", "C4", "C5", "C10"].includes(r.base) && r.n != null && pt != null) c.P_inst_kW = lgArriba(r.n * pt / 1000, 2);
-    else if (["C8", "C9", "C11", "C13"].includes(r.base) && r.P != null) c.P_inst_kW = c.P_calc_kW;
+    // potencia instalada = U × In del PIA (hacia abajo, como la máxima admisible). SUPUESTO: el impreso de Madrid no
+    // define «Potencia total instalada»; es la costumbre del único MTD firmado y legalizado (Senda,
+    // tests/golden_cases/senda_perdida_unifamiliar/mtd_literal.json de nexelldox-mep: P_calc = P_adm = P_inst = 230·In
+    // en los 24 circuitos) y tiene analogía en la ITC-BT-52 Tabla 1 («potencias instaladas normalizadas» = U·In).
+    // Se avisa en el panel (LG_AVISO_PINST). P_calc_kW sigue siendo la de la ITC-BT-25 apdo. 3 (n × Ia × Fs × Fu).
+    if (r.In != null) c.P_inst_kW = lgAbajo((r.fases === 3 ? Math.sqrt(3) * 400 : 230) * r.In / 1000, 2);
     else out.pendientes.push(`${r.id}: potencia instalada`);
     if (dosDec(r.L)) out.errores.push(`${r.id}: longitud ${r.L} m con más de 2 decimales (la casilla del MTD admite 2)`);
     if (r.ib != null) c.I_calc_A = lgArriba(r.ib, 0);
@@ -76,6 +87,7 @@ function fichaTecnica(U) {
     return c;
   });
   out.tecnica.circuitos = circuitos;
+  if (circuitos.some((c) => c.P_inst_kW != null)) out.avisos.push(LG_AVISO_PINST);
   out.tecnica.cuadro = {
     sobretensiones: { aplica: true, tipo: "T2", polos: U.fases === 3 ? 4 : 2 },
     // polos como los dibuja el propio asistente (render.js): 4 si la instalación o el circuito son trifásicos
@@ -103,7 +115,7 @@ function paginas234(U, out) {
   const di = U.di, kW = lgAbajo(U.Pprev / 1000, 2), tension = U.fases === 3 ? 400 : 230, polos = U.fases === 3 ? 4 : 2;
   const dosDec = (x) => x != null && Math.abs(x * 100 - Math.round(x * 100)) > 1e-9;
   const pdc = lgNum("lg-pdc"), fus = lgNum("lg-fus"), ubic = $("lg-ubic") ? $("lg-ubic").value : "";
-  const difIn = U.grupos.length ? U.grupos[0].In : null, aisl = di.ais === "XLPE" ? "0,6/1" : "0,45/0,75";
+  const difIn = U.grupos.length ? U.grupos[0].In : null, aisl = lgAislDI(di.met, di.ais);
   if (pdc == null) out.pendientes.push("Poder de corte del IGA: escríbelo en el panel (págs. 3)");
   if (fus == null) out.pendientes.push("Fusibles de la CPM/CGP: escríbelos en el panel (págs. 3 y 4)");
   const fusAsis = /^(\d+) A/.exec(U.caja && U.caja.fusible || "");
@@ -116,8 +128,8 @@ function paginas234(U, out) {
   if (U.tipo === "unif") {
     const tabla = U.grado === "ELEVADA" ? "viviendas_elevada" : "viviendas_basica", coef = T10.tabla["1"];
     out.tecnica.prevision_cargas = { [tabla]: [{ P_max_prevista_kW: kW, n_viviendas: 1 }],
-      viviendas: { media_kW: kW, coeficiente: coef, carga_kW: lgAbajo(kW * coef, 2) },
-      carga_viviendas_A_kW: lgAbajo(kW * coef, 2), sg: { total_kW: 0 }, carga_servicios_generales_B_kW: 0, carga_total_lga_kW: lgAbajo(kW * coef, 2) };
+      viviendas: { media_kW: kW, coeficiente: coef, carga_kW: lgArriba(kW * coef, 2) },
+      carga_viviendas_A_kW: lgArriba(kW * coef, 2), sg: { total_kW: 0 }, carga_servicios_generales_B_kW: 0, carga_total_lga_kW: lgArriba(kW * coef, 2) };
   } else out.pendientes.push("Previsión de cargas del edificio (pág. 2): no la calcula el asistente");
   if (di.est !== "OK") return;  // sin derivación calculada no hay págs. 3 y 4
   const duV = lgArriba(di.du * tension / 100, 2), sum = {};
@@ -135,14 +147,24 @@ function paginas234(U, out) {
   // pág. 4 — fila de la derivación individual en el bloque de su grado
   const nc = U.fases === 3 ? 5 : 3;
   out.tecnica.enlace = { [U.grado === "ELEVADA" ? "elevada" : "basica"]: [{ P_calc_kW: kW, U_V: tension, I_calc_A: lgArriba(di.ib, 0),
-    conductores_seccion: `${nc} x ${ns(di.s)}`, material: "Cu", U0U_kV: aisl, tipo_instalacion: LG_TIPO_DI[$("dimet").value],
+    conductores_seccion: `${nc} x ${ns(di.s)}`, material: "Cu", U0U_kV: aisl, tipo_instalacion: LG_TIPO_DI[di.met],
     diametro_tubo_mm: di.tubo, n_tubos: 1, L_max_m: di.L, dU_max_V: duV, P_max_adm_kW: kW, P_inst_kW: kW,
     ...(fus != null ? { fusible_A: fus } : {}), IGA_A: U.iga, diferencial_A: difIn }] };
 }
 
 // Une la ficha del cliente con la parte técnica. Una discrepancia con lo que dijo el cliente bloquea el envío.
+function lgDistFicha(d) { return LG_DIST[String(d).trim().slice(0, 4)] || "otra"; }
 function lgUnir(ficha, T) {
-  const errores = [...T.errores], ignorados = [], f = {};
+  const errores = [...T.errores], ignorados = [], avisos = [], f = {}, fi = ficha.instalacion;
+  if (fi == null) avisos.push("La ficha no trae «instalacion»: suministro, tensión y potencia salen solo del cálculo, sin confirmar por el cliente.");
+  else {
+    // distribuidora: la de la ficha debe ser la elegida en el cálculo (fusibles, caja y criterio de la DI dependen de ella)
+    if (fi.distribuidora != null && fi.distribuidora !== "" && lgDistFicha(fi.distribuidora) !== T.dist)
+      errores.push(`instalacion.distribuidora: el cliente indicó «${fi.distribuidora}» y el cálculo está hecho para «${T.dist}». Corrige el cálculo o la ficha.`);
+    // tipo: el asistente solo envía vivienda; cualquier otro tipo de la ficha con un cálculo de vivienda no se envía
+    if (fi.tipo != null && fi.tipo !== "" && T.viv && String(fi.tipo).trim().toUpperCase() !== "VIVIENDA")
+      errores.push(`instalacion.tipo: el cliente indicó «${fi.tipo}» y el cálculo es de vivienda. Corrige el cálculo o la ficha.`);
+  }
   for (const [k, v] of Object.entries(ficha)) {
     if (LG_CLIENTE.includes(k)) f[k] = JSON.parse(JSON.stringify(v));
     else if (k !== "instalacion") ignorados.push(k);
@@ -158,7 +180,7 @@ function lgUnir(ficha, T) {
     else f.instalacion[k] = v;
   }
   for (const k of LG_TECNICAS) if (T.tecnica[k]) f[k] = T.tecnica[k];
-  return { ficha: f, errores, ignorados };
+  return { ficha: f, errores, ignorados, avisos };
 }
 
 function lgReferencia(f) {
@@ -174,14 +196,16 @@ function pintaLegal() {
   const T = fichaTecnica(ULTIMO), J = lgUnir(LG_FICHA, T);
   const li = (a, c) => a.map((x) => `<li class="${c}">${esc(x)}</li>`).join("");
   out.innerHTML = `<p class="note"><b>${esc(lgReferencia(LG_FICHA) || LG_NOMBRE)}</b> · ${T.tecnica.circuitos ? T.tecnica.circuitos.length : 0} circuitos · IGA ${ULTIMO ? ULTIMO.iga : "—"} A</p>
-    <ul class="finds">${li(J.errores, "e")}${li(J.ignorados.length ? ["No se usa de la ficha del cliente (no lo rellena él): " + J.ignorados.join(", ")] : [], "w")}${li(T.pendientes, "w")}${li(T.avisos, "i")}</ul>`;
+    <ul class="finds">${li(J.errores, "e")}${li(J.ignorados.length ? ["No se usa de la ficha del cliente (no lo rellena él): " + J.ignorados.join(", ")] : [], "w")}${li(J.avisos, "w")}${li(T.pendientes, "w")}${li(T.avisos, "i")}</ul>`;
   btn.disabled = J.errores.length > 0;
   btn.title = J.errores.length ? "Hay discrepancias o circuitos que no cumplen" : "";
 }
 
 ["lg-tipo", "lg-pdc", "lg-fus", "lg-ubic"].forEach((id) => $(id).addEventListener("input", pintaLegal));
 function lgCargar(f, nombre) {
-  if (!f || typeof f !== "object" || !f.titular || !f.emplazamiento) throw new Error("no parece una ficha de cliente (faltan titular o emplazamiento)");
+  const obj = (x) => x != null && typeof x === "object" && !Array.isArray(x);
+  if (!obj(f) || !obj(f.titular) || !obj(f.emplazamiento)) throw new Error("no parece una ficha de cliente (faltan titular o emplazamiento, o no son objetos)");
+  if (f.instalacion != null && !obj(f.instalacion)) throw new Error("no parece una ficha de cliente («instalacion» no es un objeto)");
   LG_FICHA = f; LG_NOMBRE = nombre;
   // datos del cajetín y del cálculo que fija la ficha (el resto lo decide quien calcula)
   const t = f.titular, e = f.emplazamiento, i = f.instalacion || {};
@@ -199,8 +223,14 @@ $("lg-ficha").addEventListener("change", async (ev) => {
 });
 async function lgFichas(datos) {
   const r = await fetch(LG_HOOK_FICHAS, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ clave: $("lg-clave").value.trim(), ...datos }) });
-  const txt = await r.text();
-  try { return JSON.parse(txt); } catch (e) { throw new Error("clave incorrecta o archivo fuera de _FICHAS CLIENTE"); }
+  // Make con clave mala responde «Accepted» (texto, no JSON): toda respuesta que no tenga la forma esperada se rechaza
+  const mal = () => new Error("clave incorrecta o respuesta inesperada");
+  if (!r.ok) throw mal();
+  let j;
+  try { j = JSON.parse(await r.text()); } catch (e) { throw mal(); }
+  if (j == null || typeof j !== "object" || Array.isArray(j)) throw mal();
+  if (datos.accion === "listar" && (typeof j.ids !== "string" || typeof j.nombres !== "string")) throw mal();
+  return j;
 }
 $("lg-buscar").onclick = async () => {
   const est = $("lg-estado");
@@ -208,6 +238,12 @@ $("lg-buscar").onclick = async () => {
   est.textContent = "Buscando fichas en Drive…";
   try {
     const L = await lgFichas({ accion: "listar" }), ids = L.ids ? L.ids.split("|") : [], nombres = L.nombres ? L.nombres.split("|") : [];
+    // ids y nombres llegan unidos por «|»: si un nombre lleva «|» se desplazan y una opción cargaría otra ficha
+    if (ids.length !== nombres.length) {
+      $("lg-drive").innerHTML = '<option value="">— lista no válida —</option>';
+      est.textContent = `Lista de Drive no válida: ${ids.length} identificadores y ${nombres.length} nombres (algún nombre de archivo contiene «|»). Renombra el archivo en _FICHAS CLIENTE o carga la ficha desde un archivo.`;
+      return;
+    }
     $("lg-drive").innerHTML = `<option value="">— ${ids.length} ficha(s): elige una —</option>` + ids.map((id, k) => `<option value="${esc(id)}">${esc((nombres[k] || id).replace(/^FICHA CLIENTE /, "").replace(/\.json$/, ""))}</option>`).join("");
     est.textContent = ids.length ? "" : "No hay fichas en _FICHAS CLIENTE.";
   } catch (e) { est.textContent = "No se pudo buscar: " + e.message; }

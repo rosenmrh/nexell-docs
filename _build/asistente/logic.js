@@ -159,7 +159,7 @@ function extrasLoc() {
 }
 function calcDI(Pprev, fases) {
   const L = Number($("dilen").value) || null, iga = Number($("iga").value), met = $("dimet").value, dist = $("dist").value;
-  const out = { iga, L, dist, notas: [] };
+  const out = { iga, L, dist, met, notas: [] };
   if (!L) return { ...out, est: "PENDIENTE", motivo: "falta la longitud de la derivación individual" };
   try {
     const material = "Cu", ais = met === "ENT" ? "XLPE" : $("ais").value, line = $("dilinea").value;
