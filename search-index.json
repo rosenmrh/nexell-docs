@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-12-03",
+  "generated": "2026-12-05",
   "entries": [
     {
       "page": "/",
@@ -71,7 +71,7 @@
       "pageTitle": "Nexell — Legalización de Instalaciones",
       "section": "Legalización y documentación",
       "anchor": "legalizacion-y-documentacion",
-      "snippet": "Selecciona tu caso. Nos encargamos de la documentación y la tramitación.",
+      "snippet": "Si la instalación la hacemos nosotros, la legalización va incluida. Si ya está hecha, nos encargamos de la...",
       "keywords": "legalización"
     },
     {
@@ -437,14 +437,6 @@
     {
       "page": "/",
       "pageTitle": "Nexell — Legalización de Instalaciones",
-      "section": "Quién está detrás de Nexell",
-      "anchor": "quien-esta-detras-de-nexell",
-      "snippet": "Nexell Instalaciones (Nexell Instalaciones y Obras S.L.) es una empresa instaladora que ejecuta instalaciones y se encarga de su legalización...",
-      "keywords": "Director Técnico REBT RITE RSIF Registro Industrial eléctrica frigorífica instalador legalización seguro térmica"
-    },
-    {
-      "page": "/",
-      "pageTitle": "Nexell — Legalización de Instalaciones",
       "section": "Dirección Técnica externa para instaladores",
       "anchor": "direccion-tecnica-externa-para-instaladores",
       "snippet": "Profesional habilitado en REBT y RSIF vinculado a tu empresa por contrato, con dedicación real al control de tus...",
@@ -629,14 +621,6 @@
     {
       "page": "/legalizar-instalacion-electrica",
       "pageTitle": "Legalizar Instalación Eléctrica",
-      "section": "Quién está detrás de Nexell",
-      "anchor": "quien-esta-detras-de-nexell",
-      "snippet": "Nexell Instalaciones (Nexell Instalaciones y Obras S.L.) es una empresa instaladora que ejecuta instalaciones y se encarga de su legalización...",
-      "keywords": "MTD REBT baja tensión electricidad legalización memoria técnica"
-    },
-    {
-      "page": "/legalizar-instalacion-electrica",
-      "pageTitle": "Legalizar Instalación Eléctrica",
       "section": "Preguntas frecuentes sobre legalización eléctrica",
       "anchor": "preguntas-frecuentes-sobre-legalizacion-electrica",
       "snippet": "Las dudas más comunes que recibimos de particulares e instaladores.",
@@ -797,14 +781,6 @@
     {
       "page": "/legalizar-aire-acondicionado",
       "pageTitle": "Legalizar Aire Acondicionado",
-      "section": "Quién está detrás de Nexell",
-      "anchor": "quien-esta-detras-de-nexell",
-      "snippet": "Nexell Instalaciones (Nexell Instalaciones y Obras S.L.) es una empresa instaladora que ejecuta instalaciones y se encarga de su legalización...",
-      "keywords": "RITE aire acondicionado climatización legalización split térmica"
-    },
-    {
-      "page": "/legalizar-aire-acondicionado",
-      "pageTitle": "Legalizar Aire Acondicionado",
       "section": "Preguntas frecuentes sobre legalizar el aire acondicionado",
       "anchor": "preguntas-frecuentes-sobre-legalizar-el-aire-acondicionado",
       "snippet": "Resolvemos las dudas más habituales de nuestros clientes.",
@@ -845,8 +821,8 @@
     {
       "page": "/legalizar-aerotermia",
       "pageTitle": "Legalizar Aerotermia",
-      "section": "Documentación RITE (siempre)",
-      "anchor": "documentacion-rite-siempre",
+      "section": "Documentación RITE (según potencia, artículo 15)",
+      "anchor": "documentacion-rite-segun-potencia-articulo-15",
       "snippet": "Memoria técnica de diseño térmica",
       "keywords": "MTD RITE aerotermia bomba de calor documentación documentos legalización memoria técnica térmica"
     },
@@ -997,14 +973,6 @@
     {
       "page": "/legalizar-aerotermia",
       "pageTitle": "Legalizar Aerotermia",
-      "section": "Quién está detrás de Nexell",
-      "anchor": "quien-esta-detras-de-nexell",
-      "snippet": "Nexell Instalaciones (Nexell Instalaciones y Obras S.L.) es una empresa instaladora que ejecuta instalaciones y se encarga de su legalización...",
-      "keywords": "RITE aerotermia bomba de calor legalización normativa regulación térmica"
-    },
-    {
-      "page": "/legalizar-aerotermia",
-      "pageTitle": "Legalizar Aerotermia",
       "section": "Preguntas frecuentes sobre legalizar aerotermia",
       "anchor": "preguntas-frecuentes-sobre-legalizar-aerotermia",
       "snippet": "Dudas habituales de propietarios e instaladores sobre la legalización de aerotermia.",
@@ -1047,7 +1015,7 @@
       "pageTitle": "Legalizar Caldera",
       "section": "RITE (RD 1027/2007, modificado por RD 178/2021)",
       "anchor": "rite-rd-1027-2007-modificado-por-rd-178-2021",
-      "snippet": "Memoria técnica para potencia térmica nominal de 5 kW a 70 kW, ambos incluidos; proyecto por encima de 70 kW; sin...",
+      "snippet": "Memoria técnica para potencia térmica nominal de 5 kW a 70 kW, ambos incluidos; proyecto por encima de 70 kW...",
       "keywords": "ACS MTD RITE caldera calefacción legalización memoria técnica térmica"
     },
     {
@@ -1119,7 +1087,7 @@
       "pageTitle": "Legalizar Caldera",
       "section": "Sustitución de caldera",
       "anchor": "sustitucion-de-caldera",
-      "snippet": "El artículo 24 del RITE no exige registro al sustituir un generador de hasta 70 kW cuando la potencia útil nominal no...",
+      "snippet": "El artículo 24.11 del RITE no exige registro al sustituir o reponer un generador de hasta 70 kW de potencia útil...",
       "keywords": "ACS MTD RITE caldera calefacción legalización memoria técnica térmica"
     },
     {
@@ -1127,7 +1095,7 @@
       "pageTitle": "Legalizar Caldera",
       "section": "Cambio de combustible",
       "anchor": "cambio-de-combustible",
-      "snippet": "El cambio del tipo de energía se trata como reforma de la instalación térmica (artículo 2 del RITE) y se documenta...",
+      "snippet": "El cambio del tipo de energía es una reforma de la instalación térmica (artículo 2.3.d del RITE). El RITE no aclara...",
       "keywords": "ACS REBT RITE caldera calefacción eléctrica gas natural legalización"
     },
     {
@@ -1161,14 +1129,6 @@
       "anchor": "precio-de-legalizar-la-caldera",
       "snippet": "Precio orientativo. El precio cerrado se da en el presupuesto.",
       "keywords": "ACS RITE caldera calefacción coste legalización precio tarifa térmica"
-    },
-    {
-      "page": "/legalizar-caldera",
-      "pageTitle": "Legalizar Caldera",
-      "section": "Quién está detrás de Nexell",
-      "anchor": "quien-esta-detras-de-nexell",
-      "snippet": "Nexell Instalaciones (Nexell Instalaciones y Obras S.L.) es una empresa instaladora que ejecuta instalaciones y se encarga de su legalización...",
-      "keywords": "ACS MTD RITE caldera calefacción legalización memoria técnica térmica"
     },
     {
       "page": "/legalizar-caldera",
@@ -1333,14 +1293,6 @@
     {
       "page": "/memoria-tecnica-diseno",
       "pageTitle": "Memoria Técnica de Diseño",
-      "section": "Quién está detrás de Nexell",
-      "anchor": "quien-esta-detras-de-nexell",
-      "snippet": "Nexell Instalaciones (Nexell Instalaciones y Obras S.L.) es una empresa instaladora que ejecuta instalaciones y se encarga de su legalización...",
-      "keywords": "MTD memoria técnica"
-    },
-    {
-      "page": "/memoria-tecnica-diseno",
-      "pageTitle": "Memoria Técnica de Diseño",
       "section": "Preguntas frecuentes sobre la MTD",
       "anchor": "preguntas-frecuentes-sobre-la-mtd",
       "snippet": "Todo lo que necesitas saber sobre la Memoria Técnica de Diseño.",
@@ -1493,14 +1445,6 @@
     {
       "page": "/inspeccion-oca",
       "pageTitle": "Inspección OCA",
-      "section": "Quién está detrás de Nexell",
-      "anchor": "quien-esta-detras-de-nexell",
-      "snippet": "Nexell Instalaciones (Nexell Instalaciones y Obras S.L.) es una empresa instaladora que ejecuta instalaciones y se encarga de su legalización...",
-      "keywords": "OCA inspección"
-    },
-    {
-      "page": "/inspeccion-oca",
-      "pageTitle": "Inspección OCA",
       "section": "Preguntas frecuentes sobre la inspección OCA",
       "anchor": "preguntas-frecuentes-sobre-la-inspeccion-oca",
       "snippet": "Las dudas más habituales sobre las inspecciones de Organismos de Control Autorizado.",
@@ -1616,14 +1560,6 @@
       "section": "Solicita tu presupuesto para Certificados de Ahorro Energético",
       "anchor": "solicita-tu-presupuesto-para-certificados-de-ahorro-energetico",
       "snippet": "Rellena los datos de tu instalación y te informamos sobre como generar tus CAE.",
-      "keywords": "CAE MITECO ahorro energético"
-    },
-    {
-      "page": "/certificados-ahorro-energetico",
-      "pageTitle": "Certificados de Ahorro Energético",
-      "section": "Quién está detrás de Nexell",
-      "anchor": "quien-esta-detras-de-nexell",
-      "snippet": "Nexell Instalaciones (Nexell Instalaciones y Obras S.L.) es una empresa instaladora que ejecuta instalaciones y se encarga de su legalización...",
       "keywords": "CAE MITECO ahorro energético"
     },
     {
@@ -1885,14 +1821,6 @@
     {
       "page": "/regularizacion-instalaciones",
       "pageTitle": "Regularización de Instalaciones",
-      "section": "Quién está detrás de Nexell",
-      "anchor": "quien-esta-detras-de-nexell",
-      "snippet": "Nexell Instalaciones (Nexell Instalaciones y Obras S.L.) es una empresa instaladora que ejecuta instalaciones y se encarga de su legalización...",
-      "keywords": "legalización regularización"
-    },
-    {
-      "page": "/regularizacion-instalaciones",
-      "pageTitle": "Regularización de Instalaciones",
       "section": "Preguntas frecuentes sobre regularizar instalaciones",
       "anchor": "preguntas-frecuentes-sobre-regularizar-instalaciones",
       "snippet": "Las dudas más habituales de nuestros clientes antes de regularizar.",
@@ -1981,14 +1909,6 @@
     {
       "page": "/calculos-tecnicos",
       "pageTitle": "Cálculos Técnicos",
-      "section": "Quién está detrás de Nexell",
-      "anchor": "quien-esta-detras-de-nexell",
-      "snippet": "Nexell Instalaciones (Nexell Instalaciones y Obras S.L.) es una empresa instaladora que ejecuta instalaciones y se encarga de su legalización...",
-      "keywords": "OCA cálculos dimensionado inspección normativa regulación"
-    },
-    {
-      "page": "/calculos-tecnicos",
-      "pageTitle": "Cálculos Técnicos",
       "section": "Preguntas frecuentes sobre cálculos técnicos",
       "anchor": "preguntas-frecuentes-sobre-calculos-tecnicos",
       "snippet": "Las dudas más comunes que recibimos de instaladores y empresas.",
@@ -2069,14 +1989,6 @@
     {
       "page": "/ofertas-licitaciones",
       "pageTitle": "Ofertas y Licitaciones",
-      "section": "Quién está detrás de Nexell",
-      "anchor": "quien-esta-detras-de-nexell",
-      "snippet": "Nexell Instalaciones (Nexell Instalaciones y Obras S.L.) es una empresa instaladora que ejecuta instalaciones y se encarga de su legalización...",
-      "keywords": "licitación oferta pliego"
-    },
-    {
-      "page": "/ofertas-licitaciones",
-      "pageTitle": "Ofertas y Licitaciones",
       "section": "Preguntas frecuentes sobre ofertas y licitaciones",
       "anchor": "preguntas-frecuentes-sobre-ofertas-y-licitaciones",
       "snippet": "Las dudas más comunes que recibimos de instaladores sobre este servicio.",
@@ -2129,14 +2041,6 @@
       "anchor": "precios-de-soporte-normativo",
       "snippet": "Respuesta documentada con referencias normativas.",
       "keywords": "consulta coste normativa precio regulación tarifa"
-    },
-    {
-      "page": "/soporte-normativo",
-      "pageTitle": "Soporte Normativo",
-      "section": "Quién está detrás de Nexell",
-      "anchor": "quien-esta-detras-de-nexell",
-      "snippet": "Nexell Instalaciones (Nexell Instalaciones y Obras S.L.) es una empresa instaladora que ejecuta instalaciones y se encarga de su legalización...",
-      "keywords": "consulta normativa regulación"
     },
     {
       "page": "/soporte-normativo",
@@ -2445,14 +2349,6 @@
     {
       "page": "/direccion-tecnica",
       "pageTitle": "Dirección Técnica Externa",
-      "section": "Quién está detrás",
-      "anchor": "quien-esta-detras",
-      "snippet": "Quién está detrás",
-      "keywords": "DT dirección técnica registro industrial"
-    },
-    {
-      "page": "/direccion-tecnica",
-      "pageTitle": "Dirección Técnica Externa",
       "section": "Nexell Instalaciones y Obras S.L.",
       "anchor": "nexell-instalaciones-y-obras-s-l",
       "snippet": "CIF: B87004370",
@@ -2614,7 +2510,7 @@
       "page": "/politica-privacidad",
       "pageTitle": "Política de Privacidad",
       "section": "9. Cookies",
-      "anchor": "9-cookies",
+      "anchor": "cookies",
       "snippet": "El Sitio Web utiliza cookies técnicas , necesarias para su funcionamiento, y guarda en tu navegador tu elección sobre...",
       "keywords": "LOPD RGPD privacidad"
     },
@@ -2837,14 +2733,6 @@
     {
       "page": "/aerotermia-diseno-control",
       "pageTitle": "Aerotermia: diseño y control",
-      "section": "Quién está detrás de Nexell",
-      "anchor": "quien-esta-detras-de-nexell",
-      "snippet": "Nexell Instalaciones (Nexell Instalaciones y Obras S.L.) es una empresa instaladora que ejecuta instalaciones y se encarga de su legalización...",
-      "keywords": "aerotermia bomba de calor diseño dimensionado control puesta en servicio RITE"
-    },
-    {
-      "page": "/aerotermia-diseno-control",
-      "pageTitle": "Aerotermia: diseño y control",
       "section": "Preguntas frecuentes sobre diseño y control de aerotermia",
       "anchor": "preguntas-frecuentes-sobre-diseno-y-control-de-aerotermia",
       "snippet": "Preguntas frecuentes sobre diseño y control de aerotermia",
@@ -2904,14 +2792,6 @@
       "section": "Precio",
       "anchor": "precio",
       "snippet": "Depende del tamaño de la vivienda y de las instalaciones que se revisen. Sujeto a disponibilidad y planificación previa.",
-      "keywords": "diagnóstico informe vivienda instalación eléctrica térmica revisión"
-    },
-    {
-      "page": "/diagnostico-tecnico-vivienda",
-      "pageTitle": "Diagnóstico técnico de la vivienda",
-      "section": "Quién está detrás de Nexell",
-      "anchor": "quien-esta-detras-de-nexell",
-      "snippet": "Nexell Instalaciones (Nexell Instalaciones y Obras S.L.) es una empresa instaladora que ejecuta instalaciones y se encarga de su legalización...",
       "keywords": "diagnóstico informe vivienda instalación eléctrica térmica revisión"
     },
     {
