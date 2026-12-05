@@ -1,0 +1,210 @@
+{
+ "_fuente": "REBT RD 842/2002, texto consolidado BOE-A-2002-18099 (descargado 04/12/2026), ITC-BT-25 apdo. 4, Tabla 2 (puntos de utilización) y apdo. 2.3 (circuitos)",
+ "_fecha_consulta": "2026-12-04",
+ "_transcripcion": "Celdas del <table> del bloque #ib-25 extraídas el 04/12/2026 y contrastadas con el volcado en texto plano del mismo bloque.",
+ "_interpretacion": "«3(1) / una por cada 6 m², redondeado al entero superior» se aplica como máx(3, ⌈S/6⌉). «Hasta 10 m² (dos si S > 10 m²)» → 1 si S ≤ 10, 2 si S > 10. Pasillos: puntos de luz ⌈L/5⌉ (mín. 1); bases 1 si L ≤ 5, 2 si L > 5.",
+ "estancias": {
+  "acceso": {
+   "nombre": "Acceso",
+   "medida": null,
+   "puntos": [
+    {
+     "c": "C1",
+     "tipo": "pulsador",
+     "n": "1"
+    }
+   ]
+  },
+  "vestibulo": {
+   "nombre": "Vestíbulo",
+   "medida": null,
+   "puntos": [
+    {
+     "c": "C1",
+     "tipo": "luz",
+     "n": "1"
+    },
+    {
+     "c": "C2",
+     "tipo": "toma",
+     "n": "1"
+    }
+   ]
+  },
+  "salon": {
+   "nombre": "Sala de estar o salón",
+   "medida": "S",
+   "puntos": [
+    {
+     "c": "C1",
+     "tipo": "luz",
+     "n": "S10"
+    },
+    {
+     "c": "C2",
+     "tipo": "toma",
+     "n": "S6min3"
+    },
+    {
+     "c": "C8",
+     "tipo": "toma",
+     "n": "S10"
+    },
+    {
+     "c": "C9",
+     "tipo": "toma",
+     "n": "S10"
+    }
+   ]
+  },
+  "dormitorio": {
+   "nombre": "Dormitorio",
+   "medida": "S",
+   "puntos": [
+    {
+     "c": "C1",
+     "tipo": "luz",
+     "n": "S10"
+    },
+    {
+     "c": "C2",
+     "tipo": "toma",
+     "n": "S6min3"
+    },
+    {
+     "c": "C8",
+     "tipo": "toma",
+     "n": "1"
+    },
+    {
+     "c": "C9",
+     "tipo": "toma",
+     "n": "1"
+    }
+   ]
+  },
+  "bano": {
+   "nombre": "Baño",
+   "medida": null,
+   "puntos": [
+    {
+     "c": "C1",
+     "tipo": "luz",
+     "n": "1"
+    },
+    {
+     "c": "C5",
+     "tipo": "toma",
+     "n": "1"
+    },
+    {
+     "c": "C8",
+     "tipo": "toma",
+     "n": "1"
+    }
+   ]
+  },
+  "pasillo": {
+   "nombre": "Pasillo o distribuidor",
+   "medida": "L",
+   "puntos": [
+    {
+     "c": "C1",
+     "tipo": "luz",
+     "n": "L5"
+    },
+    {
+     "c": "C2",
+     "tipo": "toma",
+     "n": "L5b"
+    },
+    {
+     "c": "C8",
+     "tipo": "toma",
+     "n": "1"
+    }
+   ]
+  },
+  "cocina": {
+   "nombre": "Cocina",
+   "medida": "S",
+   "puntos": [
+    {
+     "c": "C1",
+     "tipo": "luz",
+     "n": "S10"
+    },
+    {
+     "c": "C2",
+     "tipo": "toma",
+     "n": "2"
+    },
+    {
+     "c": "C3",
+     "tipo": "toma",
+     "n": "1"
+    },
+    {
+     "c": "C4",
+     "tipo": "toma",
+     "n": "3"
+    },
+    {
+     "c": "C5",
+     "tipo": "toma",
+     "n": "3"
+    },
+    {
+     "c": "C8",
+     "tipo": "toma",
+     "n": "1"
+    },
+    {
+     "c": "C10",
+     "tipo": "toma",
+     "n": "1"
+    }
+   ]
+  },
+  "terraza": {
+   "nombre": "Terraza o vestidor",
+   "medida": "S",
+   "puntos": [
+    {
+     "c": "C1",
+     "tipo": "luz",
+     "n": "S10"
+    }
+   ]
+  },
+  "garaje": {
+   "nombre": "Garaje unifamiliar u otros",
+   "medida": "S",
+   "puntos": [
+    {
+     "c": "C1",
+     "tipo": "luz",
+     "n": "S10"
+    },
+    {
+     "c": "C2",
+     "tipo": "toma",
+     "n": "S10"
+    },
+    {
+     "c": "C13",
+     "tipo": "toma",
+     "n": "1"
+    }
+   ]
+  }
+ },
+ "elevada_si": "ITC-BT-25 apdo. 2.3.2: más de un circuito de cualquier tipo básico, calefacción eléctrica, aire acondicionado, automatización/gestión/seguridad, recarga de VE en vivienda unifamiliar, o superficie útil > 160 m².",
+ "adicionales": {
+  "C6": "por cada 30 puntos de luz",
+  "C7": "por cada 20 tomas de uso general o superficie útil > 160 m²",
+  "C12": "adicionales de tipo C3 o C4 cuando se prevean, o de tipo C5 cuando sus tomas excedan de 6",
+  "C13": "cuando esté prevista una o más plazas de estacionamiento de VE (en edificios en propiedad horizontal, sustituido por los esquemas de zonas comunes)"
+ },
+ "diferenciales": "Como mínimo un diferencial de 30 mA (apdo. 2.1: intensidad asignada ≥ la del interruptor general) por cada cinco circuitos; C13 con diferencial exclusivo (ITC-BT-52)."
+}

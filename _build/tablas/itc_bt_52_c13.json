@@ -1,0 +1,45 @@
+{
+ "_fuente": "REBT RD 842/2002, texto consolidado BOE-A-2002-18099 (descargado 04/12/2026), ITC-BT-52: tabla de circuito de recarga para vivienda unifamiliar (In del interruptor y potencia instalada) y apdo. 6 (diferencial ≤ 30 mA por punto de conexión, clase A; puede estar en el SAVE)",
+ "_fecha_consulta": "2026-12-04",
+ "monofasico_230V": [
+  [
+   10,
+   2300
+  ],
+  [
+   16,
+   3680
+  ],
+  [
+   20,
+   4600
+  ],
+  [
+   32,
+   7360
+  ],
+  [
+   40,
+   9200
+  ]
+ ],
+ "trifasico_230_400V": [
+  [
+   16,
+   11085
+  ],
+  [
+   20,
+   13856
+  ],
+  [
+   32,
+   22170
+  ],
+  [
+   40,
+   27713
+  ]
+ ],
+ "diferencial": "30 mA, clase A, exclusivo para C13 (ITC-BT-25 apdo. 2.3.2 e ITC-BT-52)"
+}

@@ -1,0 +1,233 @@
+function cuenta(e, regla) {
+  const m = pos(e.m);  // vacía, 0 o negativa → null: el punto no se cuenta y la estancia va a «falta» (analiza)
+  switch (regla) {
+    case "1": case "2": case "3": return Number(regla);
+    case "S10": return m == null ? null : (m > 10 ? 2 : 1);
+    case "S6min3": return m == null ? null : Math.max(3, Math.ceil(m / 6));
+    case "L5": return m == null ? null : Math.max(1, Math.ceil(m / 5));
+    case "L5b": return m == null ? null : (m > 5 ? 2 : 1);
+  }
+  throw new Error("regla " + regla);
+}
+
+// ---------- puntos, grado y circuitos (ITC-BT-25 apdos. 2.3 y 4, Tablas 1 y 2) ----------
+function analiza() {
+  const unif = $("tipo").value === "unif";
+  const opc = { calef: $("calef").checked, aa: $("aa").checked, auto: $("auto").checked, secad: $("secad").checked, irve: unif && $("irve").checked, mas: $("mas").checked };
+  const pts = { luz: 0, C2: 0, C3: 0, C4: 0, C5: 0, C8: 0, C9: 0, C10: 0, C13: 0 }, falta = [];
+  // Una estancia sin su medida (o con una no válida) no cuenta sus puntos variables: va a «falta», que bloquea el envío
+  // de la ficha (legal.js). Nunca se descartan puntos en silencio (5.ª revisión, R1).
+  estancias.forEach((e, i) => {
+    const d = EST[e.tipo], mag = d.medida === "L" ? "longitud" : "superficie";
+    if (d.medida && pos(e.m) == null) falta.push(`${d.nombre} ${i + 1}: ${e.m == null ? "falta " + mag : `${mag} no válida (${e.m})`}`);
+    d.puntos.forEach((p) => {
+      const n = cuenta(e, p.n);
+      if (n == null) return;
+      if (p.c === "C1") { if (p.tipo === "luz") pts.luz += n; }
+      else pts[p.c] += n;
+    });
+  });
+  // superficie útil: fija el grado (ITC-BT-10 apdo. 2.1.2) y el C7 (ITC-BT-25 apdo. 2.3.2). Vacía o no válida → «falta».
+  const sraw = $("sutil").value.trim(), S = sraw === "" ? null : pos(Number(sraw)), UMB = T10G.superficie_util_umbral_m2, c7ok = c7Coincide();
+  if (S == null) falta.push(sraw === "" ? `falta la superficie útil de la vivienda (fija el grado de electrificación, ITC-BT-10 apdo. ${T10G.apartado_corto}, y el circuito C7)`
+    : `superficie útil de la vivienda no válida (${sraw})`);
+  if (!c7ok) falta.push(`tablas: el literal del C7 (ITC-BT-25 apdo. 2.3.2) no dice el umbral de ${UMB} m² de la ITC-BT-10 apdo. ${T10G.apartado_corto}; no se decide el C7 por superficie`);
+  const circ = [];
+  const add = (id, base, n, extra = {}) => circ.push({ id, base, n, ...extra });
+  // número de circuitos de cada tipo básico según los máximos de la Tabla 1
+  const nC1 = Math.max(1, Math.ceil(pts.luz / v25("C1", "max_puntos_utilizacion_o_tomas")));
+  let nC2 = Math.max(1, Math.ceil(pts.C2 / v25("C2", "max_puntos_utilizacion_o_tomas")));
+  if (S != null && S > UMB && c7ok) nC2 = Math.max(nC2, 2);
+  const nC3 = Math.max(1, Math.ceil(pts.C3 / v25("C3", "max_puntos_utilizacion_o_tomas"))) + (opc.mas ? 1 : 0);
+  const nC4 = Math.max(1, Math.ceil(pts.C4 / v25("C4", "max_puntos_utilizacion_o_tomas")));
+  const nC5 = Math.max(1, Math.ceil(pts.C5 / v25("C5", "max_puntos_utilizacion_o_tomas")));
+  const reparte = (tot, k) => Array.from({ length: k }, (_, j) => Math.floor(tot / k) + (j < tot % k ? 1 : 0));
+  reparte(pts.luz, nC1).forEach((n, j) => add(j === 0 ? "C1" : `C6${nC1 > 2 ? "." + j : ""}`, "C1", n));
+  reparte(pts.C2, nC2).forEach((n, j) => add(j === 0 ? "C2" : `C7${nC2 > 2 ? "." + j : ""}`, "C2", n));
+  let k12 = 0;
+  const c12 = () => `C12${++k12 > 1 ? "." + k12 : ""}`;
+  reparte(Math.max(pts.C3, 1), nC3).forEach((n, j) => add(j === 0 ? "C3" : c12(), "C3", Math.max(n, 1)));
+  reparte(pts.C4, nC4).forEach((n, j) => add(j === 0 ? "C4" : c12(), "C4", n));
+  reparte(pts.C5, nC5).forEach((n, j) => add(j === 0 ? "C5" : c12(), "C5", n));
+  // C8 y C9: tantos circuitos como hagan falta para no pasar de la potencia máxima por circuito (ITC-BT-25 Tabla 1, nota 2)
+  for (const [on, c] of [[opc.calef, "C8"], [opc.aa, "C9"]]) {
+    if (!on) continue;
+    const P = pos(potencias[c] ?? null), k = P ? Math.max(1, Math.ceil(P / pmaxCirc(c).W)) : 1;
+    for (let j = 0; j < k; j++) add(k > 1 ? `${c}.${j + 1}` : c, c, pts[c], { P: P ? P / k : null, editP: j === 0, Ptot: P });
+  }
+  if (opc.secad) add("C10", "C10", 1);
+  if (opc.auto) add("C11", "C11", null, { P: pos(potencias.C11 ?? null), editP: true });
+  if (opc.irve) add("C13", "C13", 1, { P: c13ia * 230 });
+  const motivos = [];
+  if (S != null && S > UMB) motivos.push(`superficie útil > ${UMB} m²`);
+  if (opc.calef) motivos.push("calefacción eléctrica");
+  if (opc.aa) motivos.push("aire acondicionado");
+  if (opc.auto) motivos.push("automatización o gestión");
+  if (opc.irve) motivos.push("recarga de VE en vivienda unifamiliar");
+  if (opc.secad) motivos.push("secadora (circuito C10)");
+  if (circ.some((c) => /^C(6|7|12)/.test(c.id))) motivos.push("más de un circuito de un tipo básico");
+  return { pts, circ, grado: motivos.length ? "ELEVADA" : "BASICA", motivos, falta, S, unif };
+}
+
+// ---------- cálculo de una línea con el motor ----------
+function linea({ P, fases, L, In, line, metodo, ais, material = "Cu", cos = 1 }) {
+  const x = { phases: fases, voltage_V: fases === 3 ? 400 : 230, power_W: P, cos_phi: cos, length_m: L, method: metodo, insulation: ais,
+    arrangement: "1_empotrados_o_embutidos", n_circuits: 1, device: "MCB_UNE_EN_60898", in_A: In, conductivity: GAM[material][$("gam").value], line, section_mm2: 1.5 };
+  if (metodo === "ENT") return enterrado(x, material);
+  const r = E.evaluateDrawnLine(x);
+  return { sel: r.selection.section_mm2, ib: r.ib_A, sel_r: r.selection };
+}
+function enterrado(x, material) {
+  if (x.insulation !== "XLPE") throw new E.MissingNormativeData("Enterrado bajo tubo: la Tabla D solo da XLPE.");
+  const loaded = x.phases === 3 ? 3 : 2, col = TD.columnas[`${loaded}_XLPE_${material}`];
+  const ib = (x.phases === 3 ? E.designCurrentThreePhase : E.designCurrentSinglePhase)(x.power_W, x.voltage_V, x.cos_phi, 1);
+  const iVd = x.line === "interior_vivienda" ? x.in_A : ib, vdf = x.phases === 3 ? E.voltageDropThreePhase : E.voltageDropSinglePhase;
+  for (const s of E.STANDARD_SECTIONS.filter((v) => v <= 120)) {
+    const iz = col[String(s).replace(".", ",")]; if (iz == null) continue;
+    const amp = { iz_table_A: iz, grouping_factor: 1, iz_A: iz, warnings: [E.EDITION_WARNING], key: { section_mm2: s, material } };
+    const d = vdf(x.length_m, iVd, s, x.voltage_V, x.conductivity, x.cos_phi);
+    const c = E.checkLine({ ib_A: ib, in_A: x.in_A, device: x.device, amp, section_mm2: s, drop_percent: d.drop_percent, line: x.line, material });
+    if (c.status !== "FAIL") return { sel: s, ib };
+  }
+  return { sel: null, ib };
+}
+function caida(fases, L, I, S, material = "Cu") {
+  const f = fases === 3 ? E.voltageDropThreePhase : E.voltageDropSinglePhase;
+  return f(L, I, S, fases === 3 ? 400 : 230, GAM[material][$("gam").value], 1).drop_percent;
+}
+
+// ---------- vivienda: tabla de circuitos ----------
+function calcViv(A) {
+  const metodo = $("metodo").value, ais = $("ais").value, out = [], avisos = [];
+  for (const c of A.circ) {
+    const b = c.base, In = b === "C13" ? c13ia : v25(b, "interruptor_automatico_A"), smin = v25(b, "seccion_minima_mm2"), tubo = v25(b, "tubo_diametro_mm");
+    let P = c.P;
+    if (P == null && ["C1", "C2", "C3", "C4", "C5", "C10"].includes(b)) {
+      // ITC-BT-25 apdo. 3: I = n × Ia × Fs × Fu, con Ia = potencia por toma / 230 V
+      const pt = v25(b, "potencia_prevista_por_toma_W"), fs = v25(b, "Fs"), fu = v25(b, "Fu");
+      P = Math.min(c.n, v25(b, "max_puntos_utilizacion_o_tomas")) * pt * fs * fu;
+    }
+    const Lin = largos[c.id] ?? null, L = pos(Lin), row = { ...c, In, smin, tubo, P, L, Lin, est: "PENDIENTE" };
+    // potencia máxima por circuito de la ITC-BT-25 Tabla 1 (C8 y C9: nota 2; C11: nota 4). En C8 y C9 el reparto de
+    // analiza() ya la respeta; la comprobación queda como guarda.
+    if (["C8", "C9", "C11"].includes(b) && P != null) { const m = pmaxCirc(b); if (P > m.W) row.err = `potencia > ${miles(m.W)} W por circuito (ITC-BT-25 Tabla 1, nota ${m.nota})`; }
+    // sin puntos no hay potencia de cálculo: P = null (no un 0 calculado que viaje como dato)
+    if (c.n === 0 && ["C1", "C2", "C3", "C4", "C5"].includes(b)) { row.P = null; row.motivo = "sin puntos: añade la estancia que los lleva (cocina, baño…)"; out.push(row); continue; }
+    if (P == null) { row.motivo = ["C8", "C9", "C11"].includes(b) && potencias[b] != null ? `potencia no válida (${potencias[b]} W)` : "falta la potencia"; out.push(row); continue; }
+    // Si la intensidad de apdo. 3 supera el PIA fijado por la Tabla 1 (pasa en C4: 3 × 15 A × 0,66 × 0,75 = 22,3 A > 20 A),
+    // el propio REBT es incoherente. SUPUESTO declarado: se dimensiona con Ib = In del PIA de la Tabla 1 y se avisa.
+    if (b !== "C13" && P / 230 > In) { row.aviso = `SUPUESTO: Ib según ITC-BT-25 apdo. 3 = ${nf(P / 230, 1)} A, mayor que el PIA de ${In} A de la Tabla 1; se dimensiona con Ib = ${In} A. Revisar el reparto de cargas del circuito.`; P = In * 230; row.P = P; }
+    if (L == null) { row.motivo = Lin == null ? "falta la longitud" : `longitud no válida (${Lin} m)`; out.push(row); continue; }
+    try {
+      const r = linea({ P, fases: 1, L, In, line: "interior_vivienda", metodo, ais });
+      row.ib = r.ib;
+      if (r.sel == null) { row.est = "NO CUMPLE"; row.motivo = "ninguna sección hasta 120 mm²"; out.push(row); continue; }
+      row.scalc = r.sel; row.s = Math.max(r.sel, smin); row.du = caida(1, L, In, row.s);
+      row.est = row.err ? "NO CUMPLE" : row.aviso ? "OK CON AVISO" : "OK";
+    } catch (e) { row.est = "SIN DATO"; row.motivo = e.message; }
+    out.push(row);
+  }
+  return { rows: out, avisos };
+}
+
+// ---------- locales ----------
+function calcLoc() {
+  const metodo = $("metodo").value, ais = $("ais").value;
+  return locales.map((c, i) => {
+    const Lin = largos[`L${i + 1}`] ?? null, P = pos(c.P);
+    const row = { id: `L${i + 1}`, nombre: c.nombre, base: null, P, L: pos(Lin), Lin, est: "PENDIENTE", fases: c.fases };
+    if (P == null) { row.motivo = c.P == null ? "falta la potencia" : `potencia no válida (${c.P} W)`; return row; }
+    const ib = (c.fases === 3 ? E.designCurrentThreePhase : E.designCurrentSinglePhase)(P, c.fases === 3 ? 400 : 230, 1, 1);
+    row.In = IN_STD.find((a) => a >= ib) || null; row.ib = ib;
+    if (!row.In) { row.est = "SIN DATO"; row.motivo = "Ib > 125 A"; return row; }
+    if (row.L == null) { row.motivo = Lin == null ? "falta la longitud" : `longitud no válida (${Lin} m)`; return row; }
+    try {
+      const line = c.uso === "alum" ? "interior_no_vivienda_alumbrado" : "interior_no_vivienda_otros_usos";
+      const r = linea({ P, fases: c.fases, L: row.L, In: row.In, line, metodo, ais });
+      if (r.sel == null) { row.est = "NO CUMPLE"; row.motivo = "ninguna sección hasta 120 mm²"; return row; }
+      row.s = row.scalc = r.sel; row.du = caida(c.fases, row.L, ib, row.s); row.est = "OK"; row.tubo = null;
+    } catch (e) { row.est = "SIN DATO"; row.motivo = e.message; }
+    return row;
+  }).concat(extrasLoc());
+}
+function extrasLoc() {
+  const metodo = $("metodo").value, ais = $("ais").value, fs = Number($("fases").value), out = [];
+  const mk = (id, base, nombre, Pin, In, fases) => {
+    const P = pos(Pin), Lin = largos[id] ?? null;
+    const row = { id, base, nombre, P, In, fases, L: pos(Lin), Lin, est: "PENDIENTE", editP: base !== "C13", Ptot: P };
+    if (P == null) { row.motivo = Pin == null ? "falta la potencia" : `potencia no válida (${Pin} W)`; return row; }
+    row.ib = (fases === 3 ? E.designCurrentThreePhase : E.designCurrentSinglePhase)(P, fases === 3 ? 400 : 230, 1, 1);
+    if (row.In == null) row.In = IN_STD.find((a) => a >= row.ib) || null;
+    if (!row.In) { row.est = "SIN DATO"; row.motivo = "Ib > 125 A"; return row; }
+    if (row.L == null) { row.motivo = Lin == null ? "falta la longitud" : `longitud no válida (${Lin} m)`; return row; }
+    try {
+      const r = linea({ P, fases, L: row.L, In: row.In, line: "interior_no_vivienda_otros_usos", metodo, ais });
+      if (r.sel == null) { row.est = "NO CUMPLE"; row.motivo = "ninguna sección hasta 120 mm²"; return row; }
+      row.s = row.scalc = r.sel; row.du = caida(fases, row.L, row.ib, row.s); row.est = "OK";
+    } catch (e) { row.est = "SIN DATO"; row.motivo = e.message; }
+    return row;
+  };
+  // CRITERIO del asistente (local): con suministro trifásico, la calefacción o la climatización de más de la potencia
+  // máxima por circuito monofásico de la ITC-BT-25 (nota 2, vivienda; aplicada por analogía) va en trifásico.
+  if ($("calef").checked) out.push(mk("LC8", "C8", "Calefacción", potencias.C8 ?? null, null, (potencias.C8 ?? 0) > pmaxCirc("C8").W && fs === 3 ? 3 : 1));
+  if ($("aa").checked) out.push(mk("LC9", "C9", "Aire acondicionado", potencias.C9 ?? null, null, (potencias.C9 ?? 0) > pmaxCirc("C9").W && fs === 3 ? 3 : 1));
+  if ($("irve").checked) { const tab = fs === 3 ? C13T.trifasico_230_400V : C13T.monofasico_230V, f = tab.find(([a]) => a === c13ia) || tab[0];
+    c13ia = f[0]; out.push(mk("LC13", "C13", "Recarga de vehículo eléctrico", f[1], f[0], fs)); }
+  return out;
+}
+function calcDI(Pprev, fases) {
+  const Lin = $("dilen").value.trim(), L = Lin === "" ? null : pos(Number(Lin)), iga = Number($("iga").value), met = $("dimet").value, dist = $("dist").value;
+  const out = { iga, L, dist, met, notas: [] };
+  if (L == null) return { ...out, est: "PENDIENTE", motivo: Lin === "" ? "falta la longitud de la derivación individual" : `longitud de la derivación individual no válida (${Lin} m)` };
+  try {
+    const material = "Cu", ais = met === "ENT" ? "XLPE" : $("ais").value, line = $("dilinea").value;
+    const r = linea({ P: Pprev, fases, L, In: iga, line, metodo: met, ais, material });
+    if (r.sel == null) return { ...out, est: "NO CUMPLE", motivo: "ninguna sección hasta 120 mm²" };
+    let s = Math.max(r.sel, DIR.seccion_minima_mm2), du = caida(fases, L, r.ib, s);
+    Object.assign(out, { s_rebt: s, ib: r.ib, ais });
+    if (dist === "ide") {
+      // MT 2.80.12 ed. 5, Cap. II apdo. 4: la DI se calcula para una potencia no inferior a 1,5 × la nominal del IGA
+      const k = DISTR.ide.di_criterio_1_5.factor, P15 = k * (fases === 3 ? iga * 400 * Math.sqrt(3) : iga * 230);
+      const ib15 = (fases === 3 ? E.designCurrentThreePhase : E.designCurrentSinglePhase)(P15, fases === 3 ? 400 : 230, 1, 1);
+      const r15 = linea({ P: P15, fases, L, In: ib15, line, metodo: met, ais, material });
+      if (r15.sel == null) return { ...out, est: "NO CUMPLE", motivo: `criterio i-DE (${nf(P15)} W): ninguna sección hasta 120 mm²` };
+      Object.assign(out, { P15, ib15, s_ide: r15.sel, du15: caida(fases, L, ib15, Math.max(s, r15.sel)) });
+      s = Math.max(s, r15.sel); du = caida(fases, L, r.ib, s);
+      out.notas.push(`i-DE (MT 2.80.12 ed. 5, Cap. II apdo. 4): DI calculada para ${nf(P15)} W = 1,5 × IGA → ${ns(r15.sel)} mm²; REBT con la potencia prevista → ${ns(out.s_rebt)} mm². Se adopta ${ns(s)} mm².`);
+    }
+    let tubo = DIR.tubo_diametro_min_mm;
+    if (dist === "ufd" && line === "DI_contadores_totalmente_concentrados") {
+      const t = DISTR.ufd.di_tabla15, f = fases === 3 ? "tri" : "mono", j = t.In_A.indexOf(iga), fila = t[f][String(s)];
+      if (fila && j >= 0) {
+        out.lmax = fila[j]; tubo = Math.max(tubo, t.tubo_mm[f][String(s)]);
+        out.notas.push(`UFD (ES.0100 ed. 5, Tabla 15): con ${ns(s)} mm² e IGA ${iga} A, longitud máxima ${fila[j]} m; tubo Ø ${t.tubo_mm[f][String(s)]} mm. Fusibles de 63 A, solo contra cortocircuitos.`);
+        if (L > fila[j]) out.aviso = `Longitud ${nf(L, 1)} m mayor que la máxima de ${fila[j]} m de la Tabla 15 de UFD para ${ns(s)} mm² e IGA ${iga} A: subir sección.`;
+      } else out.notas.push("UFD Tabla 15: sin fila para esta sección o IGA; comprobación no aplicable.");
+    }
+    return { ...out, est: out.aviso ? "NO CUMPLE" : "OK", motivo: out.aviso, s, du, tubo };
+  } catch (e) { return { ...out, est: "SIN DATO", motivo: e.message }; }
+}
+
+// ---------- caja de protección y medida según la distribuidora (un solo usuario) ----------
+function cajaDistribuidora(tipo, fases, Pprev, iga) {
+  const dist = $("dist").value, emp = $("cpmins").value === "Empotrable";
+  if (dist === "otra") return { caja: "PENDIENTE", fusible: "PENDIENTE", base: "Distribuidora sin especificaciones transcritas: consultar sus normas particulares." };
+  if (tipo === "edif") return { caja: "CGP + centralización de contadores (del edificio)", fusible: dist === "ufd" ? "63 A (UFD, Tabla 15)" : "PENDIENTE: lo fija la distribuidora",
+    base: dist === "ufd" ? DISTR.ufd.di_tabla15._cita : "MT 2.80.12: fusibles de la DI en la centralización; calibre no tabulado" };
+  const I = fases === 3 ? Pprev / (400 * Math.sqrt(3)) : Pprev / 230;
+  if (dist === "ide") {
+    const F = DISTR.ide.cpm_tabla1.filas, pick = (suf, ins) => F.find((x) => x.designacion.startsWith(suf) && x.instalacion === ins);
+    const ins = emp ? "Empotrable" : "Intemperie";
+    let f;
+    if (fases === 1) f = I <= 63 ? pick("CPM1", ins) : null;
+    else f = I > 63 ? pick("CMT-300E", "Empotrable") : pick("CPM2", ins);
+    return { caja: f ? f.designacion : "PENDIENTE", fusible: "PENDIENTE: calibre que fija i-DE (bases BUC 00)", base: `NI 42.72.00 ed. 5, Tabla 1${f ? " · " + f.suministro : ""}` };
+  }
+  // umbrales de la propia Tabla 11 de UFD transcrita («CPM monofásico con P≤14490W», «CPM trifásico con P≤15kW»):
+  // si el texto no trae el umbral, la caja queda PENDIENTE
+  const F = DISTR.ufd.cpm_tabla11.filas, lim = (t) => { const m = /P≤\s*(\d+(?:[.,]\d+)?)\s*(k?)W/.exec(t || ""); return m ? Number(m[1].replace(",", ".")) * (m[2] ? 1000 : 1) : null; };
+  const l1 = lim(F[0] && F[0][1]), l3 = lim(F[1] && F[1][1]);
+  const cod = fases === 1 ? (l1 != null && Pprev <= l1 ? F[0] : null) : l3 == null ? null : Pprev <= l3 ? F[1] : I <= 63 ? F[2] : F[3];
+  return { caja: cod ? cod[0] : "PENDIENTE", fusible: "PENDIENTE: calibre que fija UFD", base: `ES.0100 ed. 5, Tabla 11${cod ? " · " + cod[1] : ""}` };
+}
+

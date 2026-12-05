@@ -1,0 +1,55 @@
+{
+  "_fuente": "Especificaciones particulares vigentes según el listado del Ministerio de Industria (industria.gob.es > Baja tensión > Especificaciones particulares), consultado el 04/12/2026",
+  "_fecha_consulta": "2026-12-04",
+  "_transcripcion": "T1: lectura de la imagen de la página (Claude). T2: capa de texto del PDF (pdftotext) o OCR (tesseract spa) en documentos escaneados. Se conserva todo valor en que T1 = T2; las anomalías del original se mantienen tal cual y se anotan.",
+  "_originales": {
+    "MT 2.80.12 ed. 5 (may-19)": {"url": "https://industria.gob.es/Calidad-Industrial/seguridadindustrial/instalacionesindustriales/baja-tension/Documents/tablas/iberdrola/MT%202.80.12_E05_may19-.pdf", "sha256": "45544c162c21ce4c973666a06d735f559492ca44babaf48963706857163a3816", "estado": "Vigente; aprobación 22/11/2019 (Resolución publicada en BOE-A-2019-17592), corrección de errores 18/12/2019"},
+    "NI 42.72.00 ed. 5 (jul-10)": {"url": "https://industria.gob.es/Calidad-Industrial/seguridadindustrial/instalacionesindustriales/baja-tension/Documents/tablas/iberdrola/NI_42.72.00_5_jul10-.pdf", "sha256": "a6a7acf04e88bd1fdd0a8431dbc585619e536ed757cd23f8dc501ae18e8f76ff", "estado": "Vigente desde 15/12/2010; de obligado cumplimiento según el Anexo A de MT 2.80.12"},
+    "ES.0100.ES.RE.EIC ed. 5 (sep-11)": {"url": "https://industria.gob.es/Calidad-Industrial/seguridadindustrial/instalacionesindustriales/baja-tension/Documents/tablas/fenosa/ES_0100.ES.RE.EIC_5_sep11.pdf", "sha256": "c9cfb250ace8afb2e51b2319303ddb1ef732f85cbdc47a6174bbc8a2fe05f788", "estado": "Vigente desde 22/12/2011"}
+  },
+  "ide": {
+    "nombre": "i-DE Redes Eléctricas Inteligentes (Iberdrola)",
+    "di_criterio_1_5": {
+      "_cita": "MT 2.80.12 ed. 5, Cap. II apdo. 4, pág. 29/38",
+      "literal": "la derivación individual se calculará para una potencia no inferior a 1,5 veces la nominal de dicho elemento de corte, o la que resulte del cálculo correspondiente",
+      "factor": 1.5
+    },
+    "cgp_tabla2": {"_cita": "MT 2.80.12 ed. 5, Cap. II apdo. 3, Tabla 2, pág. 28/38 (cos φ = 0,9)", "In_A_kW": [[100, 62], [160, 99], [250, 155], [400, 249]]},
+    "di_tabla4_kW": {
+      "_cita": "MT 2.80.12 ed. 5, Cap. II apdo. 4.1, Tabla 4, pág. 30/38: potencias máximas, cables 450/750 V Z1. Ejemplo de aplicación de UNE-HD 60364-5-52; se usa como caso de contraste, no como tabla de cálculo",
+      "columnas": ["mono_empotrado_Cu", "mono_empotrado_Al", "tri_empotrado_Cu", "tri_empotrado_Al", "mono_pared_Cu", "mono_pared_Al", "tri_pared_Cu", "tri_pared_Al"],
+      "filas": {"10": [11, 9, 30, 24, 9, 7, 25, 19], "16": [15, 12, 41, 32, 12, 10, 34, 26], "25": [20, 16, 54, 42, 16, 13, 44, 34]}
+    },
+    "cpm_tabla1": {
+      "_cita": "NI 42.72.00 ed. 5, apdo. 5, Tabla 1 (documento escaneado; T2 por OCR)",
+      "filas": [
+        {"suministro": "Monofásico hasta 63 A", "contadores": "1CE", "instalacion": "Empotrable", "designacion": "CPM1-D2-M"},
+        {"suministro": "Monofásico hasta 63 A", "contadores": "1CE", "instalacion": "Intemperie", "designacion": "CPM1-D2-I"},
+        {"suministro": "Monofásico hasta 63 A", "contadores": "2CE", "instalacion": "Empotrable", "designacion": "CPM3-D2/2-M"},
+        {"suministro": "Monofásico hasta 63 A", "contadores": "2CE", "instalacion": "Intemperie", "designacion": "CPM3-D2/2-I"},
+        {"suministro": "Trifásico hasta 15 kW CE / hasta 43,5 kW CG, medida directa", "contadores": "1CE ó 1CG", "instalacion": "Empotrable", "designacion": "CPM2-D/E4-M"},
+        {"suministro": "Trifásico hasta 15 kW CE / hasta 43,5 kW CG, medida directa", "contadores": "1CE ó 1CG", "instalacion": "Intemperie", "designacion": "CPM2-D/E4-I"},
+        {"suministro": "Trifásico > 63 A hasta 300 A, medida indirecta (TI)", "contadores": "1CG", "instalacion": "Empotrable", "designacion": "CMT-300E-M"}
+      ]
+    },
+    "fusible_lga": {"_cita": "MT 2.80.12 ed. 5, Cap. II apdo. 4.1", "literal": "In nominal del cortacircuito fusible del tipo gG, con un mínimo de 63 A; In máxima según UNE-HD 60364-4-43 (1,60·In < 1,45·Iz)"}
+  },
+  "ufd": {
+    "nombre": "UFD Distribución Electricidad (Naturgy)",
+    "cpm_tabla11": {
+      "_cita": "ES.0100.ES.RE.EIC ed. 5, apdo. 10, Tabla 11, pág. 36/60",
+      "filas": [["CPM-1ME-UF", "CPM monofásico con P≤14490W"], ["CPM-1TE-UF", "CPM trifásico con P≤15kW"], ["A-TEIP.UF", "Armario trifásico P>15kW ÷I≤63A"], ["A-TtEI-UF", "Armario trifásicos P>15kW ÷ I>63A trafos de intensidad"]]
+    },
+    "di_tabla15": {
+      "_cita": "ES.0100.ES.RE.EIC ed. 5, apdo. 11, Tabla 15, pág. 56/60: centralización total, c.d.t. 1 %, cos φ = 1. Longitud máxima (m) por sección e In del IGA",
+      "_anomalia_original": "Trifásico 4x6+6: 64 m a 5 A y 68 m a 10 A (crece con la intensidad). Se transcribe tal cual; no se usa la columna de 5 A",
+      "In_A": [5, 10, 16, 20, 25, 32, 40, 50, 63],
+      "mono": {"6": [64, 34, 21, 17, 13, 11, 8, 7, 5], "10": [107, 56, 35, 28, 22, 18, 14, 11, 9], "16": [172, 90, 56, 45, 36, 28, 22, 18, 14], "25": [268, 141, 88, 70, 56, 44, 35, 28, 22]},
+      "tri": {"6": [64, 68, 42, 34, 27, 21, 17, 14, 11], "10": [107, 107, 71, 56, 45, 35, 28, 23, 18], "16": [172, 172, 113, 90, 72, 56, 45, 36, 29], "25": [268, 268, 176, 141, 113, 88, 71, 56, 45]},
+      "tubo_mm": {"mono": {"6": 32, "10": 32, "16": 40, "25": 40}, "tri": {"6": 32, "10": 40, "16": 40, "25": 50}},
+      "fusibles_literal": "Los cortacircuitos fusibles serán de 63 A y únicamente protegen a la derivación individual contra cortocircuitos. El factor de potencia aplicado es 1."
+    },
+    "individual": {"_cita": "ES.0100.ES.RE.EIC ed. 5, apdo. 12", "literal": "La máxima caída de tensión total entre la CGP y los dispositivos de protección será de 1,5%."},
+    "iga": {"_cita": "ES.0100.ES.RE.EIC ed. 5, apdo. 13.2 y Tabla 16", "poder_corte_min_A": 4500, "tabla16": [[5750, 25], [7360, 32], [9200, 40], [11500, 50], [14490, 63]]}
+  }
+}

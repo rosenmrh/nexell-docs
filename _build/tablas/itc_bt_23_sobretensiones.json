@@ -1,0 +1,9 @@
+{
+  "_fuente": "REBT RD 842/2002, texto consolidado BOE-A-2002-18099 (descargado 04/12/2026): ITC-BT-23 apdos. 3.1, 3.2 y Tabla 1; ITC-BT-52 apdo. 6.4",
+  "_fecha_consulta": "2026-12-04",
+  "tension_soportada_impulsos_230_400V_kV": {"IV": 6, "III": 4, "II": 2.5, "I": 1.5},
+  "situacion_natural": "Alimentación subterránea en su totalidad (o aérea aislada con pantalla a tierra en ambos extremos): no se requiere protección suplementaria contra transitorias (apdo. 3.1).",
+  "situacion_controlada": "Alimentación por, o que incluye, línea aérea con conductores desnudos o aislados: protección contra sobretensiones de origen atmosférico en el origen de la instalación (apdo. 3.2).",
+  "irve_temporales_max_fase_neutro_V": 440,
+  "irve": "ITC-BT-52 apdo. 6.4: todos los circuitos de recarga protegidos contra sobretensiones temporales y transitorias; transitorias en la proximidad del origen o en el cuadro principal."
+}

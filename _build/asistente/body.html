@@ -1,0 +1,138 @@
+<body>
+<header class="bar">
+  <a href="/" title="Nexell Instalaciones"><img class="logo" src="/*__LOGO__*/" alt="Nexell Instalaciones"></a>
+  <h1>Asistente de instalación eléctrica<small>Vivienda y local · REBT RD 842/2002</small></h1>
+  <div class="kpis" id="kpis"></div>
+  <a class="bbtn" href="/ejemplos/informe-asistente-vivienda-ejemplo.pdf" target="_blank" rel="noopener" style="text-decoration:none">Informe de ejemplo</a>
+  <button class="bbtn" type="button" id="ejemplo">Ejemplo</button>
+  <button class="bbtn pri" type="button" id="bpdf">Informe PDF</button>
+</header>
+
+<div class="app">
+  <!-- DATOS -->
+  <aside class="col">
+    <section class="pan">
+      <h2><span class="n">1</span>Instalación</h2>
+      <div class="g2">
+        <div><label class="f" for="tipo">Tipo</label><select id="tipo"><option value="unif">Vivienda unifamiliar</option><option value="edif">Vivienda en edificio</option><option value="local">Local u oficina</option></select></div>
+        <div><label class="f" for="fases">Suministro</label><select id="fases"><option value="1">Monofásico 230 V</option><option value="3">Trifásico 400 V</option></select></div>
+        <div><label class="f" for="obra">Obra</label><select id="obra"><option value="nueva">Nueva</option><option value="reforma">Reforma / ampliación</option></select></div>
+        <div><label class="f" for="acom">Red de alimentación</label><select id="acom"><option value="sub">Subterránea</option><option value="pant">Aérea con pantalla a tierra</option><option value="aer">Aérea (desnuda o aislada)</option></select></div>
+      </div>
+    </section>
+
+    <section class="pan">
+      <h2><span class="n">2</span>Equipamiento</h2>
+      <div class="eq">
+        <label class="chip"><input type="checkbox" id="calef"><span>Calefacción<em>C8 · ≤ <span data-pmax="C8"></span> W/circ.</em></span></label>
+        <label class="chip"><input type="checkbox" id="aa"><span>Climatización<em>C9 · ≤ <span data-pmax="C9"></span> W/circ.</em></span></label>
+        <label class="chip" id="irvewrap"><input type="checkbox" id="irve"><span>Recarga VE<em id="irvetxt">C13 · ITC-BT-52</em></span></label>
+        <label class="chip vivonly"><input type="checkbox" id="secad"><span>Secadora<em>C10</em></span></label>
+        <label class="chip vivonly"><input type="checkbox" id="auto"><span>Domótica<em>C11 · ≤ <span data-pmax="C11"></span> W</em></span></label>
+        <label class="chip vivonly"><input type="checkbox" id="mas"><span>Más electrod.<em>C12 tipo C3</em></span></label>
+      </div>
+      <p class="hint" id="irvenota" style="margin-top:4px"></p>
+    </section>
+
+    <section class="pan" id="s-viv">
+      <h2><span class="n">3</span>Estancias <span class="hint" style="margin-left:auto;text-transform:none;letter-spacing:0;font-weight:500">m² / m pasillo</span></h2>
+      <div class="rows" id="estancias"></div>
+      <div class="add"><select id="addtipo"></select><button class="sbtn" type="button" id="add">+ Añadir</button></div>
+      <div class="g2" style="margin-top:6px">
+        <div><label class="f" for="sutil">Superficie útil (m²)</label><input id="sutil" type="number" min="1" step="0.1"></div>
+        <div class="hint" id="sutilhint" style="align-self:end"></div>
+      </div>
+    </section>
+
+    <section class="pan" id="s-loc">
+      <h2><span class="n">3</span>Circuitos del local</h2>
+      <div class="r5 hint" style="margin-bottom:2px"><span>Nombre</span><span>Uso</span><span>W</span><span>Fases</span><span></span></div>
+      <div class="rows" id="loclist"></div>
+      <div class="add"><span class="hint">Alumbrado ΔU ≤ 3 % · otros ≤ 5 %</span><button class="sbtn" type="button" id="addloc">+ Circuito</button></div>
+      <div class="g2" style="margin-top:6px">
+        <div><label class="f" for="sloc">Superficie (m²)</label><input id="sloc" type="number" min="1" step="0.1" value="80"></div>
+        <div><label class="f" for="ploc">Potencia prevista (W)</label><input id="ploc" type="number" min="0" step="1"></div>
+      </div>
+    </section>
+
+    <section class="pan">
+      <h2><span class="n">4</span>Datos para el informe</h2>
+      <div style="display:grid;gap:5px">
+        <input id="r-tit" placeholder="Titular">
+        <input id="r-dir" placeholder="Emplazamiento (calle y número)">
+        <div class="g2"><input id="r-mun" placeholder="Municipio"><input id="r-ref" placeholder="Referencia"></div>
+        <div><label class="f" for="r-papel">Hoja del esquema unifilar</label><select id="r-papel"><option value="a4">A4 apaisado</option><option value="a3">A3 apaisado</option></select></div>
+      </div>
+    </section>
+  </aside>
+
+  <!-- CÁLCULO -->
+  <main class="col">
+    <section class="pan center">
+      <nav class="tabs" role="tablist">
+        <button class="tab on" data-v="v-circ" type="button">Circuitos</button>
+        <button class="tab" data-v="v-unif" type="button">Esquema unifilar</button>
+        <button class="tab" data-v="v-mat" type="button">Materiales</button>
+        <button class="tab" data-v="v-norm" type="button">Alcance y normativa</button>
+      </nav>
+      <div class="view on" id="v-circ">
+        <div class="cfg">
+          <div><label class="f" for="metodo">Instalación de los circuitos</label><select id="metodo"><option value="B1">B1 · Unipolares en tubo empotrado o superficial</option><option value="A1">A1 · En tubo empotrado en pared aislante</option><option value="B2">B2 · Multiconductor en tubo</option><option value="C">C · Cable sobre pared</option></select></div>
+          <div><label class="f" for="ais">Aislamiento</label><select id="ais"><option value="PVC">PVC 70 °C</option><option value="XLPE">XLPE/EPR 90 °C</option></select></div>
+          <div><label class="f" for="gam">T.ª conductor (ΔU)</label><select id="gam"><option value="20">20 °C</option><option value="70" selected>70 °C</option><option value="90">90 °C</option></select></div>
+        </div>
+        <table class="ct" id="ctab"></table>
+        <ul class="finds" id="cfind"></ul>
+      </div>
+      <div class="view" id="v-unif"><div id="unif"></div></div>
+      <div class="view" id="v-mat"><div id="mat"></div></div>
+      <div class="view" id="v-norm">
+        <ul class="finds">
+          <li class="i"><strong>Aplica:</strong> ITC-BT-10 (previsión de cargas), ITC-BT-15 (derivación individual), ITC-BT-19 y Guía BT-19 (intensidades admisibles y caídas de tensión), Guía BT-22 (sobrecargas), ITC-BT-23 (sobretensiones), ITC-BT-25 Tablas 1 y 2 (circuitos, puntos y protecciones de la vivienda), ITC-BT-52 (recarga de vehículo eléctrico).</li>
+          <li class="w"><strong>No comprueba:</strong> cortocircuito, poder de corte ni selectividad; temperaturas distintas de 40 °C; aluminio al aire; secciones mayores de 120 mm²; puesta a tierra. No sustituye a la memoria técnica de diseño ni al proyecto.</li>
+          <li class="i"><strong>Acometida:</strong> es red de distribución hasta la CGP (ITC-BT-11). La proyecta y ejecuta la distribuidora según sus normas particulares; en obra nueva se solicita con la potencia prevista. El cálculo empieza en la CGP o CPM.</li>
+          <li class="i" id="meta"></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <!-- CUADRO -->
+  <aside class="col right">
+    <section class="pan">
+      <h2>Cuadro general de mando y protección</h2>
+      <div class="g2" style="margin-bottom:4px"><div><label class="f" for="iga">Interruptor general</label><select id="iga"></select></div><div class="hint" id="igahint" style="align-self:end"></div></div>
+      <div id="cuadro"></div>
+    </section>
+    <section class="pan">
+      <h2>Derivación individual</h2>
+      <div class="g2">
+        <div><label class="f" for="dist">Distribuidora</label><select id="dist"><option value="ide">i-DE (Iberdrola)</option><option value="ufd">UFD (Naturgy)</option><option value="otra">Otra / sin definir</option></select></div>
+        <div><label class="f" for="cpmins">Caja (CPM)</label><select id="cpmins"><option>Empotrable</option><option>Intemperie</option></select></div>
+        <div style="grid-column:1/-1"><label class="f" for="dilinea">Contadores</label><select id="dilinea"></select></div>
+        <div><label class="f" for="dilen">Longitud (m)</label><input id="dilen" type="number" min="0.5" step="0.5"></div>
+        <div><label class="f" for="dimet">Instalación</label><select id="dimet"><option value="B1">B1 · Tubo</option><option value="B2">B2 · Multicond.</option><option value="ENT">Enterrada (XLPE)</option></select></div>
+      </div>
+      <div id="diout"></div>
+    </section>
+    <section class="pan" id="s-legal">
+      <h2>Legalización · CIE + MTD (uso interno Nexell)</h2>
+      <p class="hint">1. Escribe la clave y carga la ficha que envió el cliente (búscala en Drive o elige el archivo). 2. Completa aquí la parte técnica. 3. Envía: el CIE y el MTD con el unifilar aparecen en la carpeta de la obra en Drive en un par de minutos.</p>
+      <div class="g2">
+        <div style="grid-column:1/-1"><label class="f" for="lg-clave">Clave de generación</label><input id="lg-clave" type="password" autocomplete="off" placeholder="la del almacén de Make"></div>
+        <div style="grid-column:1/-1"><label class="f" for="lg-drive">Ficha del cliente (Drive · _FICHAS CLIENTE)</label><div class="g2"><select id="lg-drive"><option value="">— pulsa «Buscar en Drive» —</option></select><button type="button" id="lg-buscar">Buscar en Drive</button></div></div>
+        <div style="grid-column:1/-1"><label class="f" for="lg-ficha">… o desde un archivo</label><input id="lg-ficha" type="file" accept=".json,application/json"></div>
+        <div style="grid-column:1/-1"><label class="f" for="lg-tipo">Instalación de los circuitos (código del MTD, ITC-BT-26)</label><select id="lg-tipo"><option value="">— elegir —</option><option value="E.T.F.">E.T.F. · Empotrado en tubo flexible</option><option value="E.T.C.">E.T.C. · Empotrado en tubo curvable</option><option value="S.T.C.">S.T.C. · Superficial en tubo curvable</option><option value="S.T.R.">S.T.R. · Superficial en tubo rígido</option><option value="S.C.P.">S.C.P. · Superficial en canal protector cerrado</option><option value="S.C.P.F.">S.C.P.F. · Superficial en canalización prefabricada</option></select></div>
+        <div><label class="f" for="lg-pdc">Poder de corte IGA (kA)</label><input id="lg-pdc" type="number" min="1" step="0.5" placeholder="del aparato"></div>
+        <div><label class="f" for="lg-fus">Fusibles CPM/CGP (A)</label><input id="lg-fus" type="number" min="1" step="1" placeholder="de la distribuidora"></div>
+        <div style="grid-column:1/-1" id="lg-locwrap"><label class="f" for="lg-loc">Local: tabla de la previsión (MTD pág. 2)</label><select id="lg-loc"><option value="">— elegir —</option><option value="locales_comerciales">Local comercial</option><option value="oficinas">Oficina</option></select></div>
+        <div style="grid-column:1/-1"><label class="f" for="lg-ubic">Equipo de medida (MTD pág. 3)</label><select id="lg-ubic"><option value="">— sin indicar (PENDIENTE) —</option><option value="cpm_armario_fachada">CPM en armario de fachada</option><option value="modulo_interior">Módulo interior</option><option value="centralizacion_modular">Centralización modular</option><option value="centralizacion_panel">Centralización en panel</option><option value="otros">Otros</option></select></div>
+      </div>
+      <div id="lg-out"><p class="hint">Sin ficha cargada.</p></div>
+      <button type="button" id="lg-enviar" disabled>Enviar a generar CIE + MTD</button>
+      <p class="note" id="lg-estado"></p>
+    </section>
+  </aside>
+</div>
+
+<div class="print-only rep" id="informe"></div>
