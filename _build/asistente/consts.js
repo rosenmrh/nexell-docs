@@ -23,6 +23,8 @@ const v25 = (c, k) => (T25.circuitos[c][k] || {}).valor;
 const T10L = TABLES["rebt/itc_bt_10_apdo3_4_minimos"].locales_oficinas;
 // ITC-BT-10 apdo. 2.1.2: superficie útil por encima de la cual la electrificación es elevada (estricto: «superiores a»).
 const T10G = TABLES["rebt/itc_bt_10_apdo2_1_grado"].electrificacion_elevada;
+// ITC-BT-10 apdo. 7 (apdo. 6 en 2002): la distribuidora está obligada a dar monofásico hasta este suministro (230 V).
+const T10M = TABLES["rebt/itc_bt_10_apdo7_monofasicos"].suministros_monofasicos;
 // El C7 de la ITC-BT-25 (apdo. 2.3.2) usa el mismo umbral; la tabla de la ITC-BT-25 solo guarda su literal (no deriva
 // valores): se comprueba que el literal dice el umbral de la ITC-BT-10. Si no coincide, analiza() no decide el C7 por
 // superficie y lo marca como dato que falta (bloquea el envío).

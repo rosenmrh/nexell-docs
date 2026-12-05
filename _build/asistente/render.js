@@ -212,7 +212,7 @@ function todo() {
     if (!igas.includes(prevIga)) $("iga").value = String(fases === 3 ? igas[0] : igaMin);
     const iga = Number($("iga").value);
     Pprev = fases === 3 ? iga * 400 * Math.sqrt(3) : iga * 230;
-    $("igahint").textContent = `Mín. ${nf(gmin)} W (${A.grado === "ELEVADA" ? "elevada" : "básica"})${fases === 1 ? " · mono hasta 14.490 W (ITC-BT-10 apdo. 7)" : ""}`;
+    $("igahint").textContent = `Mín. ${nf(gmin)} W (${A.grado === "ELEVADA" ? "elevada" : "básica"})${fases === 1 ? ` · mono hasta ${nf(T10M.suministro_monofasico_max_W)} W (ITC-BT-10 apdo. ${T10M.apartado_corto})` : ""}`;
     grado = A.S == null ? "PENDIENTE" : A.grado === "ELEVADA" ? "Elevada" : "Básica"; sup = A.S ? `${nf(A.S, 1)} m²` : "PENDIENTE";
     rows = calcViv(A).rows; falta = A.falta;
   } else {
@@ -264,9 +264,9 @@ function todo() {
   // R8 (5.ª revisión): la nota 5 de la ITC-BT-25 Tabla 1 (vivienda) también viaja en «_avisos»
   const nota5 = viv ? ["ITC-BT-25 Tabla 1 nota 5: secciones mínimas para dos conductores y tierra, PVC bajo tubo empotrado; la sección adoptada es la mayor entre el mínimo y el cálculo."] : [];
   // ITC-BT-10 apdo. 7 (redacción vigente; apdo. 6 en la de 2002): la distribuidora solo está obligada a dar suministro
-  // monofásico hasta 14 490 W a 230 V. Viaja en «_avisos». PENDIENTE: leer el valor de la tabla nueva (propuesta con
-  // doble transcripción, aún sin integrar en las tablas del generador).
-  const critMono = fases === 1 && Pprev > 14490 ? ["Monofásico por encima de 14.490 W: la ITC-BT-10 apdo. 7 solo obliga a la distribuidora a dar suministro monofásico hasta 14.490 W a 230 V. Consultar con la distribuidora o pasar a trifásico."] : [];
+  // monofásico hasta el valor de la tabla rebt/itc_bt_10_apdo7_monofasicos (T10M, doble transcripción). Viaja en «_avisos».
+  const mmax = T10M.suministro_monofasico_max_W;
+  const critMono = fases === 1 && Pprev > mmax ? [`Monofásico por encima de ${nf(mmax)} W: la ITC-BT-10 apdo. ${T10M.apartado_corto} solo obliga a la distribuidora a dar suministro monofásico hasta ${nf(mmax)} W a ${T10M.tension_V} V. Consultar con la distribuidora o pasar a trifásico.`] : [];
   const critCalc = [...critMono, ...(spd.obligatoria ? [] : spd.base), ...nota5, E.EDITION_WARNING, spd.nivel + "."];
   const avisos = [], fl = [];
   if (falta.length) avisos.push("Falta: " + falta.join("; ") + ".");
