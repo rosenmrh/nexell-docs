@@ -119,7 +119,11 @@ function fichaTecnica(U) {
     // longitud sin escribir el estado es PENDIENTE y el error no puede perderse. Lo que además falte, va a pendientes.
     if (r.err) out.errores.push(`${r.id}: NO CUMPLE (${r.err})`);
     else if (r.est === "NO CUMPLE") out.errores.push(`${r.id}: NO CUMPLE (${r.motivo || ""})`);
-    if (!r.est.startsWith("OK") && r.est !== "NO CUMPLE") out.pendientes.push(`${r.id}: ${r.motivo || r.est}`);
+    // TASK-010 · CRITERIO NEXELL (no REBT): longitud no verosímil → no se envía; aviso de unifamiliar sin confirmar → no se envía
+    if (r.errVer) out.errores.push(`${r.id}: NO VEROSÍMIL (${r.errVer})`);
+    if (r.avisoVer) { if (r.confirmar && !$("lconf").checked) out.errores.push(`${r.id}: confirma la longitud (${r.avisoVer})`); else out.avisos.push(`${r.id}: ${r.avisoVer}`); }
+    if (r.bornes) out.avisos.push(`${r.id}: ${r.bornes}`);
+    if (!r.est.startsWith("OK") && r.est !== "NO CUMPLE" && r.est !== "NO VEROSÍMIL") out.pendientes.push(`${r.id}: ${r.motivo || r.est}`);
     if (r.aviso) out.avisos.push(`${r.id}: ${r.aviso}`);
     if (r.P != null) c.P_calc_kW = lgPcalcFila(r);
     // potencia instalada = U × In del PIA (hacia abajo, como la máxima admisible). SUPUESTO: el impreso de Madrid no
