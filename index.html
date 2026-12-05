@@ -259,6 +259,29 @@
             --nexell-white: #FFFFFF;
         }
 
+        /* HERRAMIENTAS (asistentes y calculadoras) */
+        .nav-tools { color: var(--nexell-green) !important; font-weight: 700; }
+        .herramientas { background: var(--nexell-light); padding: 3rem 0 3.2rem; border-bottom: 1px solid #E2E8F0; }
+        .herramientas .section-title { margin-bottom: .4rem; }
+        .herramientas .herr-sub { color: var(--nexell-gray); margin: 0 0 1.6rem; text-align: center; font-size: 1.02rem; }
+        .herr-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.2rem; }
+        .herr-card { display: flex; flex-direction: column; background: #fff; border: 2px solid #E2E8F0; border-radius: 10px;
+            padding: 1.5rem 1.4rem 1.3rem; text-decoration: none; color: var(--nexell-blue); transition: all .2s;
+            box-shadow: 0 2px 8px rgba(31,59,77,.06); }
+        .herr-card:hover { border-color: var(--nexell-green); transform: translateY(-3px); box-shadow: 0 8px 22px rgba(31,59,77,.12); }
+        .herr-card .herr-icon { font-size: 2rem; line-height: 1; margin-bottom: .7rem; }
+        .herr-card h3 { margin: 0 0 .45rem; font-size: 1.18rem; font-family: 'Plus Jakarta Sans', sans-serif; }
+        .herr-card p { margin: 0 0 1.1rem; color: #475569; font-size: .96rem; line-height: 1.55; flex: 1; }
+        .herr-card .herr-btn { align-self: flex-start; background: var(--nexell-green); color: #fff; font-weight: 700;
+            padding: .7rem 1.3rem; border-radius: 6px; font-size: .98rem; }
+        .herr-card:hover .herr-btn { background: #5aa823; }
+        .herr-card .herr-tag { display: inline-block; font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+            color: var(--nexell-green); margin-bottom: .35rem; }
+        .cta-btn-tools { display: inline-block; background: var(--nexell-green); color: #fff; padding: 1rem 2rem; border-radius: 4px;
+            font-size: 1.05rem; font-weight: 700; text-decoration: none; font-family: 'Plus Jakarta Sans', sans-serif; }
+        .cta-btn-tools:hover { background: #5aa823; }
+
+
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
@@ -858,6 +881,7 @@
         <a href="#proceso" onclick="this.parentElement.classList.remove('open')">Proceso</a>
         <a href="#garantias" onclick="this.parentElement.classList.remove('open')">Garantías</a>
         <a href="#faq" onclick="this.parentElement.classList.remove('open')">FAQ</a>
+        <a href="#herramientas" class="nav-tools" onclick="this.parentElement.classList.remove('open')">Herramientas</a>
         <a href="/analisis-proyectos" onclick="this.parentElement.classList.remove('open')">Auditoría de proyectos</a>
         <a href="#contacto" class="nav-cta" onclick="this.parentElement.classList.remove('open')">Solicitar presupuesto</a>
     </div>
@@ -879,6 +903,7 @@
             <div class="hero-precio">Legalización desde 250 € · Instalación con presupuesto cerrado</div>
             <div class="hero-cta-group">
                 <a href="#contacto" class="cta-btn-hero">Solicitar revisión de caso</a>
+                <a href="#herramientas" class="cta-btn-tools">⚡ Herramientas gratuitas</a>
                 <a href="#instalaciones" class="cta-link-hero">Ver qué instalaciones hacemos ↓</a>
             </div>
         </div>
@@ -890,8 +915,40 @@
             <div class="hero-precio">MTD desde 250 € + IVA</div>
             <div class="hero-cta-group">
                 <a href="#servicios" class="cta-btn-hero">Ver catálogo de precios</a>
+                <a href="#herramientas" class="cta-btn-tools">⚡ Herramientas gratuitas</a>
                 <a href="#contacto" class="cta-link-hero">Solicitar revisión de caso</a>
             </div>
+        </div>
+    </div>
+</section>
+
+<!-- HERRAMIENTAS -->
+<section class="herramientas" id="herramientas">
+    <div class="container">
+        <h2 class="section-title">Herramientas</h2>
+        <p class="herr-sub">Gratuitas y con la normativa citada en cada resultado (REBT, RD 842/2002).</p>
+        <div class="herr-grid">
+            <a class="herr-card" href="/asistente-instalacion-electrica">
+                <span class="herr-icon" aria-hidden="true">⚡</span>
+                <span class="herr-tag">Vivienda y local</span>
+                <h3>Asistente de instalación eléctrica</h3>
+                <p>Estancias, circuitos, secciones, protecciones, IGA y derivación individual, con informe de diseño listo para imprimir.</p>
+                <span class="herr-btn">Abrir el asistente →</span>
+            </a>
+            <a class="herr-card" href="/calculadora-seccion-cable">
+                <span class="herr-icon" aria-hidden="true">📐</span>
+                <span class="herr-tag">Cálculo rápido</span>
+                <h3>Calculadora de sección de cable</h3>
+                <p>Sección por intensidad admisible y caída de tensión, con la tabla y el apartado del REBT que aplica.</p>
+                <span class="herr-btn">Calcular sección →</span>
+            </a>
+            <a class="herr-card" href="/datos-legalizacion">
+                <span class="herr-icon" aria-hidden="true">📄</span>
+                <span class="herr-tag">Legalización</span>
+                <h3>Enviar datos para legalizar</h3>
+                <p>Formulario para el titular: datos de la instalación y del suministro para preparar el certificado y la memoria técnica.</p>
+                <span class="herr-btn">Rellenar el formulario →</span>
+            </a>
         </div>
     </div>
 </section>
