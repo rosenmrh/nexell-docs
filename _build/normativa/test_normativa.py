@@ -239,6 +239,83 @@ def test_texto_completo_igual_al_boe(boe):
         assert norm(m.get_text(" ")) == norm(d.get_text(" ")), pagina
 
 
+def _celdas(tablas):
+    """Estructura celda a celda: (td/th, colspan, rowspan, texto, sup, sub) por fila de cada tabla."""
+    out = []
+    for t in tablas:
+        filas = []
+        for tr in t.find_all("tr"):
+            filas.append([(c.name, c.get("colspan", "1"), c.get("rowspan", "1"), norm(c.get_text(" ")),
+                           [norm(x.get_text(" ")) for x in c.find_all("sup")], [norm(x.get_text(" ")) for x in c.find_all("sub")])
+                          for c in tr.find_all(["td", "th"])])
+        out.append(filas)
+    return out
+
+
+def test_tablas_estructura_celda_a_celda(boe):
+    """Todas las tablas de todas las páginas: mismas celdas, colspan, rowspan, texto, superíndices y subíndices que el BOE."""
+    paginas = [p for p in ANCLAS["paginas"] if p.startswith("itc")]
+    vistos = {"span": 0, "supsub": 0}
+    for pagina in paginas:
+        d = boe.find("div", id=ANCLAS["paginas"][pagina]["bloque_boe"])
+        ref = _celdas(d.find_all("table"))
+        vistos["span"] += sum(c[1] != "1" or c[2] != "1" for t in ref for f in t for c in f)
+        vistos["supsub"] += sum(len(c[4]) + len(c[5]) for t in ref for f in t for c in f)
+        got = _celdas(pag(f"{pagina}.html").find("main").find_all("table"))
+        assert len(got) == len(ref), f"{pagina}: {len(got)} tablas frente a {len(ref)} en el BOE"
+        for k, (g, r) in enumerate(zip(got, ref)):
+            assert len(g) == len(r), f"{pagina} tabla {k}: filas"
+            for f, (cg, cr) in enumerate(zip(g, r)):
+                assert cg == cr, f"{pagina} tabla {k} fila {f}"
+    # Real Decreto: bloques que no son ITC
+    ids_itc = {ANCLAS["paginas"][p]["bloque_boe"] for p in paginas}
+    ref = _celdas([t for d in boe.find_all("div", class_="bloque") if d.get("id") not in ids_itc and d.get("id") != "id"
+                   for t in d.find_all("table")])
+    assert _celdas(pag("real-decreto.html").find("main").find_all("table")) == ref
+    assert vistos["span"] > 50 and vistos["supsub"] > 20, vistos  # el test mira celdas combinadas y sup/sub de verdad
+
+
+ORDINAL = r"(?:primera|segunda|tercera|cuarta|quinta|sexta|séptima|octava|novena|décima|única)"
+
+
+def test_cada_ancla_empieza_por_su_numero():
+    """En TODAS las anclas, el texto del elemento (o el pie del objeto) empieza por su número o su rótulo."""
+    malos = []
+    for pagina, v in ANCLAS["paginas"].items():
+        p = pag(f"{pagina}.html")
+        for aid in v["anclas"]:
+            el = p.find(id=aid)
+            if el is None:
+                malos.append((pagina, aid, "no existe"))
+                continue
+            t = norm(el.get_text(" "))
+            m = re.fullmatch(r"(?:apendice-([ivx]+)-)?apdo-([\d-]+)", aid)
+            if m:
+                num = m.group(2).replace("-", ".")
+                ok = re.match(rf"^{re.escape(num)}(?:\.\s|\s|\.$)", t) is not None
+            elif re.fullmatch(r"apendice-[ivx]+", aid):
+                ok = t == "APÉNDICE " + aid.split("-")[1].upper()
+            elif re.fullmatch(r"(tabla|figura|esquema)-[\d-]+", aid):
+                tipo = aid.split("-")[0]
+                pie = el if "pie-objeto" in (el.get("class") or []) else next(
+                    (x for x in (el.find_next_sibling(), el.find_previous_sibling()) if x is not None and "pie-objeto" in (x.get("class") or [])), None)
+                mc = re.match(r"^(Tabla|TABLA|Figura|FIGURA|Esquema|ESQUEMA)\s+(\d+(?:\.\d+)*)", norm(pie.get_text(" "))) if pie else None
+                base = f"{tipo}-{mc.group(2).replace('.', '-')}" if mc and mc.group(1).lower() == tipo else None
+                ok = base is not None and (aid == base or re.fullmatch(re.escape(base) + r"-\d+", aid) is not None)
+            elif aid.startswith("art-"):
+                ok = t.startswith(f"Artículo {aid[4:]}.")
+            elif aid == "articulo-unico":
+                ok = t.startswith("Artículo único")
+            elif aid.startswith("disposicion-"):
+                _, tipo, ordn = aid.split("-", 2)
+                ok = re.match(rf"^Disposición {tipo} {ordn}\b", t, re.I) is not None and re.fullmatch(ORDINAL, ordn) is not None
+            else:
+                ok = False
+            if not ok:
+                malos.append((pagina, aid, t[:60]))
+    assert not malos, malos[:20]
+
+
 # ------------------------------------------------------------------ 4. fecha de versión en todas las páginas
 def test_ninguna_pagina_sin_fecha_de_version():
     paginas = sorted(OUT.glob("*.html"))
