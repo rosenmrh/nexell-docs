@@ -198,7 +198,7 @@ function todo() {
   const prevDI = $("dilinea").value;
   $("dilinea").innerHTML = opts.map(([v, t]) => `<option value="${v}"${v === prevDI ? " selected" : ""}>${t}</option>`).join("");
 
-  let rows, Pprev, A = null, grado = "—", sup = "—";
+  let rows, Pprev, A = null, grado = "—", sup = "—", locPrev = null;
   if (viv) {
     A = analiza();
     const sum = estancias.reduce((a, e) => a + (EST[e.tipo].medida === "S" && e.m ? e.m : 0), 0);
@@ -218,6 +218,8 @@ function todo() {
     const S = Number($("sloc").value) || 0, pmin = Math.max(100 * S, 3450), sumP = locales.reduce((a, c) => a + (c.P || 0), 0);
     $("ploc").placeholder = String(Math.max(pmin, sumP));
     Pprev = Number($("ploc").value) || Math.max(pmin, sumP);
+    // de dónde sale la prevista (la usa la pág. 2 del MTD: X = 100 W/m² solo si sale de esa regla)
+    locPrev = { S: S || null, origen: Number($("ploc").value) ? "usuario" : sumP > pmin ? "suma" : 100 * S >= 3450 ? "100Wm2" : "minimo" };
     const ib = (fases === 3 ? E.designCurrentThreePhase : E.designCurrentSinglePhase)(Pprev, fases === 3 ? 400 : 230, 1, 1);
     const igas = IN_STD.filter((a) => a >= ib), prevIga = Number($("iga").value);
     $("iga").innerHTML = igas.map((a) => `<option value="${a}"${a === prevIga ? " selected" : ""}>${polos(fases)} ${a} A</option>`).join("");
@@ -282,7 +284,7 @@ function todo() {
   $("mat").innerHTML = matHTML(mat);
   const meta = `Motor eléctrico v${META.engine_version} (huella ${META.engine_sha256.slice(0, 12)}, ${META.source_commit}); tablas ${META.tables.join(", ")}; ITC-BT-15, 23, 25 Tabla 2 y 52 y Guía BT-19 Tabla D transcritas del BOE y de la Guía el 04/12/2026.`;
   $("meta").textContent = meta;
-  ULTIMO = { tipo, viv, fases, iga, Pprev, grado: A ? A.grado : null, rows, grupos, di, spd, caja, metodo: $("metodo").value, ais: $("ais").value };
+  ULTIMO = { tipo, viv, fases, iga, Pprev, grado: A ? A.grado : null, locPrev, rows, grupos, di, spd, caja, metodo: $("metodo").value, ais: $("ais").value };
   if (typeof pintaLegal === "function") pintaLegal();
   informe({ caja, distTxt: $("dist").selectedOptions[0].text, viv, fases, iga, Pprev, grado, sup, rows, grupos, di, spd, svg, mat, avisos, meta, datos, titulo, subtitulo, dutot, nok,
     obra: $("obra").selectedOptions[0].text, suministro: $("fases").selectedOptions[0].text, red: $("acom").selectedOptions[0].text,

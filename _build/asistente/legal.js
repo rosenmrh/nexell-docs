@@ -1,10 +1,11 @@
 // ---------- legalización: ficha del cliente + parte técnica → Make (webhook 1, origen «nexell») ----------
-// Solo se pasan valores que calcula este asistente. Lo que no calcula (págs. 2–4 del MTD, puesta a tierra, CGP, IGM…)
+// Solo se pasan valores que calcula este asistente. Lo que no calcula (presupuesto, puesta a tierra, CGP, IGM…)
 // no se rellena: el generador lo deja PENDIENTE. Redondeo para las casillas del MTD (las admite con ese nº de
 // decimales): cargas, intensidades y caídas hacia ARRIBA; potencia máxima admisible hacia ABAJO (criterio conservador).
 // Única excepción: en vivienda la potencia prevista ES la del IGA (ITC-BT-10 apdo. 2.2) y se escribe como la admisible
 // (hacia abajo), para que prevista y admisible no difieran solo por el redondeo. Las cargas de la pág. 2 que salen de
-// ella (prevista × coeficiente) se redondean hacia arriba, como las demás cargas.
+// ella (prevista × coeficiente) se redondean hacia arriba, como las demás cargas. En local u oficina la prevista es una
+// carga (ITC-BT-10 apdo. 3.3, suma de circuitos o la que se escribe) → hacia arriba; la admisible = la del IGA → abajo.
 // De la ficha del cliente solo pasan sus datos administrativos (lista blanca): el resto lo pone el asistente o queda
 // PENDIENTE, nunca lo que traiga un archivo de Drive.
 var LG_HOOK = "https://hook.eu1.make.com/wis5g3cdf7gavoprd7dh1891nakknhhm";
@@ -18,16 +19,19 @@ var LG_CLIENTE_INST = ["tipo", "actuacion", "suministro", "distribuidora", "supe
 var LG_COMPAT = { A1: ["E.T.F.", "E.T.C."], B1: ["E.T.F.", "E.T.C.", "S.T.C.", "S.T.R."], B2: ["E.T.F.", "E.T.C.", "S.T.C.", "S.T.R."], C: [] };
 var LG_TECNICAS = ["circuitos", "cuadro", "protecciones", "di", "prevision_cargas", "resumen_tecnico", "enlace"];
 // Nombre en la pág. 5 del MTD: la casilla mide 35,5 pt; estos caben a 4 pt (comprobado con las métricas Helvetica).
-// Los circuitos de local llevan el nombre que se escribe; si no cabe, el MTD lo deja PENDIENTE y lo dice.
+// Los circuitos de local llevan el nombre que se escribe (el bloque «Instalaciones industriales» de la pág. 5 no tiene
+// casilla de nombre: el generador lo avisa y el nombre va en el unifilar).
 var LG_NOMBRE_MTD = { C1: "Alumbrado", C2: "Tomas", C3: "Cocina/horno", C4: "Lavad./termo", C5: "Baño/cocina", C6: "Alumbrado",
   C7: "Tomas", C8: "Calefacción", C9: "Climatiz.", C10: "Secadora", C11: "Domótica", C13: "Recarga VE" };
-function lgNombre(r) {
-  if (!r.base) return r.nombre;  // local
+function lgNombre(r, viv) {
+  if (!viv || !r.base) return r.nombre;  // local (también sus circuitos de calefacción, climatización y recarga)
   const k = r.id.split(".")[0];
   if (k === "C12") return `${r.id} (${r.base})`;
   return `${r.id} ${LG_NOMBRE_MTD[k] || LG_NOMBRE_MTD[r.base] || ""}`.trim();
 }
 
+var LG_TIPO_LOCAL = "LOCAL/OFICINA (NO LPC)", LG_MAX_LOCAL = 5;  // desplegable del CIE oficial; filas del bloque de la pág. 5
+var LG_AVISO_LOCAL = "SUPUESTO (pág. 5): los circuitos del local van al bloque «Instalaciones industriales» (máx. 5) por analogía con la Guía BT-04; el impreso de Madrid no tiene tabla para locales (criterio sin instrucción oficial: confirmarlo con la EICI). Ese bloque no tiene casilla de nombre: el nombre de cada circuito figura solo en el unifilar.";
 var LG_AVISO_PINST = "SUPUESTO: Potencia instalada = U × In del PIA (costumbre del MTD firmado; analogía ITC-BT-52 Tabla 1; sin definición oficial en el impreso de Madrid)";
 function lgArriba(x, d) { const k = 10 ** d; return Math.ceil(Math.round(x * k * 1e6) / 1e6) / k; }
 function lgAbajo(x, d) { const k = 10 ** d; return Math.floor(Math.round(x * k * 1e6) / 1e6) / k; }
@@ -47,7 +51,15 @@ function fichaTecnica(U) {
   const out = { tecnica: {}, instalacion: {}, pendientes: [], avisos: [], errores: [], dist: $("dist") ? $("dist").value : "", viv: !!(U && U.viv) };
   if (!U) { out.errores.push("el asistente aún no ha calculado"); return out; }
   const tension = U.fases === 3 ? 400 : 230;
-  if (!U.viv) out.errores.push("Local u oficina: la pág. 5 del MTD de Madrid solo tiene tablas de circuitos de viviendas, servicios generales e instalaciones industriales; falta decidir dónde van los de un local. No se envía.");
+  if (!U.viv) {
+    // Local u oficina: el generador pone los circuitos en el bloque «Instalaciones industriales» de la pág. 5 (5 filas)
+    // cuando instalacion.tipo = «LOCAL/OFICINA (NO LPC)» y no hay grado de electrificación. SUPUESTO del generador
+    // (madrid_mtd.SUPUESTO_LOCAL): el impreso no tiene tabla para locales; analogía con la Guía BT-04.
+    out.instalacion_tipo = LG_TIPO_LOCAL; out.superficie = U.locPrev ? U.locPrev.S : null;
+    const n = U.grupos.reduce((a, g) => a + g.c.length, 0);
+    if (n > LG_MAX_LOCAL) out.errores.push(`Local u oficina con ${n} circuitos: la pág. 5 del MTD admite ${LG_MAX_LOCAL} (bloque «Instalaciones industriales») y la hoja anexa no está implementada. No se envía.`);
+    out.avisos.push(LG_AVISO_LOCAL);
+  }
   // potencia máxima admisible = la que permite el IGA (en vivienda coincide con la prevista; en local puede ser mayor)
   const Padm = (U.fases === 3 ? Math.sqrt(3) * 400 : 230) * U.iga;
   out.instalacion = { tension_v: tension, suministro: U.fases === 3 ? "Trifásico" : "Monofásico", potencia_max_kw: lgAbajo(Padm / 1000, 2) };
@@ -63,7 +75,8 @@ function fichaTecnica(U) {
   // circuitos en el orden de los grupos diferenciales (el cuadro los cita por posición)
   const orden = U.grupos.flatMap((g) => g.c);
   const circuitos = orden.map((r) => {
-    const U_V = r.fases === 3 ? 400 : 230, c = { nombre: lgNombre(r), U_V, material: "Cu" };
+    const U_V = r.fases === 3 ? 400 : 230, nom = lgNombre(r, U.viv), c = { U_V, material: "Cu" };
+    if (nom && String(nom).trim()) c.nombre = String(nom).trim(); else out.pendientes.push(`${r.id}: sin nombre (escríbelo en la tabla de circuitos)`);
     if (tipoCirc) c.tipo_instalacion = tipoCirc;
     if (r.est === "NO CUMPLE") out.errores.push(`${r.id}: NO CUMPLE (${r.err || r.motivo || ""})`);
     else if (!r.est.startsWith("OK")) out.pendientes.push(`${r.id}: ${r.motivo || r.est}`);
@@ -108,11 +121,20 @@ function lgPolosDif(U, g) { return (g.c[0] && g.c[0].fases === 3 ? 3 : U.fases) 
 
 // Págs. 2–4 del MTD (instalación de un solo usuario). Datos de obra que el asistente no calcula (poder de corte del
 // IGA, fusibles de la caja, ubicación del equipo de medida) se escriben en el panel; vacíos → PENDIENTE en el MTD.
+// Local u oficina: ITC-BT-10 apdo. 3.3 «100 W por metro cuadrado y local, con un mínimo por local de 3.450 W a 230 V»
+// (los mismos valores imprime la pág. 2 del impreso de Madrid en las filas «Local Comerc.» y «Oficinas»; render.js los
+// usa para la prevista). X = 100 W/m² solo si la prevista sale de esa regla: con el mínimo de 3.450 W, la suma de los
+// circuitos o la potencia escrita, la fórmula del impreso N·[Z+(X·Y)/1000] no daría la prevista → X en blanco y aviso.
+var LG_LOC_W_M2 = 100;
 function lgNum(id) { const v = $(id) ? $(id).value.trim() : ""; return v === "" ? null : Number(v); }
 function paginas234(U, out) {
   out.pendientes.push("Presupuesto (pág. 2): no lo calcula el asistente");
-  if (!U.viv) { out.pendientes.push("Págs. 2–4 para locales: no las rellena el asistente (solo vivienda)"); return; }
-  const di = U.di, kW = lgAbajo(U.Pprev / 1000, 2), tension = U.fases === 3 ? 400 : 230, polos = U.fases === 3 ? 4 : 2;
+  const di = U.di, tension = U.fases === 3 ? 400 : 230, polos = U.fases === 3 ? 4 : 2;
+  // potencia máxima admisible = la del IGA (hacia abajo). Prevista: en vivienda ES la del IGA (abajo, ver cabecera);
+  // en local es una carga (hacia arriba).
+  const kWadm = lgAbajo((U.fases === 3 ? Math.sqrt(3) * 400 : 230) * U.iga / 1000, 2);
+  const kW = U.viv ? lgAbajo(U.Pprev / 1000, 2) : lgArriba(U.Pprev / 1000, 2);
+  if (!U.viv && kW > kWadm) out.errores.push(`Potencia prevista ${kW} kW mayor que la admisible del IGA ${kWadm} kW: sube el IGA.`);
   const dosDec = (x) => x != null && Math.abs(x * 100 - Math.round(x * 100)) > 1e-9;
   const pdc = lgNum("lg-pdc"), fus = lgNum("lg-fus"), ubic = $("lg-ubic") ? $("lg-ubic").value : "";
   const difIn = U.grupos.length ? U.grupos[0].In : null, aisl = lgAislDI(di.met, di.ais);
@@ -122,10 +144,21 @@ function paginas234(U, out) {
   if (fus != null && fusAsis && Number(fusAsis[1]) !== fus) out.errores.push(`Fusibles: escribes ${fus} A y la distribuidora fija ${fusAsis[1]} A (${U.caja.fusible}).`);
   if (dosDec(di.L)) out.errores.push(`Derivación individual: longitud ${di.L} m con más de 2 decimales`);
   if (!ubic) out.pendientes.push("Ubicación del equipo de medida: elígela en el panel (pág. 3)");
-  // pág. 2 — solo vivienda unifamiliar: coeficiente de simultaneidad de la ITC-BT-10 Tabla 1 para 1 vivienda.
-  // Una vivienda unifamiliar no tiene servicios generales de edificio (B = 0). Tarifa nocturna y tipo de vivienda no
-  // los pregunta el asistente: se dejan en blanco.
-  if (U.tipo === "unif") {
+  if (!U.viv) {
+    // pág. 2 — un local u oficina (N = 1). Tipo de la fila y potencia de otros sistemas (Z): no los da el asistente.
+    const tabla = $("lg-loc") ? $("lg-loc").value : "", lp = U.locPrev || {};
+    if (!tabla) out.errores.push("Local: elige en el panel si es local comercial u oficina (tabla de la previsión de cargas, pág. 2).");
+    const fila = { N: 1 };
+    if (lp.S) { if (dosDec(lp.S)) out.errores.push(`Superficie del local ${lp.S} m² con más de 2 decimales`); fila.Y_m2 = lp.S; }
+    else out.pendientes.push("Superficie del local (pág. 2): escríbela en «Circuitos del local»");
+    if (lp.origen === "100Wm2") fila.X_W_m2 = LG_LOC_W_M2;
+    else out.avisos.push(`Pág. 2: la potencia prevista (${kW} kW) sale de ${{ usuario: "la que has escrito", suma: "la suma de los circuitos", minimo: "el mínimo de 3.450 W por local" }[lp.origen] || "otro criterio"}, no de ${LG_LOC_W_M2} W/m² × superficie: la casilla «Potencia real cálculo (X)» se deja en blanco.`);
+    fila.total_kW = kW;
+    if (tabla) out.tecnica.prevision_cargas = { [tabla]: [fila], carga_locales_D_kW: kW, carga_total_lga_kW: kW };
+  } else if (U.tipo === "unif") {
+    // pág. 2 — solo vivienda unifamiliar: coeficiente de simultaneidad de la ITC-BT-10 Tabla 1 para 1 vivienda.
+    // Una vivienda unifamiliar no tiene servicios generales de edificio (B = 0). Tarifa nocturna y tipo de vivienda no
+    // los pregunta el asistente: se dejan en blanco.
     const tabla = U.grado === "ELEVADA" ? "viviendas_elevada" : "viviendas_basica", coef = T10.tabla["1"];
     out.tecnica.prevision_cargas = { [tabla]: [{ P_max_prevista_kW: kW, n_viviendas: 1 }],
       viviendas: { media_kW: kW, coeficiente: coef, carga_kW: lgArriba(kW * coef, 2) },
@@ -137,18 +170,23 @@ function paginas234(U, out) {
   else if (U.Pprev <= 15000) sum.trif_hasta_15kW = 1;
   else if (U.Pprev <= 43600) sum.trif_15_43_6kW = 1;
   else sum.trif_mas_43_6kW = 1;
+  // «Tipo» de la derivación: texto libre en el impreso (sin lista de códigos). VIV como en el MTD firmado (Senda);
+  // LOC para local u oficina (abreviatura, misma convención).
+  const tipoDI = U.viv ? "VIV" : "LOC";
   const rt = { suministros: sum,
-    derivaciones: [{ tipo: "VIV", numero: 1, P_max_prevista_kW: kW, P_max_adm_kW: kW, fases: U.fases, seccion_mm2: di.s, material: "Cu",
+    derivaciones: [{ tipo: tipoDI, numero: 1, P_max_prevista_kW: kW, P_max_adm_kW: kWadm, fases: U.fases, seccion_mm2: di.s, material: "Cu",
       tipo_aislamiento: aisl, caida_max_V: duV, ...(fus != null ? { fusible_A: fus } : {}) }],
-    dispositivos: [{ derivacion_tipo: "VIV", fases: U.fases, seccion_mm2: di.s, iga_polos: polos, iga_in_a: U.iga,
+    dispositivos: [{ derivacion_tipo: tipoDI, fases: U.fases, seccion_mm2: di.s, iga_polos: polos, iga_in_a: U.iga,
       ...(pdc != null ? { iga_poder_corte_ka: pdc } : {}), dif_polos: U.grupos.length ? lgPolosDif(U, U.grupos[0]) : polos, dif_in_a: difIn, dif_sensibilidad_ma: 30 }] };
   if (ubic) rt.ubicacion = { [ubic]: true };
   out.tecnica.resumen_tecnico = rt;
-  // pág. 4 — fila de la derivación individual en el bloque de su grado
+  // pág. 4 — fila de la derivación individual en el bloque de su grado (vivienda) o en «Locales comerciales / oficinas».
+  // P. total instalada = U × In del IGA (= admisible), mismo SUPUESTO que en los circuitos (LG_AVISO_PINST).
   const nc = U.fases === 3 ? 5 : 3;
-  out.tecnica.enlace = { [U.grado === "ELEVADA" ? "elevada" : "basica"]: [{ P_calc_kW: kW, U_V: tension, I_calc_A: lgArriba(di.ib, 0),
+  const bloque = U.viv ? (U.grado === "ELEVADA" ? "elevada" : "basica") : "locales_oficinas";
+  out.tecnica.enlace = { [bloque]: [{ P_calc_kW: kW, U_V: tension, I_calc_A: lgArriba(di.ib, 0),
     conductores_seccion: `${nc} x ${ns(di.s)}`, material: "Cu", U0U_kV: aisl, tipo_instalacion: LG_TIPO_DI[di.met],
-    diametro_tubo_mm: di.tubo, n_tubos: 1, L_max_m: di.L, dU_max_V: duV, P_max_adm_kW: kW, P_inst_kW: kW,
+    diametro_tubo_mm: di.tubo, n_tubos: 1, L_max_m: di.L, dU_max_V: duV, P_max_adm_kW: kWadm, P_inst_kW: kWadm,
     ...(fus != null ? { fusible_A: fus } : {}), IGA_A: U.iga, diferencial_A: difIn }] };
 }
 
@@ -161,9 +199,15 @@ function lgUnir(ficha, T) {
     // distribuidora: la de la ficha debe ser la elegida en el cálculo (fusibles, caja y criterio de la DI dependen de ella)
     if (fi.distribuidora != null && fi.distribuidora !== "" && lgDistFicha(fi.distribuidora) !== T.dist)
       errores.push(`instalacion.distribuidora: el cliente indicó «${fi.distribuidora}» y el cálculo está hecho para «${T.dist}». Corrige el cálculo o la ficha.`);
-    // tipo: el asistente solo envía vivienda; cualquier otro tipo de la ficha con un cálculo de vivienda no se envía
+    // tipo: con un cálculo de vivienda, la ficha dice VIVIENDA; con uno de local, «LOCAL/OFICINA (NO LPC)» (el único
+    // tipo con el que el generador pone los circuitos en la pág. 5; los emplazamientos especiales no son locales)
     if (fi.tipo != null && fi.tipo !== "" && T.viv && String(fi.tipo).trim().toUpperCase() !== "VIVIENDA")
       errores.push(`instalacion.tipo: el cliente indicó «${fi.tipo}» y el cálculo es de vivienda. Corrige el cálculo o la ficha.`);
+    if (fi.tipo != null && fi.tipo !== "" && !T.viv && String(fi.tipo).split(/\s+/).filter(Boolean).join(" ").toUpperCase() !== LG_TIPO_LOCAL)
+      errores.push(`instalacion.tipo: el cliente indicó «${fi.tipo}» y el cálculo es de local u oficina («${LG_TIPO_LOCAL}»). Corrige el cálculo o la ficha.`);
+    // superficie: la de la pág. 1 (ficha) y la de la previsión de la pág. 2 (cálculo del local) deben coincidir
+    if (!T.viv && fi.superficie_m2 != null && fi.superficie_m2 !== "" && Number(fi.superficie_m2) !== T.superficie)
+      errores.push(`instalacion.superficie_m2: el cliente indicó ${fi.superficie_m2} m² y el cálculo del local usa ${T.superficie ?? "—"} m². Corrige el cálculo o la ficha.`);
   }
   for (const [k, v] of Object.entries(ficha)) {
     if (LG_CLIENTE.includes(k)) f[k] = JSON.parse(JSON.stringify(v));
@@ -179,6 +223,10 @@ function lgUnir(ficha, T) {
       errores.push(`instalacion.${k}: el cliente indicó «${prev}» y el cálculo da «${v}». Corrige el cálculo o la ficha.`);
     else f.instalacion[k] = v;
   }
+  if (T.instalacion_tipo && (f.instalacion.tipo == null || f.instalacion.tipo === "")) {
+    avisos.push(`La ficha no trae el tipo de instalación: se envía «${T.instalacion_tipo}» según el cálculo (local u oficina), sin confirmar por el cliente.`);
+    f.instalacion.tipo = T.instalacion_tipo;
+  }
   for (const k of LG_TECNICAS) if (T.tecnica[k]) f[k] = T.tecnica[k];
   return { ficha: f, errores, ignorados, avisos };
 }
@@ -192,6 +240,7 @@ function lgReferencia(f) {
 function pintaLegal() {
   const out = $("lg-out"), btn = $("lg-enviar");
   if (!out) return;
+  if ($("lg-locwrap")) $("lg-locwrap").style.display = ULTIMO && !ULTIMO.viv ? "" : "none";
   if (!LG_FICHA) { out.innerHTML = '<p class="hint">Sin ficha cargada.</p>'; btn.disabled = true; return; }
   const T = fichaTecnica(ULTIMO), J = lgUnir(LG_FICHA, T);
   const li = (a, c) => a.map((x) => `<li class="${c}">${esc(x)}</li>`).join("");
@@ -201,7 +250,7 @@ function pintaLegal() {
   btn.title = J.errores.length ? "Hay discrepancias o circuitos que no cumplen" : "";
 }
 
-["lg-tipo", "lg-pdc", "lg-fus", "lg-ubic"].forEach((id) => $(id).addEventListener("input", pintaLegal));
+["lg-tipo", "lg-pdc", "lg-fus", "lg-ubic", "lg-loc"].forEach((id) => $(id).addEventListener("input", pintaLegal));
 function lgCargar(f, nombre) {
   const obj = (x) => x != null && typeof x === "object" && !Array.isArray(x);
   if (!obj(f) || !obj(f.titular) || !obj(f.emplazamiento)) throw new Error("no parece una ficha de cliente (faltan titular o emplazamiento, o no son objetos)");
@@ -212,6 +261,7 @@ function lgCargar(f, nombre) {
   $("r-tit").value = t.tipo_persona === "juridica" ? (t.nombre || "") : [t.nombre, t.apellido1, t.apellido2].filter(Boolean).join(" ");
   $("r-dir").value = ficha_dir(e); $("r-mun").value = e.localidad || "";
   if (i.suministro) $("fases").value = /tri/i.test(i.suministro) ? "3" : "1";
+  if (i.superficie_m2 != null && i.superficie_m2 !== "" && Number(i.superficie_m2) > 0) $("sloc").value = String(Number(i.superficie_m2));  // local
   if (i.distribuidora) $("dist").value = LG_DIST[String(i.distribuidora).slice(0, 4)] || "otra";
 }
 $("lg-ficha").addEventListener("change", async (ev) => {
