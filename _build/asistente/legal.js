@@ -79,6 +79,8 @@ function fichaTecnica(U) {
   if (U.falta && U.falta.length) out.errores.push(`Faltan datos: ${U.falta.join("; ")}. Los cálculos que dependen de ellos no valen: no se envía.`);
   // H1 (6.ª revisión): local con la prevista escrita menor que la suma de sus circuitos (render.js, ITC-BT-10 apdo. 3.3)
   if (U.errPrev) out.errores.push(U.errPrev);
+  // TASK-011 A: poder de corte que no cumple o dato no válido (render.js, cortocircuito()) → no se envía
+  if (U.errCc && U.errCc.length) out.errores.push(...U.errCc.map((e) => `Cortocircuito: ${e}`));
   if (U.viv) {
     // ITC-BT-10 apdo. 2.1.2: superficie útil superior al umbral → electrificación elevada. analiza() ya lo aplica; esta
     // comprobación impide que una ficha con grado básico salga con más superficie útil que el umbral.
