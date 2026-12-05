@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-12-03",
+  "generated": "2026-12-05",
   "entries": [
     {
       "page": "/",
@@ -71,7 +71,7 @@
       "pageTitle": "Nexell — Legalización de Instalaciones",
       "section": "Legalización y documentación",
       "anchor": "legalizacion-y-documentacion",
-      "snippet": "Selecciona tu caso. Nos encargamos de la documentación y la tramitación.",
+      "snippet": "Si la instalación la hacemos nosotros, la legalización va incluida. Si ya está hecha, nos encargamos de la...",
       "keywords": "legalización"
     },
     {
@@ -437,14 +437,6 @@
     {
       "page": "/",
       "pageTitle": "Nexell — Legalización de Instalaciones",
-      "section": "Quién está detrás de Nexell",
-      "anchor": "quien-esta-detras-de-nexell",
-      "snippet": "Nexell Instalaciones (Nexell Instalaciones y Obras S.L.) es una empresa instaladora que ejecuta instalaciones y se encarga de su legalización...",
-      "keywords": "Director Técnico REBT RITE RSIF Registro Industrial eléctrica frigorífica instalador legalización seguro térmica"
-    },
-    {
-      "page": "/",
-      "pageTitle": "Nexell — Legalización de Instalaciones",
       "section": "Dirección Técnica externa para instaladores",
       "anchor": "direccion-tecnica-externa-para-instaladores",
       "snippet": "Profesional habilitado en REBT y RSIF vinculado a tu empresa por contrato, con dedicación real al control de tus...",
@@ -465,6 +457,14 @@
       "anchor": "solicita-tu-presupuesto",
       "snippet": "Cuéntanos qué necesitas. Te respondemos en horario laboral.",
       "keywords": "contacto legalización presupuesto"
+    },
+    {
+      "page": "/",
+      "pageTitle": "Nexell — Legalización de Instalaciones",
+      "section": "Nexell Instalaciones",
+      "anchor": "nexell-instalaciones",
+      "snippet": "Empresa instaladora habilitada en la Comunidad de Madrid. Asumimos la instalación MEP completa —electricidad...",
+      "keywords": "Director Técnico REBT RITE RSIF Registro Industrial eléctrica frigorífica instalador legalización seguro térmica"
     },
     {
       "page": "/legalizar-instalacion-electrica",
@@ -629,14 +629,6 @@
     {
       "page": "/legalizar-instalacion-electrica",
       "pageTitle": "Legalizar Instalación Eléctrica",
-      "section": "Quién está detrás de Nexell",
-      "anchor": "quien-esta-detras-de-nexell",
-      "snippet": "Nexell Instalaciones (Nexell Instalaciones y Obras S.L.) es una empresa instaladora que ejecuta instalaciones y se encarga de su legalización...",
-      "keywords": "MTD REBT baja tensión electricidad legalización memoria técnica"
-    },
-    {
-      "page": "/legalizar-instalacion-electrica",
-      "pageTitle": "Legalizar Instalación Eléctrica",
       "section": "Preguntas frecuentes sobre legalización eléctrica",
       "anchor": "preguntas-frecuentes-sobre-legalizacion-electrica",
       "snippet": "Las dudas más comunes que recibimos de particulares e instaladores.",
@@ -657,6 +649,14 @@
       "anchor": "otros-servicios-de-legalizacion",
       "snippet": "Documentación RITE para climatización. Desde 300 EUR.",
       "keywords": "MTD OCA REBT RITE auditoría baja tensión coste electricidad eléctrica inspección legalización memoria técnica precio servicios tarifa térmica"
+    },
+    {
+      "page": "/legalizar-instalacion-electrica",
+      "pageTitle": "Legalizar Instalación Eléctrica",
+      "section": "Nexell Instalaciones",
+      "anchor": "nexell-instalaciones",
+      "snippet": "Empresa instaladora habilitada en la Comunidad de Madrid. Asumimos la instalación MEP completa —electricidad...",
+      "keywords": "MTD REBT baja tensión electricidad legalización memoria técnica"
     },
     {
       "page": "/legalizar-aire-acondicionado",
@@ -797,14 +797,6 @@
     {
       "page": "/legalizar-aire-acondicionado",
       "pageTitle": "Legalizar Aire Acondicionado",
-      "section": "Quién está detrás de Nexell",
-      "anchor": "quien-esta-detras-de-nexell",
-      "snippet": "Nexell Instalaciones (Nexell Instalaciones y Obras S.L.) es una empresa instaladora que ejecuta instalaciones y se encarga de su legalización...",
-      "keywords": "RITE aire acondicionado climatización legalización split térmica"
-    },
-    {
-      "page": "/legalizar-aire-acondicionado",
-      "pageTitle": "Legalizar Aire Acondicionado",
       "section": "Preguntas frecuentes sobre legalizar el aire acondicionado",
       "anchor": "preguntas-frecuentes-sobre-legalizar-el-aire-acondicionado",
       "snippet": "Resolvemos las dudas más habituales de nuestros clientes.",
@@ -827,6 +819,14 @@
       "keywords": "CIE MTD OCA REBT RITE aire acondicionado auditoría boletín climatización coste eléctrica inspección legalización memoria técnica normativa precio regulación servicios split tarifa térmica"
     },
     {
+      "page": "/legalizar-aire-acondicionado",
+      "pageTitle": "Legalizar Aire Acondicionado",
+      "section": "Nexell Instalaciones",
+      "anchor": "nexell-instalaciones",
+      "snippet": "Empresa instaladora habilitada en la Comunidad de Madrid. Asumimos la instalación MEP completa —electricidad...",
+      "keywords": "RITE aire acondicionado climatización legalización split térmica"
+    },
+    {
       "page": "/legalizar-aerotermia",
       "pageTitle": "Legalizar Aerotermia",
       "section": "Por qué es obligatorio legalizar la aerotermia",
@@ -845,8 +845,8 @@
     {
       "page": "/legalizar-aerotermia",
       "pageTitle": "Legalizar Aerotermia",
-      "section": "Documentación RITE (siempre)",
-      "anchor": "documentacion-rite-siempre",
+      "section": "Documentación RITE (según potencia, artículo 15)",
+      "anchor": "documentacion-rite-segun-potencia-articulo-15",
       "snippet": "Memoria técnica de diseño térmica",
       "keywords": "MTD RITE aerotermia bomba de calor documentación documentos legalización memoria técnica térmica"
     },
@@ -997,14 +997,6 @@
     {
       "page": "/legalizar-aerotermia",
       "pageTitle": "Legalizar Aerotermia",
-      "section": "Quién está detrás de Nexell",
-      "anchor": "quien-esta-detras-de-nexell",
-      "snippet": "Nexell Instalaciones (Nexell Instalaciones y Obras S.L.) es una empresa instaladora que ejecuta instalaciones y se encarga de su legalización...",
-      "keywords": "RITE aerotermia bomba de calor legalización normativa regulación térmica"
-    },
-    {
-      "page": "/legalizar-aerotermia",
-      "pageTitle": "Legalizar Aerotermia",
       "section": "Preguntas frecuentes sobre legalizar aerotermia",
       "anchor": "preguntas-frecuentes-sobre-legalizar-aerotermia",
       "snippet": "Dudas habituales de propietarios e instaladores sobre la legalización de aerotermia.",
@@ -1027,6 +1019,14 @@
       "keywords": "CIE MTD OCA REBT RITE RSIF aerotermia auditoría boletín bomba de calor coste eléctrica frigorífica inspección legalización memoria técnica normativa precio regulación servicios tarifa térmica"
     },
     {
+      "page": "/legalizar-aerotermia",
+      "pageTitle": "Legalizar Aerotermia",
+      "section": "Nexell Instalaciones",
+      "anchor": "nexell-instalaciones",
+      "snippet": "Empresa instaladora habilitada en la Comunidad de Madrid. Asumimos la instalación MEP completa —electricidad...",
+      "keywords": "RITE aerotermia bomba de calor legalización normativa regulación térmica"
+    },
+    {
       "page": "/legalizar-caldera",
       "pageTitle": "Legalizar Caldera",
       "section": "Que instalaciones térmicas de calefacción necesitan legalización",
@@ -1047,7 +1047,7 @@
       "pageTitle": "Legalizar Caldera",
       "section": "RITE (RD 1027/2007, modificado por RD 178/2021)",
       "anchor": "rite-rd-1027-2007-modificado-por-rd-178-2021",
-      "snippet": "Memoria técnica para potencia térmica nominal de 5 kW a 70 kW, ambos incluidos; proyecto por encima de 70 kW; sin...",
+      "snippet": "Memoria técnica para potencia térmica nominal de 5 kW a 70 kW, ambos incluidos; proyecto por encima de 70 kW...",
       "keywords": "ACS MTD RITE caldera calefacción legalización memoria técnica térmica"
     },
     {
@@ -1119,7 +1119,7 @@
       "pageTitle": "Legalizar Caldera",
       "section": "Sustitución de caldera",
       "anchor": "sustitucion-de-caldera",
-      "snippet": "El artículo 24 del RITE no exige registro al sustituir un generador de hasta 70 kW cuando la potencia útil nominal no...",
+      "snippet": "El artículo 24.11 del RITE no exige registro al sustituir o reponer un generador de hasta 70 kW de potencia útil...",
       "keywords": "ACS MTD RITE caldera calefacción legalización memoria técnica térmica"
     },
     {
@@ -1127,7 +1127,7 @@
       "pageTitle": "Legalizar Caldera",
       "section": "Cambio de combustible",
       "anchor": "cambio-de-combustible",
-      "snippet": "El cambio del tipo de energía se trata como reforma de la instalación térmica (artículo 2 del RITE) y se documenta...",
+      "snippet": "El cambio del tipo de energía es una reforma de la instalación térmica (artículo 2.3.d del RITE). El RITE no aclara...",
       "keywords": "ACS REBT RITE caldera calefacción eléctrica gas natural legalización"
     },
     {
@@ -1165,14 +1165,6 @@
     {
       "page": "/legalizar-caldera",
       "pageTitle": "Legalizar Caldera",
-      "section": "Quién está detrás de Nexell",
-      "anchor": "quien-esta-detras-de-nexell",
-      "snippet": "Nexell Instalaciones (Nexell Instalaciones y Obras S.L.) es una empresa instaladora que ejecuta instalaciones y se encarga de su legalización...",
-      "keywords": "ACS MTD RITE caldera calefacción legalización memoria técnica térmica"
-    },
-    {
-      "page": "/legalizar-caldera",
-      "pageTitle": "Legalizar Caldera",
       "section": "Preguntas frecuentes sobre legalizar calderas",
       "anchor": "preguntas-frecuentes-sobre-legalizar-calderas",
       "snippet": "Las consultas más frecuentes que recibimos sobre documentación de calderas y calentadores.",
@@ -1193,6 +1185,14 @@
       "anchor": "otros-servicios-de-legalizacion",
       "snippet": "Alternativa eficiente a la caldera. Documentación RITE y RSIF.",
       "keywords": "ACS CIE MTD OCA REBT RITE RSIF auditoría boletín caldera calefacción coste eléctrica frigorífica inspección legalización memoria técnica normativa precio regulación servicios tarifa térmica"
+    },
+    {
+      "page": "/legalizar-caldera",
+      "pageTitle": "Legalizar Caldera",
+      "section": "Nexell Instalaciones",
+      "anchor": "nexell-instalaciones",
+      "snippet": "Empresa instaladora habilitada en la Comunidad de Madrid. Asumimos la instalación MEP completa —electricidad...",
+      "keywords": "ACS MTD RITE caldera calefacción legalización memoria técnica térmica"
     },
     {
       "page": "/memoria-tecnica-diseno",
@@ -1333,14 +1333,6 @@
     {
       "page": "/memoria-tecnica-diseno",
       "pageTitle": "Memoria Técnica de Diseño",
-      "section": "Quién está detrás de Nexell",
-      "anchor": "quien-esta-detras-de-nexell",
-      "snippet": "Nexell Instalaciones (Nexell Instalaciones y Obras S.L.) es una empresa instaladora que ejecuta instalaciones y se encarga de su legalización...",
-      "keywords": "MTD memoria técnica"
-    },
-    {
-      "page": "/memoria-tecnica-diseno",
-      "pageTitle": "Memoria Técnica de Diseño",
       "section": "Preguntas frecuentes sobre la MTD",
       "anchor": "preguntas-frecuentes-sobre-la-mtd",
       "snippet": "Todo lo que necesitas saber sobre la Memoria Técnica de Diseño.",
@@ -1361,6 +1353,14 @@
       "anchor": "servicios-de-legalizacion-relacionados",
       "snippet": "MTD eléctrica + CIE + tramitación REBT completa.",
       "keywords": "CIE MTD OCA REBT RITE boletín coste eléctrica inspección memoria técnica precio servicios tarifa térmica"
+    },
+    {
+      "page": "/memoria-tecnica-diseno",
+      "pageTitle": "Memoria Técnica de Diseño",
+      "section": "Nexell Instalaciones",
+      "anchor": "nexell-instalaciones",
+      "snippet": "Empresa instaladora habilitada en la Comunidad de Madrid. Asumimos la instalación MEP completa —electricidad...",
+      "keywords": "MTD memoria técnica"
     },
     {
       "page": "/inspeccion-oca",
@@ -1493,14 +1493,6 @@
     {
       "page": "/inspeccion-oca",
       "pageTitle": "Inspección OCA",
-      "section": "Quién está detrás de Nexell",
-      "anchor": "quien-esta-detras-de-nexell",
-      "snippet": "Nexell Instalaciones (Nexell Instalaciones y Obras S.L.) es una empresa instaladora que ejecuta instalaciones y se encarga de su legalización...",
-      "keywords": "OCA inspección"
-    },
-    {
-      "page": "/inspeccion-oca",
-      "pageTitle": "Inspección OCA",
       "section": "Preguntas frecuentes sobre la inspección OCA",
       "anchor": "preguntas-frecuentes-sobre-la-inspeccion-oca",
       "snippet": "Las dudas más habituales sobre las inspecciones de Organismos de Control Autorizado.",
@@ -1521,6 +1513,14 @@
       "anchor": "servicios-de-legalizacion-relacionados",
       "snippet": "MTD, CIE y documentación REBT completa para la legalización.",
       "keywords": "CIE MTD OCA REBT RITE RSIF boletín coste eléctrica frigorífica inspección memoria técnica normativa precio regulación servicios tarifa térmica"
+    },
+    {
+      "page": "/inspeccion-oca",
+      "pageTitle": "Inspección OCA",
+      "section": "Nexell Instalaciones",
+      "anchor": "nexell-instalaciones",
+      "snippet": "Empresa instaladora habilitada en la Comunidad de Madrid. Asumimos la instalación MEP completa —electricidad...",
+      "keywords": "OCA inspección"
     },
     {
       "page": "/certificados-ahorro-energetico",
@@ -1621,14 +1621,6 @@
     {
       "page": "/certificados-ahorro-energetico",
       "pageTitle": "Certificados de Ahorro Energético",
-      "section": "Quién está detrás de Nexell",
-      "anchor": "quien-esta-detras-de-nexell",
-      "snippet": "Nexell Instalaciones (Nexell Instalaciones y Obras S.L.) es una empresa instaladora que ejecuta instalaciones y se encarga de su legalización...",
-      "keywords": "CAE MITECO ahorro energético"
-    },
-    {
-      "page": "/certificados-ahorro-energetico",
-      "pageTitle": "Certificados de Ahorro Energético",
       "section": "Preguntas frecuentes sobre los CAE",
       "anchor": "preguntas-frecuentes-sobre-los-cae",
       "snippet": "Dudas habituales sobre los Certificados de Ahorro Energético y su relación con la aerotermia.",
@@ -1641,6 +1633,14 @@
       "anchor": "servicios-relacionados",
       "snippet": "MTD RITE completa para registrar tu bomba de calor. Requisito previo para los CAE.",
       "keywords": "CAE CIE MITECO MTD OCA REBT RITE ahorro energético auditoría boletín coste eléctrica inspección memoria técnica precio servicios tarifa térmica"
+    },
+    {
+      "page": "/certificados-ahorro-energetico",
+      "pageTitle": "Certificados de Ahorro Energético",
+      "section": "Nexell Instalaciones",
+      "anchor": "nexell-instalaciones",
+      "snippet": "Empresa instaladora habilitada en la Comunidad de Madrid. Asumimos la instalación MEP completa —electricidad...",
+      "keywords": "CAE MITECO ahorro energético"
     },
     {
       "page": "/regularizacion-instalaciones",
@@ -1885,14 +1885,6 @@
     {
       "page": "/regularizacion-instalaciones",
       "pageTitle": "Regularización de Instalaciones",
-      "section": "Quién está detrás de Nexell",
-      "anchor": "quien-esta-detras-de-nexell",
-      "snippet": "Nexell Instalaciones (Nexell Instalaciones y Obras S.L.) es una empresa instaladora que ejecuta instalaciones y se encarga de su legalización...",
-      "keywords": "legalización regularización"
-    },
-    {
-      "page": "/regularizacion-instalaciones",
-      "pageTitle": "Regularización de Instalaciones",
       "section": "Preguntas frecuentes sobre regularizar instalaciones",
       "anchor": "preguntas-frecuentes-sobre-regularizar-instalaciones",
       "snippet": "Las dudas más habituales de nuestros clientes antes de regularizar.",
@@ -1913,6 +1905,14 @@
       "anchor": "servicios-relacionados",
       "snippet": "MTD eléctrica, boletín y registro ante Industria. REBT.",
       "keywords": "CIE MTD OCA REBT RITE RSIF Registro Industrial boletín coste eléctrica frigorífica inspección legalización memoria técnica precio regularización servicios tarifa térmica"
+    },
+    {
+      "page": "/regularizacion-instalaciones",
+      "pageTitle": "Regularización de Instalaciones",
+      "section": "Nexell Instalaciones",
+      "anchor": "nexell-instalaciones",
+      "snippet": "Empresa instaladora habilitada en la Comunidad de Madrid. Asumimos la instalación MEP completa —electricidad...",
+      "keywords": "legalización regularización"
     },
     {
       "page": "/calculos-tecnicos",
@@ -1981,14 +1981,6 @@
     {
       "page": "/calculos-tecnicos",
       "pageTitle": "Cálculos Técnicos",
-      "section": "Quién está detrás de Nexell",
-      "anchor": "quien-esta-detras-de-nexell",
-      "snippet": "Nexell Instalaciones (Nexell Instalaciones y Obras S.L.) es una empresa instaladora que ejecuta instalaciones y se encarga de su legalización...",
-      "keywords": "OCA cálculos dimensionado inspección normativa regulación"
-    },
-    {
-      "page": "/calculos-tecnicos",
-      "pageTitle": "Cálculos Técnicos",
       "section": "Preguntas frecuentes sobre cálculos técnicos",
       "anchor": "preguntas-frecuentes-sobre-calculos-tecnicos",
       "snippet": "Las dudas más comunes que recibimos de instaladores y empresas.",
@@ -2009,6 +2001,14 @@
       "anchor": "otros-servicios-de-nexell",
       "snippet": "MTD eléctrica y térmica para legalización de instalaciones.",
       "keywords": "MTD REBT RITE cálculos dimensionado eléctrica memoria técnica normativa regulación servicios térmica"
+    },
+    {
+      "page": "/calculos-tecnicos",
+      "pageTitle": "Cálculos Técnicos",
+      "section": "Nexell Instalaciones",
+      "anchor": "nexell-instalaciones",
+      "snippet": "Empresa instaladora habilitada en la Comunidad de Madrid. Asumimos la instalación MEP completa —electricidad...",
+      "keywords": "OCA cálculos dimensionado inspección normativa regulación"
     },
     {
       "page": "/ofertas-licitaciones",
@@ -2069,14 +2069,6 @@
     {
       "page": "/ofertas-licitaciones",
       "pageTitle": "Ofertas y Licitaciones",
-      "section": "Quién está detrás de Nexell",
-      "anchor": "quien-esta-detras-de-nexell",
-      "snippet": "Nexell Instalaciones (Nexell Instalaciones y Obras S.L.) es una empresa instaladora que ejecuta instalaciones y se encarga de su legalización...",
-      "keywords": "licitación oferta pliego"
-    },
-    {
-      "page": "/ofertas-licitaciones",
-      "pageTitle": "Ofertas y Licitaciones",
       "section": "Preguntas frecuentes sobre ofertas y licitaciones",
       "anchor": "preguntas-frecuentes-sobre-ofertas-y-licitaciones",
       "snippet": "Las dudas más comunes que recibimos de instaladores sobre este servicio.",
@@ -2097,6 +2089,14 @@
       "anchor": "otros-servicios-que-pueden-interesarte",
       "snippet": "Cálculos eléctricos y térmicos para tus proyectos e instalaciones.",
       "keywords": "MTD REBT RITE eléctrica licitación memoria técnica normativa oferta pliego regulación servicios térmica"
+    },
+    {
+      "page": "/ofertas-licitaciones",
+      "pageTitle": "Ofertas y Licitaciones",
+      "section": "Nexell Instalaciones",
+      "anchor": "nexell-instalaciones",
+      "snippet": "Empresa instaladora habilitada en la Comunidad de Madrid. Asumimos la instalación MEP completa —electricidad...",
+      "keywords": "licitación oferta pliego"
     },
     {
       "page": "/soporte-normativo",
@@ -2133,14 +2133,6 @@
     {
       "page": "/soporte-normativo",
       "pageTitle": "Soporte Normativo",
-      "section": "Quién está detrás de Nexell",
-      "anchor": "quien-esta-detras-de-nexell",
-      "snippet": "Nexell Instalaciones (Nexell Instalaciones y Obras S.L.) es una empresa instaladora que ejecuta instalaciones y se encarga de su legalización...",
-      "keywords": "consulta normativa regulación"
-    },
-    {
-      "page": "/soporte-normativo",
-      "pageTitle": "Soporte Normativo",
       "section": "Preguntas frecuentes sobre soporte normativo",
       "anchor": "preguntas-frecuentes-sobre-soporte-normativo",
       "snippet": "Las dudas más comunes que recibimos de instaladores y empresas.",
@@ -2161,6 +2153,14 @@
       "anchor": "otros-servicios-relacionados",
       "snippet": "Auditoría previa para superar la inspección periódica.",
       "keywords": "MTD OCA REBT RITE auditoría consulta eléctrica inspección memoria técnica normativa servicios térmica"
+    },
+    {
+      "page": "/soporte-normativo",
+      "pageTitle": "Soporte Normativo",
+      "section": "Nexell Instalaciones",
+      "anchor": "nexell-instalaciones",
+      "snippet": "Empresa instaladora habilitada en la Comunidad de Madrid. Asumimos la instalación MEP completa —electricidad...",
+      "keywords": "consulta normativa regulación"
     },
     {
       "page": "/analisis-proyectos",
@@ -2445,14 +2445,6 @@
     {
       "page": "/direccion-tecnica",
       "pageTitle": "Dirección Técnica Externa",
-      "section": "Quién está detrás",
-      "anchor": "quien-esta-detras",
-      "snippet": "Quién está detrás",
-      "keywords": "DT dirección técnica registro industrial"
-    },
-    {
-      "page": "/direccion-tecnica",
-      "pageTitle": "Dirección Técnica Externa",
       "section": "Nexell Instalaciones y Obras S.L.",
       "anchor": "nexell-instalaciones-y-obras-s-l",
       "snippet": "CIF: B87004370",
@@ -2481,6 +2473,14 @@
       "anchor": "servicios-relacionados",
       "snippet": "Memorias técnicas de diseño eléctricas y térmicas.",
       "keywords": "CIE DT MTD OCA REBT RITE auditoría boletín dirección técnica eléctrica inspección memoria técnica registro industrial servicios térmica"
+    },
+    {
+      "page": "/direccion-tecnica",
+      "pageTitle": "Dirección Técnica Externa",
+      "section": "La empresa",
+      "anchor": "la-empresa",
+      "snippet": "CIF: B87004370",
+      "keywords": "DT dirección técnica registro industrial"
     },
     {
       "page": "/aviso-legal",
@@ -2614,7 +2614,7 @@
       "page": "/politica-privacidad",
       "pageTitle": "Política de Privacidad",
       "section": "9. Cookies",
-      "anchor": "9-cookies",
+      "anchor": "cookies",
       "snippet": "El Sitio Web utiliza cookies técnicas , necesarias para su funcionamiento, y guarda en tu navegador tu elección sobre...",
       "keywords": "LOPD RGPD privacidad"
     },
@@ -2837,14 +2837,6 @@
     {
       "page": "/aerotermia-diseno-control",
       "pageTitle": "Aerotermia: diseño y control",
-      "section": "Quién está detrás de Nexell",
-      "anchor": "quien-esta-detras-de-nexell",
-      "snippet": "Nexell Instalaciones (Nexell Instalaciones y Obras S.L.) es una empresa instaladora que ejecuta instalaciones y se encarga de su legalización...",
-      "keywords": "aerotermia bomba de calor diseño dimensionado control puesta en servicio RITE"
-    },
-    {
-      "page": "/aerotermia-diseno-control",
-      "pageTitle": "Aerotermia: diseño y control",
       "section": "Preguntas frecuentes sobre diseño y control de aerotermia",
       "anchor": "preguntas-frecuentes-sobre-diseno-y-control-de-aerotermia",
       "snippet": "Preguntas frecuentes sobre diseño y control de aerotermia",
@@ -2864,6 +2856,14 @@
       "section": "Servicios relacionados",
       "anchor": "servicios-relacionados",
       "snippet": "Documentación RITE y registro de la instalación.",
+      "keywords": "aerotermia bomba de calor diseño dimensionado control puesta en servicio RITE"
+    },
+    {
+      "page": "/aerotermia-diseno-control",
+      "pageTitle": "Aerotermia: diseño y control",
+      "section": "Nexell Instalaciones",
+      "anchor": "nexell-instalaciones",
+      "snippet": "Empresa instaladora habilitada en la Comunidad de Madrid. Asumimos la instalación MEP completa —electricidad...",
       "keywords": "aerotermia bomba de calor diseño dimensionado control puesta en servicio RITE"
     },
     {
@@ -2909,14 +2909,6 @@
     {
       "page": "/diagnostico-tecnico-vivienda",
       "pageTitle": "Diagnóstico técnico de la vivienda",
-      "section": "Quién está detrás de Nexell",
-      "anchor": "quien-esta-detras-de-nexell",
-      "snippet": "Nexell Instalaciones (Nexell Instalaciones y Obras S.L.) es una empresa instaladora que ejecuta instalaciones y se encarga de su legalización...",
-      "keywords": "diagnóstico informe vivienda instalación eléctrica térmica revisión"
-    },
-    {
-      "page": "/diagnostico-tecnico-vivienda",
-      "pageTitle": "Diagnóstico técnico de la vivienda",
       "section": "Preguntas frecuentes sobre el diagnóstico técnico",
       "anchor": "preguntas-frecuentes-sobre-el-diagnostico-tecnico",
       "snippet": "Preguntas frecuentes sobre el diagnóstico técnico",
@@ -2936,6 +2928,14 @@
       "section": "Servicios relacionados",
       "anchor": "servicios-relacionados",
       "snippet": "Qué se puede documentar y registrar, y cómo.",
+      "keywords": "diagnóstico informe vivienda instalación eléctrica térmica revisión"
+    },
+    {
+      "page": "/diagnostico-tecnico-vivienda",
+      "pageTitle": "Diagnóstico técnico de la vivienda",
+      "section": "Nexell Instalaciones",
+      "anchor": "nexell-instalaciones",
+      "snippet": "Empresa instaladora habilitada en la Comunidad de Madrid. Asumimos la instalación MEP completa —electricidad...",
       "keywords": "diagnóstico informe vivienda instalación eléctrica térmica revisión"
     }
   ]
