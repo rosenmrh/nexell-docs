@@ -115,6 +115,17 @@
       </div>
       <div id="diout"></div>
     </section>
+    <section class="pan" id="s-legal">
+      <h2>Legalización · CIE + MTD (uso interno Nexell)</h2>
+      <p class="hint">1. Carga la ficha que envió el cliente (archivo «FICHA CLIENTE … .json» de Drive, carpeta _FICHAS CLIENTE). 2. Completa aquí la parte técnica. 3. Envía: el CIE y el MTD con el unifilar aparecen en la carpeta de la obra en Drive en un par de minutos.</p>
+      <div class="g2">
+        <div style="grid-column:1/-1"><label class="f" for="lg-ficha">Ficha del cliente</label><input id="lg-ficha" type="file" accept=".json,application/json"></div>
+        <div style="grid-column:1/-1"><label class="f" for="lg-clave">Clave de generación</label><input id="lg-clave" type="password" autocomplete="off" placeholder="la del almacén de Make"></div>
+      </div>
+      <div id="lg-out"><p class="hint">Sin ficha cargada.</p></div>
+      <button type="button" id="lg-enviar" disabled>Enviar a generar CIE + MTD</button>
+      <p class="note" id="lg-estado"></p>
+    </section>
   </aside>
 </div>
 
