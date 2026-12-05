@@ -1,0 +1,675 @@
+{
+ "_descripcion": "Registro de fuentes de la sección Normativa REBT de nexell.es. Lo lee _build/normativa/build_rebt.py y lo comprueban los tests. Valores LITERALES de los documentos citados; nada estimado.",
+ "documento": {
+  "referencia": "BOE-A-2002-18099",
+  "titulo": "Real Decreto 842/2002, de 2 de agosto, por el que se aprueba el Reglamento electrotécnico para baja tensión.",
+  "publicacion": "«BOE» núm. 224, de 18/09/2002",
+  "url_consolidado": "https://www.boe.es/buscar/act.php?id=BOE-A-2002-18099",
+  "eli": "https://www.boe.es/eli/es/rd/2002/08/02/842/con"
+ },
+ "version_consolidada": {
+  "fecha": "03/09/2025",
+  "literal": "Última actualización publicada el 03/09/2025",
+  "_nota": "Literal de la cabecera del texto consolidado (selector de redacción)."
+ },
+ "fuente_html": {
+  "repo": "nexelldox-mep",
+  "ruta": "nexell/regulations/_fuentes/rebt/legislacion/BOE-A-2002-18099_2026-11-03.html",
+  "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2002-18099",
+  "sha256": "d59aba42342f14842aadd5eac6511773dfabc90ad0d14ae8f402b53536fb7bdb",
+  "bytes": 1414569,
+  "fecha_descarga": "2026-11-03",
+  "_recuperar": "En nexelldox-mep: python scripts/fuentes.py fetch nexell/regulations/_fuentes/rebt/legislacion/BOE-A-2002-18099"
+ },
+ "contraste_vigente": {
+  "fecha_descarga": "2026-12-05",
+  "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2002-18099",
+  "sha256": "0662623a597d4208a0a480e1b094b56f50d0c1771903b9d5b82efad48a54a0b4",
+  "bytes": 1414569,
+  "literal_version": "Última actualización publicada el 03/09/2025",
+  "diferencias_con_fuente_html": "Una sola línea distinta (649): parámetro aleatorio rnd de un script de la página (jquery.djRAE.js?rnd=694 frente a ?rnd=165). Texto normativo idéntico; la copia archivada sigue siendo la fuente."
+ },
+ "imagenes": [
+  {
+   "archivo": "normativa/rebt/img/18099_image10.png",
+   "url": "https://www.boe.es/datos/imagenes/disp/2002/224/18099_image10.png",
+   "sha256": "39dae9477e9426fa27a8c4f698cd097ed09ae72195c8f54d1aa664b494515b57",
+   "bytes": 18954,
+   "fecha_descarga": "2026-12-05"
+  },
+  {
+   "archivo": "normativa/rebt/img/18099_image17.png",
+   "url": "https://www.boe.es/datos/imagenes/disp/2002/224/18099_image17.png",
+   "sha256": "7841a1078017502a20eb39f35832d2d91960cb71b4ada3c55f8ebbac7300d1b7",
+   "bytes": 232096,
+   "fecha_descarga": "2026-12-05"
+  },
+  {
+   "archivo": "normativa/rebt/img/18099_image2.png",
+   "url": "https://www.boe.es/datos/imagenes/disp/2002/224/18099_image2.png",
+   "sha256": "9d45661b50aa5875318c3ce819698eebdb156acfe4afb4b243ca36bc97caa0af",
+   "bytes": 62166,
+   "fecha_descarga": "2026-12-05"
+  },
+  {
+   "archivo": "normativa/rebt/img/18099_image20.png",
+   "url": "https://www.boe.es/datos/imagenes/disp/2002/224/18099_image20.png",
+   "sha256": "24791a73d26d44903259a9261bbb7d1472189a9e3a126eef66d38022f546aa7c",
+   "bytes": 293004,
+   "fecha_descarga": "2026-12-05"
+  },
+  {
+   "archivo": "normativa/rebt/img/18099_image21.png",
+   "url": "https://www.boe.es/datos/imagenes/disp/2002/224/18099_image21.png",
+   "sha256": "ffbedf42f6d404acc84f2ee9df445bb18938bbd4e1538ae8acf80ccb78db2d3f",
+   "bytes": 26909,
+   "fecha_descarga": "2026-12-05"
+  },
+  {
+   "archivo": "normativa/rebt/img/18099_image22.png",
+   "url": "https://www.boe.es/datos/imagenes/disp/2002/224/18099_image22.png",
+   "sha256": "c8a85c926128c716d58de6940d8434f078dd07b4475ba0f6b12580b6d3d8f102",
+   "bytes": 25162,
+   "fecha_descarga": "2026-12-05"
+  },
+  {
+   "archivo": "normativa/rebt/img/18099_image23.png",
+   "url": "https://www.boe.es/datos/imagenes/disp/2002/224/18099_image23.png",
+   "sha256": "3fe103f27809dd1fa73819457ec144ba547e2693ecf02aecfd3202c39e2949d6",
+   "bytes": 49211,
+   "fecha_descarga": "2026-12-05"
+  },
+  {
+   "archivo": "normativa/rebt/img/18099_image24.png",
+   "url": "https://www.boe.es/datos/imagenes/disp/2002/224/18099_image24.png",
+   "sha256": "3a11ea0e6f31501048222c0f5d2b332ff39a5a71170b012e8db8d076b000480d",
+   "bytes": 27919,
+   "fecha_descarga": "2026-12-05"
+  },
+  {
+   "archivo": "normativa/rebt/img/18099_image25.png",
+   "url": "https://www.boe.es/datos/imagenes/disp/2002/224/18099_image25.png",
+   "sha256": "bc01ada6f82470acd575fb8a15de4b41818702d11e59cec3167c92e771684160",
+   "bytes": 24333,
+   "fecha_descarga": "2026-12-05"
+  },
+  {
+   "archivo": "normativa/rebt/img/18099_image26.png",
+   "url": "https://www.boe.es/datos/imagenes/disp/2002/224/18099_image26.png",
+   "sha256": "cff1985c79fb6c00460af1138f821fd903074aad2420bc45ba6a130f8cae98e8",
+   "bytes": 20638,
+   "fecha_descarga": "2026-12-05"
+  },
+  {
+   "archivo": "normativa/rebt/img/18099_image27.png",
+   "url": "https://www.boe.es/datos/imagenes/disp/2002/224/18099_image27.png",
+   "sha256": "95d53f61980cc3b5351804e2a21089b2956a339b4714ad2d330148262ab5e886",
+   "bytes": 54965,
+   "fecha_descarga": "2026-12-05"
+  },
+  {
+   "archivo": "normativa/rebt/img/18099_image28.png",
+   "url": "https://www.boe.es/datos/imagenes/disp/2002/224/18099_image28.png",
+   "sha256": "330be3b23c6b1f4773f917612158906bd32ed673e5159281b9f8bc9807bda49e",
+   "bytes": 122686,
+   "fecha_descarga": "2026-12-05"
+  },
+  {
+   "archivo": "normativa/rebt/img/18099_image3.png",
+   "url": "https://www.boe.es/datos/imagenes/disp/2002/224/18099_image3.png",
+   "sha256": "b747bb1968924a109d773b7b006adf927f2ce2778d5c22719bf550b87f476efe",
+   "bytes": 45708,
+   "fecha_descarga": "2026-12-05"
+  },
+  {
+   "archivo": "normativa/rebt/img/18099_image30.png",
+   "url": "https://www.boe.es/datos/imagenes/disp/2002/224/18099_image30.png",
+   "sha256": "c17a2295363f5684ca696fe826949407e5624cfddc06cbe2bb32904cde6c8414",
+   "bytes": 161911,
+   "fecha_descarga": "2026-12-05"
+  },
+  {
+   "archivo": "normativa/rebt/img/18099_image31.png",
+   "url": "https://www.boe.es/datos/imagenes/disp/2002/224/18099_image31.png",
+   "sha256": "29afa3d9d4f43f20d1b145aa8a2f29e8254f3ec06a89a1a5f54f504694bcce0d",
+   "bytes": 47770,
+   "fecha_descarga": "2026-12-05"
+  },
+  {
+   "archivo": "normativa/rebt/img/18099_image32.png",
+   "url": "https://www.boe.es/datos/imagenes/disp/2002/224/18099_image32.png",
+   "sha256": "46c197e9d935238d7d75915163310e8c3740c27d980772ca190ae3888f38fcd4",
+   "bytes": 356622,
+   "fecha_descarga": "2026-12-05"
+  },
+  {
+   "archivo": "normativa/rebt/img/18099_image33.png",
+   "url": "https://www.boe.es/datos/imagenes/disp/2002/224/18099_image33.png",
+   "sha256": "2c9a05882eaa5924a1f16361a3ac1c538852f79a514e72a7e8d59a19571635ee",
+   "bytes": 117422,
+   "fecha_descarga": "2026-12-05"
+  },
+  {
+   "archivo": "normativa/rebt/img/18099_image34.png",
+   "url": "https://www.boe.es/datos/imagenes/disp/2002/224/18099_image34.png",
+   "sha256": "540235d01984bf825d181a2c2e5c8a0cd6c97a2a9f239e92cbb04df78d37e866",
+   "bytes": 38574,
+   "fecha_descarga": "2026-12-05"
+  },
+  {
+   "archivo": "normativa/rebt/img/18099_image35.png",
+   "url": "https://www.boe.es/datos/imagenes/disp/2002/224/18099_image35.png",
+   "sha256": "7aa99f447c9d789d3df02e9f4b85999681ace491657123cc38b613e10292d2e9",
+   "bytes": 44744,
+   "fecha_descarga": "2026-12-05"
+  },
+  {
+   "archivo": "normativa/rebt/img/18099_image37.png",
+   "url": "https://www.boe.es/datos/imagenes/disp/2002/224/18099_image37.png",
+   "sha256": "494ab95b757b457caa849e11dfa8b718c72e8486452aac6218ad64117ef752e2",
+   "bytes": 66311,
+   "fecha_descarga": "2026-12-05"
+  },
+  {
+   "archivo": "normativa/rebt/img/18099_image38.png",
+   "url": "https://www.boe.es/datos/imagenes/disp/2002/224/18099_image38.png",
+   "sha256": "705f8fa438f7b2575983e01c8c63f9642dd784aba6d54cdda84edb211df78bf0",
+   "bytes": 83861,
+   "fecha_descarga": "2026-12-05"
+  },
+  {
+   "archivo": "normativa/rebt/img/18099_image39.png",
+   "url": "https://www.boe.es/datos/imagenes/disp/2002/224/18099_image39.png",
+   "sha256": "92885ab867ea0c758416c45742908c07862b0bb0a128c5a555838b47ccb19ba0",
+   "bytes": 103221,
+   "fecha_descarga": "2026-12-05"
+  },
+  {
+   "archivo": "normativa/rebt/img/18099_image4.png",
+   "url": "https://www.boe.es/datos/imagenes/disp/2002/224/18099_image4.png",
+   "sha256": "1fd834e646d8c7730879e0df7707cff88ff8d44632a1639aba2034e7eab365e8",
+   "bytes": 3054,
+   "fecha_descarga": "2026-12-05"
+  },
+  {
+   "archivo": "normativa/rebt/img/18099_image40.png",
+   "url": "https://www.boe.es/datos/imagenes/disp/2002/224/18099_image40.png",
+   "sha256": "8e1f4a99c2d7af90c264462a66d900dccbf74c87645c97f1286c91af051fb8c0",
+   "bytes": 84931,
+   "fecha_descarga": "2026-12-05"
+  },
+  {
+   "archivo": "normativa/rebt/img/18099_image41.png",
+   "url": "https://www.boe.es/datos/imagenes/disp/2002/224/18099_image41.png",
+   "sha256": "2c6eef9ad8539a0d300f949f78665538bdd71daaedd15405e8b3f23ca7a24a4d",
+   "bytes": 79459,
+   "fecha_descarga": "2026-12-05"
+  },
+  {
+   "archivo": "normativa/rebt/img/18099_image42.png",
+   "url": "https://www.boe.es/datos/imagenes/disp/2002/224/18099_image42.png",
+   "sha256": "c5ba786f38505f4e91cef05a43c1374163046788b1213d12e4bb4c9804e020e7",
+   "bytes": 100377,
+   "fecha_descarga": "2026-12-05"
+  },
+  {
+   "archivo": "normativa/rebt/img/18099_image43.png",
+   "url": "https://www.boe.es/datos/imagenes/disp/2002/224/18099_image43.png",
+   "sha256": "785254c6462a3572e1369deab36d9fab6e353a07c7009e9914c7f0b2080fd070",
+   "bytes": 93179,
+   "fecha_descarga": "2026-12-05"
+  },
+  {
+   "archivo": "normativa/rebt/img/18099_image44.png",
+   "url": "https://www.boe.es/datos/imagenes/disp/2002/224/18099_image44.png",
+   "sha256": "ebcd104ebd844f7a0b72addccf48623cff5ce4b58cf8bc2a149b917be95ee945",
+   "bytes": 75845,
+   "fecha_descarga": "2026-12-05"
+  },
+  {
+   "archivo": "normativa/rebt/img/18099_image46.png",
+   "url": "https://www.boe.es/datos/imagenes/disp/2002/224/18099_image46.png",
+   "sha256": "7bbb0f56193aa5bcf8bac38d3b878eb47803167e4af8543278b9c159545d5b2f",
+   "bytes": 83225,
+   "fecha_descarga": "2026-12-05"
+  },
+  {
+   "archivo": "normativa/rebt/img/18099_image47.png",
+   "url": "https://www.boe.es/datos/imagenes/disp/2002/224/18099_image47.png",
+   "sha256": "b3b0b5cbb9bfa9d212bfa4ba51bcfc20bbbb2780cd65cd579e7faf7e725c3c96",
+   "bytes": 45279,
+   "fecha_descarga": "2026-12-05"
+  },
+  {
+   "archivo": "normativa/rebt/img/18099_image48.png",
+   "url": "https://www.boe.es/datos/imagenes/disp/2002/224/18099_image48.png",
+   "sha256": "8f18f9c832ee3ddb0a639e48534fe0093a46eeaf5e683e6cfbc2498a7d811ec1",
+   "bytes": 32981,
+   "fecha_descarga": "2026-12-05"
+  },
+  {
+   "archivo": "normativa/rebt/img/18099_image49.png",
+   "url": "https://www.boe.es/datos/imagenes/disp/2002/224/18099_image49.png",
+   "sha256": "ae28338e95eb9a400f3ea0f5c0d9ce26a82650abb3418958a842d04704d40347",
+   "bytes": 38893,
+   "fecha_descarga": "2026-12-05"
+  },
+  {
+   "archivo": "normativa/rebt/img/18099_image5.png",
+   "url": "https://www.boe.es/datos/imagenes/disp/2002/224/18099_image5.png",
+   "sha256": "d5836fb8295dc7cffe74d57e9663441f3c36bf9ac73ab86a5e21a800bfffad97",
+   "bytes": 2513,
+   "fecha_descarga": "2026-12-05"
+  },
+  {
+   "archivo": "normativa/rebt/img/18099_image50.png",
+   "url": "https://www.boe.es/datos/imagenes/disp/2002/224/18099_image50.png",
+   "sha256": "f4661c7a2ebca0f344f8bde14591ab3be18552c5dc87d2fb4862f8abab3d7993",
+   "bytes": 33987,
+   "fecha_descarga": "2026-12-05"
+  },
+  {
+   "archivo": "normativa/rebt/img/18099_image51.png",
+   "url": "https://www.boe.es/datos/imagenes/disp/2002/224/18099_image51.png",
+   "sha256": "abede6f29ea7ba4f7b362d546bbd20c7d7ec98acdd92b621071213f8ddc9003a",
+   "bytes": 38542,
+   "fecha_descarga": "2026-12-05"
+  },
+  {
+   "archivo": "normativa/rebt/img/18099_image52.png",
+   "url": "https://www.boe.es/datos/imagenes/disp/2002/224/18099_image52.png",
+   "sha256": "fa6f268fe47b29b4ed378aa7edf3b49a068666e7da1c38012a73458328a2bde9",
+   "bytes": 39482,
+   "fecha_descarga": "2026-12-05"
+  },
+  {
+   "archivo": "normativa/rebt/img/18099_image53.png",
+   "url": "https://www.boe.es/datos/imagenes/disp/2002/224/18099_image53.png",
+   "sha256": "12d248a7f1832cdb66cef3df167963b510a52879d459473d2c9678db24fee2c2",
+   "bytes": 38030,
+   "fecha_descarga": "2026-12-05"
+  },
+  {
+   "archivo": "normativa/rebt/img/18099_image54.png",
+   "url": "https://www.boe.es/datos/imagenes/disp/2002/224/18099_image54.png",
+   "sha256": "d41b2ab569814a34b13106b3c4ad67df0ee75a2971fda82507d63d9f3653ea16",
+   "bytes": 90003,
+   "fecha_descarga": "2026-12-05"
+  },
+  {
+   "archivo": "normativa/rebt/img/18099_image55.png",
+   "url": "https://www.boe.es/datos/imagenes/disp/2002/224/18099_image55.png",
+   "sha256": "c815565fac0d61d2f9ce19cb6942a0c6e247d021e031fc8a978902768e3ba573",
+   "bytes": 92137,
+   "fecha_descarga": "2026-12-05"
+  },
+  {
+   "archivo": "normativa/rebt/img/18099_image56.png",
+   "url": "https://www.boe.es/datos/imagenes/disp/2002/224/18099_image56.png",
+   "sha256": "66eabea85e08f549290253b94c14a22e03c8d731f5427bb68680540cb0127f1c",
+   "bytes": 73216,
+   "fecha_descarga": "2026-12-05"
+  },
+  {
+   "archivo": "normativa/rebt/img/18099_image57.png",
+   "url": "https://www.boe.es/datos/imagenes/disp/2002/224/18099_image57.png",
+   "sha256": "627a9cabc37ffa2f0901ca64524c2a28bc36ff0eba9ba866f9b16c35a60f178a",
+   "bytes": 280369,
+   "fecha_descarga": "2026-12-05"
+  },
+  {
+   "archivo": "normativa/rebt/img/18099_image58.png",
+   "url": "https://www.boe.es/datos/imagenes/disp/2002/224/18099_image58.png",
+   "sha256": "4d0340b289cc85445b856a13127efb967716bedf1db9e2765be697a2b5c998ea",
+   "bytes": 295417,
+   "fecha_descarga": "2026-12-05"
+  },
+  {
+   "archivo": "normativa/rebt/img/18099_image59.png",
+   "url": "https://www.boe.es/datos/imagenes/disp/2002/224/18099_image59.png",
+   "sha256": "f196de11f47c6e81fc59e14b9ac825fabef50c52eb9a955948dad8b6b6877202",
+   "bytes": 317566,
+   "fecha_descarga": "2026-12-05"
+  },
+  {
+   "archivo": "normativa/rebt/img/18099_image6.png",
+   "url": "https://www.boe.es/datos/imagenes/disp/2002/224/18099_image6.png",
+   "sha256": "2e302fd82077d0b0aa4cf0a91a4a08e1540e833579e9cfba80ffaf32daa16f4a",
+   "bytes": 3895,
+   "fecha_descarga": "2026-12-05"
+  },
+  {
+   "archivo": "normativa/rebt/img/18099_image60.png",
+   "url": "https://www.boe.es/datos/imagenes/disp/2002/224/18099_image60.png",
+   "sha256": "155d7d88c2f6abb1f6ffc468cae8da81f8661791a6ca562a92bf0c312792129f",
+   "bytes": 286410,
+   "fecha_descarga": "2026-12-05"
+  },
+  {
+   "archivo": "normativa/rebt/img/18099_image61.png",
+   "url": "https://www.boe.es/datos/imagenes/disp/2002/224/18099_image61.png",
+   "sha256": "128976319ee0f4a77538b6282caccf9164333040c683c46f7a86ac2f876d0c98",
+   "bytes": 80668,
+   "fecha_descarga": "2026-12-05"
+  },
+  {
+   "archivo": "normativa/rebt/img/18099_image7.png",
+   "url": "https://www.boe.es/datos/imagenes/disp/2002/224/18099_image7.png",
+   "sha256": "db16ee8c46b10de52a4c001ababec433508898ff50cb68e286b4167c34a7467a",
+   "bytes": 5122,
+   "fecha_descarga": "2026-12-05"
+  },
+  {
+   "archivo": "normativa/rebt/img/13681_4524.png",
+   "url": "https://www.boe.es/datos/imagenes/disp/2014/316/13681_4524.png",
+   "sha256": "142074b1253093618dc592adb165b0c003d9104b538188ee653facd3d111f603",
+   "bytes": 864391,
+   "fecha_descarga": "2026-12-05"
+  },
+  {
+   "archivo": "normativa/rebt/img/13681_4534.png",
+   "url": "https://www.boe.es/datos/imagenes/disp/2014/316/13681_4534.png",
+   "sha256": "ea3750dbb8bd897a73c0a6dca0315ede3dd2eacc55376c5cf0820fc8ca91db78",
+   "bytes": 841741,
+   "fecha_descarga": "2026-12-05"
+  },
+  {
+   "archivo": "normativa/rebt/img/13681_4544.png",
+   "url": "https://www.boe.es/datos/imagenes/disp/2014/316/13681_4544.png",
+   "sha256": "35e5052394d2023198b5881bdbf956e05ecde5767746cd5b1627653e8a17326a",
+   "bytes": 201774,
+   "fecha_descarga": "2026-12-05"
+  },
+  {
+   "archivo": "normativa/rebt/img/13681_4553.png",
+   "url": "https://www.boe.es/datos/imagenes/disp/2014/316/13681_4553.png",
+   "sha256": "2d0a3eea3910f1f75c0537dbf469180068dbe99634c49bba8612bdf4590f61e7",
+   "bytes": 207323,
+   "fecha_descarga": "2026-12-05"
+  },
+  {
+   "archivo": "normativa/rebt/img/13681_4563.png",
+   "url": "https://www.boe.es/datos/imagenes/disp/2014/316/13681_4563.png",
+   "sha256": "0668c9d6df37ad6b947c6ca8ff5f9696b60c25ec9e54642373fe2a4752404c2e",
+   "bytes": 168185,
+   "fecha_descarga": "2026-12-05"
+  },
+  {
+   "archivo": "normativa/rebt/img/13681_4572.png",
+   "url": "https://www.boe.es/datos/imagenes/disp/2014/316/13681_4572.png",
+   "sha256": "0b1c90b7cbf6bae334d6bb848fb4166f5447241c5c7cbec5d6a8bdfdbb68cf03",
+   "bytes": 228766,
+   "fecha_descarga": "2026-12-05"
+  },
+  {
+   "archivo": "normativa/rebt/img/13681_4582.png",
+   "url": "https://www.boe.es/datos/imagenes/disp/2014/316/13681_4582.png",
+   "sha256": "11ce5945c478d409f78702f4214b004018101539cb7ecc3f444bcfbe030ff710",
+   "bytes": 175160,
+   "fecha_descarga": "2026-12-05"
+  },
+  {
+   "archivo": "normativa/rebt/img/13681_4592.png",
+   "url": "https://www.boe.es/datos/imagenes/disp/2014/316/13681_4592.png",
+   "sha256": "99a1bce3dc0cd1fd0379c48a5c9be8d6e392c2d45988c6fad38c667635480cc3",
+   "bytes": 491258,
+   "fecha_descarga": "2026-12-05"
+  },
+  {
+   "archivo": "normativa/rebt/img/13681_4602.png",
+   "url": "https://www.boe.es/datos/imagenes/disp/2014/316/13681_4602.png",
+   "sha256": "2f4241a381ad0d3e2fbfffbb2badb94f7450fca544adb895d9b863999ca33508",
+   "bytes": 260967,
+   "fecha_descarga": "2026-12-05"
+  },
+  {
+   "archivo": "normativa/rebt/img/13681_4611.png",
+   "url": "https://www.boe.es/datos/imagenes/disp/2014/316/13681_4611.png",
+   "sha256": "30ac8dd8efa204e694305ab2d99e5b105bdd9ba45026283eb72ae4c6134da8b7",
+   "bytes": 375061,
+   "fecha_descarga": "2026-12-05"
+  },
+  {
+   "archivo": "normativa/rebt/img/05089_8907.png",
+   "url": "https://www.boe.es/datos/imagenes/disp/2019/83/05089_8907.png",
+   "sha256": "71c448ac8542e8f746e3065bb3a4d1cd3418662ee22756e17ebb1edcbbbbd820",
+   "bytes": 55745,
+   "fecha_descarga": "2026-12-05"
+  },
+  {
+   "archivo": "normativa/rebt/img/05089_8954.png",
+   "url": "https://www.boe.es/datos/imagenes/disp/2019/83/05089_8954.png",
+   "sha256": "ce3a5a98ef03f02f49865d664a2ca0fbb542c8432097ac3ea884eb5f18346eda",
+   "bytes": 41158,
+   "fecha_descarga": "2026-12-05"
+  },
+  {
+   "archivo": "normativa/rebt/img/05089_9010.png",
+   "url": "https://www.boe.es/datos/imagenes/disp/2019/83/05089_9010.png",
+   "sha256": "9aaa54e317d79d84f7f43910696462413b4e102231a735700e052b3ecdd05214",
+   "bytes": 36078,
+   "fecha_descarga": "2026-12-05"
+  },
+  {
+   "archivo": "normativa/rebt/img/05089_9097.png",
+   "url": "https://www.boe.es/datos/imagenes/disp/2019/83/05089_9097.png",
+   "sha256": "daace16fe2766f7fdf5b0a6969d4029ed7079c78e3f4d7970fd5ab9fd2842259",
+   "bytes": 24835,
+   "fecha_descarga": "2026-12-05"
+  },
+  {
+   "archivo": "normativa/rebt/img/05089_9156.png",
+   "url": "https://www.boe.es/datos/imagenes/disp/2019/83/05089_9156.png",
+   "sha256": "604f5eebe90341bae576ee96fd941e123a63157430d049f676aee9a367a69f52",
+   "bytes": 29677,
+   "fecha_descarga": "2026-12-05"
+  },
+  {
+   "archivo": "normativa/rebt/img/05089_9199.png",
+   "url": "https://www.boe.es/datos/imagenes/disp/2019/83/05089_9199.png",
+   "sha256": "74d15e6b763ad3949995583b28bedf158a788ca7a467f464a66675059973a81c",
+   "bytes": 66952,
+   "fecha_descarga": "2026-12-05"
+  }
+ ],
+ "guias_ministerio": {
+  "_criterio": "Las Guías Técnicas de Aplicación del Ministerio NO se reproducen: solo se enlaza su URL oficial.",
+  "indice_url": "https://industria.gob.es/Calidad-Industrial/seguridadindustrial/instalacionesindustriales/baja-tension/Paginas/guia-tecnica-aplicacion.aspx",
+  "indice_archivado": {
+   "repo": "nexelldox-mep",
+   "ruta": "nexell/regulations/_fuentes/rebt/guias/index_ministerio_2026-11-03.html",
+   "sha256": "e252e08b81c4dcbb473a6be5d9bbea5860aaf51a69ae7bbe9dafa8eaad3916f6",
+   "fecha_descarga": "2026-11-03"
+  },
+  "por_itc": {
+   "03": {
+    "titulo": "BT-03. Instaladores autorizados en baja tensión",
+    "url": "https://industria.gob.es/Calidad-Industrial/seguridadindustrial/instalacionesindustriales/baja-tension/Documents/bt/guia_bt_03_sep03R1.pdf"
+   },
+   "04": {
+    "titulo": "BT-04. Documentación y puesta en servicio de las instalaciones",
+    "url": "https://industria.gob.es/Calidad-Industrial/seguridadindustrial/instalacionesindustriales/baja-tension/Documents/bt/guia_bt_04_sep03R1.pdf"
+   },
+   "05": {
+    "titulo": "BT-05. Verificaciones e Inspecciones",
+    "url": "https://industria.gob.es/Calidad-Industrial/seguridadindustrial/instalacionesindustriales/baja-tension/Documents/bt/guia_bt_05_sep03R1.pdf"
+   },
+   "10": {
+    "titulo": "BT-10. Previsión de cargas para suministros en baja tensión",
+    "url": "https://industria.gob.es/Calidad-Industrial/seguridadindustrial/instalacionesindustriales/baja-tension/Documents/bt/guia_bt_10_sep03R1.pdf"
+   },
+   "12": {
+    "titulo": "BT-12. Esquemas",
+    "url": "https://industria.gob.es/Calidad-Industrial/seguridadindustrial/instalacionesindustriales/baja-tension/Documents/bt/guia_bt_12_sep03R1.pdf"
+   },
+   "13": {
+    "titulo": "BT-13. Cajas generales de protección",
+    "url": "https://industria.gob.es/Calidad-Industrial/seguridadindustrial/instalacionesindustriales/baja-tension/Documents/bt/guia_bt_13_sep03R1.pdf"
+   },
+   "14": {
+    "titulo": "BT-14. Línea general de alimentación",
+    "url": "https://industria.gob.es/Calidad-Industrial/seguridadindustrial/instalacionesindustriales/baja-tension/Documents/bt/guia_bt_14_sep03R1.pdf"
+   },
+   "15": {
+    "titulo": "BT-15. Derivaciones Individuales",
+    "url": "https://industria.gob.es/Calidad-Industrial/seguridadindustrial/instalacionesindustriales/baja-tension/Documents/bt/guia_bt_15_sep03R1.pdf"
+   },
+   "16": {
+    "titulo": "BT-16. Contadores: Ubicación y sistemas de Instalación",
+    "url": "https://industria.gob.es/Calidad-Industrial/seguridadindustrial/instalacionesindustriales/baja-tension/Documents/bt/guia_bt_16_sep03R1.pdf"
+   },
+   "17": {
+    "titulo": "BT-17. Dispositivos generales e individuales de mando y protección .",
+    "url": "https://industria.gob.es/Calidad-Industrial/seguridadindustrial/instalacionesindustriales/baja-tension/Documents/bt/ITC-BT-17_guia_E_Sep_20_R2.pdf"
+   },
+   "19": {
+    "titulo": "BT-19. Instalaciones interiores o receptoras. Prescripciones generales",
+    "url": "https://industria.gob.es/Calidad-Industrial/seguridadindustrial/instalacionesindustriales/baja-tension/Documents/bt/guia_bt_19_feb09R2.pdf"
+   },
+   "20": {
+    "titulo": "BT-20. Instalaciones interiores o receptoras. Sistemas de instalación",
+    "url": "https://industria.gob.es/Calidad-Industrial/seguridadindustrial/instalacionesindustriales/baja-tension/Documents/bt/guia_bt_20_sep03R1.pdf"
+   },
+   "21": {
+    "titulo": "BT-21. Tubos y canales protectoras",
+    "url": "https://industria.gob.es/Calidad-Industrial/seguridadindustrial/instalacionesindustriales/baja-tension/Documents/bt/guia_bt_21_sep03R1.pdf"
+   },
+   "25": {
+    "titulo": "BT-25. Instalaciones interiores en viviendas. Número de circuitos y características",
+    "url": "https://industria.gob.es/Calidad-Industrial/seguridadindustrial/instalacionesindustriales/baja-tension/Documents/bt/guia_bt_25_jul12R2.pdf"
+   },
+   "26": {
+    "titulo": "BT-26. Instalaciones interiores en viviendas. Prescripciones generales de instalaciones",
+    "url": "https://industria.gob.es/Calidad-Industrial/seguridadindustrial/instalacionesindustriales/baja-tension/Documents/bt/guia_bt_26_sep03R1.pdf"
+   },
+   "27": {
+    "titulo": "BT-27. Locales que contienen una bañera o ducha",
+    "url": "https://industria.gob.es/Calidad-Industrial/seguridadindustrial/instalacionesindustriales/baja-tension/Documents/bt/guia_bt_27_sep03R1.pdf"
+   },
+   "49": {
+    "titulo": "BT-49. Instalaciones eléctricas en muebles",
+    "url": "https://industria.gob.es/Calidad-Industrial/seguridadindustrial/instalacionesindustriales/baja-tension/Documents/bt/guia_bt_49_sep03R1.pdf"
+   },
+   "28": {
+    "titulo": "BT-28. Instalaciones en locales de pública concurrencia",
+    "url": "https://industria.gob.es/Calidad-Industrial/seguridadindustrial/instalacionesindustriales/baja-tension/Documents/bt/guia_bt_28_mar15R3.pdf"
+   },
+   "09": {
+    "titulo": "BT-09. Instalaciones de alumbrado exterior",
+    "url": "https://industria.gob.es/Calidad-Industrial/seguridadindustrial/instalacionesindustriales/baja-tension/Documents/bt/ITC-BT-09_guia_E_jul_20_R2.pdf"
+   },
+   "08": {
+    "titulo": "BT-08. Sistema de conexión del neutro y de las masas en redes de distribución de energía eléctrica",
+    "url": "https://industria.gob.es/Calidad-Industrial/seguridadindustrial/instalacionesindustriales/baja-tension/Documents/bt/guia_bt_08_oct05R1.pdf"
+   },
+   "18": {
+    "titulo": "BT-18. Instalaciones de puesta a tierra",
+    "url": "https://industria.gob.es/Calidad-Industrial/seguridadindustrial/instalacionesindustriales/baja-tension/Documents/bt/guia_bt_18_oct05R1.pdf"
+   },
+   "22": {
+    "titulo": "BT-22. Protección contra sobreintensidades",
+    "url": "https://industria.gob.es/Calidad-Industrial/seguridadindustrial/instalacionesindustriales/baja-tension/Documents/bt/guia_bt_22_oct05R1.pdf"
+   },
+   "23": {
+    "titulo": "BT-23. Protección contra sobretensiones",
+    "url": "https://industria.gob.es/Calidad-Industrial/seguridadindustrial/instalacionesindustriales/baja-tension/Documents/bt/guia_bt_23_nov19R4.pdf"
+   },
+   "24": {
+    "titulo": "BT-24. Protección contra los contactos directos e indirectos",
+    "url": "https://industria.gob.es/Calidad-Industrial/seguridadindustrial/instalacionesindustriales/baja-tension/Documents/bt/guia_bt_24_jun19R2.pdf"
+   },
+   "29": {
+    "titulo": "BT-29. Instalaciones eléctricas de los locales con riesgo de incendio o explosión",
+    "url": "https://industria.gob.es/Calidad-Industrial/seguridadindustrial/instalacionesindustriales/baja-tension/Documents/bt/guia_bt_29_nov19R4.pdf"
+   },
+   "30": {
+    "titulo": "BT-30. Instalaciones en locales de características especiales",
+    "url": "https://industria.gob.es/Calidad-Industrial/seguridadindustrial/instalacionesindustriales/baja-tension/Documents/bt/guia_bt_30_feb09R1.pdf"
+   },
+   "33": {
+    "titulo": "BT-33. Instalaciones provisionales y temporales de obras",
+    "url": "https://industria.gob.es/Calidad-Industrial/seguridadindustrial/instalacionesindustriales/baja-tension/Documents/bt/ITC-BT-33%20guia%20E%20ene%2024%20R2.pdf"
+   },
+   "40": {
+    "titulo": "BT-40. Instalaciones generadoras de baja tensión",
+    "url": "https://industria.gob.es/Calidad-Industrial/seguridadindustrial/instalacionesindustriales/baja-tension/Documents/bt/Guia_bt_40_sep13R1.pdf"
+   },
+   "52": {
+    "titulo": "BT-52. Infraestructuras para la recarga de vehículos eléctricos",
+    "url": "https://industria.gob.es/Calidad-Industrial/seguridadindustrial/instalacionesindustriales/baja-tension/Documents/bt/guia_bt_52_nov17R1.pdf"
+   }
+  },
+  "otras": [
+   {
+    "titulo": "Introducción",
+    "url": "https://industria.gob.es/Calidad-Industrial/seguridadindustrial/instalacionesindustriales/baja-tension/Documents/bt/guia_bt_introduccion.pdf"
+   },
+   {
+    "titulo": "Índice de Unidades Temáticas",
+    "url": "https://industria.gob.es/Calidad-Industrial/seguridadindustrial/instalacionesindustriales/baja-tension/Documents/bt/guia_bt_indice_jul19R8.pdf"
+   },
+   {
+    "titulo": "Guía Técnica de Aplicación RD 842/2002, de 2 de agosto.",
+    "url": "https://industria.gob.es/Calidad-Industrial/seguridadindustrial/instalacionesindustriales/baja-tension/Documents/bt/guia_bt_rd_842_02_sep03R1.pdf"
+   },
+   {
+    "titulo": "Significado y explicación de los códigos IP, IK",
+    "url": "https://industria.gob.es/Calidad-Industrial/seguridadindustrial/instalacionesindustriales/baja-tension/Documents/bt/guia_bt_anexo_1_sep03R1.pdf"
+   },
+   {
+    "titulo": "Cálculos de caídas de tensión",
+    "url": "https://industria.gob.es/Calidad-Industrial/seguridadindustrial/instalacionesindustriales/baja-tension/Documents/bt/guia_bt_anexo_2_sep03R1.pdf"
+   },
+   {
+    "titulo": "Cálculo de corrientes de cortocircuito",
+    "url": "https://industria.gob.es/Calidad-Industrial/seguridadindustrial/instalacionesindustriales/baja-tension/Documents/bt/guia_bt_anexo_3_sep03R1.pdf"
+   },
+   {
+    "titulo": "Verificación de las instalaciones eléctricas",
+    "url": "https://industria.gob.es/Calidad-Industrial/seguridadindustrial/instalacionesindustriales/baja-tension/Documents/bt/guia_bt_anexo_4_sep03R1.pdf"
+   },
+   {
+    "titulo": "Nota de Interpretación Técnica de la Equivalencia de la Separación Galvánica",
+    "url": "https://industria.gob.es/Calidad-Industrial/seguridadindustrial/instalacionesindustriales/baja-tension/notas/nota_interpretacion_separacion_galvanica.pdf"
+   }
+  ]
+ },
+ "criterio_legal": [
+  "El texto y los esquemas del Real Decreto 842/2002 y de sus ITC-BT se reproducen del texto consolidado oficial del BOE: las disposiciones legales o reglamentarias no son objeto de propiedad intelectual (art. 13 del Real Decreto Legislativo 1/1996, texto refundido de la Ley de Propiedad Intelectual).",
+  "Las Guías Técnicas de Aplicación del Ministerio no se reproducen: solo se enlazan a su URL oficial.",
+  "Esta reproducción no es la edición oficial. Solo tiene validez jurídica el texto publicado en el BOE."
+ ],
+ "borradores": [
+  {
+   "itc": "ITC-BT-53",
+   "titulo": "Instalaciones de sistemas en corriente continua",
+   "estado": "BORRADOR, NO VIGENTE",
+   "_literal": "Proyecto de Real Decreto, «Artículo primero. Aprobación de una nueva Instrucción Técnica Complementaria ITC BT-53, «Instalaciones de sistemas en corriente continua»» (texto del anexo PDF).",
+   "tramite": "Audiencia e información pública del Ministerio de Industria: plazo de alegaciones del 18 de julio de 2023 al 22 de septiembre de 2023 («Audiencia REBT 2023»).",
+   "url_tramite": "https://industria.gob.es/es-es/participacion_publica/Paginas/DetalleParticipacionPublica.aspx?k=615",
+   "sha256_tramite_html": "37bee16527bcd0820dfac32c41b029d846839f7aa06d148e8a107aecea0a609f",
+   "url_proyecto_pdf": "https://industria.gob.es/_layouts/15/HttpHandlerParticipacionPublicaAnexos.ashx?k=64364",
+   "sha256_proyecto_pdf": "4de4ca4b76b8dce9a2c233e82f5f531e14e8a15605875f2af6a1d432748b49aa",
+   "bytes_proyecto_pdf": 4165187,
+   "fecha_consulta": "2026-12-05",
+   "_criterio": "No se reproduce (no es norma vigente): solo se enlaza la fuente oficial. El consolidado del BOE (versión 03/09/2025) solo contiene ITC-BT-01 a 52."
+  }
+ ],
+ "contraste_terceros": {
+  "fuente": "https://www.plcmadrid.es/rebt/ (web comercial; solo referencia cruzada, nada copiado)",
+  "modificadoras_citadas": [
+   "RD 560/2010",
+   "RD 1053/2014",
+   "Reglamento Delegado (UE) 2016/364",
+   "RD 244/2019",
+   "RD 542/2020",
+   "RD 298/2021",
+   "RD 450/2022",
+   "RD 145/2023",
+   "RD 770/2025",
+   "Resolución de 20/03/2025 (UNE-HD 60364-5-52:2022)"
+  ],
+  "resultado": "Todas aparecen en las notas del consolidado del BOE salvo el Reglamento Delegado (UE) 2016/364, que no figura en él (no es una disposición que modifique el texto del RD 842/2002). El BOE cita además: Sentencia del TS de 17/02/2004, Resolución de 9/01/2020 y correcciones de errores de 2010.",
+  "fecha": "2026-12-05"
+ }
+}

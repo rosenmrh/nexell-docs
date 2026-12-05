@@ -10,6 +10,10 @@ SEO_SUGERENCIAS.md
 
 # Scripts de automatización
 *.py
+# Excepción: generador y tests de la sección Normativa (sin datos internos)
+!_build/normativa/*.py
+__pycache__/
+_capturas/
 
 # Archivos del sistema
 .DS_Store
