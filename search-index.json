@@ -459,6 +459,14 @@
       "keywords": "contacto legalización presupuesto"
     },
     {
+      "page": "/",
+      "pageTitle": "Nexell — Legalización de Instalaciones",
+      "section": "Nexell Instalaciones",
+      "anchor": "nexell-instalaciones",
+      "snippet": "Empresa instaladora habilitada en la Comunidad de Madrid. Asumimos la instalación MEP completa —electricidad...",
+      "keywords": "Director Técnico REBT RITE RSIF Registro Industrial eléctrica frigorífica instalador legalización seguro térmica"
+    },
+    {
       "page": "/legalizar-instalacion-electrica",
       "pageTitle": "Legalizar Instalación Eléctrica",
       "section": "Cuándo necesitas legalizar una instalación eléctrica",
@@ -643,6 +651,14 @@
       "keywords": "MTD OCA REBT RITE auditoría baja tensión coste electricidad eléctrica inspección legalización memoria técnica precio servicios tarifa térmica"
     },
     {
+      "page": "/legalizar-instalacion-electrica",
+      "pageTitle": "Legalizar Instalación Eléctrica",
+      "section": "Nexell Instalaciones",
+      "anchor": "nexell-instalaciones",
+      "snippet": "Empresa instaladora habilitada en la Comunidad de Madrid. Asumimos la instalación MEP completa —electricidad...",
+      "keywords": "MTD REBT baja tensión electricidad legalización memoria técnica"
+    },
+    {
       "page": "/legalizar-aire-acondicionado",
       "pageTitle": "Legalizar Aire Acondicionado",
       "section": "Por qué es obligatorio legalizar el aire acondicionado",
@@ -801,6 +817,14 @@
       "anchor": "otros-servicios-de-legalizacion",
       "snippet": "Documentación RITE para bombas de calor aerotermicas. Desde 300 EUR.",
       "keywords": "CIE MTD OCA REBT RITE aire acondicionado auditoría boletín climatización coste eléctrica inspección legalización memoria técnica normativa precio regulación servicios split tarifa térmica"
+    },
+    {
+      "page": "/legalizar-aire-acondicionado",
+      "pageTitle": "Legalizar Aire Acondicionado",
+      "section": "Nexell Instalaciones",
+      "anchor": "nexell-instalaciones",
+      "snippet": "Empresa instaladora habilitada en la Comunidad de Madrid. Asumimos la instalación MEP completa —electricidad...",
+      "keywords": "RITE aire acondicionado climatización legalización split térmica"
     },
     {
       "page": "/legalizar-aerotermia",
@@ -995,6 +1019,14 @@
       "keywords": "CIE MTD OCA REBT RITE RSIF aerotermia auditoría boletín bomba de calor coste eléctrica frigorífica inspección legalización memoria técnica normativa precio regulación servicios tarifa térmica"
     },
     {
+      "page": "/legalizar-aerotermia",
+      "pageTitle": "Legalizar Aerotermia",
+      "section": "Nexell Instalaciones",
+      "anchor": "nexell-instalaciones",
+      "snippet": "Empresa instaladora habilitada en la Comunidad de Madrid. Asumimos la instalación MEP completa —electricidad...",
+      "keywords": "RITE aerotermia bomba de calor legalización normativa regulación térmica"
+    },
+    {
       "page": "/legalizar-caldera",
       "pageTitle": "Legalizar Caldera",
       "section": "Que instalaciones térmicas de calefacción necesitan legalización",
@@ -1153,6 +1185,14 @@
       "anchor": "otros-servicios-de-legalizacion",
       "snippet": "Alternativa eficiente a la caldera. Documentación RITE y RSIF.",
       "keywords": "ACS CIE MTD OCA REBT RITE RSIF auditoría boletín caldera calefacción coste eléctrica frigorífica inspección legalización memoria técnica normativa precio regulación servicios tarifa térmica"
+    },
+    {
+      "page": "/legalizar-caldera",
+      "pageTitle": "Legalizar Caldera",
+      "section": "Nexell Instalaciones",
+      "anchor": "nexell-instalaciones",
+      "snippet": "Empresa instaladora habilitada en la Comunidad de Madrid. Asumimos la instalación MEP completa —electricidad...",
+      "keywords": "ACS MTD RITE caldera calefacción legalización memoria técnica térmica"
     },
     {
       "page": "/memoria-tecnica-diseno",
@@ -1315,6 +1355,14 @@
       "keywords": "CIE MTD OCA REBT RITE boletín coste eléctrica inspección memoria técnica precio servicios tarifa térmica"
     },
     {
+      "page": "/memoria-tecnica-diseno",
+      "pageTitle": "Memoria Técnica de Diseño",
+      "section": "Nexell Instalaciones",
+      "anchor": "nexell-instalaciones",
+      "snippet": "Empresa instaladora habilitada en la Comunidad de Madrid. Asumimos la instalación MEP completa —electricidad...",
+      "keywords": "MTD memoria técnica"
+    },
+    {
       "page": "/inspeccion-oca",
       "pageTitle": "Inspección OCA",
       "section": "Qué es un Organismo de Control Autorizado (OCA)",
@@ -1467,6 +1515,14 @@
       "keywords": "CIE MTD OCA REBT RITE RSIF boletín coste eléctrica frigorífica inspección memoria técnica normativa precio regulación servicios tarifa térmica"
     },
     {
+      "page": "/inspeccion-oca",
+      "pageTitle": "Inspección OCA",
+      "section": "Nexell Instalaciones",
+      "anchor": "nexell-instalaciones",
+      "snippet": "Empresa instaladora habilitada en la Comunidad de Madrid. Asumimos la instalación MEP completa —electricidad...",
+      "keywords": "OCA inspección"
+    },
+    {
       "page": "/certificados-ahorro-energetico",
       "pageTitle": "Certificados de Ahorro Energético",
       "section": "Que son los Certificados de Ahorro Energético (CAE)",
@@ -1577,6 +1633,14 @@
       "anchor": "servicios-relacionados",
       "snippet": "MTD RITE completa para registrar tu bomba de calor. Requisito previo para los CAE.",
       "keywords": "CAE CIE MITECO MTD OCA REBT RITE ahorro energético auditoría boletín coste eléctrica inspección memoria técnica precio servicios tarifa térmica"
+    },
+    {
+      "page": "/certificados-ahorro-energetico",
+      "pageTitle": "Certificados de Ahorro Energético",
+      "section": "Nexell Instalaciones",
+      "anchor": "nexell-instalaciones",
+      "snippet": "Empresa instaladora habilitada en la Comunidad de Madrid. Asumimos la instalación MEP completa —electricidad...",
+      "keywords": "CAE MITECO ahorro energético"
     },
     {
       "page": "/regularizacion-instalaciones",
@@ -1843,6 +1907,14 @@
       "keywords": "CIE MTD OCA REBT RITE RSIF Registro Industrial boletín coste eléctrica frigorífica inspección legalización memoria técnica precio regularización servicios tarifa térmica"
     },
     {
+      "page": "/regularizacion-instalaciones",
+      "pageTitle": "Regularización de Instalaciones",
+      "section": "Nexell Instalaciones",
+      "anchor": "nexell-instalaciones",
+      "snippet": "Empresa instaladora habilitada en la Comunidad de Madrid. Asumimos la instalación MEP completa —electricidad...",
+      "keywords": "legalización regularización"
+    },
+    {
       "page": "/calculos-tecnicos",
       "pageTitle": "Cálculos Técnicos",
       "section": "¿Qué incluye el servicio de cálculos técnicos?",
@@ -1931,6 +2003,14 @@
       "keywords": "MTD REBT RITE cálculos dimensionado eléctrica memoria técnica normativa regulación servicios térmica"
     },
     {
+      "page": "/calculos-tecnicos",
+      "pageTitle": "Cálculos Técnicos",
+      "section": "Nexell Instalaciones",
+      "anchor": "nexell-instalaciones",
+      "snippet": "Empresa instaladora habilitada en la Comunidad de Madrid. Asumimos la instalación MEP completa —electricidad...",
+      "keywords": "OCA cálculos dimensionado inspección normativa regulación"
+    },
+    {
       "page": "/ofertas-licitaciones",
       "pageTitle": "Ofertas y Licitaciones",
       "section": "Qué incluye la preparación de oferta",
@@ -2011,6 +2091,14 @@
       "keywords": "MTD REBT RITE eléctrica licitación memoria técnica normativa oferta pliego regulación servicios térmica"
     },
     {
+      "page": "/ofertas-licitaciones",
+      "pageTitle": "Ofertas y Licitaciones",
+      "section": "Nexell Instalaciones",
+      "anchor": "nexell-instalaciones",
+      "snippet": "Empresa instaladora habilitada en la Comunidad de Madrid. Asumimos la instalación MEP completa —electricidad...",
+      "keywords": "licitación oferta pliego"
+    },
+    {
       "page": "/soporte-normativo",
       "pageTitle": "Soporte Normativo",
       "section": "Modalidades de consulta",
@@ -2065,6 +2153,14 @@
       "anchor": "otros-servicios-relacionados",
       "snippet": "Auditoría previa para superar la inspección periódica.",
       "keywords": "MTD OCA REBT RITE auditoría consulta eléctrica inspección memoria técnica normativa servicios térmica"
+    },
+    {
+      "page": "/soporte-normativo",
+      "pageTitle": "Soporte Normativo",
+      "section": "Nexell Instalaciones",
+      "anchor": "nexell-instalaciones",
+      "snippet": "Empresa instaladora habilitada en la Comunidad de Madrid. Asumimos la instalación MEP completa —electricidad...",
+      "keywords": "consulta normativa regulación"
     },
     {
       "page": "/analisis-proyectos",
@@ -2377,6 +2473,14 @@
       "anchor": "servicios-relacionados",
       "snippet": "Memorias técnicas de diseño eléctricas y térmicas.",
       "keywords": "CIE DT MTD OCA REBT RITE auditoría boletín dirección técnica eléctrica inspección memoria técnica registro industrial servicios térmica"
+    },
+    {
+      "page": "/direccion-tecnica",
+      "pageTitle": "Dirección Técnica Externa",
+      "section": "La empresa",
+      "anchor": "la-empresa",
+      "snippet": "CIF: B87004370",
+      "keywords": "DT dirección técnica registro industrial"
     },
     {
       "page": "/aviso-legal",
@@ -2755,6 +2859,14 @@
       "keywords": "aerotermia bomba de calor diseño dimensionado control puesta en servicio RITE"
     },
     {
+      "page": "/aerotermia-diseno-control",
+      "pageTitle": "Aerotermia: diseño y control",
+      "section": "Nexell Instalaciones",
+      "anchor": "nexell-instalaciones",
+      "snippet": "Empresa instaladora habilitada en la Comunidad de Madrid. Asumimos la instalación MEP completa —electricidad...",
+      "keywords": "aerotermia bomba de calor diseño dimensionado control puesta en servicio RITE"
+    },
+    {
       "page": "/diagnostico-tecnico-vivienda",
       "pageTitle": "Diagnóstico técnico de la vivienda",
       "section": "Qué es el diagnóstico técnico",
@@ -2816,6 +2928,14 @@
       "section": "Servicios relacionados",
       "anchor": "servicios-relacionados",
       "snippet": "Qué se puede documentar y registrar, y cómo.",
+      "keywords": "diagnóstico informe vivienda instalación eléctrica térmica revisión"
+    },
+    {
+      "page": "/diagnostico-tecnico-vivienda",
+      "pageTitle": "Diagnóstico técnico de la vivienda",
+      "section": "Nexell Instalaciones",
+      "anchor": "nexell-instalaciones",
+      "snippet": "Empresa instaladora habilitada en la Comunidad de Madrid. Asumimos la instalación MEP completa —electricidad...",
       "keywords": "diagnóstico informe vivienda instalación eléctrica térmica revisión"
     }
   ]
