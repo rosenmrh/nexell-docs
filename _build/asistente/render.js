@@ -243,18 +243,20 @@ function todo() {
   for (let g = 0; g < ngr; g++) { const c = generales.slice(per * g, per * (g + 1)); if (c.length) grupos.push({ In: idIn, c }); }
   if (c13r) grupos.push({ In: ID_STD.find((a) => a >= c13r.In) || c13r.In, c: [c13r], claseA: true });
 
-  // avisos
+  // avisos. Los de criterio y los que dependen de fuentes con incertidumbre (notas de la distribuidora, poder de corte de
+  // UFD, protector instalado por criterio Nexell sin exigencia de la norma, edición de la Guía BT-19 no verificada, nivel
+  // Up por criterio) se pintan aquí y viajan tal cual en «_avisos» de la ficha enviada (ULTIMO.criterio → legal.js).
+  const critDist = [...(di.notas || []), ...($("dist").value === "ufd" ? [`UFD (ES.0100 apdo. 13.2): IGA con poder de corte de ${nf(DISTR.ufd.iga.poder_corte_min_A)} A como mínimo.`] : [])];
+  const critCalc = [...(spd.obligatoria ? [] : spd.base), E.EDITION_WARNING, spd.nivel + "."];
   const avisos = [], fl = [];
   if (viv && A.falta.length) avisos.push("Falta: " + A.falta.join("; ") + ".");
   rows.forEach((r) => { if (r.aviso) avisos.push(`${r.id}: ${r.aviso}`); if (!r.est.startsWith("OK")) avisos.push(`${r.id} · ${r.est}: ${r.err || r.motivo || ""}`); });
   if (di.est !== "OK") avisos.push(`Derivación individual · ${di.est}: ${di.motivo}`);
-  (di.notas || []).forEach((n) => avisos.push(n));
-  if ($("dist").value === "ufd") avisos.push(`UFD (ES.0100 apdo. 13.2): IGA con poder de corte de ${nf(DISTR.ufd.iga.poder_corte_min_A)} A como mínimo.`);
+  avisos.push(...critDist);
   if (caja.fusible.startsWith("PENDIENTE")) avisos.push(`Fusibles de la ${tipo === "edif" ? "derivación individual" : "CPM"}: PENDIENTE, los fija la distribuidora.`);
   if (viv && fases === 1 && Pprev > 14490) avisos.push("Monofásico por encima de 14.490 W: la ITC-BT-10 apdo. 6 lo limita a esa potencia.");
   if (viv) avisos.push("ITC-BT-25 Tabla 1 nota 5: secciones mínimas para dos conductores y tierra, PVC bajo tubo empotrado; la sección adoptada es la mayor entre el mínimo y el cálculo.");
-  avisos.push(E.EDITION_WARNING);
-  avisos.push(spd.nivel + ".");
+  avisos.push(...critCalc);
   $("cfind").innerHTML = avisos.map((a) => `<li class="${/NO CUMPLE/.test(a) ? "e" : /PENDIENTE|Falta|SUPUESTO|SIN DATO/.test(a) ? "w" : "i"}">${esc(a)}</li>`).join("");
 
   // cuadro (panel derecho)
@@ -284,7 +286,8 @@ function todo() {
   $("mat").innerHTML = matHTML(mat);
   const meta = `Motor eléctrico v${META.engine_version} (huella ${META.engine_sha256.slice(0, 12)}, ${META.source_commit}); tablas ${META.tables.join(", ")}; ITC-BT-15, 23, 25 Tabla 2 y 52 y Guía BT-19 Tabla D transcritas del BOE y de la Guía el 04/12/2026.`;
   $("meta").textContent = meta;
-  ULTIMO = { tipo, viv, fases, iga, Pprev, grado: A ? A.grado : null, locPrev, rows, grupos, di, spd, caja, metodo: $("metodo").value, ais: $("ais").value };
+  ULTIMO = { tipo, viv, fases, iga, Pprev, grado: A ? A.grado : null, locPrev, rows, grupos, di, spd, caja, metodo: $("metodo").value, ais: $("ais").value,
+    criterio: [...critDist, ...critCalc] };
   if (typeof pintaLegal === "function") pintaLegal();
   informe({ caja, distTxt: $("dist").selectedOptions[0].text, viv, fases, iga, Pprev, grado, sup, rows, grupos, di, spd, svg, mat, avisos, meta, datos, titulo, subtitulo, dutot, nok,
     obra: $("obra").selectedOptions[0].text, suministro: $("fases").selectedOptions[0].text, red: $("acom").selectedOptions[0].text,

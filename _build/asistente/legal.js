@@ -8,9 +8,12 @@
 // carga (ITC-BT-10 apdo. 3.3, suma de circuitos o la que se escribe) → hacia arriba; la admisible = la del IGA → abajo.
 // De la ficha del cliente solo pasan sus datos administrativos (lista blanca): el resto lo pone el asistente o queda
 // PENDIENTE, nunca lo que traiga un archivo de Drive.
-// Avisos (SUPUESTOS, datos sin confirmar por el cliente, datos de la ficha que no se usan): viajan en la ficha enviada
-// en la clave raíz «_avisos» (lista de textos; contrato con el generador de nexelldox-mep) y son exactamente los que
-// muestra el panel (lgAvisos). Los PENDIENTES no van ahí: el campo vacío ya lo marca el generador como PENDIENTE.
+// Avisos (SUPUESTOS, datos sin confirmar por el cliente, datos de la ficha que no se usan, y los criterios e
+// incertidumbres del cálculo que pinta la página: notas de la distribuidora, Iz según la Guía BT-19 con la edición sin
+// verificar, nivel Up por criterio, protector por criterio Nexell cuando no es obligatorio → ULTIMO.criterio, render.js):
+// viajan en la ficha enviada en la clave raíz «_avisos» (lista de textos; contrato con el generador de nexelldox-mep) y
+// son exactamente los que muestra el panel (lgAvisos). Los PENDIENTES no van ahí: el campo vacío ya lo marca el
+// generador como PENDIENTE.
 var LG_HOOK = "https://hook.eu1.make.com/wis5g3cdf7gavoprd7dh1891nakknhhm";
 var LG_HOOK_FICHAS = "https://hook.eu1.make.com/6cyyivqgx5jkbbgikw4xssvwhdwtl3cm";  // Make «NEXELL OBRAS 3»: lista y lee _FICHAS CLIENTE con la clave
 var LG_FICHA = null, LG_NOMBRE = "";
@@ -119,6 +122,8 @@ function fichaTecnica(U) {
   else out.pendientes.push(`Derivación individual: ${U.di.motivo || U.di.est}`);
   paginas234(U, out);
   if (circuitos.some((c) => c.P_inst_kW != null) || out.tecnica.enlace) out.avisos.push(LG_AVISO_PINST);
+  // criterios e incertidumbres del cálculo: las mismas cadenas que pinta la página en sus avisos (render.js)
+  out.avisos.push(...U.criterio);
   return out;
 }
 
