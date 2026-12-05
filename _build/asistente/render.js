@@ -228,7 +228,7 @@ function todo() {
     // N1 (7.ª revisión): la suma que cuenta es la de las potencias de cálculo tal como se imprimen en la pág. 5 (kW, 2
     // decimales hacia arriba cada una, lgPcalcKW): con 4 × 1.001 W la pág. 5 dice 4 × 1,01 = 4,04 kW y la prevista impresa
     // (págs. 2, 3 y 4) no puede ser 4,01 kW. sumW = esa suma en W (múltiplo de 10 W, ≥ sumP).
-    const sumKW = lgSumaKW(rows.filter((r) => pos(r.P) != null).map((r) => lgPcalcKW(r.P))), sumW = Math.round(sumKW * 100) * 10;
+    const sumKW = lgSumaKW(rows.filter((r) => pos(r.P) != null).map((r) => lgPcalcFila(r))), sumW = Math.round(sumKW * 100) * 10;
     const sinP = rows.filter((r) => pos(r.P) == null).map((r) => r.id);
     if (S == null) falta.push(`${sraw === "" ? "falta la superficie del local" : `superficie del local no válida (${sraw})`}: sin ella no se comprueba el mínimo de la ITC-BT-10 apdo. ${T10L.apartado_corto} (${T10L.W_m2} W/m² × superficie) ni se rellena la pág. 2`);
     if (praw !== "" && pUser == null) falta.push(`potencia prevista escrita no válida (${praw})`);
@@ -237,11 +237,14 @@ function todo() {
     // suma impresa lo supere, también cuando la suma exacta no lo supera: 3.449 W exactos pueden imprimirse 3,47 kW)
     $("ploc").placeholder = String(Math.max(pmin, sumW));
     Pprev = pUser ?? Math.max(pmin, sumW);
+    // M1 (8.ª revisión): en el local, IGA, Ib y derivación individual se calculan con la prevista tal como se imprime en
+    // las págs. 2, 3 y 4 (kW, 2 decimales hacia arriba), no con la exacta: 11.085 W se imprime 11,09 kW → 11.090 W.
+    Pprev = Math.round(lgArriba(Pprev / 1000, 2) * 100) * 10;
     // de dónde sale la prevista (la usa la pág. 2 del MTD: X = W/m² de la tabla solo si sale de esa regla)
     locPrev = { S, sumP, sumKW, origen: pUser != null ? "usuario" : sumW > pmin ? "suma" : T10L.W_m2 * (S || 0) >= T10L.minimo_W ? "porM2" : "minimo" };
     // la escrita, comparada como se imprime: en kW, 2 decimales hacia arriba (legal.js), frente a la suma impresa. Igual sí.
     const pUserKW = pUser != null ? lgArriba(pUser / 1000, 2) : null;
-    if (pUser != null && pUserKW < sumKW - 1e-9) errPrev = `Potencia prevista escrita ${miles(pUser)} W (${pUserKW} kW en las págs. 2, 3 y 4, 2 decimales hacia arriba) menor que la suma de los circuitos del local tal como se imprime en la pág. 5, ${sumKW} kW (potencia de cálculo de cada circuito a 2 decimales hacia arriba; suma exacta ${miles(sumP)} W). ITC-BT-10 apdo. ${T10L.apartado_corto}, coeficiente de simultaneidad 1: escribe al menos ${miles(sumW)} W. No se envía.`;
+    if (pUser != null && pUserKW < sumKW - 1e-9) errPrev = `Potencia prevista escrita ${miles(pUser)} W (${pUserKW} kW en las págs. 2, 3 y 4, 2 decimales hacia arriba) menor que la suma de los circuitos del local tal como se imprime en la pág. 5, ${sumKW} kW (potencia de cálculo de cada circuito a 2 decimales hacia arriba; suma exacta ${miles(sumP)} W). ITC-BT-10 apdo. ${T10L.apartado_corto}, coeficiente de simultaneidad 1: la prevista tiene que imprimirse con al menos ${sumKW} kW (por ejemplo, ${miles(sumW)} W). No se envía.`;
     if (pUser == null && locPrev.origen === "suma" && sumW !== sumP) critRed = [`Prevista del local = suma de las potencias de cálculo de los circuitos tal como se imprimen en la pág. 5 (cada una a 2 decimales hacia arriba): ${sumKW} kW = ${miles(sumW)} W (suma exacta ${miles(sumP)} W). Se usa la impresa para que la pág. 5 cuadre con las págs. 2, 3 y 4; el IGA y la derivación individual se calculan con ella.`];
     const ib = (fases === 3 ? E.designCurrentThreePhase : E.designCurrentSinglePhase)(Pprev, fases === 3 ? 400 : 230, 1, 1);
     const igas = IN_STD.filter((a) => a >= ib), prevIga = Number($("iga").value);
