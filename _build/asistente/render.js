@@ -8,11 +8,11 @@ const corto = (r) => (r.base === "C13" ? "Recarga VE" : r.nombre && !r.base ? r.
 function pintaCircuitos(rows, viv) {
   $("ctab").innerHTML = `<thead><tr><th>Circ.</th><th>Uso</th>${viv ? '<th class="n">Pts</th>' : ""}<th class="n">P (W)</th><th class="n">PIA (A)</th><th class="n">L (m)</th>${viv ? '<th class="n">S mín</th>' : ""}<th class="n">S (mm²)</th><th class="n">ΔU (%)</th>${viv ? '<th class="n">Tubo Ø</th>' : ""}<th>Estado</th></tr></thead><tbody>` +
     rows.map((r) => {
-      const pin = r.editP ? `<input type="number" min="0" data-p="${r.base}" value="${r.base === "C11" ? (potencias.C11 ?? "") : (r.Ptot ?? "")}" placeholder="W" title="Potencia total">` : r.P != null ? nf(r.P, 0) : "—";
+      const pin = r.editP ? `<input type="number" min="0" data-p="${r.base}" value="${potencias[r.base] ?? ""}" placeholder="W" title="Potencia total">` : r.P != null ? nf(r.P, 0) : "—";
       const c13 = r.base === "C13" ? ` <select data-c13="1" title="Interruptor de la recarga">${(r.fases === 3 ? C13T.trifasico_230_400V : C13T.monofasico_230V).map(([a, w]) => `<option value="${a}"${a === c13ia ? " selected" : ""}>${a} A · ${nf(w)} W</option>`).join("")}</select>` : "";
       const cls = r.est === "NO CUMPLE" ? "err" : r.est === "OK" ? "" : "warn";
       return `<tr class="${cls}"><td class="cid">${esc(r.id)}</td><td>${esc(nombreDe(r))}${r.base && r.id.startsWith("C12") ? ` <span class="hint">(${r.base})</span>` : ""}${c13}</td>${viv ? `<td class="n mono">${r.n ?? "—"}</td>` : ""}
-        <td class="n mono">${pin}</td><td class="n mono">${r.In ?? "—"}</td><td class="n"><input type="number" min="0.5" step="0.5" data-len="${r.id}" value="${r.L ?? ""}" placeholder="m"></td>
+        <td class="n mono">${pin}</td><td class="n mono">${r.In ?? "—"}</td><td class="n"><input type="number" min="0.5" step="0.5" data-len="${r.id}" value="${r.Lin ?? ""}" placeholder="m"></td>
         ${viv ? `<td class="n mono">${r.smin != null ? ns(r.smin) : "—"}</td>` : ""}<td class="n mono big">${r.s != null ? ns(r.s) : "—"}</td>
         <td class="n mono">${r.du != null ? nf(r.du, 2) : "—"}</td>${viv ? `<td class="n mono">${r.tubo ?? "—"}</td>` : ""}
         <td><span class="b ${EST_B[r.est]}" title="${esc(r.err || r.motivo || r.aviso || "")}">${r.est}</span></td></tr>`;
@@ -184,7 +184,7 @@ function informe(R) {
 }
 
 // ---------- todo ----------
-let ULTIMO = null;  // último cálculo completo: lo usa la ficha de legalización (legal.js)
+var ULTIMO = null;  // último cálculo completo: lo usa la ficha de legalización (legal.js); «var»: la lee también la prueba
 function todo() {
   const tipo = $("tipo").value, viv = tipo !== "local", fases = Number($("fases").value);
   $("s-viv").style.display = viv ? "" : "none"; $("s-loc").style.display = viv ? "none" : "";
@@ -198,10 +198,10 @@ function todo() {
   const prevDI = $("dilinea").value;
   $("dilinea").innerHTML = opts.map(([v, t]) => `<option value="${v}"${v === prevDI ? " selected" : ""}>${t}</option>`).join("");
 
-  let rows, Pprev, A = null, grado = "—", sup = "—", locPrev = null;
+  let rows, Pprev, A = null, grado = "—", sup = "—", locPrev = null, falta = [];
   if (viv) {
     A = analiza();
-    const sum = estancias.reduce((a, e) => a + (EST[e.tipo].medida === "S" && e.m ? e.m : 0), 0);
+    const sum = estancias.reduce((a, e) => a + (EST[e.tipo].medida === "S" && pos(e.m) ? e.m : 0), 0);
     $("sutilhint").textContent = sum ? `Suma de estancias: ${nf(sum, 1)} m²` : "";
     const gmin = T10.electrificacion[A.grado + "_W"], igaMin = A.grado === "ELEVADA" ? 40 : 25;
     const igas = (fases === 3 ? [16, 20, 25, 32, 40, 50, 63] : [25, 32, 40, 50, 63]).filter((a) => (fases === 3 ? a * 400 * Math.sqrt(3) : a * 230) >= gmin);
@@ -211,21 +211,29 @@ function todo() {
     const iga = Number($("iga").value);
     Pprev = fases === 3 ? iga * 400 * Math.sqrt(3) : iga * 230;
     $("igahint").textContent = `Mín. ${nf(gmin)} W (${A.grado === "ELEVADA" ? "elevada" : "básica"})${fases === 1 ? " · mono hasta 14.490 W" : ""}`;
-    grado = A.grado === "ELEVADA" ? "Elevada" : "Básica"; sup = A.S ? `${nf(A.S, 1)} m²` : "PENDIENTE";
-    rows = calcViv(A).rows;
+    grado = A.S == null ? "PENDIENTE" : A.grado === "ELEVADA" ? "Elevada" : "Básica"; sup = A.S ? `${nf(A.S, 1)} m²` : "PENDIENTE";
+    rows = calcViv(A).rows; falta = A.falta;
   } else {
     rows = calcLoc();
-    const S = Number($("sloc").value) || 0, pmin = Math.max(100 * S, 3450), sumP = locales.reduce((a, c) => a + (c.P || 0), 0);
+    // ITC-BT-10 apdo. 3.3 (tabla itc_bt_10_apdo3_4_minimos, T10L): prevista = la escrita, o la mayor entre la suma de los
+    // circuitos y máx(W/m² × superficie, mínimo por local). Si falta la superficie o la potencia de un circuito (y no se
+    // escribe la prevista), la prevista no se puede calcular: va a «falta», que bloquea el envío (R1, 5.ª revisión).
+    const sraw = $("sloc").value.trim(), S = sraw === "" ? null : pos(Number(sraw)), praw = $("ploc").value.trim(), pUser = praw === "" ? null : pos(Number(praw));
+    const pmin = Math.max(T10L.W_m2 * (S || 0), T10L.minimo_W), sumP = locales.reduce((a, c) => a + (pos(c.P) || 0), 0);
+    const sinP = locales.map((c, i) => (pos(c.P) == null ? `L${i + 1}` : null)).filter(Boolean);
+    if (S == null) falta.push(`${sraw === "" ? "falta la superficie del local" : `superficie del local no válida (${sraw})`}: sin ella no se comprueba el mínimo de la ITC-BT-10 apdo. ${T10L.apartado_corto} (${T10L.W_m2} W/m² × superficie) ni se rellena la pág. 2`);
+    if (praw !== "" && pUser == null) falta.push(`potencia prevista escrita no válida (${praw})`);
+    if (praw === "" && sinP.length) falta.push(`${sinP.join(", ")} sin potencia (o no válida): la prevista del local es la suma de los circuitos o el mínimo de la ITC-BT-10 apdo. ${T10L.apartado_corto}, la mayor, y no se puede calcular; escribe esas potencias o la prevista`);
     $("ploc").placeholder = String(Math.max(pmin, sumP));
-    Pprev = Number($("ploc").value) || Math.max(pmin, sumP);
-    // de dónde sale la prevista (la usa la pág. 2 del MTD: X = 100 W/m² solo si sale de esa regla)
-    locPrev = { S: S || null, origen: Number($("ploc").value) ? "usuario" : sumP > pmin ? "suma" : 100 * S >= 3450 ? "100Wm2" : "minimo" };
+    Pprev = pUser ?? Math.max(pmin, sumP);
+    // de dónde sale la prevista (la usa la pág. 2 del MTD: X = W/m² de la tabla solo si sale de esa regla)
+    locPrev = { S, origen: pUser != null ? "usuario" : sumP > pmin ? "suma" : T10L.W_m2 * (S || 0) >= T10L.minimo_W ? "porM2" : "minimo" };
     const ib = (fases === 3 ? E.designCurrentThreePhase : E.designCurrentSinglePhase)(Pprev, fases === 3 ? 400 : 230, 1, 1);
     const igas = IN_STD.filter((a) => a >= ib), prevIga = Number($("iga").value);
     $("iga").innerHTML = igas.map((a) => `<option value="${a}"${a === prevIga ? " selected" : ""}>${polos(fases)} ${a} A</option>`).join("");
     if (!igas.includes(prevIga) && igas.length) $("iga").value = String(igas[0]);
     $("igahint").textContent = `Prevista ${nf(Pprev)} W · mín. ${nf(pmin)} W (ITC-BT-10 3.3)`;
-    grado = `${nf(S, 1)} m²`; sup = `${nf(pmin)} W (100 W/m², mín. 3.450 W)`;
+    grado = S != null ? `${nf(S, 1)} m²` : "PENDIENTE"; sup = `${nf(pmin)} W (${T10L.W_m2} W/m², mín. ${miles(T10L.minimo_W)} W)`;
   }
   rows.forEach((r) => { if (r.fases == null) r.fases = 1; });
   pintaCircuitos(rows, viv);
@@ -247,15 +255,16 @@ function todo() {
   // UFD, protector instalado por criterio Nexell sin exigencia de la norma, edición de la Guía BT-19 no verificada, nivel
   // Up por criterio) se pintan aquí y viajan tal cual en «_avisos» de la ficha enviada (ULTIMO.criterio → legal.js).
   const critDist = [...(di.notas || []), ...($("dist").value === "ufd" ? [`UFD (ES.0100 apdo. 13.2): IGA con poder de corte de ${nf(DISTR.ufd.iga.poder_corte_min_A)} A como mínimo.`] : [])];
-  const critCalc = [...(spd.obligatoria ? [] : spd.base), E.EDITION_WARNING, spd.nivel + "."];
+  // R8 (5.ª revisión): la nota 5 de la ITC-BT-25 Tabla 1 (vivienda) también viaja en «_avisos»
+  const nota5 = viv ? ["ITC-BT-25 Tabla 1 nota 5: secciones mínimas para dos conductores y tierra, PVC bajo tubo empotrado; la sección adoptada es la mayor entre el mínimo y el cálculo."] : [];
+  const critCalc = [...(spd.obligatoria ? [] : spd.base), ...nota5, E.EDITION_WARNING, spd.nivel + "."];
   const avisos = [], fl = [];
-  if (viv && A.falta.length) avisos.push("Falta: " + A.falta.join("; ") + ".");
+  if (falta.length) avisos.push("Falta: " + falta.join("; ") + ".");
   rows.forEach((r) => { if (r.aviso) avisos.push(`${r.id}: ${r.aviso}`); if (!r.est.startsWith("OK")) avisos.push(`${r.id} · ${r.est}: ${r.err || r.motivo || ""}`); });
   if (di.est !== "OK") avisos.push(`Derivación individual · ${di.est}: ${di.motivo}`);
   avisos.push(...critDist);
   if (caja.fusible.startsWith("PENDIENTE")) avisos.push(`Fusibles de la ${tipo === "edif" ? "derivación individual" : "CPM"}: PENDIENTE, los fija la distribuidora.`);
   if (viv && fases === 1 && Pprev > 14490) avisos.push("Monofásico por encima de 14.490 W: la ITC-BT-10 apdo. 6 lo limita a esa potencia.");
-  if (viv) avisos.push("ITC-BT-25 Tabla 1 nota 5: secciones mínimas para dos conductores y tierra, PVC bajo tubo empotrado; la sección adoptada es la mayor entre el mínimo y el cálculo.");
   avisos.push(...critCalc);
   $("cfind").innerHTML = avisos.map((a) => `<li class="${/NO CUMPLE/.test(a) ? "e" : /PENDIENTE|Falta|SUPUESTO|SIN DATO/.test(a) ? "w" : "i"}">${esc(a)}</li>`).join("");
 
@@ -286,7 +295,7 @@ function todo() {
   $("mat").innerHTML = matHTML(mat);
   const meta = `Motor eléctrico v${META.engine_version} (huella ${META.engine_sha256.slice(0, 12)}, ${META.source_commit}); tablas ${META.tables.join(", ")}; ITC-BT-15, 23, 25 Tabla 2 y 52 y Guía BT-19 Tabla D transcritas del BOE y de la Guía el 04/12/2026.`;
   $("meta").textContent = meta;
-  ULTIMO = { tipo, viv, fases, iga, Pprev, grado: A ? A.grado : null, locPrev, rows, grupos, di, spd, caja, metodo: $("metodo").value, ais: $("ais").value,
+  ULTIMO = { tipo, viv, fases, iga, Pprev, grado: A ? A.grado : null, S: A ? A.S : null, falta, locPrev, rows, grupos, di, spd, caja, metodo: $("metodo").value, ais: $("ais").value,
     criterio: [...critDist, ...critCalc] };
   if (typeof pintaLegal === "function") pintaLegal();
   informe({ caja, distTxt: $("dist").selectedOptions[0].text, viv, fases, iga, Pprev, grado, sup, rows, grupos, di, spd, svg, mat, avisos, meta, datos, titulo, subtitulo, dutot, nok,

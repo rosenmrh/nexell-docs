@@ -1,5 +1,5 @@
 function cuenta(e, regla) {
-  const m = e.m;
+  const m = pos(e.m);  // vacía, 0 o negativa → null: el punto no se cuenta y la estancia va a «falta» (analiza)
   switch (regla) {
     case "1": case "2": case "3": return Number(regla);
     case "S10": return m == null ? null : (m > 10 ? 2 : 1);
@@ -15,19 +15,29 @@ function analiza() {
   const unif = $("tipo").value === "unif";
   const opc = { calef: $("calef").checked, aa: $("aa").checked, auto: $("auto").checked, secad: $("secad").checked, irve: unif && $("irve").checked, mas: $("mas").checked };
   const pts = { luz: 0, C2: 0, C3: 0, C4: 0, C5: 0, C8: 0, C9: 0, C10: 0, C13: 0 }, falta = [];
-  estancias.forEach((e, i) => EST[e.tipo].puntos.forEach((p) => {
-    const n = cuenta(e, p.n);
-    if (n == null) { falta.push(`${EST[e.tipo].nombre} ${i + 1}: falta ${EST[e.tipo].medida === "L" ? "longitud" : "superficie"}`); return; }
-    if (p.c === "C1") { if (p.tipo === "luz") pts.luz += n; }
-    else pts[p.c] += n;
-  }));
-  const S = Number($("sutil").value) || null;
+  // Una estancia sin su medida (o con una no válida) no cuenta sus puntos variables: va a «falta», que bloquea el envío
+  // de la ficha (legal.js). Nunca se descartan puntos en silencio (5.ª revisión, R1).
+  estancias.forEach((e, i) => {
+    const d = EST[e.tipo], mag = d.medida === "L" ? "longitud" : "superficie";
+    if (d.medida && pos(e.m) == null) falta.push(`${d.nombre} ${i + 1}: ${e.m == null ? "falta " + mag : `${mag} no válida (${e.m})`}`);
+    d.puntos.forEach((p) => {
+      const n = cuenta(e, p.n);
+      if (n == null) return;
+      if (p.c === "C1") { if (p.tipo === "luz") pts.luz += n; }
+      else pts[p.c] += n;
+    });
+  });
+  // superficie útil: fija el grado (ITC-BT-10 apdo. 2.1.2) y el C7 (ITC-BT-25 apdo. 2.3.2). Vacía o no válida → «falta».
+  const sraw = $("sutil").value.trim(), S = sraw === "" ? null : pos(Number(sraw)), UMB = T10G.superficie_util_umbral_m2, c7ok = c7Coincide();
+  if (S == null) falta.push(sraw === "" ? `falta la superficie útil de la vivienda (fija el grado de electrificación, ITC-BT-10 apdo. ${T10G.apartado_corto}, y el circuito C7)`
+    : `superficie útil de la vivienda no válida (${sraw})`);
+  if (!c7ok) falta.push(`tablas: el literal del C7 (ITC-BT-25 apdo. 2.3.2) no dice el umbral de ${UMB} m² de la ITC-BT-10 apdo. ${T10G.apartado_corto}; no se decide el C7 por superficie`);
   const circ = [];
   const add = (id, base, n, extra = {}) => circ.push({ id, base, n, ...extra });
   // número de circuitos de cada tipo básico según los máximos de la Tabla 1
   const nC1 = Math.max(1, Math.ceil(pts.luz / v25("C1", "max_puntos_utilizacion_o_tomas")));
   let nC2 = Math.max(1, Math.ceil(pts.C2 / v25("C2", "max_puntos_utilizacion_o_tomas")));
-  if (S && S > 160) nC2 = Math.max(nC2, 2);
+  if (S != null && S > UMB && c7ok) nC2 = Math.max(nC2, 2);
   const nC3 = Math.max(1, Math.ceil(pts.C3 / v25("C3", "max_puntos_utilizacion_o_tomas"))) + (opc.mas ? 1 : 0);
   const nC4 = Math.max(1, Math.ceil(pts.C4 / v25("C4", "max_puntos_utilizacion_o_tomas")));
   const nC5 = Math.max(1, Math.ceil(pts.C5 / v25("C5", "max_puntos_utilizacion_o_tomas")));
@@ -39,15 +49,15 @@ function analiza() {
   reparte(Math.max(pts.C3, 1), nC3).forEach((n, j) => add(j === 0 ? "C3" : c12(), "C3", Math.max(n, 1)));
   reparte(pts.C4, nC4).forEach((n, j) => add(j === 0 ? "C4" : c12(), "C4", n));
   reparte(pts.C5, nC5).forEach((n, j) => add(j === 0 ? "C5" : c12(), "C5", n));
-  if (opc.calef) { const P = potencias.C8 ?? null; const k = P ? Math.max(1, Math.ceil(P / 5750)) : 1;
+  if (opc.calef) { const P = pos(potencias.C8 ?? null); const k = P ? Math.max(1, Math.ceil(P / 5750)) : 1;
     for (let j = 0; j < k; j++) add(k > 1 ? `C8.${j + 1}` : "C8", "C8", pts.C8, { P: P ? P / k : null, editP: j === 0, Ptot: P }); }
-  if (opc.aa) { const P = potencias.C9 ?? null; const k = P ? Math.max(1, Math.ceil(P / 5750)) : 1;
+  if (opc.aa) { const P = pos(potencias.C9 ?? null); const k = P ? Math.max(1, Math.ceil(P / 5750)) : 1;
     for (let j = 0; j < k; j++) add(k > 1 ? `C9.${j + 1}` : "C9", "C9", pts.C9, { P: P ? P / k : null, editP: j === 0, Ptot: P }); }
   if (opc.secad) add("C10", "C10", 1);
-  if (opc.auto) add("C11", "C11", null, { P: potencias.C11 ?? null, editP: true });
+  if (opc.auto) add("C11", "C11", null, { P: pos(potencias.C11 ?? null), editP: true });
   if (opc.irve) add("C13", "C13", 1, { P: c13ia * 230 });
   const motivos = [];
-  if (S && S > 160) motivos.push("superficie útil > 160 m²");
+  if (S != null && S > UMB) motivos.push(`superficie útil > ${UMB} m²`);
   if (opc.calef) motivos.push("calefacción eléctrica");
   if (opc.aa) motivos.push("aire acondicionado");
   if (opc.auto) motivos.push("automatización o gestión");
@@ -95,15 +105,16 @@ function calcViv(A) {
       const pt = v25(b, "potencia_prevista_por_toma_W"), fs = v25(b, "Fs"), fu = v25(b, "Fu");
       P = Math.min(c.n, v25(b, "max_puntos_utilizacion_o_tomas")) * pt * fs * fu;
     }
-    const L = largos[c.id] ?? null, row = { ...c, In, smin, tubo, P, L, est: "PENDIENTE" };
+    const Lin = largos[c.id] ?? null, L = pos(Lin), row = { ...c, In, smin, tubo, P, L, Lin, est: "PENDIENTE" };
     if (b === "C8" || b === "C9") { if (c.Ptot != null && c.Ptot / Math.ceil(c.Ptot / 5750) > 5750) row.err = "potencia > 5.750 W por circuito"; }
     if (b === "C11" && P != null && P > 2300) row.err = "potencia > 2.300 W (nota 4)";
-    if (c.n === 0 && ["C1", "C2", "C3", "C4", "C5"].includes(b)) { row.motivo = "sin puntos: añade la estancia que los lleva (cocina, baño…)"; out.push(row); continue; }
-    if (P == null) { row.motivo = "falta la potencia"; out.push(row); continue; }
+    // sin puntos no hay potencia de cálculo: P = null (no un 0 calculado que viaje como dato)
+    if (c.n === 0 && ["C1", "C2", "C3", "C4", "C5"].includes(b)) { row.P = null; row.motivo = "sin puntos: añade la estancia que los lleva (cocina, baño…)"; out.push(row); continue; }
+    if (P == null) { row.motivo = ["C8", "C9", "C11"].includes(b) && potencias[b] != null ? `potencia no válida (${potencias[b]} W)` : "falta la potencia"; out.push(row); continue; }
     // Si la intensidad de apdo. 3 supera el PIA fijado por la Tabla 1 (pasa en C4: 3 × 15 A × 0,66 × 0,75 = 22,3 A > 20 A),
     // el propio REBT es incoherente. SUPUESTO declarado: se dimensiona con Ib = In del PIA de la Tabla 1 y se avisa.
     if (b !== "C13" && P / 230 > In) { row.aviso = `SUPUESTO: Ib según ITC-BT-25 apdo. 3 = ${nf(P / 230, 1)} A, mayor que el PIA de ${In} A de la Tabla 1; se dimensiona con Ib = ${In} A. Revisar el reparto de cargas del circuito.`; P = In * 230; row.P = P; }
-    if (L == null) { row.motivo = "falta la longitud"; out.push(row); continue; }
+    if (L == null) { row.motivo = Lin == null ? "falta la longitud" : `longitud no válida (${Lin} m)`; out.push(row); continue; }
     try {
       const r = linea({ P, fases: 1, L, In, line: "interior_vivienda", metodo, ais });
       row.ib = r.ib;
@@ -120,15 +131,16 @@ function calcViv(A) {
 function calcLoc() {
   const metodo = $("metodo").value, ais = $("ais").value;
   return locales.map((c, i) => {
-    const row = { id: `L${i + 1}`, nombre: c.nombre, base: null, P: c.P, L: largos[`L${i + 1}`] ?? null, est: "PENDIENTE", fases: c.fases };
-    if (!c.P) { row.motivo = "falta la potencia"; return row; }
-    const ib = (c.fases === 3 ? E.designCurrentThreePhase : E.designCurrentSinglePhase)(c.P, c.fases === 3 ? 400 : 230, 1, 1);
+    const Lin = largos[`L${i + 1}`] ?? null, P = pos(c.P);
+    const row = { id: `L${i + 1}`, nombre: c.nombre, base: null, P, L: pos(Lin), Lin, est: "PENDIENTE", fases: c.fases };
+    if (P == null) { row.motivo = c.P == null ? "falta la potencia" : `potencia no válida (${c.P} W)`; return row; }
+    const ib = (c.fases === 3 ? E.designCurrentThreePhase : E.designCurrentSinglePhase)(P, c.fases === 3 ? 400 : 230, 1, 1);
     row.In = IN_STD.find((a) => a >= ib) || null; row.ib = ib;
     if (!row.In) { row.est = "SIN DATO"; row.motivo = "Ib > 125 A"; return row; }
-    if (row.L == null) { row.motivo = "falta la longitud"; return row; }
+    if (row.L == null) { row.motivo = Lin == null ? "falta la longitud" : `longitud no válida (${Lin} m)`; return row; }
     try {
       const line = c.uso === "alum" ? "interior_no_vivienda_alumbrado" : "interior_no_vivienda_otros_usos";
-      const r = linea({ P: c.P, fases: c.fases, L: row.L, In: row.In, line, metodo, ais });
+      const r = linea({ P, fases: c.fases, L: row.L, In: row.In, line, metodo, ais });
       if (r.sel == null) { row.est = "NO CUMPLE"; row.motivo = "ninguna sección hasta 120 mm²"; return row; }
       row.s = row.scalc = r.sel; row.du = caida(c.fases, row.L, ib, row.s); row.est = "OK"; row.tubo = null;
     } catch (e) { row.est = "SIN DATO"; row.motivo = e.message; }
@@ -137,13 +149,14 @@ function calcLoc() {
 }
 function extrasLoc() {
   const metodo = $("metodo").value, ais = $("ais").value, fs = Number($("fases").value), out = [];
-  const mk = (id, base, nombre, P, In, fases) => {
-    const row = { id, base, nombre, P, In, fases, L: largos[id] ?? null, est: "PENDIENTE", editP: base !== "C13", Ptot: P };
-    if (P == null) { row.motivo = "falta la potencia"; return row; }
+  const mk = (id, base, nombre, Pin, In, fases) => {
+    const P = pos(Pin), Lin = largos[id] ?? null;
+    const row = { id, base, nombre, P, In, fases, L: pos(Lin), Lin, est: "PENDIENTE", editP: base !== "C13", Ptot: P };
+    if (P == null) { row.motivo = Pin == null ? "falta la potencia" : `potencia no válida (${Pin} W)`; return row; }
     row.ib = (fases === 3 ? E.designCurrentThreePhase : E.designCurrentSinglePhase)(P, fases === 3 ? 400 : 230, 1, 1);
     if (row.In == null) row.In = IN_STD.find((a) => a >= row.ib) || null;
     if (!row.In) { row.est = "SIN DATO"; row.motivo = "Ib > 125 A"; return row; }
-    if (row.L == null) { row.motivo = "falta la longitud"; return row; }
+    if (row.L == null) { row.motivo = Lin == null ? "falta la longitud" : `longitud no válida (${Lin} m)`; return row; }
     try {
       const r = linea({ P, fases, L: row.L, In: row.In, line: "interior_no_vivienda_otros_usos", metodo, ais });
       if (r.sel == null) { row.est = "NO CUMPLE"; row.motivo = "ninguna sección hasta 120 mm²"; return row; }
@@ -158,9 +171,9 @@ function extrasLoc() {
   return out;
 }
 function calcDI(Pprev, fases) {
-  const L = Number($("dilen").value) || null, iga = Number($("iga").value), met = $("dimet").value, dist = $("dist").value;
+  const Lin = $("dilen").value.trim(), L = Lin === "" ? null : pos(Number(Lin)), iga = Number($("iga").value), met = $("dimet").value, dist = $("dist").value;
   const out = { iga, L, dist, met, notas: [] };
-  if (!L) return { ...out, est: "PENDIENTE", motivo: "falta la longitud de la derivación individual" };
+  if (L == null) return { ...out, est: "PENDIENTE", motivo: Lin === "" ? "falta la longitud de la derivación individual" : `longitud de la derivación individual no válida (${Lin} m)` };
   try {
     const material = "Cu", ais = met === "ENT" ? "XLPE" : $("ais").value, line = $("dilinea").value;
     const r = linea({ P: Pprev, fases, L, In: iga, line, metodo: met, ais, material });

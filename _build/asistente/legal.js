@@ -55,9 +55,21 @@ function lgAislDI(met, ais) { return met === "B2" || met === "ENT" || ais === "X
 
 // Devuelve { tecnica, instalacion, pendientes, avisos, errores } a partir del último cálculo (ULTIMO).
 function fichaTecnica(U) {
-  const out = { tecnica: {}, instalacion: {}, pendientes: [], avisos: [], errores: [], dist: $("dist") ? $("dist").value : "", viv: !!(U && U.viv) };
+  const out = { tecnica: {}, instalacion: {}, pendientes: [], avisos: [], errores: [], dist: $("dist") ? $("dist").value : "", viv: !!(U && U.viv), grado: U ? U.grado : null };
   if (!U) { out.errores.push("el asistente aún no ha calculado"); return out; }
   const tension = U.fases === 3 ? 400 : 230;
+  // R1 (5.ª revisión): con un dato que falta (medida de una estancia, superficie útil o del local, potencia de un circuito
+  // del que sale la prevista…) los números que dependen de él no son datos: no se envía. Es lo mismo que pinta la página
+  // en «Falta:» (render.js).
+  if (U.falta && U.falta.length) out.errores.push(`Faltan datos: ${U.falta.join("; ")}. Los cálculos que dependen de ellos no valen: no se envía.`);
+  if (U.viv) {
+    // ITC-BT-10 apdo. 2.1.2: superficie útil superior al umbral → electrificación elevada. analiza() ya lo aplica; esta
+    // comprobación impide que una ficha con grado básico salga con más superficie útil que el umbral.
+    out.superficie = U.S;
+    const umb = T10G.superficie_util_umbral_m2;
+    if (U.grado !== "ELEVADA" && U.S != null && U.S > umb)
+      out.errores.push(`Grado básico con ${U.S} m² de superficie útil: con más de ${umb} m² útiles la electrificación es elevada (ITC-BT-10 apdo. ${T10G.apartado_corto}). No se envía.`);
+  }
   if (!U.viv) {
     // Local u oficina: el generador pone los circuitos en el bloque «Instalaciones industriales» de la pág. 5 (5 filas)
     // cuando instalacion.tipo = «LOCAL/OFICINA (NO LPC)» y no hay grado de electrificación. SUPUESTO del generador
@@ -138,8 +150,8 @@ function lgPolosDif(U, g) { return (g.c[0] && g.c[0].fases === 3 ? 3 : U.fases) 
 // máx(100 W/m² × superficie, 3.450 W) es un ERROR que bloquea el envío. X = 100 W/m² solo si la prevista sale de esa
 // regla Y si X·Y/1000 coincide exactamente con el total escrito (2 decimales): con el mínimo de 3.450 W, la suma de los
 // circuitos, la potencia escrita o una superficie cuyo X·Y/1000 tenga más de 2 decimales, la fórmula del impreso
-// N·[Z+(X·Y)/1000] no daría el total escrito → X en blanco y aviso.
-var LG_LOC_W_M2 = 100;
+// N·[Z+(X·Y)/1000] no daría el total escrito → X en blanco y aviso. Los valores (W/m², mínimo por local) salen de la
+// tabla del generador nexell/regulations/rebt/itc_bt_10_apdo3_4_minimos.json, inyectada al compilar (T10L, consts.js).
 function lgNum(id) { const v = $(id) ? $(id).value.trim() : ""; return v === "" ? null : Number(v); }
 function paginas234(U, out) {
   out.pendientes.push("Presupuesto (pág. 2): no lo calcula el asistente");
@@ -150,9 +162,9 @@ function paginas234(U, out) {
   const kW = U.viv ? lgAbajo(U.Pprev / 1000, 2) : lgArriba(U.Pprev / 1000, 2);
   if (!U.viv && kW > kWadm) out.errores.push(`Potencia prevista ${kW} kW mayor que la admisible del IGA ${kWadm} kW: sube el IGA.`);
   if (!U.viv) {
-    const S = U.locPrev && U.locPrev.S ? U.locPrev.S : 0, Wmin = Math.max(LG_LOC_W_M2 * S, 3450), w = (x) => Math.round(x * 100) / 100;
+    const S = U.locPrev && U.locPrev.S ? U.locPrev.S : 0, Wmin = Math.max(T10L.W_m2 * S, T10L.minimo_W), w = (x) => Math.round(x * 100) / 100;
     if (U.Pprev < Wmin - 1e-9)
-      out.errores.push(`Potencia prevista ${w(U.Pprev)} W menor que el mínimo de la ITC-BT-10 apdo. 3.3 (${LG_LOC_W_M2} W por metro cuadrado y planta${S ? ` × ${S} m² = ${w(LG_LOC_W_M2 * S)} W` : ""}, con un mínimo por local de 3.450 W): ${w(Wmin)} W como mínimo. No se envía.`);
+      out.errores.push(`Potencia prevista ${w(U.Pprev)} W menor que el mínimo de la ITC-BT-10 apdo. ${T10L.apartado_corto} (${T10L.W_m2} W por metro cuadrado y planta${S ? ` × ${S} m² = ${w(T10L.W_m2 * S)} W` : ""}, con un mínimo por local de ${miles(T10L.minimo_W)} W): ${w(Wmin)} W como mínimo. No se envía.`);
   }
   const dosDec = (x) => x != null && Math.abs(x * 100 - Math.round(x * 100)) > 1e-9;
   const pdc = lgNum("lg-pdc"), fus = lgNum("lg-fus"), ubic = $("lg-ubic") ? $("lg-ubic").value : "";
@@ -170,10 +182,10 @@ function paginas234(U, out) {
     const fila = { N: 1 };
     if (lp.S) { if (dosDec(lp.S)) out.errores.push(`Superficie del local ${lp.S} m² con más de 2 decimales`); fila.Y_m2 = lp.S; }
     else out.pendientes.push("Superficie del local (pág. 2): escríbela en «Circuitos del local»");
-    const xy = lp.S ? LG_LOC_W_M2 * lp.S / 1000 : null;
-    if (lp.origen === "100Wm2" && Math.abs(xy - kW) < 1e-9) fila.X_W_m2 = LG_LOC_W_M2;
-    else if (lp.origen === "100Wm2") out.avisos.push(`Pág. 2: X·Y/1000 = ${LG_LOC_W_M2} × ${lp.S} / 1000 = ${Math.round(xy * 1e6) / 1e6} kW no coincide con el total escrito ${kW} kW (2 decimales, hacia arriba): la casilla «Potencia real cálculo (X)» se deja en blanco para que la fórmula del impreso N·[Z+(X·Y)/1000] no dé otro total.`);
-    else out.avisos.push(`Pág. 2: la potencia prevista (${kW} kW) sale de ${{ usuario: "la que has escrito", suma: "la suma de los circuitos", minimo: "el mínimo de 3.450 W por local" }[lp.origen] || "otro criterio"}, no de ${LG_LOC_W_M2} W/m² × superficie: la casilla «Potencia real cálculo (X)» se deja en blanco.`);
+    const xy = lp.S ? T10L.W_m2 * lp.S / 1000 : null;
+    if (lp.origen === "porM2" && Math.abs(xy - kW) < 1e-9) fila.X_W_m2 = T10L.W_m2;
+    else if (lp.origen === "porM2") out.avisos.push(`Pág. 2: X·Y/1000 = ${T10L.W_m2} × ${lp.S} / 1000 = ${Math.round(xy * 1e6) / 1e6} kW no coincide con el total escrito ${kW} kW (2 decimales, hacia arriba): la casilla «Potencia real cálculo (X)» se deja en blanco para que la fórmula del impreso N·[Z+(X·Y)/1000] no dé otro total.`);
+    else out.avisos.push(`Pág. 2: la potencia prevista (${kW} kW) sale de ${{ usuario: "la que has escrito", suma: "la suma de los circuitos", minimo: `el mínimo de ${miles(T10L.minimo_W)} W por local` }[lp.origen] || "otro criterio"}, no de ${T10L.W_m2} W/m² × superficie: la casilla «Potencia real cálculo (X)» se deja en blanco.`);
     fila.total_kW = kW;
     if (tabla) out.tecnica.prevision_cargas = { [tabla]: [fila], carga_locales_D_kW: kW, carga_total_lga_kW: kW };
   } else if (U.tipo === "unif") {
@@ -212,6 +224,13 @@ function paginas234(U, out) {
     ...(fus != null ? { fusible_A: fus } : {}), IGA_A: U.iga, diferencial_A: difIn }] };
 }
 
+// La ficha del formulario del cliente (datos-legalizacion.html) trae la superficie de su casilla «Superficie útil (m²)».
+// Ese formulario es el único que escribe _cliente.enviado (fecha ISO) y _cliente.acepta_privacidad = true: con las dos,
+// la superficie de la ficha se toma como útil. Sin ellas (ficha hecha a mano u otro origen) no consta → aviso, no error.
+function lgSupUtil(f) {
+  const c = f && f._cliente;
+  return c != null && typeof c === "object" && c.acepta_privacidad === true && typeof c.enviado === "string" && !Number.isNaN(Date.parse(c.enviado));
+}
 // Une la ficha del cliente con la parte técnica. Una discrepancia con lo que dijo el cliente bloquea el envío.
 function lgDistFicha(d) { return LG_DIST[String(d).trim().slice(0, 4)] || "otra"; }
 function lgUnir(ficha, T) {
@@ -230,6 +249,15 @@ function lgUnir(ficha, T) {
     // superficie: la de la pág. 1 (ficha) y la de la previsión de la pág. 2 (cálculo del local) deben coincidir
     if (!T.viv && fi.superficie_m2 != null && fi.superficie_m2 !== "" && Number(fi.superficie_m2) !== T.superficie)
       errores.push(`instalacion.superficie_m2: el cliente indicó ${fi.superficie_m2} m² y el cálculo del local usa ${T.superficie ?? "—"} m². Corrige el cálculo o la ficha.`);
+    // vivienda (R2, 5.ª revisión): la superficie útil del asistente fija el grado (ITC-BT-10 apdo. 2.1.2). Si la ficha es
+    // del formulario del cliente (su casilla es «Superficie útil (m²)»), las dos son útiles: si difieren → error. Si no
+    // consta que lo sea, no se sabe si es útil o construida → aviso. Superficie útil vacía: ya bloquea (R1, «falta»).
+    if (T.viv && fi.superficie_m2 != null && fi.superficie_m2 !== "" && T.superficie != null && !(Math.abs(Number(fi.superficie_m2) - T.superficie) < 1e-9)) {
+      const umb = T10G.superficie_util_umbral_m2, ap = `ITC-BT-10 apdo. ${T10G.apartado_corto}`;
+      if (lgSupUtil(ficha))
+        errores.push(`instalacion.superficie_m2: el cliente indicó una superficie útil de ${fi.superficie_m2} m² (formulario del cliente, casilla «Superficie útil») y el cálculo usa ${T.superficie} m² útiles. Corrige el cálculo o la ficha.`);
+      else avisos.push(`instalacion.superficie_m2: la ficha indica ${fi.superficie_m2} m² y el cálculo usa ${T.superficie} m² útiles. No consta que la ficha venga del formulario del cliente: no se sabe si su superficie es útil o construida. Compruébalo antes de firmar; si es útil, corrige el cálculo o la ficha${T.grado === "BASICA" && Number(fi.superficie_m2) > umb ? ` (con más de ${umb} m² útiles la electrificación es elevada, ${ap})` : ""}.`);
+    }
   }
   for (const [k, v] of Object.entries(ficha)) {
     if (LG_CLIENTE.includes(k)) f[k] = JSON.parse(JSON.stringify(v));
@@ -359,7 +387,10 @@ $("lg-enviar").onclick = async () => {
       body: JSON.stringify({ origen: "nexell", clave, ficha_json: JSON.stringify(J.ficha), referencia: lgReferencia(J.ficha) }) });
     if (!r.ok) throw new Error("respuesta " + r.status);
     try { localStorage.setItem("nexell_clave_generar", clave); } catch (e) { /* nada */ }
-    est.textContent = "Enviado. La carpeta de la obra (CIE, MTD con unifilar y estado) aparecerá en Drive en un par de minutos; si falta algún dato, figura en estado.json.";
+    // R10 (5.ª revisión): lo enviado lleva supuestos y avisos; quien firma los revisa antes de firmar
+    const av = J.ficha._avisos || [], nSup = av.filter((a) => /SUPUESTO/.test(a)).length;
+    est.textContent = "Enviado. La carpeta de la obra (CIE, MTD con unifilar y estado) aparecerá en Drive en un par de minutos; si falta algún dato, figura en estado.json. "
+      + (av.length ? `Revisa antes de firmar los ${av.length} avisos que viajan con la ficha («_avisos»)${nSup ? `, ${nSup} de ellos SUPUESTOS` : ""}: son los de este panel.` : "Sin avisos ni supuestos que revisar.");
   } catch (e) { est.textContent = "No se pudo enviar: " + e.message; }
   finally { pintaLegal(); }
 };

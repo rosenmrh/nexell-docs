@@ -18,4 +18,16 @@ const ID_STD = [25, 40, 63, 80, 100];
 const NOMBRES = { C1: "Iluminación", C2: "Tomas de uso general", C3: "Cocina y horno", C4: "Lavadora, lavavajillas y termo", C5: "Baño y auxiliares de cocina",
   C6: "Iluminación adicional", C7: "Tomas de uso general adicional", C8: "Calefacción", C9: "Aire acondicionado", C10: "Secadora", C11: "Automatización", C12: "Adicional", C13: "Recarga de vehículo eléctrico" };
 const v25 = (c, k) => (T25.circuitos[c][k] || {}).valor;
+// Números normativos: de las tablas del generador (nexell/regulations/rebt), inyectadas al compilar. Nunca a mano.
+// ITC-BT-10 apdo. 3.3: W por m² y planta y mínimo por local (locales comerciales y oficinas).
+const T10L = TABLES["rebt/itc_bt_10_apdo3_4_minimos"].locales_oficinas;
+// ITC-BT-10 apdo. 2.1.2: superficie útil por encima de la cual la electrificación es elevada (estricto: «superiores a»).
+const T10G = TABLES["rebt/itc_bt_10_apdo2_1_grado"].electrificacion_elevada;
+// El C7 de la ITC-BT-25 (apdo. 2.3.2) usa el mismo umbral; la tabla de la ITC-BT-25 solo guarda su literal (no deriva
+// valores): se comprueba que el literal dice el umbral de la ITC-BT-10. Si no coincide, analiza() no decide el C7 por
+// superficie y lo marca como dato que falta (bloquea el envío).
+const c7Coincide = () => T25.circuitos_sin_fila_en_tabla.C7.includes(`mayor de ${T10G.superficie_util_umbral_m2} m2`);
+// valor numérico válido (finito y > 0) o null: una longitud, superficie o potencia vacía, 0 o negativa no se usa en un cálculo
+const pos = (x) => (typeof x === "number" && Number.isFinite(x) && x > 0 ? x : null);
+const miles = (x) => Number(x).toLocaleString("es-ES", { useGrouping: "always", maximumFractionDigits: 2 });  // 3.450
 
