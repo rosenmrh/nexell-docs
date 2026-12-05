@@ -298,10 +298,13 @@ function todo() {
   // TASK-010: supuestos de tubo, curva y longitud máxima, y transcripción única de las tablas nuevas (viajan a «_avisos»)
   const cvp = curvaPIA(), conLim = rows.some((r) => r.lmax != null), conTubo = rows.some((r) => r.tubo != null);
   const critLim = [];
-  if (conLim) critLim.push(`L máx. por circuito = menor entre caída de tensión (ITC-BT-19 apdo. 2.2.2; ITC-BT-25 apdo. 3 con I = In; recarga de VE ITC-BT-52 apdo. 5, 5 %) y cortocircuito (${LCC_CITA}). El REBT no fija una longitud máxima en metros. SUPUESTOS: neutro de igual sección que la fase; trifásico con neutro; U = 0,8 × 230 V al inicio del circuito.`);
+  if (conLim) critLim.push(`L máx. por circuito = menor entre caída de tensión (ITC-BT-19 apdo. 2.2.2; ITC-BT-25 apdo. 3 con I = In; también en la recarga de VE, 3 %) y cortocircuito (${LCC_CITA}). El REBT no fija una longitud máxima en metros. SUPUESTOS: neutro de igual sección que la fase; trifásico con neutro. El factor 0,8 es el de la fórmula de la guía; leerlo como tensión al inicio del circuito reducida al 80 % es interpretación, no cita.`);
   if (conLim && cvp.sup) critLim.push("SUPUESTO: curva C en todos los PIA (no indicada; GUÍA-BT-22: «habitualmente en las instalaciones de usos domésticos»). Con curva D la L máx. por cortocircuito es la mitad: elige la curva real en «Curva de los PIA».");
   if (conTubo && ["B1", "A1"].includes($("metodo").value)) critLim.push(`Tubo: ITC-BT-21 Tabla 5 (empotradas) con ${rows.some((r) => r.fases === 3) ? "3 o 5" : "3"} conductores unipolares de la sección adoptada (protección de la misma sección que la fase).${$("metodo").value === "B1" ? " SUPUESTO conservador: B1 puede ir en superficie (Tabla 2), que da un diámetro igual o menor." : ""}`);
   const wT1 = [...new Set(rows.flatMap((r) => [...(r.wlim || []), ...(r.wtubo || [])]))];
+  rows.forEach((r) => { if (r.tuboSup) critLim.push(`${r.id}: ${r.tuboSup}.`); });
+  // H1 (review): C13 al 3 % con la nota del conflicto entre instrucciones particulares (informativo, viaja a «_avisos»)
+  if (rows.some((r) => r.base === "C13")) critLim.push(C13T.nota_conflicto_caida);
   critLim.push(...wT1);
   if (di.est !== "OK") avisos.push(`Derivación individual · ${di.est}: ${di.motivo}`);
   avisos.push(...critDist);
