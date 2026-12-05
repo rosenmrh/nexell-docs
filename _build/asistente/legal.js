@@ -28,7 +28,10 @@ function fichaTecnica(U) {
   const out = { tecnica: {}, instalacion: {}, pendientes: [], avisos: [], errores: [] };
   if (!U) { out.errores.push("el asistente aún no ha calculado"); return out; }
   const tension = U.fases === 3 ? 400 : 230;
-  out.instalacion = { tension_v: tension, suministro: U.fases === 3 ? "Trifásico" : "Monofásico", potencia_max_kw: lgAbajo(U.Pprev / 1000, 2) };
+  if (!U.viv) out.errores.push("Local u oficina: la pág. 5 del MTD de Madrid solo tiene tablas de circuitos de viviendas, servicios generales e instalaciones industriales; falta decidir dónde van los de un local. No se envía.");
+  // potencia máxima admisible = la que permite el IGA (en vivienda coincide con la prevista; en local puede ser mayor)
+  const Padm = (U.fases === 3 ? Math.sqrt(3) * 400 : 230) * U.iga;
+  out.instalacion = { tension_v: tension, suministro: U.fases === 3 ? "Trifásico" : "Monofásico", potencia_max_kw: lgAbajo(Padm / 1000, 2) };
   if (U.viv) out.instalacion.grado_electrificacion = U.grado === "ELEVADA" ? "Elevada" : "Básica";
   // el método de la Guía BT-19 (B1…) no dice si el tubo es flexible, curvable o rígido: el código lo elige quien instala
   const tipoCirc = $("lg-tipo") ? $("lg-tipo").value : "";
