@@ -116,6 +116,28 @@ CASOS = [
     ("la (ITC) BT-52", ["/normativa/rebt/itc-bt-52.html"]),
     ("ITC-BT-12 Esquema 2.2.1", ["/normativa/rebt/itc-bt-12.html#esquema-2-2-1"]),
     ("Guía BT-19", [REG["guias_ministerio"]["por_itc"]["19"]["url"]]),
+    # revisión 05/12/2026: una cifra tras «,» o «y» solo es otra ITC si después viene fin, «,», «;», «)», «y» u otra cita
+    ("según ITC-BT-25, 5 tomas", ["/normativa/rebt/itc-bt-25.html"]),
+    ("ITC-BT-21, 20 tubos", ["/normativa/rebt/itc-bt-21.html"]),
+    ("ITC-BT-19, 30 mA", ["/normativa/rebt/itc-bt-19.html"]),
+    ("ITC-BT-25 y 16 A", ["/normativa/rebt/itc-bt-25.html"]),
+    ("ITC-BT-10, 15; ITC-BT-19", ["/normativa/rebt/itc-bt-10.html", "/normativa/rebt/itc-bt-15.html", "/normativa/rebt/itc-bt-19.html"]),
+    ("(ITC-BT-10 y 25)", ["/normativa/rebt/itc-bt-10.html", "/normativa/rebt/itc-bt-25.html"]),
+    ("ITC-BT-10 y 25 apdo. 3", ["/normativa/rebt/itc-bt-10.html", "/normativa/rebt/itc-bt-25.html#apdo-3"]),
+    # apéndices: «apdo. N del apéndice II» y «apéndice II, apdo. N»
+    ("ITC-BT-03 apdo. 2.1 del apéndice I", ["/normativa/rebt/itc-bt-03.html#apendice-i-apdo-2-1"]),
+    ("ITC-BT-03, apéndice I, apdo. 2.1", ["/normativa/rebt/itc-bt-03.html#apendice-i-apdo-2-1"]),
+    ("ITC-BT-03 Apéndice II", ["/normativa/rebt/itc-bt-03.html#apendice-ii"]),
+    ("ITC-BT-03 apdo. 2.1 del apéndice 1", ["/normativa/rebt/itc-bt-03.html#apendice-i-apdo-2-1"]),
+    # minúsculas en Tabla, Figura y Esquema
+    ("ITC-BT-19 tabla 2", ["/normativa/rebt/itc-bt-19.html#tabla-2"]),
+    ("ITC-BT-12 esquema 2.2.1", ["/normativa/rebt/itc-bt-12.html#esquema-2-2-1"]),
+    ("ITC-BT-12 ESQUEMA 2.2.1", ["/normativa/rebt/itc-bt-12.html#esquema-2-2-1"]),
+    # un número con unidad no es un apartado
+    ("ITC-BT-25 2.5 mm²", ["/normativa/rebt/itc-bt-25.html"]),
+    ("ITC-BT-19 1.5 mm2", ["/normativa/rebt/itc-bt-19.html"]),
+    ("ITC-BT-25 2.5 A", ["/normativa/rebt/itc-bt-25.html"]),
+    ("ITC-BT-25 2.1 Generalidades", ["/normativa/rebt/itc-bt-25.html#apdo-2-1"]),
 ]
 
 
@@ -130,6 +152,9 @@ def test_cita_inexistente_no_inventa_ancla():
     assert c[1][0]["href"].endswith("itc-bt-19.html") and not c[1][0]["exacto"]
     assert c[2][0]["href"] is None and not c[2][0]["exacto"]
     assert c[3] == []
+    d = _citas(["ITC-BT-03 apdo. 9.9 del apéndice II", "ITC-BT-03 apéndice IX"])
+    assert d[0][0]["href"].endswith("itc-bt-03.html#apendice-ii") and not d[0][0]["exacto"]
+    assert d[1][0]["href"].endswith("itc-bt-03.html") and not d[1][0]["exacto"]
 
 
 def test_enlazar_escapa_html():

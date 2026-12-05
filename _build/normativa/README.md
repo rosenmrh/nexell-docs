@@ -78,6 +78,10 @@ Reglas del analizador: «apdos.»/«Tablas» en plural admiten lista («apdos. 2
 como otra ITC. «ITC-BT-10, 15 y 52» son tres ITC. Un paréntesis solo abre el primer calificativo: en «apdo. 7 (apdo. 6
 en 2002)» no se enlaza el 6 (es otra redacción). Una nota sin tabla («(nota 2») enlaza la ITC y se marca no exacta.
 Una cita a un apartado que no existe enlaza el superior y se marca no exacta: nunca se inventa un ancla.
+Una cifra tras «,» o «y» solo es otra ITC si después viene fin (también fin de frase), «,», «;», «)», «y» u otra cita:
+«ITC-BT-25, 5 tomas», «ITC-BT-19, 30 mA» o «ITC-BT-25 y 16 A» enlazan solo la primera ITC. Un número seguido de unidad
+(«ITC-BT-25 2.5 mm²») no es un apartado. Apéndices: «apdo. 2.1 del apéndice I» y «apéndice I, apdo. 2.1» enlazan
+`#apendice-i-apdo-2-1` (romanos o arábigos). «Tabla», «Figura», «Esquema» y «apdo.» se reconocen en mayúsculas o minúsculas.
 
 ## Abierto
 
