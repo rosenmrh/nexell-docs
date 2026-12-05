@@ -4,6 +4,17 @@ let largos = {};          // id circuito → metros
 let potencias = {};       // C8, C9, C11 → W
 let c13ia = 16;
 let locales = [];         // {nombre, uso, P, fases}
+// TASK-011 B: motivo concreto de una longitud larga (CRITERIO NEXELL) por circuito, en lugar de la casilla genérica.
+// Opciones de interfaz (no son números normativos). «otro» exige un texto corto.
+const MOTIVOS_LONG = { cubierta: "cubierta", terraza: "terraza", trastero: "trastero", garaje: "garaje", otro: "otro" };
+const MOTIVO_MAX = 60;
+var motivosL = {};        // «var»: la lee también la prueba. id circuito → { m: clave de MOTIVOS_LONG, t: texto si «otro» }
+// motivo válido del circuito o null (otro sin texto, o texto de más de MOTIVO_MAX caracteres → null)
+function motivoDe(id) {
+  const x = motivosL[id]; if (!x || !Object.prototype.hasOwnProperty.call(MOTIVOS_LONG, x.m)) return null;
+  if (x.m !== "otro") return MOTIVOS_LONG[x.m];
+  const t = (x.t || "").trim(); return t && t.length <= MOTIVO_MAX ? `otro: ${t}` : null;
+}
 const SOB = EXTRA.sob;
 
 // ---------- estancias (vivienda) ----------

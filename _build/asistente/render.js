@@ -33,6 +33,21 @@ $("ctab").addEventListener("change", (ev) => {
   todo();
 });
 
+// ---------- motivo de las longitudes largas (TASK-011 B) ----------
+// Un selector por circuito que pide confirmación (CRITERIO NEXELL): cubierta, terraza, trastero, garaje u otro (con texto).
+function pintaMotivos(rows, tipo) {
+  const pide = rows.filter((r) => r.confirmar);
+  const prev = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.mott : null;
+  $("lmotivos").innerHTML = pide.length ? `<p class="hint" style="margin:4px 0">Longitudes largas (CRITERIO NEXELL): indica por dónde sale el recorrido de la ${tipo === "unif" ? "vivienda o de la parcela" : "vivienda"}. Sin motivo no se envía.</p>` +
+    pide.map((r) => { const x = motivosL[r.id] || {}, ok = motivoDe(r.id) != null;
+      return `<div class="g2 mot" style="margin:2px 0;align-items:center"><label class="f" for="mot-${esc(r.id)}">${esc(r.id)} · ${nf(r.L, 1)} m</label><div style="display:flex;gap:4px">
+        <select id="mot-${esc(r.id)}" data-mot="${esc(r.id)}"><option value="">— motivo —</option>${Object.entries(MOTIVOS_LONG).map(([k, v]) => `<option value="${k}"${x.m === k ? " selected" : ""}>${v}</option>`).join("")}</select>
+        ${x.m === "otro" ? `<input data-mott="${esc(r.id)}" maxlength="${MOTIVO_MAX}" value="${esc(x.t || "")}" placeholder="¿por dónde?">` : ""}<span class="b ${ok ? "ok" : "pend"}">${ok ? "OK" : "PENDIENTE"}</span></div></div>`; }).join("") : "";
+  if (prev) { const el = document.querySelector(`[data-mott="${prev}"]`); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }
+}
+$("lmotivos").addEventListener("change", (ev) => { const id = ev.target.dataset.mot; if (id) { motivosL[id] = { ...(motivosL[id] || {}), m: ev.target.value }; todo(); } });
+$("lmotivos").addEventListener("input", (ev) => { const id = ev.target.dataset.mott; if (id) { motivosL[id] = { ...(motivosL[id] || {}), t: ev.target.value }; todo(); } });
+
 // ---------- sobretensiones: siempre en el cuadro ----------
 function sobretensiones(rows, fases) {
   const aer = $("acom").value === "aer", irve = rows.some((r) => r.base === "C13"), base = [];
@@ -265,6 +280,7 @@ function todo() {
   // TASK-011 A2/A3: Icc máxima, poder de corte e I²t; un I²t que no cumple deja el circuito en NO CUMPLE
   const cc = cortocircuito(rows, di, tipo, $("ais").value);
   pintaCircuitos(rows, viv);
+  pintaMotivos(rows, tipo);
 
   const okRows = rows.filter((r) => r.est.startsWith("OK"));
   const worst = okRows.filter((r) => r.du != null).reduce((m, r) => Math.max(m, r.du), 0);
@@ -296,7 +312,7 @@ function todo() {
   rows.forEach((r) => { if (r.aviso) avisos.push(`${r.id}: ${r.aviso}`); if (r.err) avisos.push(`${r.id} · NO CUMPLE: ${r.err}`);
     if (r.errVer) avisos.push(`${r.id} · NO VEROSÍMIL: ${r.errVer}`);
     if (!r.est.startsWith("OK") && !(r.err && r.est === "NO CUMPLE") && r.est !== "NO VEROSÍMIL") avisos.push(`${r.id} · ${r.est}: ${r.motivo || ""}`);
-    if (r.avisoVer) avisos.push(`${r.id}: ${r.avisoVer}${r.confirmar ? ($("lconf").checked ? " Confirmado por quien instala." : " PENDIENTE de confirmar (casilla bajo la tabla).") : ""}`);
+    if (r.avisoVer) avisos.push(`${r.id}: ${r.avisoVer}${r.confirmar ? (motivoDe(r.id) ? ` Motivo declarado por quien instala: ${motivoDe(r.id)}.` : " PENDIENTE de indicar el motivo (bajo la tabla).") : ""}`);
     if (r.motivoVer) avisos.push(`${r.id}: CRITERIO NEXELL no aplicado, ${r.motivoVer}.`);
     if (r.bornes) avisos.push(`${r.id}: ${r.bornes}.`);
     if (r.tuboMotivo && r.tuboMotivo.startsWith("PENDIENTE")) avisos.push(`${r.id} · tubo ${r.tuboMotivo}.`); });
@@ -365,7 +381,7 @@ function todo() {
     dilinea: $("dilinea").selectedOptions[0] ? $("dilinea").selectedOptions[0].text : "", dimet: $("dimet").selectedOptions[0].text,
     dimax: T2["rebt/rebt_limites_lga_di"].caida_tension_max_pct[$("dilinea").value] });
 }
-["dist", "cpmins", "tipo", "fases", "obra", "acom", "sutil", "plantas", "curva", "lconf", "iccred", "pdcpia", "i2tpia", "lg-pdc", "dimont", "calef", "aa", "auto", "secad", "irve", "mas", "metodo", "ais", "gam", "dilinea", "dilen", "dimet", "iga", "ploc", "sloc", "r-tit", "r-dir", "r-mun", "r-ref", "r-papel"]
+["dist", "cpmins", "tipo", "fases", "obra", "acom", "sutil", "plantas", "curva", "iccred", "pdcpia", "i2tpia", "lg-pdc", "dimont", "calef", "aa", "auto", "secad", "irve", "mas", "metodo", "ais", "gam", "dilinea", "dilen", "dimet", "iga", "ploc", "sloc", "r-tit", "r-dir", "r-mun", "r-ref", "r-papel"]
   .forEach((id) => $(id).addEventListener("input", todo));
 $("tipo").addEventListener("change", () => { if ($("tipo").value === "local" && !locales.length) $("ejemplo").click(); });
 $("bpdf").onclick = () => { todo(); window.print(); };

@@ -123,7 +123,10 @@ function fichaTecnica(U) {
     else if (r.est === "NO CUMPLE") out.errores.push(`${r.id}: NO CUMPLE (${r.motivo || ""})`);
     // TASK-010 · CRITERIO NEXELL (no REBT): longitud no verosímil → no se envía; aviso de unifamiliar sin confirmar → no se envía
     if (r.errVer) out.errores.push(`${r.id}: NO VEROSÍMIL (${r.errVer})`);
-    if (r.avisoVer) { if (r.confirmar && !$("lconf").checked) out.errores.push(`${r.id}: confirma la longitud (${r.avisoVer})`); else out.avisos.push(`${r.id}: ${r.avisoVer}`); }
+    // TASK-011 B: la confirmación es un motivo concreto por circuito (cubierta, terraza, trastero, garaje u otro con texto)
+    if (r.avisoVer) { const mo = r.confirmar ? motivoDe(r.id) : null;
+      if (r.confirmar && !mo) out.errores.push(`${r.id}: indica el motivo de la longitud (cubierta, terraza, trastero, garaje u otro) bajo la tabla de circuitos (${r.avisoVer})`);
+      else out.avisos.push(`${r.id}: ${r.avisoVer}${mo ? ` Motivo declarado por quien instala: ${mo}.` : ""}`); }
     if (r.bornes) out.avisos.push(`${r.id}: ${r.bornes}`);
     if (!r.est.startsWith("OK") && r.est !== "NO CUMPLE" && r.est !== "NO VEROSÍMIL") out.pendientes.push(`${r.id}: ${r.motivo || r.est}`);
     if (r.aviso) out.avisos.push(`${r.id}: ${r.aviso}`);
