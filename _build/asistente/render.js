@@ -198,7 +198,9 @@ function todo() {
   const prevDI = $("dilinea").value;
   $("dilinea").innerHTML = opts.map(([v, t]) => `<option value="${v}"${v === prevDI ? " selected" : ""}>${t}</option>`).join("");
 
-  let rows, Pprev, A = null, grado = "—", sup = "—", locPrev = null, falta = [];
+  // máximos por circuito de C8, C9 y C11 en las etiquetas del equipamiento: de la ITC-BT-25 Tabla 1 (notas 2 y 4)
+  document.querySelectorAll("[data-pmax]").forEach((el) => { el.textContent = miles(pmaxCirc(el.dataset.pmax).W); });
+  let rows, Pprev, A = null, grado = "—", sup = "—", locPrev = null, falta = [], errPrev = null;
   if (viv) {
     A = analiza();
     const sum = estancias.reduce((a, e) => a + (EST[e.tipo].medida === "S" && pos(e.m) ? e.m : 0), 0);
@@ -210,24 +212,28 @@ function todo() {
     if (!igas.includes(prevIga)) $("iga").value = String(fases === 3 ? igas[0] : igaMin);
     const iga = Number($("iga").value);
     Pprev = fases === 3 ? iga * 400 * Math.sqrt(3) : iga * 230;
-    $("igahint").textContent = `Mín. ${nf(gmin)} W (${A.grado === "ELEVADA" ? "elevada" : "básica"})${fases === 1 ? " · mono hasta 14.490 W" : ""}`;
+    $("igahint").textContent = `Mín. ${nf(gmin)} W (${A.grado === "ELEVADA" ? "elevada" : "básica"})${fases === 1 ? " · mono hasta 14.490 W (ITC-BT-10 apdo. 7)" : ""}`;
     grado = A.S == null ? "PENDIENTE" : A.grado === "ELEVADA" ? "Elevada" : "Básica"; sup = A.S ? `${nf(A.S, 1)} m²` : "PENDIENTE";
     rows = calcViv(A).rows; falta = A.falta;
   } else {
     rows = calcLoc();
-    // ITC-BT-10 apdo. 3.3 (tabla itc_bt_10_apdo3_4_minimos, T10L): prevista = la escrita, o la mayor entre la suma de los
-    // circuitos y máx(W/m² × superficie, mínimo por local). Si falta la superficie o la potencia de un circuito (y no se
-    // escribe la prevista), la prevista no se puede calcular: va a «falta», que bloquea el envío (R1, 5.ª revisión).
+    // ITC-BT-10 apdo. 3.3 (tabla itc_bt_10_apdo3_4_minimos, T10L), coeficiente de simultaneidad 1: prevista = la escrita,
+    // o la mayor entre la suma de TODOS los circuitos del local (los escritos L1…, y calefacción LC8, climatización LC9 y
+    // recarga LC13: todas las filas de la tabla de circuitos) y máx(W/m² × superficie, mínimo por local). Si falta la
+    // superficie o la potencia de un circuito (y no se escribe la prevista), la prevista no se puede calcular: va a
+    // «falta», que bloquea el envío (R1, 5.ª revisión). Una prevista escrita menor que la suma de los circuitos es un
+    // ERROR (H1, 6.ª revisión): con simultaneidad 1 no puede ser menor que la suma de lo que se instala.
     const sraw = $("sloc").value.trim(), S = sraw === "" ? null : pos(Number(sraw)), praw = $("ploc").value.trim(), pUser = praw === "" ? null : pos(Number(praw));
-    const pmin = Math.max(T10L.W_m2 * (S || 0), T10L.minimo_W), sumP = locales.reduce((a, c) => a + (pos(c.P) || 0), 0);
-    const sinP = locales.map((c, i) => (pos(c.P) == null ? `L${i + 1}` : null)).filter(Boolean);
+    const pmin = Math.max(T10L.W_m2 * (S || 0), T10L.minimo_W), sumP = rows.reduce((a, r) => a + (pos(r.P) || 0), 0);
+    const sinP = rows.filter((r) => pos(r.P) == null).map((r) => r.id);
     if (S == null) falta.push(`${sraw === "" ? "falta la superficie del local" : `superficie del local no válida (${sraw})`}: sin ella no se comprueba el mínimo de la ITC-BT-10 apdo. ${T10L.apartado_corto} (${T10L.W_m2} W/m² × superficie) ni se rellena la pág. 2`);
     if (praw !== "" && pUser == null) falta.push(`potencia prevista escrita no válida (${praw})`);
     if (praw === "" && sinP.length) falta.push(`${sinP.join(", ")} sin potencia (o no válida): la prevista del local es la suma de los circuitos o el mínimo de la ITC-BT-10 apdo. ${T10L.apartado_corto}, la mayor, y no se puede calcular; escribe esas potencias o la prevista`);
     $("ploc").placeholder = String(Math.max(pmin, sumP));
     Pprev = pUser ?? Math.max(pmin, sumP);
     // de dónde sale la prevista (la usa la pág. 2 del MTD: X = W/m² de la tabla solo si sale de esa regla)
-    locPrev = { S, origen: pUser != null ? "usuario" : sumP > pmin ? "suma" : T10L.W_m2 * (S || 0) >= T10L.minimo_W ? "porM2" : "minimo" };
+    locPrev = { S, sumP, origen: pUser != null ? "usuario" : sumP > pmin ? "suma" : T10L.W_m2 * (S || 0) >= T10L.minimo_W ? "porM2" : "minimo" };
+    if (pUser != null && pUser < sumP - 1e-9) errPrev = `Potencia prevista escrita ${miles(pUser)} W menor que la suma de los circuitos del local ${miles(sumP)} W (ITC-BT-10 apdo. ${T10L.apartado_corto}, coeficiente de simultaneidad 1). No se envía.`;
     const ib = (fases === 3 ? E.designCurrentThreePhase : E.designCurrentSinglePhase)(Pprev, fases === 3 ? 400 : 230, 1, 1);
     const igas = IN_STD.filter((a) => a >= ib), prevIga = Number($("iga").value);
     $("iga").innerHTML = igas.map((a) => `<option value="${a}"${a === prevIga ? " selected" : ""}>${polos(fases)} ${a} A</option>`).join("");
@@ -257,14 +263,20 @@ function todo() {
   const critDist = [...(di.notas || []), ...($("dist").value === "ufd" ? [`UFD (ES.0100 apdo. 13.2): IGA con poder de corte de ${nf(DISTR.ufd.iga.poder_corte_min_A)} A como mínimo.`] : [])];
   // R8 (5.ª revisión): la nota 5 de la ITC-BT-25 Tabla 1 (vivienda) también viaja en «_avisos»
   const nota5 = viv ? ["ITC-BT-25 Tabla 1 nota 5: secciones mínimas para dos conductores y tierra, PVC bajo tubo empotrado; la sección adoptada es la mayor entre el mínimo y el cálculo."] : [];
-  const critCalc = [...(spd.obligatoria ? [] : spd.base), ...nota5, E.EDITION_WARNING, spd.nivel + "."];
+  // ITC-BT-10 apdo. 7 (redacción vigente; apdo. 6 en la de 2002): la distribuidora solo está obligada a dar suministro
+  // monofásico hasta 14 490 W a 230 V. Viaja en «_avisos». PENDIENTE: leer el valor de la tabla nueva (propuesta con
+  // doble transcripción, aún sin integrar en las tablas del generador).
+  const critMono = fases === 1 && Pprev > 14490 ? ["Monofásico por encima de 14.490 W: la ITC-BT-10 apdo. 7 solo obliga a la distribuidora a dar suministro monofásico hasta 14.490 W a 230 V. Consultar con la distribuidora o pasar a trifásico."] : [];
+  const critCalc = [...critMono, ...(spd.obligatoria ? [] : spd.base), ...nota5, E.EDITION_WARNING, spd.nivel + "."];
   const avisos = [], fl = [];
   if (falta.length) avisos.push("Falta: " + falta.join("; ") + ".");
-  rows.forEach((r) => { if (r.aviso) avisos.push(`${r.id}: ${r.aviso}`); if (!r.est.startsWith("OK")) avisos.push(`${r.id} · ${r.est}: ${r.err || r.motivo || ""}`); });
+  if (errPrev) avisos.push(errPrev);
+  // un «err» del circuito es NO CUMPLE sea cual sea su estado (H3, 6.ª revisión); lo que además falte se pinta aparte
+  rows.forEach((r) => { if (r.aviso) avisos.push(`${r.id}: ${r.aviso}`); if (r.err) avisos.push(`${r.id} · NO CUMPLE: ${r.err}`);
+    if (!r.est.startsWith("OK") && !(r.err && r.est === "NO CUMPLE")) avisos.push(`${r.id} · ${r.est}: ${r.motivo || ""}`); });
   if (di.est !== "OK") avisos.push(`Derivación individual · ${di.est}: ${di.motivo}`);
   avisos.push(...critDist);
   if (caja.fusible.startsWith("PENDIENTE")) avisos.push(`Fusibles de la ${tipo === "edif" ? "derivación individual" : "CPM"}: PENDIENTE, los fija la distribuidora.`);
-  if (viv && fases === 1 && Pprev > 14490) avisos.push("Monofásico por encima de 14.490 W: la ITC-BT-10 apdo. 6 lo limita a esa potencia.");
   avisos.push(...critCalc);
   $("cfind").innerHTML = avisos.map((a) => `<li class="${/NO CUMPLE/.test(a) ? "e" : /PENDIENTE|Falta|SUPUESTO|SIN DATO/.test(a) ? "w" : "i"}">${esc(a)}</li>`).join("");
 
@@ -295,7 +307,7 @@ function todo() {
   $("mat").innerHTML = matHTML(mat);
   const meta = `Motor eléctrico v${META.engine_version} (huella ${META.engine_sha256.slice(0, 12)}, ${META.source_commit}); tablas ${META.tables.join(", ")}; ITC-BT-15, 23, 25 Tabla 2 y 52 y Guía BT-19 Tabla D transcritas del BOE y de la Guía el 04/12/2026.`;
   $("meta").textContent = meta;
-  ULTIMO = { tipo, viv, fases, iga, Pprev, grado: A ? A.grado : null, S: A ? A.S : null, falta, locPrev, rows, grupos, di, spd, caja, metodo: $("metodo").value, ais: $("ais").value,
+  ULTIMO = { tipo, viv, fases, iga, Pprev, grado: A ? A.grado : null, S: A ? A.S : null, falta, errPrev, locPrev, rows, grupos, di, spd, caja, metodo: $("metodo").value, ais: $("ais").value,
     criterio: [...critDist, ...critCalc] };
   if (typeof pintaLegal === "function") pintaLegal();
   informe({ caja, distTxt: $("dist").selectedOptions[0].text, viv, fases, iga, Pprev, grado, sup, rows, grupos, di, spd, svg, mat, avisos, meta, datos, titulo, subtitulo, dutot, nok,

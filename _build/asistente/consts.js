@@ -27,6 +27,14 @@ const T10G = TABLES["rebt/itc_bt_10_apdo2_1_grado"].electrificacion_elevada;
 // valores): se comprueba que el literal dice el umbral de la ITC-BT-10. Si no coincide, analiza() no decide el C7 por
 // superficie y lo marca como dato que falta (bloquea el envío).
 const c7Coincide = () => T25.circuitos_sin_fila_en_tabla.C7.includes(`mayor de ${T10G.superficie_util_umbral_m2} m2`);
+// ITC-BT-25 Tabla 1: C8, C9 y C11 no tienen potencia por toma; su celda remite a una nota (C8 y C9 → nota 2, 5.750 W;
+// C11 → nota 4, 2.300 W, «potencia máxima permisible por circuito»). Se lee la nota que cita la propia celda: sin nota
+// o sin valor → error (no se calcula con un número que no está en la tabla).
+function pmaxCirc(c) {
+  const n = ((T25.circuitos[c] || {}).potencia_prevista_por_toma_W || {}).notas || [], v = n.length === 1 && T25.notas[n[0]] && T25.notas[n[0]].valores[0];
+  if (!v || v.unidad !== "W" || !(v.valor > 0)) throw new Error(`tablas: la ITC-BT-25 Tabla 1 no da la potencia máxima por circuito de ${c}`);
+  return { W: v.valor, nota: n[0] };
+}
 // valor numérico válido (finito y > 0) o null: una longitud, superficie o potencia vacía, 0 o negativa no se usa en un cálculo
 const pos = (x) => (typeof x === "number" && Number.isFinite(x) && x > 0 ? x : null);
 const miles = (x) => Number(x).toLocaleString("es-ES", { useGrouping: "always", maximumFractionDigits: 2 });  // 3.450

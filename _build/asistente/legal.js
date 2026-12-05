@@ -62,6 +62,8 @@ function fichaTecnica(U) {
   // del que sale la prevista…) los números que dependen de él no son datos: no se envía. Es lo mismo que pinta la página
   // en «Falta:» (render.js).
   if (U.falta && U.falta.length) out.errores.push(`Faltan datos: ${U.falta.join("; ")}. Los cálculos que dependen de ellos no valen: no se envía.`);
+  // H1 (6.ª revisión): local con la prevista escrita menor que la suma de sus circuitos (render.js, ITC-BT-10 apdo. 3.3)
+  if (U.errPrev) out.errores.push(U.errPrev);
   if (U.viv) {
     // ITC-BT-10 apdo. 2.1.2: superficie útil superior al umbral → electrificación elevada. analiza() ya lo aplica; esta
     // comprobación impide que una ficha con grado básico salga con más superficie útil que el umbral.
@@ -98,8 +100,11 @@ function fichaTecnica(U) {
     const U_V = r.fases === 3 ? 400 : 230, nom = lgNombre(r, U.viv), c = { U_V, material: "Cu" };
     if (nom && String(nom).trim()) c.nombre = String(nom).trim(); else out.pendientes.push(`${r.id}: sin nombre (escríbelo en la tabla de circuitos)`);
     if (tipoCirc) c.tipo_instalacion = tipoCirc;
-    if (r.est === "NO CUMPLE") out.errores.push(`${r.id}: NO CUMPLE (${r.err || r.motivo || ""})`);
-    else if (!r.est.startsWith("OK")) out.pendientes.push(`${r.id}: ${r.motivo || r.est}`);
+    // H3 (6.ª revisión): un «err» del circuito (p. ej. C11 > 2.300 W, nota 4) bloquea sea cual sea el estado: con la
+    // longitud sin escribir el estado es PENDIENTE y el error no puede perderse. Lo que además falte, va a pendientes.
+    if (r.err) out.errores.push(`${r.id}: NO CUMPLE (${r.err})`);
+    else if (r.est === "NO CUMPLE") out.errores.push(`${r.id}: NO CUMPLE (${r.motivo || ""})`);
+    if (!r.est.startsWith("OK") && r.est !== "NO CUMPLE") out.pendientes.push(`${r.id}: ${r.motivo || r.est}`);
     if (r.aviso) out.avisos.push(`${r.id}: ${r.aviso}`);
     if (r.P != null) c.P_calc_kW = lgArriba(r.P / 1000, 2);
     // potencia instalada = U × In del PIA (hacia abajo, como la máxima admisible). SUPUESTO: el impreso de Madrid no
@@ -233,10 +238,20 @@ function lgSupUtil(f) {
 }
 // Une la ficha del cliente con la parte técnica. Una discrepancia con lo que dijo el cliente bloquea el envío.
 function lgDistFicha(d) { return LG_DIST[String(d).trim().slice(0, 4)] || "otra"; }
+// H2 (6.ª revisión): instalacion.superficie_m2 con la misma regla que el generador (madrid_mtd.superficie_m2): ausente
+// (null o "") → null; si no, número finito y no negativo. Un texto (también «95»), un booleano o una lista son un error
+// y no se convierten: el generador los rechaza y la ficha no puede salir de aquí.
+function lgSupFicha(v) {
+  if (v == null || v === "") return { v: null };
+  if (typeof v !== "number" || !Number.isFinite(v) || v < 0) return { error: `instalacion.superficie_m2: la ficha trae ${JSON.stringify(v)}; debe ser un número finito ≥ 0 en m², sin comillas ni unidad (misma regla que el generador). Corrige la ficha.` };
+  return { v };
+}
 function lgUnir(ficha, T) {
   const errores = [...T.errores], ignorados = [], avisos = [], f = {}, fi = ficha.instalacion;
   if (fi == null) avisos.push("La ficha no trae «instalacion»: suministro, tensión y potencia salen solo del cálculo, sin confirmar por el cliente.");
   else {
+    const sup = lgSupFicha(fi.superficie_m2);
+    if (sup.error) errores.push(sup.error);
     // distribuidora: la de la ficha debe ser la elegida en el cálculo (fusibles, caja y criterio de la DI dependen de ella)
     if (fi.distribuidora != null && fi.distribuidora !== "" && lgDistFicha(fi.distribuidora) !== T.dist)
       errores.push(`instalacion.distribuidora: el cliente indicó «${fi.distribuidora}» y el cálculo está hecho para «${T.dist}». Corrige el cálculo o la ficha.`);
@@ -247,16 +262,16 @@ function lgUnir(ficha, T) {
     if (fi.tipo != null && fi.tipo !== "" && !T.viv && String(fi.tipo).split(/\s+/).filter(Boolean).join(" ").toUpperCase() !== LG_TIPO_LOCAL)
       errores.push(`instalacion.tipo: el cliente indicó «${fi.tipo}» y el cálculo es de local u oficina («${LG_TIPO_LOCAL}»). Corrige el cálculo o la ficha.`);
     // superficie: la de la pág. 1 (ficha) y la de la previsión de la pág. 2 (cálculo del local) deben coincidir
-    if (!T.viv && fi.superficie_m2 != null && fi.superficie_m2 !== "" && Number(fi.superficie_m2) !== T.superficie)
+    if (!T.viv && sup.v != null && sup.v !== T.superficie)
       errores.push(`instalacion.superficie_m2: el cliente indicó ${fi.superficie_m2} m² y el cálculo del local usa ${T.superficie ?? "—"} m². Corrige el cálculo o la ficha.`);
     // vivienda (R2, 5.ª revisión): la superficie útil del asistente fija el grado (ITC-BT-10 apdo. 2.1.2). Si la ficha es
     // del formulario del cliente (su casilla es «Superficie útil (m²)»), las dos son útiles: si difieren → error. Si no
     // consta que lo sea, no se sabe si es útil o construida → aviso. Superficie útil vacía: ya bloquea (R1, «falta»).
-    if (T.viv && fi.superficie_m2 != null && fi.superficie_m2 !== "" && T.superficie != null && !(Math.abs(Number(fi.superficie_m2) - T.superficie) < 1e-9)) {
+    if (T.viv && sup.v != null && T.superficie != null && !(Math.abs(sup.v - T.superficie) < 1e-9)) {
       const umb = T10G.superficie_util_umbral_m2, ap = `ITC-BT-10 apdo. ${T10G.apartado_corto}`;
       if (lgSupUtil(ficha))
         errores.push(`instalacion.superficie_m2: el cliente indicó una superficie útil de ${fi.superficie_m2} m² (formulario del cliente, casilla «Superficie útil») y el cálculo usa ${T.superficie} m² útiles. Corrige el cálculo o la ficha.`);
-      else avisos.push(`instalacion.superficie_m2: la ficha indica ${fi.superficie_m2} m² y el cálculo usa ${T.superficie} m² útiles. No consta que la ficha venga del formulario del cliente: no se sabe si su superficie es útil o construida. Compruébalo antes de firmar; si es útil, corrige el cálculo o la ficha${T.grado === "BASICA" && Number(fi.superficie_m2) > umb ? ` (con más de ${umb} m² útiles la electrificación es elevada, ${ap})` : ""}.`);
+      else avisos.push(`instalacion.superficie_m2: la ficha indica ${fi.superficie_m2} m² y el cálculo usa ${T.superficie} m² útiles. No consta que la ficha venga del formulario del cliente: no se sabe si su superficie es útil o construida. Compruébalo antes de firmar; si es útil, corrige el cálculo o la ficha${T.grado === "BASICA" && sup.v > umb ? ` (con más de ${umb} m² útiles la electrificación es elevada, ${ap})` : ""}.`);
     }
   }
   for (const [k, v] of Object.entries(ficha)) {
@@ -321,7 +336,7 @@ function lgCargar(f, nombre) {
   $("r-tit").value = t.tipo_persona === "juridica" ? (t.nombre || "") : [t.nombre, t.apellido1, t.apellido2].filter(Boolean).join(" ");
   $("r-dir").value = ficha_dir(e); $("r-mun").value = e.localidad || "";
   if (i.suministro) $("fases").value = /tri/i.test(i.suministro) ? "3" : "1";
-  if (i.superficie_m2 != null && i.superficie_m2 !== "" && Number(i.superficie_m2) > 0) $("sloc").value = String(Number(i.superficie_m2));  // local
+  if (typeof i.superficie_m2 === "number" && Number.isFinite(i.superficie_m2) && i.superficie_m2 > 0) $("sloc").value = String(i.superficie_m2);  // local (H2: solo un número)
   if (i.distribuidora) $("dist").value = LG_DIST[String(i.distribuidora).slice(0, 4)] || "otra";
 }
 $("lg-ficha").addEventListener("change", async (ev) => {

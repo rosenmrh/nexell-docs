@@ -49,10 +49,12 @@ function analiza() {
   reparte(Math.max(pts.C3, 1), nC3).forEach((n, j) => add(j === 0 ? "C3" : c12(), "C3", Math.max(n, 1)));
   reparte(pts.C4, nC4).forEach((n, j) => add(j === 0 ? "C4" : c12(), "C4", n));
   reparte(pts.C5, nC5).forEach((n, j) => add(j === 0 ? "C5" : c12(), "C5", n));
-  if (opc.calef) { const P = pos(potencias.C8 ?? null); const k = P ? Math.max(1, Math.ceil(P / 5750)) : 1;
-    for (let j = 0; j < k; j++) add(k > 1 ? `C8.${j + 1}` : "C8", "C8", pts.C8, { P: P ? P / k : null, editP: j === 0, Ptot: P }); }
-  if (opc.aa) { const P = pos(potencias.C9 ?? null); const k = P ? Math.max(1, Math.ceil(P / 5750)) : 1;
-    for (let j = 0; j < k; j++) add(k > 1 ? `C9.${j + 1}` : "C9", "C9", pts.C9, { P: P ? P / k : null, editP: j === 0, Ptot: P }); }
+  // C8 y C9: tantos circuitos como hagan falta para no pasar de la potencia máxima por circuito (ITC-BT-25 Tabla 1, nota 2)
+  for (const [on, c] of [[opc.calef, "C8"], [opc.aa, "C9"]]) {
+    if (!on) continue;
+    const P = pos(potencias[c] ?? null), k = P ? Math.max(1, Math.ceil(P / pmaxCirc(c).W)) : 1;
+    for (let j = 0; j < k; j++) add(k > 1 ? `${c}.${j + 1}` : c, c, pts[c], { P: P ? P / k : null, editP: j === 0, Ptot: P });
+  }
   if (opc.secad) add("C10", "C10", 1);
   if (opc.auto) add("C11", "C11", null, { P: pos(potencias.C11 ?? null), editP: true });
   if (opc.irve) add("C13", "C13", 1, { P: c13ia * 230 });
@@ -106,8 +108,9 @@ function calcViv(A) {
       P = Math.min(c.n, v25(b, "max_puntos_utilizacion_o_tomas")) * pt * fs * fu;
     }
     const Lin = largos[c.id] ?? null, L = pos(Lin), row = { ...c, In, smin, tubo, P, L, Lin, est: "PENDIENTE" };
-    if (b === "C8" || b === "C9") { if (c.Ptot != null && c.Ptot / Math.ceil(c.Ptot / 5750) > 5750) row.err = "potencia > 5.750 W por circuito"; }
-    if (b === "C11" && P != null && P > 2300) row.err = "potencia > 2.300 W (nota 4)";
+    // potencia máxima por circuito de la ITC-BT-25 Tabla 1 (C8 y C9: nota 2; C11: nota 4). En C8 y C9 el reparto de
+    // analiza() ya la respeta; la comprobación queda como guarda.
+    if (["C8", "C9", "C11"].includes(b) && P != null) { const m = pmaxCirc(b); if (P > m.W) row.err = `potencia > ${miles(m.W)} W por circuito (ITC-BT-25 Tabla 1, nota ${m.nota})`; }
     // sin puntos no hay potencia de cálculo: P = null (no un 0 calculado que viaje como dato)
     if (c.n === 0 && ["C1", "C2", "C3", "C4", "C5"].includes(b)) { row.P = null; row.motivo = "sin puntos: añade la estancia que los lleva (cocina, baño…)"; out.push(row); continue; }
     if (P == null) { row.motivo = ["C8", "C9", "C11"].includes(b) && potencias[b] != null ? `potencia no válida (${potencias[b]} W)` : "falta la potencia"; out.push(row); continue; }
@@ -164,8 +167,10 @@ function extrasLoc() {
     } catch (e) { row.est = "SIN DATO"; row.motivo = e.message; }
     return row;
   };
-  if ($("calef").checked) out.push(mk("LC8", "C8", "Calefacción", potencias.C8 ?? null, null, (potencias.C8 ?? 0) > 5750 && fs === 3 ? 3 : 1));
-  if ($("aa").checked) out.push(mk("LC9", "C9", "Aire acondicionado", potencias.C9 ?? null, null, (potencias.C9 ?? 0) > 5750 && fs === 3 ? 3 : 1));
+  // CRITERIO del asistente (local): con suministro trifásico, la calefacción o la climatización de más de la potencia
+  // máxima por circuito monofásico de la ITC-BT-25 (nota 2, vivienda; aplicada por analogía) va en trifásico.
+  if ($("calef").checked) out.push(mk("LC8", "C8", "Calefacción", potencias.C8 ?? null, null, (potencias.C8 ?? 0) > pmaxCirc("C8").W && fs === 3 ? 3 : 1));
+  if ($("aa").checked) out.push(mk("LC9", "C9", "Aire acondicionado", potencias.C9 ?? null, null, (potencias.C9 ?? 0) > pmaxCirc("C9").W && fs === 3 ? 3 : 1));
   if ($("irve").checked) { const tab = fs === 3 ? C13T.trifasico_230_400V : C13T.monofasico_230V, f = tab.find(([a]) => a === c13ia) || tab[0];
     c13ia = f[0]; out.push(mk("LC13", "C13", "Recarga de vehículo eléctrico", f[1], f[0], fs)); }
   return out;
@@ -218,8 +223,11 @@ function cajaDistribuidora(tipo, fases, Pprev, iga) {
     else f = I > 63 ? pick("CMT-300E", "Empotrable") : pick("CPM2", ins);
     return { caja: f ? f.designacion : "PENDIENTE", fusible: "PENDIENTE: calibre que fija i-DE (bases BUC 00)", base: `NI 42.72.00 ed. 5, Tabla 1${f ? " · " + f.suministro : ""}` };
   }
-  const F = DISTR.ufd.cpm_tabla11.filas;
-  const cod = fases === 1 ? (Pprev <= 14490 ? F[0] : null) : Pprev <= 15000 ? F[1] : I <= 63 ? F[2] : F[3];
+  // umbrales de la propia Tabla 11 de UFD transcrita («CPM monofásico con P≤14490W», «CPM trifásico con P≤15kW»):
+  // si el texto no trae el umbral, la caja queda PENDIENTE
+  const F = DISTR.ufd.cpm_tabla11.filas, lim = (t) => { const m = /P≤\s*(\d+(?:[.,]\d+)?)\s*(k?)W/.exec(t || ""); return m ? Number(m[1].replace(",", ".")) * (m[2] ? 1000 : 1) : null; };
+  const l1 = lim(F[0] && F[0][1]), l3 = lim(F[1] && F[1][1]);
+  const cod = fases === 1 ? (l1 != null && Pprev <= l1 ? F[0] : null) : l3 == null ? null : Pprev <= l3 ? F[1] : I <= 63 ? F[2] : F[3];
   return { caja: cod ? cod[0] : "PENDIENTE", fusible: "PENDIENTE: calibre que fija UFD", base: `ES.0100 ed. 5, Tabla 11${cod ? " · " + cod[1] : ""}` };
 }
 
