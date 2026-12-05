@@ -282,7 +282,7 @@ function todo() {
   $("mat").innerHTML = matHTML(mat);
   const meta = `Motor eléctrico v${META.engine_version} (huella ${META.engine_sha256.slice(0, 12)}, ${META.source_commit}); tablas ${META.tables.join(", ")}; ITC-BT-15, 23, 25 Tabla 2 y 52 y Guía BT-19 Tabla D transcritas del BOE y de la Guía el 04/12/2026.`;
   $("meta").textContent = meta;
-  ULTIMO = { viv, fases, iga, Pprev, grado: A ? A.grado : null, rows, grupos, di, spd, caja, metodo: $("metodo").value, ais: $("ais").value };
+  ULTIMO = { tipo, viv, fases, iga, Pprev, grado: A ? A.grado : null, rows, grupos, di, spd, caja, metodo: $("metodo").value, ais: $("ais").value };
   if (typeof pintaLegal === "function") pintaLegal();
   informe({ caja, distTxt: $("dist").selectedOptions[0].text, viv, fases, iga, Pprev, grado, sup, rows, grupos, di, spd, svg, mat, avisos, meta, datos, titulo, subtitulo, dutot, nok,
     obra: $("obra").selectedOptions[0].text, suministro: $("fases").selectedOptions[0].text, red: $("acom").selectedOptions[0].text,
