@@ -432,9 +432,13 @@ $("lg-drive").addEventListener("change", async (ev) => {
 });
 function ficha_dir(e) { return [[e.tipo_via, e.via, e.numero].filter(Boolean).join(" "), ["bloque", "escalera", "piso", "puerta"].map((k) => e[k]).filter(Boolean).join(" ")].filter(Boolean).join(", "); }
 
-// Panel interno: solo con la dirección …#interno (o si este navegador ya guardó la clave). La clave no está en la página.
+// Panel interno: solo con la dirección …#interno. La clave no está en la página.
+// Auditoría P0 (06/12/2026): la clave de generación NO se guarda en el navegador (ni localStorage, ni sessionStorage, ni
+// cookies); se escribe en cada generación y el campo se vacía tras un envío correcto. Una clave guardada por versiones
+// anteriores se borra al cargar, sin leerla ni usarla. La comprobación de verdad es la del servidor (Make).
 var LG_INTERNO = location.hash === "#interno";
-try { const c = localStorage.getItem("nexell_clave_generar"); if (c) { $("lg-clave").value = c; LG_INTERNO = true; } } catch (e) { /* sin almacenamiento: se escribe cada vez */ }
+const LG_CLAVE_ANTIGUA = "nexell_clave_generar";
+for (const st of ["localStorage", "sessionStorage"]) { try { window[st].removeItem(LG_CLAVE_ANTIGUA); } catch (e) { /* sin almacenamiento: nada que borrar */ } }
 $("s-legal").style.display = LG_INTERNO ? "" : "none";
 
 $("lg-enviar").onclick = async () => {
@@ -450,7 +454,7 @@ $("lg-enviar").onclick = async () => {
     const r = await fetch(LG_HOOK, { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ origen: "nexell", clave, ficha_json: JSON.stringify(J.ficha), referencia: lgReferencia(J.ficha) }) });
     if (!r.ok) throw new Error("respuesta " + r.status);
-    try { localStorage.setItem("nexell_clave_generar", clave); } catch (e) { /* nada */ }
+    $("lg-clave").value = "";  // Auditoría P0: la clave no se conserva; se escribe en la próxima generación
     // R10 (5.ª revisión): lo enviado lleva supuestos y avisos; quien firma los revisa antes de firmar
     const av = J.ficha._avisos || [], nSup = av.filter((a) => /SUPUESTO/.test(a)).length;
     est.textContent = "Enviado. La carpeta de la obra (CIE, MTD con unifilar y estado) aparecerá en Drive en un par de minutos; si falta algún dato, figura en estado.json. "
