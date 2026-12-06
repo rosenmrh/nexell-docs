@@ -99,7 +99,7 @@ function caida(fases, L, I, S, material = "Cu") {
 // ---------- límites de longitud, tubo y verosimilitud (TASK-010) ----------
 // Curva de los PIA: dato si se elige; si no, SUPUESTO declarado curva C (GUÍA-BT-22 pág. 5: «habitualmente en las
 // instalaciones de usos domésticos o análogos»). Nunca un hecho silencioso.
-const curvaPIA = () => ({ c: $("curva").value || "C", sup: !$("curva").value });
+const curvaPIA = () => ({ c: $("curva").value || "C", sup: !$("curva").value || esAuto("curva") });  // predeterminada = supuesta
 // Tubo: ITC-BT-21 Tabla 5 (empotradas) para A1 y B1. B1 puede ir también en superficie (Tabla 2): SUPUESTO conservador,
 // la Tabla 5 da en todas las celdas con valor un diámetro ≥ que la Tabla 2 (test del motor). Conductores unipolares de
 // igual sección: fase, neutro y protección (3) o tres fases, neutro y protección (5); la protección se toma de la misma
@@ -152,7 +152,7 @@ function datosParcela(tipo) {
 const JUST_CRIT = " Justificación: nexell/criterios/longitud_verosimil.json.";
 function verosimil(row, S, tipo) {
   if (S == null || row.L == null) return;
-  const pl = tipo === "local" ? "" : $("plantas").value.trim(), np = pl === "" ? null : Number(pl);
+  const pl = tipo === "local" || esAuto("plantas") ? "" : $("plantas").value.trim(), np = pl === "" ? null : Number(pl);  // predeterminado 1 = sin dato
   if (np != null && !(Number.isInteger(np) && np >= 1)) { row.motivoVer = `número de plantas no válido (${pl})`; return; }
   const dp = datosParcela(tipo);
   if (dp.bad) { row.motivoVer = dp.bad; return; }
@@ -281,7 +281,7 @@ function extrasLoc() {
 // B2 → RZ1-K multiconductor; enterrada → RZ1-K (unipolar o multiconductor: el mayor, SUPUESTO). Montaje sin indicar en
 // B1/B2 → el mayor de superficial y empotrado (SUPUESTO conservador); si a uno le falta valor, PENDIENTE.
 function tuboDI(s, fases, met, ais) {
-  const mont = $("dimont").value, cables = met === "ENT" ? ["RZ1-K_U", "RZ1-K_multi"] : [met === "B2" ? "RZ1-K_multi" : ais === "XLPE" ? "RZ1-K_U" : "ES07Z1-K_U"];
+  const mont = esAuto("dimont") ? "" : $("dimont").value, cables = met === "ENT" ? ["RZ1-K_U", "RZ1-K_multi"] : [met === "B2" ? "RZ1-K_multi" : ais === "XLPE" ? "RZ1-K_U" : "ES07Z1-K_U"];
   const monts = met === "ENT" ? ["enterrado"] : mont ? [mont] : ["superficial", "empotrado"];
   let best = null, w = [], faltan = [], err = null;
   for (const c of cables) for (const m of monts) {
@@ -293,7 +293,7 @@ function tuboDI(s, fases, met, ais) {
   const sup = faltan.length ? `SUPUESTO, no es norma: la GUÍA-BT-15 Tabla ${fases === 1 ? "F" : "G"} no da valor para el montaje ${[...new Set(faltan)].join(" y ")}; se usa el de ${best.montaje} (Ø ${best.table_mm} mm). Justificación: es el único valor de la guía para esa sección; si el tubo va ${[...new Set(faltan)].join(" o ")}, el Ø sale del diámetro del cable (dato FABRICANTE, GUÍA-BT-15 pág. 14)`
     : cables.length > 1 ? "SUPUESTO conservador, no es norma: cable enterrado unipolar o multiconductor sin indicar, se toma el mayor diámetro de los dos. Justificación: la GUÍA-BT-15 Tablas F y G da un Ø por tipo de cable"
     : monts.length > 1 ? "SUPUESTO conservador, no es norma: montaje del tubo sin indicar, se toma el mayor de superficial y empotrado. Justificación: la GUÍA-BT-15 Tablas F y G da un Ø por montaje" : null;
-  return { d: best.diameter_mm, ref: `${best.table} (${best.cable.replace("_U", " unipolar").replace("_multi", " multiconductor")}, ${best.montaje}): Ø ${best.table_mm} mm; ITC-BT-15 apdo. 2: Ø ≥ ${best.min_mm} mm y ampliación del ${best.ampliacion_pct} %`, sup, w };
+  return { d: best.diameter_mm, montaje: best.montaje, ref: `${best.table} (${best.cable.replace("_U", " unipolar").replace("_multi", " multiconductor")}, ${best.montaje}): Ø ${best.table_mm} mm; ITC-BT-15 apdo. 2: Ø ≥ ${best.min_mm} mm y ampliación del ${best.ampliacion_pct} %`, sup, w };
 }
 
 function calcDI(Pprev, fases) {
@@ -320,6 +320,7 @@ function calcDI(Pprev, fases) {
     const tb = tuboDI(s, fases, met, ais);
     let tubo = tb.d;
     Object.assign(out, { tuboRef: tb.ref, tuboSup: tb.sup, tuboMotivo: tb.motivo, wtubo: tb.w });
+    if (met !== "ENT" && tb.montaje) ponAuto("dimont", tb.montaje);  // predeterminado: el montaje más desfavorable
     if (dist === "ufd" && line === "DI_contadores_totalmente_concentrados") {
       const t = DISTR.ufd.di_tabla15, f = fases === 3 ? "tri" : "mono", j = t.In_A.indexOf(iga), fila = t[f][String(s)];
       if (fila && j >= 0) {
@@ -338,7 +339,7 @@ function calcDI(Pprev, fases) {
 // Poder de corte: GUÍA-BT-22 pág. 7 condición 1 (≥ Icc máx. en el punto) e ITC-BT-17 apdo. 1.3 (IGA ≥ 4.500 A).
 // I²t: GUÍA-BT-22 págs. 7–8, (I²t)PIA ≤ k²S²; la energía que deja pasar el PIA es dato FABRICANTE (sin él, PENDIENTE).
 const fmtkA = (A) => `${nf(A / 1000, 2)} kA`;
-function leeNum(id, k = 1) { const v = $(id).value.trim(); if (v === "") return { v: null }; const n = pos(Number(v)); return n == null ? { bad: v } : { v: n * k }; }
+function leeNum(id, k = 1) { if (esAuto(id)) return { v: null }; const v = $(id).value.trim(); if (v === "") return { v: null }; const n = pos(Number(v)); return n == null ? { bad: v } : { v: n * k }; }
 function cortocircuito(rows, di, tipo, ais) {
   const out = { avisos: [], errores: [], icc: null, iga: null, pia: null, w: [] };
   const red = leeNum("iccred", 1000), pIga = leeNum("lg-pdc", 1000), pPia = leeNum("pdcpia", 1000), i2t = leeNum("i2tpia");
@@ -360,6 +361,7 @@ function cortocircuito(rows, di, tipo, ais) {
   out.iga = E.breakingCapacity(r.Icc_A, pIga.v, true, dato, sIga); out.pia = E.breakingCapacity(r.Icc_A, pPia.v, false, dato, sPia); out.w.push(...out.iga.warnings);
   const prop = (A) => Math.ceil(A / 100 - 1e-9) / 10;  // kA con un decimal, hacia arriba
   out.igaPropuesto_kA = out.iga.status === "PROPUESTO" ? prop(out.iga.required_A) : null;
+  ponAuto("lg-pdc", out.igaPropuesto_kA); ponAuto("pdcpia", out.pia.status === "PROPUESTO" ? prop(out.pia.required_A) : null);  // campos rellenos
   const orig = dato ? "Icc dato de la distribuidora" : "Icc orientativa del método simplificado de la GUÍA-BT-ANEXO 3";
   const tIga = `IGA: poder de corte ≥ ${fmtkA(out.iga.required_A)} (ITC-BT-17 apdo. 1.3: 4.500 A como mínimo; GUÍA-BT-22 pág. 7, condición 1, con la ${orig})`;
   const tPia = `PIA: poder de corte ≥ ${fmtkA(out.pia.required_A)} (GUÍA-BT-22 pág. 7, condición 1; ITC-BT-17 apdo. 1.3, con la ${orig})`;

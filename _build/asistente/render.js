@@ -321,7 +321,7 @@ function todo() {
   const cvp = curvaPIA(), conLim = rows.some((r) => r.lmax != null), conTubo = rows.some((r) => r.tubo != null);
   const critLim = [];
   if (conLim) critLim.push(`L máx. por circuito = menor entre caída de tensión (ITC-BT-19 apdo. 2.2.2${viv ? "; ITC-BT-25 apdo. 3 con I = In, también en la recarga de VE, 3 %" : ""}) y cortocircuito (${LCC_CITA}). El REBT no fija una longitud máxima en metros. SUPUESTOS (no es norma): neutro de igual sección que la fase; trifásico con neutro. Justificación: con neutro igual (m = 1) y con neutro en trifásico la fórmula de la GUÍA-BT-22 pág. 12 da la L menor (lado seguro). El factor 0,8 es el de la fórmula de la guía; leerlo como tensión al inicio del circuito reducida al 80 % es interpretación, no cita.`);
-  if (conLim && cvp.sup) critLim.push("SUPUESTO, no es norma: curva C en todos los PIA (no indicada). Justificación: GUÍA-BT-22 pág. 5, curva C «habitualmente en las instalaciones de usos domésticos». Con curva D la L máx. por cortocircuito es la mitad: elige la curva real en «Curva de los PIA».");
+  if (conLim && cvp.sup) critLim.push("SUPUESTO, no es norma: curva C en todos los PIA (valor predeterminado; cámbialo en «Curva de los PIA» si es otra). Justificación: GUÍA-BT-22 pág. 5, curva C «habitualmente en las instalaciones de usos domésticos». Con curva D la L máx. por cortocircuito es la mitad: elige la curva real en «Curva de los PIA».");
   if (conTubo && ["B1", "A1"].includes($("metodo").value)) critLim.push(`Tubo: ITC-BT-21 Tabla 5 (empotradas) con ${rows.some((r) => r.fases === 3) ? "3 o 5" : "3"} conductores unipolares de la sección adoptada (protección de la misma sección que la fase).${$("metodo").value === "B1" ? " SUPUESTO conservador, no es norma: B1 puede ir en superficie (ITC-BT-21 Tabla 2). Justificación: la ITC-BT-21 Tabla 5 da en todas las celdas con valor un diámetro igual o mayor que la Tabla 2." : ""}`);
   const wT1 = [...new Set(rows.flatMap((r) => [...(r.wlim || []), ...(r.wtubo || [])]))];
   rows.forEach((r) => { if (r.tuboSup) critLim.push(`${r.id}: ${r.tuboSup}.`); });
@@ -379,6 +379,9 @@ function todo() {
   $("meta").textContent = meta;
   ULTIMO = { tipo, viv, fases, iga, Pprev, grado: A ? A.grado : null, S: A ? A.S : null, falta, errPrev, locPrev, rows, grupos, di, spd, caja, metodo: $("metodo").value, ais: $("ais").value,
     criterio: [...critDist, ...critCalc, ...critLim, ...critCc], errCc: cc.errores, cc };
+  // predeterminados del panel de legalización (indicación de Rosen 06/12/2026), también sin ficha cargada
+  ponAuto("lg-tipo", (typeof LG_COMPAT !== "undefined" && LG_COMPAT[ULTIMO.metodo] || [])[0] || "");
+  ponAuto("lg-ubic", tipo === "edif" ? "centralizacion_modular" : "cpm_armario_fachada");
   if (typeof pintaLegal === "function") pintaLegal();
   informe({ caja, distTxt: $("dist").selectedOptions[0].text, viv, fases, iga, Pprev, grado, sup, rows, grupos, di, spd, svg, mat, avisos, meta, datos, titulo, subtitulo, dutot, nok,
     obra: $("obra").selectedOptions[0].text, suministro: $("fases").selectedOptions[0].text, red: $("acom").selectedOptions[0].text,

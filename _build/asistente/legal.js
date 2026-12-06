@@ -103,10 +103,13 @@ function fichaTecnica(U) {
   out.instalacion = { tension_v: tension, suministro: U.fases === 3 ? "Trifásico" : "Monofásico", potencia_max_kw: lgAbajo(Padm / 1000, 2) };
   if (U.viv) out.instalacion.grado_electrificacion = U.grado === "ELEVADA" ? "Elevada" : "Básica";
   // el método de la Guía BT-19 (B1…) no dice si el tubo es flexible, curvable o rígido: el código lo elige quien instala
-  const tipoCirc = $("lg-tipo") ? $("lg-tipo").value : "";
+  // predeterminado (indicación de Rosen 06/12/2026): el primer código compatible con el método del cálculo
+  ponAuto("lg-tipo", (LG_COMPAT[U.metodo] || [])[0] || "");
+  const tipoCirc = $("lg-tipo") ? $("lg-tipo").value : "", tipoAuto = esAuto("lg-tipo");
   if (!tipoCirc) out.errores.push("Elige la instalación de los circuitos (código del MTD) en el panel");
   else if (!(LG_COMPAT[U.metodo] || []).includes(tipoCirc))
     out.errores.push(`El código ${tipoCirc} no corresponde al método ${U.metodo} con que se han calculado los circuitos: cambia uno de los dos (compatibles: ${(LG_COMPAT[U.metodo] || []).join(", ") || "ninguno comprobado"}).`);
+  else if (tipoAuto) out.avisos.push(`CRITERIO NEXELL (no REBT): código de instalación «${tipoCirc}» predeterminado (pág. 5); cámbialo si el tubo de la obra es otro. Justificación: es el primer código «en tubo» compatible con el método ${U.metodo} de la GUÍA-BT-19 Tabla A (empotrado en tubo flexible, el habitual en vivienda).`);
   else out.avisos.push(`SUPUESTO, no es norma (código de instalación, pág. 5): «${tipoCirc}» elegido en el panel por quien instala. Justificación: el método ${U.metodo} de la GUÍA-BT-19 Tabla A no distingue tubo flexible, curvable o rígido; su compatibilidad con el método es criterio del asistente (códigos «en tubo»), sin instrucción oficial.`);
   const dosDec = (x) => x != null && Math.abs(x * 100 - Math.round(x * 100)) > 1e-9;
   // H07V-K (450/750 V) es unipolar en tubo: solo vale para A1/B1 con PVC
@@ -204,8 +207,16 @@ function paginas234(U, out) {
   const dosDec = (x) => x != null && Math.abs(x * 100 - Math.round(x * 100)) > 1e-9;
   // BLOQUEANTE-1 (revisión TASK-011): sin poder de corte escrito, el del motor (mínimo exigido, render.js/cortocircuito()).
   // Nunca se envía en blanco; el valor y su cita viajan en «_avisos».
-  const pdcEscrito = lgNum("lg-pdc"), pdcProp = U.cc && U.cc.igaPropuesto_kA != null ? U.cc.igaPropuesto_kA : null;
-  const pdc = pdcEscrito != null ? pdcEscrito : pdcProp, fus = lgNum("lg-fus"), ubic = $("lg-ubic") ? $("lg-ubic").value : "";
+  const pdcEscrito = esAuto("lg-pdc") ? null : lgNum("lg-pdc"), pdcProp = U.cc && U.cc.igaPropuesto_kA != null ? U.cc.igaPropuesto_kA : null;
+  // predeterminados (indicación de Rosen 06/12/2026): fusibles = los que fija la distribuidora si el asistente los conoce;
+  // ubicación del equipo de medida según el tipo de suministro (ITC-BT-16 apdos. 2.1 y 2.2)
+  const fusAsis0 = /^(\d+) A/.exec(U.caja && U.caja.fusible || "");
+  ponAuto("lg-fus", fusAsis0 ? fusAsis0[1] : "");
+  ponAuto("lg-ubic", U.tipo === "edif" ? "centralizacion_modular" : "cpm_armario_fachada");
+  const fusAuto = esAuto("lg-fus") && fusAsis0 != null, ubicAuto = esAuto("lg-ubic");
+  const pdc = pdcEscrito != null ? pdcEscrito : pdcProp, fus = esAuto("lg-fus") ? (fusAsis0 ? Number(fusAsis0[1]) : null) : lgNum("lg-fus"), ubic = $("lg-ubic") ? $("lg-ubic").value : "";
+  if (fusAuto) out.avisos.push(`Fusibles predeterminados: ${fus} A, los que fija la distribuidora (${U.caja.base}; ITC-BT-13 apdo. 1.2).`);
+  if (ubic && ubicAuto) out.avisos.push(`CRITERIO NEXELL (no REBT): ubicación del equipo de medida «${$("lg-ubic").selectedOptions[0].text}» predeterminada (pág. 3); cámbiala si es otra. Justificación: ITC-BT-16 apdo. ${U.tipo === "edif" ? "2.2 (colocación concentrada; modular o en panel lo decide la obra)" : "2.1 (un solo usuario: caja de protección y medida)"}.`);
   const difIn = U.grupos.length ? U.grupos[0].In : null, aisl = lgAislDI(di.met, di.ais);
   if (pdc == null) out.pendientes.push("Poder de corte del IGA: el motor no lo puede proponer sin la derivación individual calculada (GUÍA-BT-ANEXO 3); escríbelo en el panel (pág. 3)");
   else if (pdcEscrito == null) out.avisos.push(`Poder de corte del IGA en la ficha: ${pdc} kA propuesto por el motor (ITC-BT-17 apdo. 1.3: 4.500 A como mínimo y la Icc del punto; GUÍA-BT-22 pág. 7, condición 1).`);
@@ -443,3 +454,5 @@ $("lg-enviar").onclick = async () => {
   } catch (e) { est.textContent = "No se pudo enviar: " + e.message; }
   finally { pintaLegal(); }
 };
+// TASK-011: recalcula una vez con legal.js cargado (predeterminados del panel que dependen de LG_COMPAT)
+todo();

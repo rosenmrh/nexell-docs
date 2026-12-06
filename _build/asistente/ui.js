@@ -4,6 +4,16 @@ let largos = {};          // id circuito → metros
 let potencias = {};       // C8, C9, C11 → W
 let c13ia = 16;
 let locales = [];         // {nombre, uso, P, fases}
+// ---------- valores predeterminados (indicación de Rosen 06/12/2026, regla 11) ----------
+// Los campos con data-auto="1" llevan el valor mínimo normativo o recomendable que pone el asistente; mientras quien
+// instala no los cambia, cuentan como «predeterminados» (se dice en los avisos). Al escribir en ellos dejan de serlo; si
+// se vacían, vuelve el predeterminado.
+const esAuto = (id) => { const e = document.getElementById(id); return !!(e && e.dataset.auto === "1"); };
+function ponAuto(id, v) { const e = document.getElementById(id); if (e && e.dataset.auto === "1") { e.value = v == null ? "" : String(v); e.dataset.av = e.value; } }
+for (const ev of ["input", "change"]) document.addEventListener(ev, (e) => {
+  const t = e.target; if (!t || !t.dataset || !("auto" in t.dataset)) return;
+  if (t.value === "") t.dataset.auto = "1"; else if (t.value !== t.dataset.av) t.dataset.auto = "";  // distinto del predeterminado = dato de obra
+}, true);
 // TASK-011 B: motivo concreto de una longitud larga (CRITERIO NEXELL) por circuito, en lugar de la casilla genérica.
 // Opciones de interfaz (no son números normativos). «otro» exige un texto corto.
 const MOTIVOS_LONG = { cubierta: "cubierta", terraza: "terraza", trastero: "trastero", garaje: "garaje", parcela: "parcela / pozo / exterior", otro: "otro" };
