@@ -134,8 +134,9 @@ function limites(row, { fases, line, I }) {
   }
 }
 // CRITERIO NEXELL (no REBT, nexell/criterios/longitud_verosimil.json, v2): longitud verosímil por superficie y plantas.
-// Vivienda (piso o unifamiliar): por encima de L_vivienda aviso con confirmación (sin confirmar no se envía); por encima
-// de f·L_vivienda ERROR. Local: solo aviso.
+// Vivienda (piso o unifamiliar): por encima de L_vivienda aviso con motivo opcional (no bloquea); por encima de
+// f·L_vivienda: unifamiliar ERROR; piso AVISO FUERTE (v4, decisión de Rosen 06/12/2026, «Pasar a aviso fuerte»: el envío
+// se permite, el aviso sale destacado y viaja a «_avisos» como CRITERIO NEXELL con «Justificación:»). Local: solo aviso.
 // C13 / recarga de VE: el esquema 4a sale del cuadro de la vivienda hasta la plaza (ITC-BT-52 apdo. 3.1); sin datos de
 // garaje en la ficha, el criterio de la vivienda solo da aviso, nunca error.
 // TASK-011 C (CRITERIO NEXELL v3): datos de obra opcionales de la unifamiliar. «Recorrido exterior en parcela» suma al
@@ -164,6 +165,12 @@ function verosimil(row, S, tipo) {
   const sup = lim.plantas_supuestas ? ` (${lim.plantas} planta supuesta)` : ` (${lim.plantas} plantas)`;
   const par = lim.parcela_m != null ? `, con ${nf(lim.parcela_m, 1)} m de recorrido exterior en parcela declarados` : tipo === "unif" ? "; si el recorrido sale por la parcela (pozo, bomba, portón), declara «Recorrido exterior en parcela»" : "";
   if (st === "ERROR" && !irve) { if (!row.err) row.est = "NO VEROSÍMIL"; row.errVer = `${nf(row.L, 1)} m > ${nf(lim.L_error_m, 1)} m: ${txt}${sup}${par}.${JUST_CRIT}`; return; }
+  if (st === "AVISO_FUERTE" && !irve) {  // piso (v4): no bloquea
+    row.fuerte = true; row.confirmar = true;
+    row.avisoVer = `AVISO FUERTE · CRITERIO NEXELL (no REBT): ${nf(row.L, 1)} m > ${nf(lim.L_aviso_fuerte_m, 1)} m (${E.criterioLongitud.coeficientes.f_recorrido_exterior.valor} × ${nf(lim.L_vivienda_m, 1)} m de la vivienda)${sup}: ${txt}; ¿${E.criterioLongitud.texto_confirmacion.edif}? Se permite el envío.${JUST_CRIT}`;
+    if (row.est.startsWith("OK")) row.est = "OK CON AVISO FUERTE";
+    return;
+  }
   const ref = irve ? (lim.L_recarga_m != null ? `recarga de VE: ${nf(row.L, 1)} m > ${nf(lim.L_recarga_m, 1)} m (vivienda ${nf(lim.L_vivienda_m, 1)} m + ${nf(lim.garaje_m, 1)} m hasta el punto de recarga declarados): revisa la longitud del C13`
       : `recarga de VE: el criterio ${tipo === "local" ? "del local" : "de la vivienda"} no aplica al recorrido hasta la plaza; ${nf(row.L, 1)} m > ${nf(lim.L_vivienda_m, 1)} m, confirmar con los datos del garaje («Longitud hasta el punto de recarga»)`)
     : tipo === "local" ? `${nf(row.L, 1)} m > ${nf(lim.L_vivienda_m, 1)} m para un local de ${nf(S)} m²; los casos complejos van a proyecto`

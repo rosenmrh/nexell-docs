@@ -1,5 +1,5 @@
 // ---------- tabla de circuitos ----------
-const EST_B = { OK: "ok", "OK CON AVISO": "warn", "NO CUMPLE": "err", "NO VEROSÍMIL": "err", "SIN DATO": "warn", PENDIENTE: "pend" };
+const EST_B = { OK: "ok", "OK CON AVISO": "warn", "NO CUMPLE": "err", "NO VEROSÍMIL": "err", "OK CON AVISO FUERTE": "fuerte", "SIN DATO": "warn", PENDIENTE: "pend" };
 // L máx. del circuito con la sección adoptada: la menor entre ΔU y cortocircuito (TASK-010)
 // N-3: el método gráfico de la GUÍA-BT-22 aplica 0,8·U en el ORIGEN DEL CIRCUITO; la GUÍA-BT-ANEXO 3 pone el 0,8 en el inicio
 // de la instalación del usuario (antes de la DI). Con derivaciones individuales largas la L máx. por cortocircuito puede ser optimista.
@@ -349,7 +349,7 @@ function todo() {
   avisos.push(...critDist);
   if (caja.fusible.startsWith("PENDIENTE")) avisos.push(`Fusibles de la ${tipo === "edif" ? "derivación individual" : "CPM"}: PENDIENTE, los fija la distribuidora (${tipo === "edif" ? "ITC-BT-16 apdos. 1 y 2.2: fusibles de seguridad en el origen de cada derivación individual, en la concentración de contadores" : "ITC-BT-13 apdo. 2.2: caja de protección y medida con los fusibles generales, de los tipos de la empresa suministradora"}).`);
   avisos.push(...critCalc, ...critLim, ...critCc);
-  $("cfind").innerHTML = avisos.map((a) => `<li class="${/NO CUMPLE/.test(a) ? "e" : /PENDIENTE|Falta|SUPUESTO|SIN DATO/.test(a) ? "w" : "i"}">${esc(a)}</li>`).join("");
+  $("cfind").innerHTML = avisos.map((a) => `<li class="${/NO CUMPLE/.test(a) ? "e" : /(^|: )AVISO FUERTE ·/.test(a) ? "f" : /PENDIENTE|Falta|SUPUESTO|SIN DATO/.test(a) ? "w" : "i"}">${esc(a)}</li>`).join("");
 
   // cuadro (panel derecho)
   const ico = (k) => `<svg viewBox="0 0 34 34">${k === "b" ? symBreaker(17, -3, 40) : k === "d" ? symDiff(20, -6, 44) : symSPD(17, 0)}</svg>`;

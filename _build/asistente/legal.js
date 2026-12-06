@@ -124,7 +124,8 @@ function fichaTecnica(U) {
     // longitud sin escribir el estado es PENDIENTE y el error no puede perderse. Lo que además falte, va a pendientes.
     if (r.err) out.errores.push(`${r.id}: NO CUMPLE (${r.err})`);
     else if (r.est === "NO CUMPLE") out.errores.push(`${r.id}: NO CUMPLE (${r.motivo || ""})`);
-    // TASK-010 · CRITERIO NEXELL (no REBT): longitud no verosímil → no se envía (ERROR > 3·L_vivienda); el aviso no bloquea
+    // TASK-010 · CRITERIO NEXELL (no REBT): longitud no verosímil en unifamiliar → no se envía (ERROR > 3·L_vivienda); el aviso
+    // y el AVISO FUERTE del piso (v4, decisión de Rosen 06/12/2026) no bloquean y viajan a «_avisos»
     if (r.errVer) out.errores.push(`${r.id}: NO VEROSÍMIL (${r.errVer})`);
     // TASK-011 B: la confirmación es un motivo concreto por circuito (cubierta, terraza, trastero, garaje u otro con texto)
     // MAYOR-3 (revisión TASK-011): el motivo es opcional y nunca bloquea; viaja con el aviso, o «motivo no indicado»
@@ -366,7 +367,7 @@ function pintaLegal() {
   if (!LG_FICHA) { out.innerHTML = '<p class="hint">Sin ficha cargada.</p>'; btn.disabled = true; return; }
   const T = fichaTecnica(ULTIMO), J = lgUnir(LG_FICHA, T);
   // data-k: e = error, p = pendiente, a = aviso (los «a» viajan en «_avisos» de la ficha enviada)
-  const li = (a, c, k) => a.map((x) => `<li class="${c}" data-k="${k}">${esc(x)}</li>`).join("");
+  const li = (a, c, k) => a.map((x) => `<li class="${/(^|: )AVISO FUERTE ·/.test(x) ? "f" : c}" data-k="${k}">${esc(x)}</li>`).join("");  // v4: destacado
   out.innerHTML = `<p class="note"><b>${esc(lgReferencia(LG_FICHA) || LG_NOMBRE)}</b> · ${T.tecnica.circuitos ? T.tecnica.circuitos.length : 0} circuitos · IGA ${ULTIMO ? ULTIMO.iga : "—"} A</p>
     <ul class="finds">${li(J.errores, "e", "e")}${li(lgIgnorados(J), "w", "a")}${li(J.avisos, "w", "a")}${li(T.pendientes, "w", "p")}${li(T.avisos, "i", "a")}</ul>`;
   btn.disabled = J.errores.length > 0;
