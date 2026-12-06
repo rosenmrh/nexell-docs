@@ -339,7 +339,9 @@ function calcDI(Pprev, fases) {
 // Poder de corte: GUÍA-BT-22 pág. 7 condición 1 (≥ Icc máx. en el punto) e ITC-BT-17 apdo. 1.3 (IGA ≥ 4.500 A).
 // I²t: GUÍA-BT-22 págs. 7–8, (I²t)PIA ≤ k²S²; la energía que deja pasar el PIA es dato FABRICANTE (sin él, PENDIENTE).
 const fmtkA = (A) => `${nf(A / 1000, 2)} kA`;
-function leeNum(id, k = 1) { if (esAuto(id)) return { v: null }; const v = $(id).value.trim(); if (v === "") return { v: null }; const n = pos(Number(v)); return n == null ? { bad: v } : { v: n * k }; }
+// MAYOR-N1 (decisión del supervisor): por encima de 25 kA el método simplificado del ANEXO 3 queda fuera de su rango útil (aviso, nunca bloqueo)
+const ICC_RANGO_UTIL_A = 25000;
+function leeNum(id, k = 1) { if (esAuto(id)) return { v: null }; const v = $(id).value.trim().replace(",", "."); if (v === "") return { v: null }; const n = pos(Number(v)); return n == null ? { bad: v } : { v: n * k }; }
 function cortocircuito(rows, di, tipo, ais) {
   const out = { avisos: [], errores: [], icc: null, iga: null, pia: null, w: [] };
   const red = leeNum("iccred", 1000), pIga = leeNum("lg-pdc", 1000), pPia = leeNum("pdcpia", 1000), i2t = leeNum("i2tpia");
@@ -356,20 +358,23 @@ function cortocircuito(rows, di, tipo, ais) {
   out.avisos.push(base);
   if (tipo === "edif") out.avisos.push("SUPUESTO conservador, no es norma: la Icc máxima no incluye la resistencia de la LGA (de la CGP a la centralización, dato del edificio). Justificación: la GUÍA-BT-ANEXO 3 suma las resistencias desde la CGP; omitir un tramo da una Icc más alta.");
   // BLOQUEANTE-1 (revisión TASK-011, decisión del supervisor): solo bloquea IGA < 4.500 A o < Icc DATO de la
-  // distribuidora sin protección serie. Sin poder de corte escrito, el motor PROPONE el exigido y la ficha lo lleva.
+  // distribuidora sin protección serie. MAYOR-N1 (2.ª revisión): sin poder de corte escrito, el campo muestra el REQUISITO
+  // MÍNIMO «≥ X kA» (X = máx(4,5; Icc) al kA entero hacia arriba); no es la característica de un aparato y no va a la ficha.
   const dato = red.v != null, sIga = $("serieiga").checked, sPia = $("seriepia").checked;
   out.iga = E.breakingCapacity(r.Icc_A, pIga.v, true, dato, sIga); out.pia = E.breakingCapacity(r.Icc_A, pPia.v, false, dato, sPia); out.w.push(...out.iga.warnings);
-  const prop = (A) => Math.ceil(A / 100 - 1e-9) / 10;  // kA con un decimal, hacia arriba
-  out.igaPropuesto_kA = out.iga.status === "PROPUESTO" ? prop(out.iga.required_A) : null;
-  ponAuto("lg-pdc", out.igaPropuesto_kA); ponAuto("pdcpia", out.pia.status === "PROPUESTO" ? prop(out.pia.required_A) : null);  // campos rellenos
+  const prop = (A) => Math.ceil(A / 1000 - 1e-9);  // kA entero, hacia arriba (requisito mínimo)
+  out.igaMinimo_kA = prop(out.iga.required_A); out.piaMinimo_kA = prop(out.pia.required_A);
+  out.igaPropuesto_kA = null;  // MAYOR-N1: nada «propuesto» como aparato
+  ponAuto("lg-pdc", `≥ ${out.igaMinimo_kA} kA`); ponAuto("pdcpia", `≥ ${out.piaMinimo_kA} kA`);  // campos rellenos con el requisito
+  if (!dato && r.Icc_A > ICC_RANGO_UTIL_A) out.avisos.push(`Icc del método simplificado de la GUÍA-BT-ANEXO 3 = ${fmtkA(r.Icc_A)} (> 25 kA): método simplificado fuera de su rango útil con DI muy corta; justifique con la Icc de la distribuidora o protección serie (GUÍA-BT-22 pág. 7, condición 1). El requisito mínimo figura igualmente; no bloquea.`);
   const orig = dato ? "Icc dato de la distribuidora" : "Icc orientativa del método simplificado de la GUÍA-BT-ANEXO 3";
   const tIga = `IGA: poder de corte ≥ ${fmtkA(out.iga.required_A)} (ITC-BT-17 apdo. 1.3: 4.500 A como mínimo; GUÍA-BT-22 pág. 7, condición 1, con la ${orig})`;
   const tPia = `PIA: poder de corte ≥ ${fmtkA(out.pia.required_A)} (GUÍA-BT-22 pág. 7, condición 1; ITC-BT-17 apdo. 1.3, con la ${orig})`;
-  const NORM = "La serie normalizada de poderes de corte de la UNE-EN 60898-1 no está en una fuente oficial disponible: se propone el mínimo exigido; instala un aparato con poder de corte igual o mayor.";
+  const NORM = "Es un requisito, no la característica de un aparato: la serie normalizada de poderes de corte de la UNE-EN 60898-1 no está en una fuente oficial disponible; instala un aparato con poder de corte igual o mayor y escríbelo.";
   for (const [x, t, v, nom] of [[out.iga, tIga, pIga.v, "IGA"], [out.pia, tPia, pPia.v, "PIA"]]) {
     if (x.status === "NO CUMPLE") out.errores.push(`${t}: el indicado (${fmtkA(v)}) NO CUMPLE: ${x.motivo}.`);
     else if (x.status === "AVISO") out.avisos.push(`${t}: el indicado (${fmtkA(v)}) es menor; ${x.motivo}.`);
-    else if (x.status === "PROPUESTO") out.avisos.push(`${t}: propuesto por el motor ${nf(prop(x.required_A), 1)} kA${nom === "IGA" ? " (va a la ficha como poder de corte del IGA; cámbialo en «Poder de corte IGA» si el aparato tiene otro)" : ""}. ${NORM}`);
+    else if (x.status === "PROPUESTO") out.avisos.push(`${t}: poder de corte mínimo requerido ≥ ${prop(x.required_A)} kA (ITC-BT-17 apdo. 1.3 y método simplificado de la GUÍA-BT-ANEXO 3)${nom === "IGA" ? "; no va a la ficha como poder de corte del aparato: escribe el del IGA instalado en «Poder de corte IGA»" : ""}. ${NORM}`);
     else out.avisos.push(`${t}: ${fmtkA(v)}, cumple.`);
   }
   // I²t por circuito con la sección adoptada

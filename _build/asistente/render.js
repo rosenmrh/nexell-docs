@@ -29,7 +29,7 @@ $("ctab").addEventListener("change", (ev) => {
   const el = ev.target;
   if (el.dataset.len) { largos[el.dataset.len] = el.value === "" ? null : Number(el.value); delete motivosL[el.dataset.len]; }  // MAYOR-3: otra longitud, otro motivo
   else if (el.dataset.p) potencias[el.dataset.p] = el.value === "" ? null : Number(el.value);
-  else if (el.dataset.c13) c13ia = Number(el.value);
+  else if (el.dataset.c13) { c13ia = Number(el.value); c13auto = false; }
   todo();
 });
 
@@ -329,6 +329,8 @@ function todo() {
   // N-1 (2.ª review): la nota del conflicto 3 %/5 % es solo de vivienda; en local el C13 va al 5 % sin conflicto
   const hayC13 = rows.some((r) => r.base === "C13");
   if (hayC13 && viv) critLim.push(C13T.nota_conflicto_caida);
+  // 2.ª revisión: el 16 A del C13 es un predeterminado, no una exigencia
+  if (hayC13 && c13auto) critLim.push(`CRITERIO NEXELL (no REBT): interruptor de la recarga ${c13ia} A predeterminado; cámbialo si la obra prevé otra potencia. Justificación: es un escalón normalizado de la ITC-BT-52 Tabla 1 (16 A: 3.680 W monofásico, 11.085 W trifásico), el habitual para una plaza de vivienda.`);
   if (hayC13 && !viv) critLim.push(C13T.nota_caida_local);
   if (rows.some((r) => r.c13_4a)) critLim.push(C13T.aviso_tubo_4a);
   // TASK-011 C: datos de obra declarados que afinan el CRITERIO NEXELL (viajan a «_avisos»)
@@ -345,7 +347,7 @@ function todo() {
   critCc.push(...cc.avisos, ...new Set([...(di.wtubo || []), ...cc.w]));
   cc.errores.forEach((e) => avisos.push(`Cortocircuito · NO CUMPLE: ${e}`));
   avisos.push(...critDist);
-  if (caja.fusible.startsWith("PENDIENTE")) avisos.push(`Fusibles de la ${tipo === "edif" ? "derivación individual" : "CPM"}: PENDIENTE, los fija la distribuidora (${tipo === "edif" ? "ITC-BT-16 apdo. 1: fusibles de seguridad en el origen de cada derivación; ITC-BT-13 apdo. 1.2: tipos de las especificaciones de la empresa suministradora" : "ITC-BT-13 apdo. 2 e ITC-BT-16 apdo. 2.1: caja de protección y medida de los tipos de la empresa suministradora"}).`);
+  if (caja.fusible.startsWith("PENDIENTE")) avisos.push(`Fusibles de la ${tipo === "edif" ? "derivación individual" : "CPM"}: PENDIENTE, los fija la distribuidora (${tipo === "edif" ? "ITC-BT-16 apdos. 1 y 2.2: fusibles de seguridad en el origen de cada derivación individual, en la concentración de contadores" : "ITC-BT-13 apdo. 2.2: caja de protección y medida con los fusibles generales, de los tipos de la empresa suministradora"}).`);
   avisos.push(...critCalc, ...critLim, ...critCc);
   $("cfind").innerHTML = avisos.map((a) => `<li class="${/NO CUMPLE/.test(a) ? "e" : /PENDIENTE|Falta|SUPUESTO|SIN DATO/.test(a) ? "w" : "i"}">${esc(a)}</li>`).join("");
 

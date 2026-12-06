@@ -2,7 +2,8 @@
 let estancias = [];       // {tipo, m}
 let largos = {};          // id circuito → metros
 let potencias = {};       // C8, C9, C11 → W
-let c13ia = 16;
+let c13ia = 16;           // CRITERIO NEXELL: 16 A predeterminado (escalón de 3.680 W de la ITC-BT-52 Tabla 1)
+var c13auto = true;       // «var»: la lee la prueba. Pasa a false cuando quien instala elige el interruptor
 let locales = [];         // {nombre, uso, P, fases}
 // ---------- valores predeterminados (indicación de Rosen 06/12/2026, regla 11) ----------
 // Los campos con data-auto="1" llevan el valor mínimo normativo o recomendable que pone el asistente; mientras quien
@@ -10,9 +11,13 @@ let locales = [];         // {nombre, uso, P, fases}
 // se vacían, vuelve el predeterminado.
 const esAuto = (id) => { const e = document.getElementById(id); return !!(e && e.dataset.auto === "1"); };
 function ponAuto(id, v) { const e = document.getElementById(id); if (e && e.dataset.auto === "1") { e.value = v == null ? "" : String(v); e.dataset.av = e.value; } }
+// MAYOR-N2 (2.ª revisión): cualquier input/change de quien instala quita la marca, aunque el valor coincida con el
+// predeterminado. Vaciar el campo devuelve el predeterminado; el «change» que sigue a ese vaciado no cuenta como dato.
 for (const ev of ["input", "change"]) document.addEventListener(ev, (e) => {
   const t = e.target; if (!t || !t.dataset || !("auto" in t.dataset)) return;
-  if (t.value === "") t.dataset.auto = "1"; else if (t.value !== t.dataset.av) t.dataset.auto = "";  // distinto del predeterminado = dato de obra
+  if (t.value === "") { t.dataset.auto = "1"; t.dataset.vaciado = "1"; return; }
+  if (t.dataset.vaciado === "1" && t.value === t.dataset.av) return;  // eco del vaciado (el predeterminado que se acaba de reponer)
+  delete t.dataset.vaciado; t.dataset.auto = "";
 }, true);
 // TASK-011 B: motivo concreto de una longitud larga (CRITERIO NEXELL) por circuito, en lugar de la casilla genérica.
 // Opciones de interfaz (no son números normativos). «otro» exige un texto corto.

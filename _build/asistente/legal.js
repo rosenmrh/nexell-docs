@@ -184,7 +184,7 @@ function lgPolosDif(U, g) { return (g.c[0] && g.c[0].fases === 3 ? 3 : U.fases) 
 // circuitos, la potencia escrita o una superficie cuyo X·Y/1000 tenga más de 2 decimales, la fórmula del impreso
 // N·[Z+(X·Y)/1000] no daría el total escrito → X en blanco y aviso. Los valores (W/m², mínimo por local) salen de la
 // tabla del generador nexell/regulations/rebt/itc_bt_10_apdo3_4_minimos.json, inyectada al compilar (T10L, consts.js).
-function lgNum(id) { const v = $(id) ? $(id).value.trim() : ""; return v === "" ? null : Number(v); }
+function lgNum(id) { const v = $(id) ? $(id).value.trim().replace(",", ".") : ""; return v === "" ? null : Number(v); }
 function paginas234(U, out) {
   out.pendientes.push("Presupuesto (pág. 2): no lo calcula el asistente");
   const di = U.di, tension = U.fases === 3 ? 400 : 230, polos = U.fases === 3 ? 4 : 2;
@@ -207,19 +207,22 @@ function paginas234(U, out) {
   const dosDec = (x) => x != null && Math.abs(x * 100 - Math.round(x * 100)) > 1e-9;
   // BLOQUEANTE-1 (revisión TASK-011): sin poder de corte escrito, el del motor (mínimo exigido, render.js/cortocircuito()).
   // Nunca se envía en blanco; el valor y su cita viajan en «_avisos».
-  const pdcEscrito = esAuto("lg-pdc") ? null : lgNum("lg-pdc"), pdcProp = U.cc && U.cc.igaPropuesto_kA != null ? U.cc.igaPropuesto_kA : null;
+  // MAYOR-N1 (2.ª revisión): a la ficha solo va el poder de corte del aparato que escribe quien instala; el requisito mínimo
+  // («≥ X kA») viaja como aviso y como pendiente, nunca como característica de un aparato.
+  const pdcEscrito = esAuto("lg-pdc") ? null : lgNum("lg-pdc"), pdcMin = U.cc && U.cc.igaMinimo_kA != null ? U.cc.igaMinimo_kA : null;
   // predeterminados (indicación de Rosen 06/12/2026): fusibles = los que fija la distribuidora si el asistente los conoce;
   // ubicación del equipo de medida según el tipo de suministro (ITC-BT-16 apdos. 2.1 y 2.2)
   const fusAsis0 = /^(\d+) A/.exec(U.caja && U.caja.fusible || "");
   ponAuto("lg-fus", fusAsis0 ? fusAsis0[1] : "");
   ponAuto("lg-ubic", U.tipo === "edif" ? "centralizacion_modular" : "cpm_armario_fachada");
   const fusAuto = esAuto("lg-fus") && fusAsis0 != null, ubicAuto = esAuto("lg-ubic");
-  const pdc = pdcEscrito != null ? pdcEscrito : pdcProp, fus = esAuto("lg-fus") ? (fusAsis0 ? Number(fusAsis0[1]) : null) : lgNum("lg-fus"), ubic = $("lg-ubic") ? $("lg-ubic").value : "";
-  if (fusAuto) out.avisos.push(`Fusibles predeterminados: ${fus} A, los que fija la distribuidora (${U.caja.base}; ITC-BT-13 apdo. 1.2).`);
+  const pdc = pdcEscrito, fus = esAuto("lg-fus") ? (fusAsis0 ? Number(fusAsis0[1]) : null) : lgNum("lg-fus"), ubic = $("lg-ubic") ? $("lg-ubic").value : "";
+  if (fusAuto) out.avisos.push(`Fusibles predeterminados: ${fus} A, los que fija la distribuidora (${U.caja.base}; ${U.tipo === "edif" ? "ITC-BT-16 apdos. 1 y 2.2" : "ITC-BT-13 apdo. 2.2"}).`);
   if (ubic && ubicAuto) out.avisos.push(`CRITERIO NEXELL (no REBT): ubicación del equipo de medida «${$("lg-ubic").selectedOptions[0].text}» predeterminada (pág. 3); cámbiala si es otra. Justificación: ITC-BT-16 apdo. ${U.tipo === "edif" ? "2.2 (colocación concentrada; modular o en panel lo decide la obra)" : "2.1 (un solo usuario: caja de protección y medida)"}.`);
   const difIn = U.grupos.length ? U.grupos[0].In : null, aisl = lgAislDI(di.met, di.ais);
-  if (pdc == null) out.pendientes.push("Poder de corte del IGA: el motor no lo puede proponer sin la derivación individual calculada (GUÍA-BT-ANEXO 3); escríbelo en el panel (pág. 3)");
-  else if (pdcEscrito == null) out.avisos.push(`Poder de corte del IGA en la ficha: ${pdc} kA propuesto por el motor (ITC-BT-17 apdo. 1.3: 4.500 A como mínimo y la Icc del punto; GUÍA-BT-22 pág. 7, condición 1).`);
+  if (pdc == null && pdcMin == null) out.pendientes.push("Poder de corte del IGA: sin la derivación individual calculada no hay requisito (GUÍA-BT-ANEXO 3); escribe el del aparato en el panel (pág. 3)");
+  else if (pdc == null) { out.pendientes.push(`Poder de corte del IGA (pág. 3): escribe el del aparato instalado; mínimo requerido ≥ ${pdcMin} kA`);
+    out.avisos.push(`Poder de corte mínimo requerido del IGA: ≥ ${pdcMin} kA (ITC-BT-17 apdo. 1.3: 4.500 A como mínimo; método simplificado de la GUÍA-BT-ANEXO 3). No es la característica de un aparato: el MTD lleva el poder de corte del IGA instalado cuando se escribe.`); }
   if (fus == null) out.pendientes.push("Fusibles de la CPM/CGP: escríbelos en el panel (págs. 3 y 4)");
   const fusAsis = /^(\d+) A/.exec(U.caja && U.caja.fusible || "");
   if (fus != null && fusAsis && Number(fusAsis[1]) !== fus) out.errores.push(`Fusibles: escribes ${fus} A y la distribuidora fija ${fusAsis[1]} A (${U.caja.fusible}).`);
