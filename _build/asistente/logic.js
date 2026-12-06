@@ -432,7 +432,8 @@ const NC_DI = {
   selectividad: () => ["selectividad del IGA con los fusibles que le preceden (ITC-BT-19 apdo. 2.4): dato del fabricante y de la distribuidora; el asistente no la comprueba"],
   minimalidad_no_demostrada: NC_CIRCUITO.minimalidad_no_demostrada,
 };
-const ncDesconocida = (k) => `comprobación «${k}» que el motor declara pendiente, sin texto en el asistente (no comprobada)`;
+// regla 10 (citas): una clave sin texto no tiene norma que citar; cita la regla que obliga a mostrarla y el módulo del motor que la declara
+const ncDesconocida = (k) => `comprobación «${k}» que el motor declara pendiente, sin texto en el asistente (no comprobada): CLAUDE.md regla 7 (la incertidumbre llega a la salida); motor: nexell/electrical/sizing.py NOT_YET_CHECKED`;
 // claves del motor sin texto en el asistente (la prueba exige que no haya ninguna)
 function ncSinTexto() { return [...E.NOT_YET_CHECKED, "minimalidad_no_demostrada"].filter((k) => !Object.prototype.hasOwnProperty.call(NC_CIRCUITO, k) || !Object.prototype.hasOwnProperty.call(NC_DI, k)); }
 function noComprobado(nc, mapa, r, cc) {
