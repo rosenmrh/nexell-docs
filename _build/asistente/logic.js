@@ -456,6 +456,10 @@ function cierraEstados(rows, di, cc) {
 // Punto único de decisión: lo calculado antes solo dice «sin error» y el nivel de aviso; aquí se decide «OK» (nada sin
 // comprobar) o «CUMPLE LO COMPROBADO» (algo sin comprobar), aunque un paso anterior hubiera escrito «OK».
 function estadoFinal(est, noComp) { return (noComp.length ? CLC : "OK") + est.replace(/^(OK|CUMPLE LO COMPROBADO)/, ""); }
+// KPI «Cumplen lo comprobado» (verificación de la auditoría P0, MENOR A): verde solo si TODAS las filas son exactamente «OK»
+// (sin avisos y sin comprobaciones pendientes); «OK CON AVISO», «OK CON AVISO FUERTE» o «CUMPLE LO COMPROBADO…» → neutro;
+// ámbar si no hay filas o alguna no cumple. nok = filas sin error (conforme).
+function claseKpiCumplen(rows, nok) { return !rows.length || nok < rows.length ? "ko" : rows.every((r) => r.est === "OK") ? "ok" : ""; }
 
 // ---------- caja de protección y medida según la distribuidora (un solo usuario) ----------
 function cajaDistribuidora(tipo, fases, Pprev, iga) {

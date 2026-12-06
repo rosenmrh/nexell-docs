@@ -373,7 +373,7 @@ function todo() {
   // KPIs
   const nok = okRows.length;
   $("kpis").innerHTML = [[viv ? grado : "Local", viv ? "Electrificación" : "Superficie " + grado], [nf(Pprev) + " W", "Potencia prevista"], [`${iga} A`, "IGA"],
-    [dutot != null ? nf(dutot, 2) + " %" : "—", "ΔU total máx."], [`${nok}/${rows.length}`, "Cumplen lo comprobado", !rows.length || nok < rows.length ? "ko" : (rows.every((r) => r.est.startsWith("OK")) ? "ok" : "")]]  // AUD-003: verde solo si todas son «OK»
+    [dutot != null ? nf(dutot, 2) + " %" : "—", "ΔU total máx."], [`${nok}/${rows.length}`, "Cumplen lo comprobado", claseKpiCumplen(rows, nok)]]  // AUD-003: verde solo si todas son exactamente «OK»
     .map(([v, l, c]) => `<div class="kpi ${c || ""}"><b class="mono">${esc(v)}</b><span>${esc(l)}</span></div>`).join("");
 
   // esquema, materiales, informe
