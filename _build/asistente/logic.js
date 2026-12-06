@@ -138,17 +138,32 @@ function limites(row, { fases, line, I }) {
 // de f·L_vivienda ERROR. Local: solo aviso.
 // C13 / recarga de VE: el esquema 4a sale del cuadro de la vivienda hasta la plaza (ITC-BT-52 apdo. 3.1); sin datos de
 // garaje en la ficha, el criterio de la vivienda solo da aviso, nunca error.
+// TASK-011 C (CRITERIO NEXELL v3): datos de obra opcionales de la unifamiliar. «Recorrido exterior en parcela» suma al
+// segundo límite (pozo, bomba o portón lejos de la casa, OBS-1); «Longitud hasta el punto de recarga» fija el aviso del C13
+// (L_vivienda + longitud). Vacíos → el criterio no cambia. No válidos → el criterio no se aplica y se avisa.
+function datosParcela(tipo) {
+  if (tipo !== "unif") return { parcela: null, garaje: null };
+  const rd = (id, n) => { const v = $(id).value.trim(); if (v === "") return null; const x = pos(Number(v)); return x == null ? { bad: `${n} no válido (${v})` } : x; };
+  const parcela = rd("lparcela", "recorrido exterior en parcela"), garaje = rd("lrecarga", "longitud hasta el punto de recarga");
+  const bad = [parcela, garaje].find((x) => x && x.bad);
+  return bad ? { bad: bad.bad } : { parcela, garaje };
+}
 function verosimil(row, S, tipo) {
   if (S == null || row.L == null) return;
   const pl = tipo === "local" ? "" : $("plantas").value.trim(), np = pl === "" ? null : Number(pl);
   if (np != null && !(Number.isInteger(np) && np >= 1)) { row.motivoVer = `número de plantas no válido (${pl})`; return; }
-  const lim = E.plausibleLength(S, tipo, np), st = E.plausibilityStatus(row.L, lim), irve = row.base === "C13";
+  const dp = datosParcela(tipo);
+  if (dp.bad) { row.motivoVer = dp.bad; return; }
+  const irve = row.base === "C13", lim = E.plausibleLength(S, tipo, np, dp.parcela, dp.garaje);
+  const st = irve ? E.plausibilityStatusC13(row.L, lim) : E.plausibilityStatus(row.L, lim);
   row.lver = lim;
   if (st === "OK") return;
   const txt = E.criterioLongitud.texto_error.replace("{S}", nf(S, S % 1 ? 1 : 0));
   const sup = lim.plantas_supuestas ? ` (${lim.plantas} planta supuesta)` : ` (${lim.plantas} plantas)`;
-  if (st === "ERROR" && !irve) { if (!row.err) row.est = "NO VEROSÍMIL"; row.errVer = `${nf(row.L, 1)} m > ${nf(lim.L_error_m, 1)} m: ${txt}${sup}.`; return; }
-  const ref = irve ? `recarga de VE: el criterio ${tipo === "local" ? "del local" : "de la vivienda"} no aplica al recorrido hasta la plaza; ${nf(row.L, 1)} m > ${nf(lim.L_vivienda_m, 1)} m, confirmar con los datos del garaje`
+  const par = lim.parcela_m != null ? `, con ${nf(lim.parcela_m, 1)} m de recorrido exterior en parcela declarados` : tipo === "unif" ? "; si el recorrido sale por la parcela (pozo, bomba, portón), declara «Recorrido exterior en parcela»" : "";
+  if (st === "ERROR" && !irve) { if (!row.err) row.est = "NO VEROSÍMIL"; row.errVer = `${nf(row.L, 1)} m > ${nf(lim.L_error_m, 1)} m: ${txt}${sup}${par}.`; return; }
+  const ref = irve ? (lim.L_recarga_m != null ? `recarga de VE: ${nf(row.L, 1)} m > ${nf(lim.L_recarga_m, 1)} m (vivienda ${nf(lim.L_vivienda_m, 1)} m + ${nf(lim.garaje_m, 1)} m hasta el punto de recarga declarados): revisa la longitud del C13`
+      : `recarga de VE: el criterio ${tipo === "local" ? "del local" : "de la vivienda"} no aplica al recorrido hasta la plaza; ${nf(row.L, 1)} m > ${nf(lim.L_vivienda_m, 1)} m, confirmar con los datos del garaje («Longitud hasta el punto de recarga»)`)
     : tipo === "local" ? `${nf(row.L, 1)} m > ${nf(lim.L_vivienda_m, 1)} m para un local de ${nf(S)} m²; los casos complejos van a proyecto`
     : `${nf(row.L, 1)} m > ${nf(lim.L_aviso_m, 1)} m de una vivienda de ${nf(S)} m²${sup}: ¿${E.criterioLongitud.texto_confirmacion[tipo]}? Confírmalo`;
   row.avisoVer = `CRITERIO NEXELL (no REBT): ${ref}.`;
@@ -272,8 +287,8 @@ function tuboDI(s, fases, met, ais) {
     if (!(e instanceof E.MissingNormativeData)) throw e;
     return { d: null, motivo: `PENDIENTE: ${e.message}${!mont && met !== "ENT" ? " Indica el montaje del tubo." : ""}` };
   }
-  const sup = cables.length > 1 ? "SUPUESTO conservador: cable enterrado unipolar o multiconductor sin indicar, se toma el mayor diámetro de los dos"
-    : monts.length > 1 ? "SUPUESTO conservador: montaje del tubo sin indicar, se toma el mayor de superficial y empotrado" : null;
+  const sup = cables.length > 1 ? "SUPUESTO conservador, no es norma: cable enterrado unipolar o multiconductor sin indicar, se toma el mayor diámetro de los dos. Justificación: la GUÍA-BT-15 Tablas F y G da un Ø por tipo de cable"
+    : monts.length > 1 ? "SUPUESTO conservador, no es norma: montaje del tubo sin indicar, se toma el mayor de superficial y empotrado. Justificación: la GUÍA-BT-15 Tablas F y G da un Ø por montaje" : null;
   return { d: best.diameter_mm, ref: `${best.table} (${best.cable.replace("_U", " unipolar").replace("_multi", " multiconductor")}, ${best.montaje}): Ø ${best.table_mm} mm; ITC-BT-15 apdo. 2: Ø ≥ ${best.min_mm} mm y ampliación del ${best.ampliacion_pct} %`, sup, w };
 }
 
@@ -323,18 +338,18 @@ function leeNum(id, k = 1) { const v = $(id).value.trim(); if (v === "") return 
 function cortocircuito(rows, di, tipo, ais) {
   const out = { avisos: [], errores: [], icc: null, iga: null, pia: null, w: [] };
   const red = leeNum("iccred", 1000), pIga = leeNum("lg-pdc", 1000), pPia = leeNum("pdcpia", 1000), i2t = leeNum("i2tpia");
-  for (const [x, n] of [[red, "Icc de la red"], [pIga, "poder de corte del IGA"], [pPia, "poder de corte de los PIA"], [i2t, "I²t de los PIA"]])
-    if (x.bad != null) out.errores.push(`${n} no válido (${x.bad}): corrígelo o déjalo vacío.`);
+  for (const [x, n, c] of [[red, "Icc de la red", "GUÍA-BT-ANEXO 3"], [pIga, "poder de corte del IGA", "ITC-BT-17 apdo. 1.3"], [pPia, "poder de corte de los PIA", "ITC-BT-17 apdo. 1.3; GUÍA-BT-22 pág. 7"], [i2t, "I²t de los PIA", "GUÍA-BT-22 págs. 7–8"]])
+    if (x.bad != null) out.errores.push(`${n} no válido (${x.bad}), dato para la comprobación de la ${c}: corrígelo o déjalo vacío.`);
   if (out.errores.length) return out;
   if (di.est !== "OK" || di.s == null || di.L == null) {
-    out.avisos.push("Icc máxima en el cuadro: PENDIENTE (falta la derivación individual calculada); sin ella no se comprueban el poder de corte ni el I²t ≤ k²S².");
+    out.avisos.push("Icc máxima en el cuadro (GUÍA-BT-ANEXO 3): PENDIENTE (falta la derivación individual calculada); sin ella no se comprueban el poder de corte (ITC-BT-17 apdo. 1.3) ni el I²t ≤ k²S² (GUÍA-BT-22 págs. 7–8).");
     return out;
   }
   const r = E.iccMax([{ L_m: di.L, S_mm2: di.s, material: "Cu" }], red.v);
   out.icc = r.Icc_A; out.w.push(...r.warnings);
   const base = `Icc máxima en el cuadro = 0,8·230 V / R = ${fmtkA(r.Icc_A)} (GUÍA-BT-ANEXO 3; R = ${nf(r.R_ohm, 4)} Ω de la DI ${ns(di.s)} mm² × ${nf(di.L, 1)} m ida y vuelta a 20 °C${red.v != null ? ` + ${nf(r.R_red_ohm, 4)} Ω de red con ${fmtkA(red.v)} de la distribuidora` : ""}).`;
   out.avisos.push(base);
-  if (tipo === "edif") out.avisos.push("SUPUESTO conservador: la Icc máxima no incluye la resistencia de la LGA (de la CGP a la centralización, dato del edificio); sin ella la Icc sale más alta.");
+  if (tipo === "edif") out.avisos.push("SUPUESTO conservador, no es norma: la Icc máxima no incluye la resistencia de la LGA (de la CGP a la centralización, dato del edificio). Justificación: la GUÍA-BT-ANEXO 3 suma las resistencias desde la CGP; omitir un tramo da una Icc más alta.");
   out.iga = E.breakingCapacity(r.Icc_A, pIga.v, true); out.pia = E.breakingCapacity(r.Icc_A, pPia.v, false); out.w.push(...out.iga.warnings);
   const tIga = `IGA: poder de corte ≥ ${fmtkA(out.iga.required_A)} (ITC-BT-17 apdo. 1.3: Icc del punto y 4.500 A como mínimo)`;
   if (out.iga.status === "NO CUMPLE") out.errores.push(`${tIga}: el indicado (${fmtkA(pIga.v)}) NO CUMPLE.`);

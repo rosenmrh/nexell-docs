@@ -211,6 +211,7 @@ function todo() {
   const tipo = $("tipo").value, viv = tipo !== "local", fases = Number($("fases").value);
   $("s-viv").style.display = viv ? "" : "none"; $("s-loc").style.display = viv ? "none" : "";
   document.querySelectorAll(".vivonly").forEach((el) => { el.style.display = viv ? "" : "none"; });
+  document.querySelectorAll(".unifonly").forEach((el) => { el.style.display = tipo === "unif" ? "" : "none"; });
   const edif = tipo === "edif";
   $("irve").disabled = edif; if (edif) $("irve").checked = false; $("irvewrap").classList.toggle("off", edif);
   $("irvetxt").textContent = edif ? "desde el garaje" : tipo === "local" ? "ITC-BT-52 · clase A" : "C13 · ITC-BT-52";
@@ -313,7 +314,7 @@ function todo() {
     if (r.errVer) avisos.push(`${r.id} · NO VEROSÍMIL: ${r.errVer}`);
     if (!r.est.startsWith("OK") && !(r.err && r.est === "NO CUMPLE") && r.est !== "NO VEROSÍMIL") avisos.push(`${r.id} · ${r.est}: ${r.motivo || ""}`);
     if (r.avisoVer) avisos.push(`${r.id}: ${r.avisoVer}${r.confirmar ? (motivoDe(r.id) ? ` Motivo declarado por quien instala: ${motivoDe(r.id)}.` : " PENDIENTE de indicar el motivo (bajo la tabla).") : ""}`);
-    if (r.motivoVer) avisos.push(`${r.id}: CRITERIO NEXELL no aplicado, ${r.motivoVer}.`);
+    if (r.motivoVer) avisos.push(`${r.id}: CRITERIO NEXELL (no REBT) no aplicado, ${r.motivoVer}. Justificación del criterio: nexell/criterios/longitud_verosimil.json.`);
     if (r.bornes) avisos.push(`${r.id}: ${r.bornes}.`);
     if (r.tuboMotivo && r.tuboMotivo.startsWith("PENDIENTE")) avisos.push(`${r.id} · tubo ${r.tuboMotivo}.`); });
   // TASK-010: supuestos de tubo, curva y longitud máxima, y transcripción única de las tablas nuevas (viajan a «_avisos»)
@@ -330,6 +331,9 @@ function todo() {
   if (hayC13 && viv) critLim.push(C13T.nota_conflicto_caida);
   if (hayC13 && !viv) critLim.push(C13T.nota_caida_local);
   if (rows.some((r) => r.c13_4a)) critLim.push(C13T.aviso_tubo_4a);
+  // TASK-011 C: datos de obra declarados que afinan el CRITERIO NEXELL (viajan a «_avisos»)
+  const dpar = datosParcela(tipo);
+  if (!dpar.bad && (dpar.parcela != null || dpar.garaje != null)) critLim.push(`CRITERIO NEXELL v${E.criterioLongitud._version} (no REBT; justificación: nexell/criterios/longitud_verosimil.json, «datos_opcionales»), datos de obra declarados por quien instala:${dpar.parcela != null ? ` recorrido exterior en parcela ${nf(dpar.parcela, 1)} m (suma al segundo límite)` : ""}${dpar.parcela != null && dpar.garaje != null ? ";" : ""}${dpar.garaje != null ? ` longitud hasta el punto de recarga ${nf(dpar.garaje, 1)} m (límite del aviso del C13)` : ""}.`);
   // N-3 (2.ª review): dónde se aplica el 0,8
   if (conLim) critLim.push(LCC_ORIGEN);
   critLim.push(...wT1);
@@ -381,7 +385,7 @@ function todo() {
     dilinea: $("dilinea").selectedOptions[0] ? $("dilinea").selectedOptions[0].text : "", dimet: $("dimet").selectedOptions[0].text,
     dimax: T2["rebt/rebt_limites_lga_di"].caida_tension_max_pct[$("dilinea").value] });
 }
-["dist", "cpmins", "tipo", "fases", "obra", "acom", "sutil", "plantas", "curva", "iccred", "pdcpia", "i2tpia", "lg-pdc", "dimont", "calef", "aa", "auto", "secad", "irve", "mas", "metodo", "ais", "gam", "dilinea", "dilen", "dimet", "iga", "ploc", "sloc", "r-tit", "r-dir", "r-mun", "r-ref", "r-papel"]
+["dist", "cpmins", "tipo", "fases", "obra", "acom", "sutil", "plantas", "curva", "iccred", "pdcpia", "i2tpia", "lg-pdc", "dimont", "lparcela", "lrecarga", "calef", "aa", "auto", "secad", "irve", "mas", "metodo", "ais", "gam", "dilinea", "dilen", "dimet", "iga", "ploc", "sloc", "r-tit", "r-dir", "r-mun", "r-ref", "r-papel"]
   .forEach((id) => $(id).addEventListener("input", todo));
 $("tipo").addEventListener("change", () => { if ($("tipo").value === "local" && !locales.length) $("ejemplo").click(); });
 $("bpdf").onclick = () => { todo(); window.print(); };

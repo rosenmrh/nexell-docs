@@ -42,6 +42,8 @@
         <div><label class="f" for="sutil">Superficie útil (m²)</label><input id="sutil" type="number" min="1" step="0.1"></div>
         <div class="hint" id="sutilhint" style="align-self:end"></div>
         <div><label class="f" for="plantas">Plantas (opcional)</label><input id="plantas" type="number" min="1" step="1" placeholder="1" title="Número de plantas de la vivienda: lo usa el criterio NEXELL de longitud verosímil (sin dato, 1)"></div>
+        <div class="unifonly"><label class="f" for="lparcela">Recorrido exterior en parcela (m, opcional)</label><input id="lparcela" type="number" min="0.5" step="0.5" placeholder="—" title="Tramo por la parcela hasta pozo, bomba, portón, piscina… (dato de obra). Suma al segundo límite del criterio NEXELL; sin dato, el criterio no cambia"></div>
+        <div class="unifonly"><label class="f" for="lrecarga">Longitud hasta el punto de recarga (m, opcional)</label><input id="lrecarga" type="number" min="0.5" step="0.5" placeholder="—" title="Distancia de la vivienda a la plaza de recarga (dato de obra). Fija el aviso del C13; sin dato, el criterio no cambia"></div>
       </div>
     </section>
 
