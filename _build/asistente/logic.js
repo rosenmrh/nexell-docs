@@ -106,7 +106,7 @@ const curvaPIA = () => ({ c: $("curva").value || "C", sup: !$("curva").value });
 // sección que la fase (si es menor, la tabla no aplica y la regla del 3× exige el diámetro del cable: FABRICANTE).
 function tuboDe(s, n, metodo) {
   if (metodo === "C") return { d: null, motivo: "sin tubo (método C, cable sobre pared)" };
-  if (metodo === "B2") return { d: null, motivo: "PENDIENTE: el tubo de un cable multiconductor depende de su diámetro exterior (dato FABRICANTE); las Tablas 2 y 5 de la ITC-BT-21 son de conductores unipolares" };
+  if (metodo === "B2") return { d: null, motivo: "PENDIENTE: el tubo de un cable multiconductor depende de su diámetro exterior (dato FABRICANTE); las ITC-BT-21 Tabla 2 y Tabla 5 son de conductores unipolares" };
   try { const t = E.tubeMinDiameter(s, n, "empotrada"); return { d: t.diameter_mm, ref: t.table, w: t.warnings }; }
   catch (e) {
     if (!(e instanceof E.MissingNormativeData)) throw e;
@@ -148,6 +148,8 @@ function datosParcela(tipo) {
   const bad = [parcela, garaje].find((x) => x && x.bad);
   return bad ? { bad: bad.bad } : { parcela, garaje };
 }
+// regla de citas (revisión TASK-011, MAYOR-2): todo aviso del CRITERIO NEXELL cita su justificación
+const JUST_CRIT = " Justificación: nexell/criterios/longitud_verosimil.json.";
 function verosimil(row, S, tipo) {
   if (S == null || row.L == null) return;
   const pl = tipo === "local" ? "" : $("plantas").value.trim(), np = pl === "" ? null : Number(pl);
@@ -161,13 +163,14 @@ function verosimil(row, S, tipo) {
   const txt = E.criterioLongitud.texto_error.replace("{S}", nf(S, S % 1 ? 1 : 0));
   const sup = lim.plantas_supuestas ? ` (${lim.plantas} planta supuesta)` : ` (${lim.plantas} plantas)`;
   const par = lim.parcela_m != null ? `, con ${nf(lim.parcela_m, 1)} m de recorrido exterior en parcela declarados` : tipo === "unif" ? "; si el recorrido sale por la parcela (pozo, bomba, portón), declara «Recorrido exterior en parcela»" : "";
-  if (st === "ERROR" && !irve) { if (!row.err) row.est = "NO VEROSÍMIL"; row.errVer = `${nf(row.L, 1)} m > ${nf(lim.L_error_m, 1)} m: ${txt}${sup}${par}.`; return; }
+  if (st === "ERROR" && !irve) { if (!row.err) row.est = "NO VEROSÍMIL"; row.errVer = `${nf(row.L, 1)} m > ${nf(lim.L_error_m, 1)} m: ${txt}${sup}${par}.${JUST_CRIT}`; return; }
   const ref = irve ? (lim.L_recarga_m != null ? `recarga de VE: ${nf(row.L, 1)} m > ${nf(lim.L_recarga_m, 1)} m (vivienda ${nf(lim.L_vivienda_m, 1)} m + ${nf(lim.garaje_m, 1)} m hasta el punto de recarga declarados): revisa la longitud del C13`
       : `recarga de VE: el criterio ${tipo === "local" ? "del local" : "de la vivienda"} no aplica al recorrido hasta la plaza; ${nf(row.L, 1)} m > ${nf(lim.L_vivienda_m, 1)} m, confirmar con los datos del garaje («Longitud hasta el punto de recarga»)`)
     : tipo === "local" ? `${nf(row.L, 1)} m > ${nf(lim.L_vivienda_m, 1)} m para un local de ${nf(S)} m²; los casos complejos van a proyecto`
     : `${nf(row.L, 1)} m > ${nf(lim.L_aviso_m, 1)} m de una vivienda de ${nf(S)} m²${sup}: ¿${E.criterioLongitud.texto_confirmacion[tipo]}? Confírmalo`;
-  row.avisoVer = `CRITERIO NEXELL (no REBT): ${ref}.`;
-  row.confirmar = !irve && tipo !== "local";
+  row.avisoVer = `CRITERIO NEXELL (no REBT): ${ref}.${JUST_CRIT}`;
+  // MAYOR-3 (revisión TASK-011): el motivo es OPCIONAL y no bloquea; no se pide si ya se declaró el recorrido por la parcela
+  row.confirmar = !irve && tipo !== "local" && !(tipo === "unif" && lim.parcela_m != null);
   if (row.est === "OK") row.est = "OK CON AVISO";
 }
 
@@ -194,7 +197,7 @@ function calcViv(A) {
     if (P == null) { row.motivo = ["C8", "C9", "C11"].includes(b) && potencias[b] != null ? `potencia no válida (${potencias[b]} W)` : "falta la potencia"; out.push(row); continue; }
     // Si la intensidad de apdo. 3 supera el PIA fijado por la Tabla 1 (pasa en C4: 3 × 15 A × 0,66 × 0,75 = 22,3 A > 20 A),
     // el propio REBT es incoherente. SUPUESTO declarado: se dimensiona con Ib = In del PIA de la Tabla 1 y se avisa.
-    if (b !== "C13" && P / 230 > In) { row.aviso = `SUPUESTO: Ib según ITC-BT-25 apdo. 3 = ${nf(P / 230, 1)} A, mayor que el PIA de ${In} A de la Tabla 1; se dimensiona con Ib = ${In} A. Revisar el reparto de cargas del circuito.`; P = In * 230; row.P = P; }
+    if (b !== "C13" && P / 230 > In) { row.aviso = `SUPUESTO, no es norma: Ib según ITC-BT-25 apdo. 3 = ${nf(P / 230, 1)} A, mayor que el PIA de ${In} A de la ITC-BT-25 Tabla 1; se dimensiona con Ib = ${In} A. Justificación: el PIA que fija la ITC-BT-25 Tabla 1 limita la intensidad del circuito. Revisar el reparto de cargas del circuito.`; P = In * 230; row.P = P; }
     if (L == null) { row.motivo = Lin == null ? "falta la longitud" : `longitud no válida (${Lin} m)`; out.push(row); continue; }
     try {
       // C13 incluido: 3 % (ITC-BT-25 apdo. 3, Tabla 1). La ITC-BT-52 apdo. 5 permite 5 %; conflicto entre instrucciones
@@ -213,7 +216,7 @@ function calcViv(A) {
         else if (row.tuboMotivo && row.tuboMotivo.startsWith("PENDIENTE")) row.tuboMotivo += ` (mínimo ${DIR.tubo_diametro_min_mm} mm, ITC-BT-15 apdo. 2)`; }
       limites(row, { fases: 1, line, I: In });
       // bornes: dato FABRICANTE. CRITERIO declarado: si la sección supera la mínima de la Tabla 1, se avisa (sin valores inventados)
-      if (row.s > smin) row.bornes = `sección ${ns(row.s)} mm² > mínima de la Tabla 1 (${ns(smin)} mm²): comprobar en la ficha del fabricante que los bornes del PIA de ${In} A y de la toma admiten ${ns(row.s)} mm² (dato FABRICANTE, no comprobado)`;
+      if (row.s > smin) row.bornes = `sección ${ns(row.s)} mm² > mínima de la ITC-BT-25 Tabla 1 (${ns(smin)} mm²): comprobar en la ficha del fabricante que los bornes del PIA de ${In} A y de la toma admiten ${ns(row.s)} mm² (dato FABRICANTE, no comprobado)`;
       row.est = row.err ? "NO CUMPLE" : row.aviso || row.bornes ? "OK CON AVISO" : "OK";
       verosimil(row, A.S, $("tipo").value);
     } catch (e) { row.est = "SIN DATO"; row.motivo = e.message; }
@@ -280,14 +283,15 @@ function extrasLoc() {
 function tuboDI(s, fases, met, ais) {
   const mont = $("dimont").value, cables = met === "ENT" ? ["RZ1-K_U", "RZ1-K_multi"] : [met === "B2" ? "RZ1-K_multi" : ais === "XLPE" ? "RZ1-K_U" : "ES07Z1-K_U"];
   const monts = met === "ENT" ? ["enterrado"] : mont ? [mont] : ["superficial", "empotrado"];
-  let best = null, w = [];
-  try {
-    for (const c of cables) for (const m of monts) { const t = E.diTubeDiameter(s, fases, c, m); w = t.warnings; if (!best || t.diameter_mm > best.diameter_mm) best = { ...t, cable: c, montaje: m }; }
-  } catch (e) {
-    if (!(e instanceof E.MissingNormativeData)) throw e;
-    return { d: null, motivo: `PENDIENTE: ${e.message}${!mont && met !== "ENT" ? " Indica el montaje del tubo." : ""}` };
+  let best = null, w = [], faltan = [], err = null;
+  for (const c of cables) for (const m of monts) {
+    try { const t = E.diTubeDiameter(s, fases, c, m); w = t.warnings; if (!best || t.diameter_mm > best.diameter_mm) best = { ...t, cable: c, montaje: m }; }
+    catch (e) { if (!(e instanceof E.MissingNormativeData)) throw e; faltan.push(m); err = err || e; }
   }
-  const sup = cables.length > 1 ? "SUPUESTO conservador, no es norma: cable enterrado unipolar o multiconductor sin indicar, se toma el mayor diámetro de los dos. Justificación: la GUÍA-BT-15 Tablas F y G da un Ø por tipo de cable"
+  if (!best) return { d: null, motivo: `PENDIENTE: ${err.message}` };
+  // MENOR (revisión TASK-011): montaje sin indicar y una celda vacía → se usa el valor disponible, con aviso
+  const sup = faltan.length ? `SUPUESTO, no es norma: la GUÍA-BT-15 Tabla ${fases === 1 ? "F" : "G"} no da valor para el montaje ${[...new Set(faltan)].join(" y ")}; se usa el de ${best.montaje} (Ø ${best.table_mm} mm). Justificación: es el único valor de la guía para esa sección; si el tubo va ${[...new Set(faltan)].join(" o ")}, el Ø sale del diámetro del cable (dato FABRICANTE, GUÍA-BT-15 pág. 14)`
+    : cables.length > 1 ? "SUPUESTO conservador, no es norma: cable enterrado unipolar o multiconductor sin indicar, se toma el mayor diámetro de los dos. Justificación: la GUÍA-BT-15 Tablas F y G da un Ø por tipo de cable"
     : monts.length > 1 ? "SUPUESTO conservador, no es norma: montaje del tubo sin indicar, se toma el mayor de superficial y empotrado. Justificación: la GUÍA-BT-15 Tablas F y G da un Ø por montaje" : null;
   return { d: best.diameter_mm, ref: `${best.table} (${best.cable.replace("_U", " unipolar").replace("_multi", " multiconductor")}, ${best.montaje}): Ø ${best.table_mm} mm; ITC-BT-15 apdo. 2: Ø ≥ ${best.min_mm} mm y ampliación del ${best.ampliacion_pct} %`, sup, w };
 }
@@ -295,11 +299,11 @@ function tuboDI(s, fases, met, ais) {
 function calcDI(Pprev, fases) {
   const Lin = $("dilen").value.trim(), L = Lin === "" ? null : pos(Number(Lin)), iga = Number($("iga").value), met = $("dimet").value, dist = $("dist").value;
   const out = { iga, L, dist, met, notas: [] };
-  if (L == null) return { ...out, est: "PENDIENTE", motivo: Lin === "" ? "falta la longitud de la derivación individual" : `longitud de la derivación individual no válida (${Lin} m)` };
+  if (L == null) return { ...out, est: "PENDIENTE", motivo: (Lin === "" ? "falta la longitud de la derivación individual" : `longitud de la derivación individual no válida (${Lin} m)`) + " (dato necesario para la ΔU de la ITC-BT-15 apdo. 3)" };
   try {
     const material = "Cu", ais = met === "ENT" ? "XLPE" : $("ais").value, line = $("dilinea").value;
     const r = linea({ P: Pprev, fases, L, In: iga, line, metodo: met, ais, material });
-    if (r.sel == null) return { ...out, est: "NO CUMPLE", motivo: "ninguna sección hasta 120 mm²" };
+    if (r.sel == null) return { ...out, est: "NO CUMPLE", motivo: "ninguna sección hasta 120 mm² cumple la ΔU de la ITC-BT-15 apdo. 3 con la Iz de la GUÍA-BT-19 Tabla A" };
     let s = Math.max(r.sel, DIR.seccion_minima_mm2), du = caida(fases, L, r.ib, s);
     Object.assign(out, { s_rebt: s, ib: r.ib, ais });
     if (dist === "ide") {
@@ -350,13 +354,22 @@ function cortocircuito(rows, di, tipo, ais) {
   const base = `Icc máxima en el cuadro = 0,8·230 V / R = ${fmtkA(r.Icc_A)} (GUÍA-BT-ANEXO 3; R = ${nf(r.R_ohm, 4)} Ω de la DI ${ns(di.s)} mm² × ${nf(di.L, 1)} m ida y vuelta a 20 °C${red.v != null ? ` + ${nf(r.R_red_ohm, 4)} Ω de red con ${fmtkA(red.v)} de la distribuidora` : ""}).`;
   out.avisos.push(base);
   if (tipo === "edif") out.avisos.push("SUPUESTO conservador, no es norma: la Icc máxima no incluye la resistencia de la LGA (de la CGP a la centralización, dato del edificio). Justificación: la GUÍA-BT-ANEXO 3 suma las resistencias desde la CGP; omitir un tramo da una Icc más alta.");
-  out.iga = E.breakingCapacity(r.Icc_A, pIga.v, true); out.pia = E.breakingCapacity(r.Icc_A, pPia.v, false); out.w.push(...out.iga.warnings);
-  const tIga = `IGA: poder de corte ≥ ${fmtkA(out.iga.required_A)} (ITC-BT-17 apdo. 1.3: Icc del punto y 4.500 A como mínimo)`;
-  if (out.iga.status === "NO CUMPLE") out.errores.push(`${tIga}: el indicado (${fmtkA(pIga.v)}) NO CUMPLE.`);
-  else out.avisos.push(out.iga.status === "PENDIENTE" ? `${tIga}: PENDIENTE, escribe el del aparato en «Poder de corte IGA» (panel de legalización).` : `${tIga}: ${fmtkA(pIga.v)}, cumple.`);
-  const tPia = `PIA: poder de corte ≥ ${fmtkA(out.pia.required_A)} (GUÍA-BT-22 pág. 7, condición 1; ITC-BT-17 apdo. 1.3)`;
-  if (out.pia.status === "NO CUMPLE") out.errores.push(`${tPia}: el indicado (${fmtkA(pPia.v)}) NO CUMPLE. Solo se admite menor con protección serie o de acompañamiento justificada por el fabricante (GUÍA-BT-22 pág. 7).`);
-  else out.avisos.push(out.pia.status === "PENDIENTE" ? `${tPia}: PENDIENTE, escribe el de los PIA en el cuadro.` : `${tPia}: ${fmtkA(pPia.v)}, cumple.`);
+  // BLOQUEANTE-1 (revisión TASK-011, decisión del supervisor): solo bloquea IGA < 4.500 A o < Icc DATO de la
+  // distribuidora sin protección serie. Sin poder de corte escrito, el motor PROPONE el exigido y la ficha lo lleva.
+  const dato = red.v != null, sIga = $("serieiga").checked, sPia = $("seriepia").checked;
+  out.iga = E.breakingCapacity(r.Icc_A, pIga.v, true, dato, sIga); out.pia = E.breakingCapacity(r.Icc_A, pPia.v, false, dato, sPia); out.w.push(...out.iga.warnings);
+  const prop = (A) => Math.ceil(A / 100 - 1e-9) / 10;  // kA con un decimal, hacia arriba
+  out.igaPropuesto_kA = out.iga.status === "PROPUESTO" ? prop(out.iga.required_A) : null;
+  const orig = dato ? "Icc dato de la distribuidora" : "Icc orientativa del método simplificado de la GUÍA-BT-ANEXO 3";
+  const tIga = `IGA: poder de corte ≥ ${fmtkA(out.iga.required_A)} (ITC-BT-17 apdo. 1.3: 4.500 A como mínimo; GUÍA-BT-22 pág. 7, condición 1, con la ${orig})`;
+  const tPia = `PIA: poder de corte ≥ ${fmtkA(out.pia.required_A)} (GUÍA-BT-22 pág. 7, condición 1; ITC-BT-17 apdo. 1.3, con la ${orig})`;
+  const NORM = "La serie normalizada de poderes de corte de la UNE-EN 60898-1 no está en una fuente oficial disponible: se propone el mínimo exigido; instala un aparato con poder de corte igual o mayor.";
+  for (const [x, t, v, nom] of [[out.iga, tIga, pIga.v, "IGA"], [out.pia, tPia, pPia.v, "PIA"]]) {
+    if (x.status === "NO CUMPLE") out.errores.push(`${t}: el indicado (${fmtkA(v)}) NO CUMPLE: ${x.motivo}.`);
+    else if (x.status === "AVISO") out.avisos.push(`${t}: el indicado (${fmtkA(v)}) es menor; ${x.motivo}.`);
+    else if (x.status === "PROPUESTO") out.avisos.push(`${t}: propuesto por el motor ${nf(prop(x.required_A), 1)} kA${nom === "IGA" ? " (va a la ficha como poder de corte del IGA; cámbialo en «Poder de corte IGA» si el aparato tiene otro)" : ""}. ${NORM}`);
+    else out.avisos.push(`${t}: ${fmtkA(v)}, cumple.`);
+  }
   // I²t por circuito con la sección adoptada
   let peor = null;
   for (const row of rows) {
@@ -371,7 +384,8 @@ function cortocircuito(rows, di, tipo, ais) {
   }
   if (peor) {
     const t = `I²t ≤ k²S² (GUÍA-BT-22 págs. 7–8, k de la UNE 20460-4-43): menor k²S² = ${miles(Math.round(peor.k2s2))} A²s en ${peor.id} (${ns(peor.s)} mm², k ${peor.k}); a ${fmtkA(r.Icc_A)} el conductor soporta ${nf(peor.tmax * 1000, 1)} ms`;
-    out.avisos.push(i2t.v == null ? `${t}. PENDIENTE: la energía que dejan pasar los PIA es dato del fabricante (escríbela bajo la tabla).` : `${t}. PIA: ${miles(i2t.v)} A²s${rows.some((x) => x.i2t === "NO CUMPLE") ? " (NO CUMPLE en algún circuito)" : ", cumple en todos"}.`);
+    // MENOR (revisión): el límite de la clase de limitación 3 de la UNE-EN 60898-1 no está en una fuente oficial disponible → PENDIENTE
+    out.avisos.push(i2t.v == null ? `${t}. PENDIENTE: la energía que dejan pasar los PIA es dato del fabricante (escríbela bajo la tabla); los límites de las clases de limitación de energía de la UNE-EN 60898-1 no están en una fuente oficial disponible. Solo se comprueba con la Icc máxima; con la Icc mínima, la condición Icc mín > Im de la GUÍA-BT-22 pág. 8 (L máx. por cortocircuito).` : `${t}. PIA: ${miles(i2t.v)} A²s${rows.some((x) => x.i2t === "NO CUMPLE") ? " (NO CUMPLE en algún circuito)" : ", cumple en todos"}.`);
   }
   return out;
 }

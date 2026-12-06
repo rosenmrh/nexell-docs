@@ -27,7 +27,7 @@ function pintaCircuitos(rows, viv) {
 }
 $("ctab").addEventListener("change", (ev) => {
   const el = ev.target;
-  if (el.dataset.len) largos[el.dataset.len] = el.value === "" ? null : Number(el.value);
+  if (el.dataset.len) { largos[el.dataset.len] = el.value === "" ? null : Number(el.value); delete motivosL[el.dataset.len]; }  // MAYOR-3: otra longitud, otro motivo
   else if (el.dataset.p) potencias[el.dataset.p] = el.value === "" ? null : Number(el.value);
   else if (el.dataset.c13) c13ia = Number(el.value);
   todo();
@@ -38,25 +38,25 @@ $("ctab").addEventListener("change", (ev) => {
 function pintaMotivos(rows, tipo) {
   const pide = rows.filter((r) => r.confirmar);
   const prev = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.mott : null;
-  $("lmotivos").innerHTML = pide.length ? `<p class="hint" style="margin:4px 0">Longitudes largas (CRITERIO NEXELL): indica por dónde sale el recorrido de la ${tipo === "unif" ? "vivienda o de la parcela" : "vivienda"}. Sin motivo no se envía.</p>` +
-    pide.map((r) => { const x = motivosL[r.id] || {}, ok = motivoDe(r.id) != null;
+  $("lmotivos").innerHTML = pide.length ? `<p class="hint" style="margin:4px 0">Longitudes largas (CRITERIO NEXELL, no REBT): si quieres, indica por dónde sale el recorrido. Es opcional: no bloquea el envío y viaja a la ficha.</p>` +
+    pide.map((r) => { const x = motivosL[r.id] && motivosL[r.id].L === r.L ? motivosL[r.id] : {}, ok = motivoDe(r.id, r.L) != null;
       return `<div class="g2 mot" style="margin:2px 0;align-items:center"><label class="f" for="mot-${esc(r.id)}">${esc(r.id)} · ${nf(r.L, 1)} m</label><div style="display:flex;gap:4px">
-        <select id="mot-${esc(r.id)}" data-mot="${esc(r.id)}"><option value="">— motivo —</option>${Object.entries(MOTIVOS_LONG).map(([k, v]) => `<option value="${k}"${x.m === k ? " selected" : ""}>${v}</option>`).join("")}</select>
-        ${x.m === "otro" ? `<input data-mott="${esc(r.id)}" maxlength="${MOTIVO_MAX}" value="${esc(x.t || "")}" placeholder="¿por dónde?">` : ""}<span class="b ${ok ? "ok" : "pend"}">${ok ? "OK" : "PENDIENTE"}</span></div></div>`; }).join("") : "";
+        <select id="mot-${esc(r.id)}" data-mot="${esc(r.id)}" data-l="${r.L}"><option value="">sin indicar</option>${Object.entries(MOTIVOS_LONG).map(([k, v]) => `<option value="${k}"${x.m === k ? " selected" : ""}>${v}</option>`).join("")}</select>
+        ${x.m === "otro" ? `<input data-mott="${esc(r.id)}" data-l="${r.L}" maxlength="${MOTIVO_MAX}" value="${esc(x.t || "")}" placeholder="¿por dónde?">` : ""}<span class="b ${ok ? "ok" : "nrm"}">${ok ? "INDICADO" : "SIN INDICAR"}</span></div></div>`; }).join("") : "";
   if (prev) { const el = document.querySelector(`[data-mott="${prev}"]`); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }
 }
-$("lmotivos").addEventListener("change", (ev) => { const id = ev.target.dataset.mot; if (id) { motivosL[id] = { ...(motivosL[id] || {}), m: ev.target.value }; todo(); } });
-$("lmotivos").addEventListener("input", (ev) => { const id = ev.target.dataset.mott; if (id) { motivosL[id] = { ...(motivosL[id] || {}), t: ev.target.value }; todo(); } });
+$("lmotivos").addEventListener("change", (ev) => { const id = ev.target.dataset.mot; if (id) { motivosL[id] = { ...(motivosL[id] || {}), m: ev.target.value, L: Number(ev.target.dataset.l) }; todo(); } });
+$("lmotivos").addEventListener("input", (ev) => { const id = ev.target.dataset.mott; if (id) { motivosL[id] = { ...(motivosL[id] || {}), t: ev.target.value, L: Number(ev.target.dataset.l) }; todo(); } });
 
 // ---------- sobretensiones: siempre en el cuadro ----------
 function sobretensiones(rows, fases) {
   const aer = $("acom").value === "aer", irve = rows.some((r) => r.base === "C13"), base = [];
   if (aer) base.push("Transitorias obligatorias: alimentación por línea aérea (ITC-BT-23 apdo. 3.2).");
   if (irve) base.push(`Transitorias y temporales obligatorias en la recarga (ITC-BT-52 apdo. 6.4); temporales previstas para ${SOB.irve_temporales_max_fase_neutro_V} V fase-neutro.`);
-  if (!aer && !irve) base.push("Situación natural (ITC-BT-23 apdo. 3.1): la norma no la exige. Se instala por criterio Nexell para proteger los equipos.");
+  if (!aer && !irve) base.push("Situación natural (ITC-BT-23 apdo. 3.1): la norma no la exige. Se instala por criterio Nexell, no es norma. Justificación: proteger los equipos; nivel de protección según la ITC-BT-23 Tabla 1.");
   return { obligatoria: aer || irve, polos: fases === 3 ? "3P+N" : "1P+N", base,
     texto: `Protector combinado ${fases === 3 ? "3P+N" : "1P+N"}: transitorias tipo 2 + permanentes`,
-    nivel: `Nivel de protección Up ≤ ${nf(SOB.tension_soportada_impulsos_230_400V_kV.II, 1)} kV (CRITERIO: categoría II de la Tabla 1 de la ITC-BT-23)` };
+    nivel: `Nivel de protección Up ≤ ${nf(SOB.tension_soportada_impulsos_230_400V_kV.II, 1)} kV (categoría II, ITC-BT-23 Tabla 1)` };
 }
 
 // ---------- símbolos (IEC 60617 simplificado) ----------
@@ -268,7 +268,7 @@ function todo() {
     // la escrita, comparada como se imprime: en kW, 2 decimales hacia arriba (legal.js), frente a la suma impresa. Igual sí.
     const pUserKW = pUser != null ? lgArriba(pUser / 1000, 2) : null;
     if (pUser != null && pUserKW < sumKW - 1e-9) errPrev = `Potencia prevista escrita ${miles(pUser)} W (${pUserKW} kW en las págs. 2, 3 y 4, 2 decimales hacia arriba) menor que la suma de los circuitos del local tal como se imprime en la pág. 5, ${sumKW} kW (potencia de cálculo de cada circuito a 2 decimales hacia arriba; suma exacta ${miles(sumP)} W). ITC-BT-10 apdo. ${T10L.apartado_corto}, coeficiente de simultaneidad 1: la prevista tiene que imprimirse con al menos ${sumKW} kW (por ejemplo, ${miles(sumW)} W). No se envía.`;
-    if (pUser == null && locPrev.origen === "suma" && sumW !== sumP) critRed = [`Prevista del local = suma de las potencias de cálculo de los circuitos tal como se imprimen en la pág. 5 (cada una a 2 decimales hacia arriba): ${sumKW} kW = ${miles(sumW)} W (suma exacta ${miles(sumP)} W). Se usa la impresa para que la pág. 5 cuadre con las págs. 2, 3 y 4; el IGA y la derivación individual se calculan con ella.`];
+    if (pUser == null && locPrev.origen === "suma" && sumW !== sumP) critRed = [`Prevista del local = suma de las potencias de cálculo de los circuitos tal como se imprimen en la pág. 5 (cada una a 2 decimales hacia arriba): ${sumKW} kW = ${miles(sumW)} W (suma exacta ${miles(sumP)} W). Se usa la impresa para que la pág. 5 cuadre con las págs. 2, 3 y 4; el IGA y la derivación individual se calculan con ella (ITC-BT-10 apdo. ${T10L.apartado_corto}, coeficiente de simultaneidad 1).`];
     const ib = (fases === 3 ? E.designCurrentThreePhase : E.designCurrentSinglePhase)(Pprev, fases === 3 ? 400 : 230, 1, 1);
     const igas = IN_STD.filter((a) => a >= ib), prevIga = Number($("iga").value);
     $("iga").innerHTML = igas.map((a) => `<option value="${a}"${a === prevIga ? " selected" : ""}>${polos(fases)} ${a} A</option>`).join("");
@@ -312,17 +312,17 @@ function todo() {
   // un «err» del circuito es NO CUMPLE sea cual sea su estado (H3, 6.ª revisión); lo que además falte se pinta aparte
   rows.forEach((r) => { if (r.aviso) avisos.push(`${r.id}: ${r.aviso}`); if (r.err) avisos.push(`${r.id} · NO CUMPLE: ${r.err}`);
     if (r.errVer) avisos.push(`${r.id} · NO VEROSÍMIL: ${r.errVer}`);
-    if (!r.est.startsWith("OK") && !(r.err && r.est === "NO CUMPLE") && r.est !== "NO VEROSÍMIL") avisos.push(`${r.id} · ${r.est}: ${r.motivo || ""}`);
-    if (r.avisoVer) avisos.push(`${r.id}: ${r.avisoVer}${r.confirmar ? (motivoDe(r.id) ? ` Motivo declarado por quien instala: ${motivoDe(r.id)}.` : " PENDIENTE de indicar el motivo (bajo la tabla).") : ""}`);
-    if (r.motivoVer) avisos.push(`${r.id}: CRITERIO NEXELL (no REBT) no aplicado, ${r.motivoVer}. Justificación del criterio: nexell/criterios/longitud_verosimil.json.`);
+    if (!r.est.startsWith("OK") && !(r.err && r.est === "NO CUMPLE") && r.est !== "NO VEROSÍMIL") avisos.push(`${r.id} · ${r.est}: ${r.motivo || ""} (dato necesario para dimensionar el circuito: ITC-BT-19 apdo. 2.2.2 y GUÍA-BT-19 Tabla A).`);
+    if (r.avisoVer) avisos.push(`${r.id}: ${r.avisoVer}${r.confirmar ? (motivoDe(r.id, r.L) ? ` Motivo declarado por quien instala: ${motivoDe(r.id, r.L)}.` : " Motivo no indicado (opcional).") : ""}`);
+    if (r.motivoVer) avisos.push(`${r.id}: CRITERIO NEXELL (no REBT) no aplicado, ${r.motivoVer}. Justificación: nexell/criterios/longitud_verosimil.json.`);
     if (r.bornes) avisos.push(`${r.id}: ${r.bornes}.`);
     if (r.tuboMotivo && r.tuboMotivo.startsWith("PENDIENTE")) avisos.push(`${r.id} · tubo ${r.tuboMotivo}.`); });
   // TASK-010: supuestos de tubo, curva y longitud máxima, y transcripción única de las tablas nuevas (viajan a «_avisos»)
   const cvp = curvaPIA(), conLim = rows.some((r) => r.lmax != null), conTubo = rows.some((r) => r.tubo != null);
   const critLim = [];
-  if (conLim) critLim.push(`L máx. por circuito = menor entre caída de tensión (ITC-BT-19 apdo. 2.2.2${viv ? "; ITC-BT-25 apdo. 3 con I = In, también en la recarga de VE, 3 %" : ""}) y cortocircuito (${LCC_CITA}). El REBT no fija una longitud máxima en metros. SUPUESTOS: neutro de igual sección que la fase; trifásico con neutro. El factor 0,8 es el de la fórmula de la guía; leerlo como tensión al inicio del circuito reducida al 80 % es interpretación, no cita.`);
-  if (conLim && cvp.sup) critLim.push("SUPUESTO: curva C en todos los PIA (no indicada; GUÍA-BT-22: «habitualmente en las instalaciones de usos domésticos»). Con curva D la L máx. por cortocircuito es la mitad: elige la curva real en «Curva de los PIA».");
-  if (conTubo && ["B1", "A1"].includes($("metodo").value)) critLim.push(`Tubo: ITC-BT-21 Tabla 5 (empotradas) con ${rows.some((r) => r.fases === 3) ? "3 o 5" : "3"} conductores unipolares de la sección adoptada (protección de la misma sección que la fase).${$("metodo").value === "B1" ? " SUPUESTO conservador: B1 puede ir en superficie (Tabla 2), que da un diámetro igual o menor." : ""}`);
+  if (conLim) critLim.push(`L máx. por circuito = menor entre caída de tensión (ITC-BT-19 apdo. 2.2.2${viv ? "; ITC-BT-25 apdo. 3 con I = In, también en la recarga de VE, 3 %" : ""}) y cortocircuito (${LCC_CITA}). El REBT no fija una longitud máxima en metros. SUPUESTOS (no es norma): neutro de igual sección que la fase; trifásico con neutro. Justificación: con neutro igual (m = 1) y con neutro en trifásico la fórmula de la GUÍA-BT-22 pág. 12 da la L menor (lado seguro). El factor 0,8 es el de la fórmula de la guía; leerlo como tensión al inicio del circuito reducida al 80 % es interpretación, no cita.`);
+  if (conLim && cvp.sup) critLim.push("SUPUESTO, no es norma: curva C en todos los PIA (no indicada). Justificación: GUÍA-BT-22 pág. 5, curva C «habitualmente en las instalaciones de usos domésticos». Con curva D la L máx. por cortocircuito es la mitad: elige la curva real en «Curva de los PIA».");
+  if (conTubo && ["B1", "A1"].includes($("metodo").value)) critLim.push(`Tubo: ITC-BT-21 Tabla 5 (empotradas) con ${rows.some((r) => r.fases === 3) ? "3 o 5" : "3"} conductores unipolares de la sección adoptada (protección de la misma sección que la fase).${$("metodo").value === "B1" ? " SUPUESTO conservador, no es norma: B1 puede ir en superficie (ITC-BT-21 Tabla 2). Justificación: la ITC-BT-21 Tabla 5 da en todas las celdas con valor un diámetro igual o mayor que la Tabla 2." : ""}`);
   const wT1 = [...new Set(rows.flatMap((r) => [...(r.wlim || []), ...(r.wtubo || [])]))];
   rows.forEach((r) => { if (r.tuboSup) critLim.push(`${r.id}: ${r.tuboSup}.`); });
   // H1 (review): C13 al 3 % con la nota del conflicto entre instrucciones particulares (informativo, viaja a «_avisos»)
@@ -333,7 +333,7 @@ function todo() {
   if (rows.some((r) => r.c13_4a)) critLim.push(C13T.aviso_tubo_4a);
   // TASK-011 C: datos de obra declarados que afinan el CRITERIO NEXELL (viajan a «_avisos»)
   const dpar = datosParcela(tipo);
-  if (!dpar.bad && (dpar.parcela != null || dpar.garaje != null)) critLim.push(`CRITERIO NEXELL v${E.criterioLongitud._version} (no REBT; justificación: nexell/criterios/longitud_verosimil.json, «datos_opcionales»), datos de obra declarados por quien instala:${dpar.parcela != null ? ` recorrido exterior en parcela ${nf(dpar.parcela, 1)} m (suma al segundo límite)` : ""}${dpar.parcela != null && dpar.garaje != null ? ";" : ""}${dpar.garaje != null ? ` longitud hasta el punto de recarga ${nf(dpar.garaje, 1)} m (límite del aviso del C13)` : ""}.`);
+  if (!dpar.bad && (dpar.parcela != null || dpar.garaje != null)) critLim.push(`CRITERIO NEXELL v${E.criterioLongitud._version} (no REBT), datos de obra declarados por quien instala (Justificación: nexell/criterios/longitud_verosimil.json, «datos_opcionales»):${dpar.parcela != null ? ` recorrido exterior en parcela ${nf(dpar.parcela, 1)} m (suma al segundo límite)` : ""}${dpar.parcela != null && dpar.garaje != null ? ";" : ""}${dpar.garaje != null ? ` longitud hasta el punto de recarga ${nf(dpar.garaje, 1)} m (límite del aviso del C13)` : ""}.`);
   // N-3 (2.ª review): dónde se aplica el 0,8
   if (conLim) critLim.push(LCC_ORIGEN);
   critLim.push(...wT1);
@@ -345,7 +345,7 @@ function todo() {
   critCc.push(...cc.avisos, ...new Set([...(di.wtubo || []), ...cc.w]));
   cc.errores.forEach((e) => avisos.push(`Cortocircuito · NO CUMPLE: ${e}`));
   avisos.push(...critDist);
-  if (caja.fusible.startsWith("PENDIENTE")) avisos.push(`Fusibles de la ${tipo === "edif" ? "derivación individual" : "CPM"}: PENDIENTE, los fija la distribuidora.`);
+  if (caja.fusible.startsWith("PENDIENTE")) avisos.push(`Fusibles de la ${tipo === "edif" ? "derivación individual" : "CPM"}: PENDIENTE, los fija la distribuidora (${tipo === "edif" ? "ITC-BT-16 apdo. 1: fusibles de seguridad en el origen de cada derivación; ITC-BT-13 apdo. 1.2: tipos de las especificaciones de la empresa suministradora" : "ITC-BT-13 apdo. 2 e ITC-BT-16 apdo. 2.1: caja de protección y medida de los tipos de la empresa suministradora"}).`);
   avisos.push(...critCalc, ...critLim, ...critCc);
   $("cfind").innerHTML = avisos.map((a) => `<li class="${/NO CUMPLE/.test(a) ? "e" : /PENDIENTE|Falta|SUPUESTO|SIN DATO/.test(a) ? "w" : "i"}">${esc(a)}</li>`).join("");
 
@@ -385,7 +385,7 @@ function todo() {
     dilinea: $("dilinea").selectedOptions[0] ? $("dilinea").selectedOptions[0].text : "", dimet: $("dimet").selectedOptions[0].text,
     dimax: T2["rebt/rebt_limites_lga_di"].caida_tension_max_pct[$("dilinea").value] });
 }
-["dist", "cpmins", "tipo", "fases", "obra", "acom", "sutil", "plantas", "curva", "iccred", "pdcpia", "i2tpia", "lg-pdc", "dimont", "lparcela", "lrecarga", "calef", "aa", "auto", "secad", "irve", "mas", "metodo", "ais", "gam", "dilinea", "dilen", "dimet", "iga", "ploc", "sloc", "r-tit", "r-dir", "r-mun", "r-ref", "r-papel"]
+["dist", "cpmins", "tipo", "fases", "obra", "acom", "sutil", "plantas", "curva", "iccred", "pdcpia", "i2tpia", "lg-pdc", "dimont", "lparcela", "lrecarga", "serieiga", "seriepia", "calef", "aa", "auto", "secad", "irve", "mas", "metodo", "ais", "gam", "dilinea", "dilen", "dimet", "iga", "ploc", "sloc", "r-tit", "r-dir", "r-mun", "r-ref", "r-papel"]
   .forEach((id) => $(id).addEventListener("input", todo));
 $("tipo").addEventListener("change", () => { if ($("tipo").value === "local" && !locales.length) $("ejemplo").click(); });
 $("bpdf").onclick = () => { todo(); window.print(); };

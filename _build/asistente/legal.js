@@ -37,9 +37,9 @@ function lgNombre(r, viv) {
 }
 
 var LG_TIPO_LOCAL = "LOCAL/OFICINA (NO LPC)", LG_MAX_LOCAL = 5;  // desplegable del CIE oficial; filas del bloque de la pág. 5
-var LG_AVISO_LOCAL = "SUPUESTO (pág. 5): los circuitos del local van al bloque «Instalaciones industriales» (máx. 5) por analogía con la Guía BT-04; el impreso de Madrid no tiene tabla para locales (criterio sin instrucción oficial: confirmarlo con la EICI). Ese bloque no tiene casilla de nombre: el nombre de cada circuito figura solo en el unifilar.";
-var LG_AVISO_PINST = "SUPUESTO: Potencia instalada = U × In del PIA en cada circuito (pág. 5) y del IGA en la derivación individual (pág. 4) (costumbre del MTD firmado; analogía ITC-BT-52 Tabla 1; sin definición oficial en el impreso de Madrid)";
-var LG_AVISO_LOC_DI = "SUPUESTO (págs. 3 y 4): «Tipo» de la derivación individual = «LOC» (texto libre en el impreso, sin lista de códigos; abreviatura por la misma convención que «VIV» del MTD firmado).";
+var LG_AVISO_LOCAL = "SUPUESTO, no es norma (pág. 5 del impreso del MTD, modelo de la Comunidad según la ITC-BT-04 apdo. 2.2): los circuitos del local van al bloque «Instalaciones industriales» (máx. 5). Justificación: analogía con la GUÍA-BT-04 pág. 5 («Previsión de cargas en instalaciones industriales, agrarias o de servicios»); el impreso de Madrid no tiene tabla para locales (confirmarlo con la EICI). Ese bloque no tiene casilla de nombre: el nombre de cada circuito figura solo en el unifilar.";
+var LG_AVISO_PINST = "SUPUESTO, no es norma: Potencia instalada = U × In del PIA en cada circuito (pág. 5) y del IGA en la derivación individual (pág. 4). Justificación: costumbre del MTD firmado y legalizado (caso Senda) y analogía con la ITC-BT-52 Tabla 1 (potencias instaladas normalizadas = U × In); el impreso de Madrid (ITC-BT-04 apdo. 2.2) no la define";
+var LG_AVISO_LOC_DI = "SUPUESTO, no es norma (págs. 3 y 4): «Tipo» de la derivación individual = «LOC». Justificación: casilla de texto libre del impreso de Madrid (ITC-BT-04 apdo. 2.2), sin lista de códigos; misma convención que «VIV» del MTD firmado.";
 function lgArriba(x, d) { const k = 10 ** d; return Math.ceil(Math.round(x * k * 1e6) / 1e6) / k; }
 function lgAbajo(x, d) { const k = 10 ** d; return Math.floor(Math.round(x * k * 1e6) / 1e6) / k; }
 // N1 (7.ª revisión): potencia de cálculo de un circuito tal como se imprime en la pág. 5 (kW, 2 decimales hacia arriba) y
@@ -76,7 +76,7 @@ function fichaTecnica(U) {
   // R1 (5.ª revisión): con un dato que falta (medida de una estancia, superficie útil o del local, potencia de un circuito
   // del que sale la prevista…) los números que dependen de él no son datos: no se envía. Es lo mismo que pinta la página
   // en «Falta:» (render.js).
-  if (U.falta && U.falta.length) out.errores.push(`Faltan datos: ${U.falta.join("; ")}. Los cálculos que dependen de ellos no valen: no se envía.`);
+  if (U.falta && U.falta.length) out.errores.push(`Faltan datos: ${U.falta.join("; ")}. Los cálculos que dependen de ellos (ITC-BT-25 apdo. 4 y Tabla 2; ITC-BT-10 apdo. 2.1.2 y apdo. 3.3) no valen: no se envía.`);
   // H1 (6.ª revisión): local con la prevista escrita menor que la suma de sus circuitos (render.js, ITC-BT-10 apdo. 3.3)
   if (U.errPrev) out.errores.push(U.errPrev);
   // TASK-011 A: poder de corte que no cumple o dato no válido (render.js, cortocircuito()) → no se envía
@@ -107,7 +107,7 @@ function fichaTecnica(U) {
   if (!tipoCirc) out.errores.push("Elige la instalación de los circuitos (código del MTD) en el panel");
   else if (!(LG_COMPAT[U.metodo] || []).includes(tipoCirc))
     out.errores.push(`El código ${tipoCirc} no corresponde al método ${U.metodo} con que se han calculado los circuitos: cambia uno de los dos (compatibles: ${(LG_COMPAT[U.metodo] || []).join(", ") || "ninguno comprobado"}).`);
-  else out.avisos.push(`SUPUESTO (código de instalación, pág. 5): «${tipoCirc}» elegido en el panel por quien instala (el método ${U.metodo} de la Guía BT-19 no distingue tubo flexible, curvable o rígido); su compatibilidad con el método es criterio del asistente (códigos «en tubo»), sin instrucción oficial.`);
+  else out.avisos.push(`SUPUESTO, no es norma (código de instalación, pág. 5): «${tipoCirc}» elegido en el panel por quien instala. Justificación: el método ${U.metodo} de la GUÍA-BT-19 Tabla A no distingue tubo flexible, curvable o rígido; su compatibilidad con el método es criterio del asistente (códigos «en tubo»), sin instrucción oficial.`);
   const dosDec = (x) => x != null && Math.abs(x * 100 - Math.round(x * 100)) > 1e-9;
   // H07V-K (450/750 V) es unipolar en tubo: solo vale para A1/B1 con PVC
   const cable075 = U.ais === "PVC" && (U.metodo === "A1" || U.metodo === "B1");
@@ -121,12 +121,12 @@ function fichaTecnica(U) {
     // longitud sin escribir el estado es PENDIENTE y el error no puede perderse. Lo que además falte, va a pendientes.
     if (r.err) out.errores.push(`${r.id}: NO CUMPLE (${r.err})`);
     else if (r.est === "NO CUMPLE") out.errores.push(`${r.id}: NO CUMPLE (${r.motivo || ""})`);
-    // TASK-010 · CRITERIO NEXELL (no REBT): longitud no verosímil → no se envía; aviso de unifamiliar sin confirmar → no se envía
+    // TASK-010 · CRITERIO NEXELL (no REBT): longitud no verosímil → no se envía (ERROR > 3·L_vivienda); el aviso no bloquea
     if (r.errVer) out.errores.push(`${r.id}: NO VEROSÍMIL (${r.errVer})`);
     // TASK-011 B: la confirmación es un motivo concreto por circuito (cubierta, terraza, trastero, garaje u otro con texto)
-    if (r.avisoVer) { const mo = r.confirmar ? motivoDe(r.id) : null;
-      if (r.confirmar && !mo) out.errores.push(`${r.id}: indica el motivo de la longitud (cubierta, terraza, trastero, garaje u otro) bajo la tabla de circuitos (${r.avisoVer})`);
-      else out.avisos.push(`${r.id}: ${r.avisoVer}${mo ? ` Motivo declarado por quien instala: ${mo}.` : ""}`); }
+    // MAYOR-3 (revisión TASK-011): el motivo es opcional y nunca bloquea; viaja con el aviso, o «motivo no indicado»
+    if (r.avisoVer) { const mo = r.confirmar ? motivoDe(r.id, r.L) : null;
+      out.avisos.push(`${r.id}: ${r.avisoVer}${r.confirmar ? (mo ? ` Motivo declarado por quien instala: ${mo}.` : " Motivo no indicado (opcional).") : ""}`); }
     if (r.bornes) out.avisos.push(`${r.id}: ${r.bornes}`);
     if (!r.est.startsWith("OK") && r.est !== "NO CUMPLE" && r.est !== "NO VEROSÍMIL") out.pendientes.push(`${r.id}: ${r.motivo || r.est}`);
     if (r.aviso) out.avisos.push(`${r.id}: ${r.aviso}`);
@@ -156,8 +156,8 @@ function fichaTecnica(U) {
       circuitos: g.c.map(() => ++i) })); })(),
   };
   out.tecnica.protecciones = { iga_a: U.iga, diferencial: true, diferencial_in_a: U.grupos.length ? U.grupos[0].In : null, diferencial_sensibilidad_ma: 30 };
-  if (U.grupos.some((g) => g.claseA)) out.avisos.push("Diferencial de la recarga: clase A (ITC-BT-52). El unifilar del MTD no rotula la clase: indicarla a mano o en la memoria.");
-  if (U.grupos.some((g) => g.In !== U.grupos[0].In)) out.avisos.push("Diferenciales de distinto calibre: el CIE recoge el primero; el resto va en el MTD y el unifilar.");
+  if (U.grupos.some((g) => g.claseA)) out.avisos.push("Diferencial de la recarga: clase A (ITC-BT-52 apdo. 6.1). El unifilar del MTD no rotula la clase: indicarla a mano o en la memoria.");
+  if (U.grupos.some((g) => g.In !== U.grupos[0].In)) out.avisos.push("Diferenciales de distinto calibre: el CIE recoge el primero; el resto va en el MTD (ITC-BT-04 apdo. 2.2) y el unifilar.");
   if (U.di.est === "OK") out.tecnica.di = { seccion_mm2: U.di.s, material: "Cu", numero: 1 };
   else if (U.di.est === "NO CUMPLE") out.errores.push(`Derivación individual: NO CUMPLE (${U.di.motivo})`);
   else out.pendientes.push(`Derivación individual: ${U.di.motivo || U.di.est}`);
@@ -202,9 +202,13 @@ function paginas234(U, out) {
       out.errores.push(`Potencia prevista ${w(U.Pprev)} W menor que el mínimo de la ITC-BT-10 apdo. ${T10L.apartado_corto} (${T10L.W_m2} W por metro cuadrado y planta${S ? ` × ${S} m² = ${w(T10L.W_m2 * S)} W` : ""}, con un mínimo por local de ${miles(T10L.minimo_W)} W): ${w(Wmin)} W como mínimo. No se envía.`);
   }
   const dosDec = (x) => x != null && Math.abs(x * 100 - Math.round(x * 100)) > 1e-9;
-  const pdc = lgNum("lg-pdc"), fus = lgNum("lg-fus"), ubic = $("lg-ubic") ? $("lg-ubic").value : "";
+  // BLOQUEANTE-1 (revisión TASK-011): sin poder de corte escrito, el del motor (mínimo exigido, render.js/cortocircuito()).
+  // Nunca se envía en blanco; el valor y su cita viajan en «_avisos».
+  const pdcEscrito = lgNum("lg-pdc"), pdcProp = U.cc && U.cc.igaPropuesto_kA != null ? U.cc.igaPropuesto_kA : null;
+  const pdc = pdcEscrito != null ? pdcEscrito : pdcProp, fus = lgNum("lg-fus"), ubic = $("lg-ubic") ? $("lg-ubic").value : "";
   const difIn = U.grupos.length ? U.grupos[0].In : null, aisl = lgAislDI(di.met, di.ais);
-  if (pdc == null) out.pendientes.push("Poder de corte del IGA: escríbelo en el panel (págs. 3)");
+  if (pdc == null) out.pendientes.push("Poder de corte del IGA: el motor no lo puede proponer sin la derivación individual calculada (GUÍA-BT-ANEXO 3); escríbelo en el panel (pág. 3)");
+  else if (pdcEscrito == null) out.avisos.push(`Poder de corte del IGA en la ficha: ${pdc} kA propuesto por el motor (ITC-BT-17 apdo. 1.3: 4.500 A como mínimo y la Icc del punto; GUÍA-BT-22 pág. 7, condición 1).`);
   if (fus == null) out.pendientes.push("Fusibles de la CPM/CGP: escríbelos en el panel (págs. 3 y 4)");
   const fusAsis = /^(\d+) A/.exec(U.caja && U.caja.fusible || "");
   if (fus != null && fusAsis && Number(fusAsis[1]) !== fus) out.errores.push(`Fusibles: escribes ${fus} A y la distribuidora fija ${fusAsis[1]} A (${U.caja.fusible}).`);
@@ -273,7 +277,7 @@ function lgDistFicha(d) { return LG_DIST[String(d).trim().slice(0, 4)] || "otra"
 // y no se convierten: el generador los rechaza y la ficha no puede salir de aquí.
 function lgSupFicha(v) {
   if (v == null || v === "") return { v: null };
-  if (typeof v !== "number" || !Number.isFinite(v) || v < 0) return { error: `instalacion.superficie_m2: la ficha trae ${JSON.stringify(v)}; debe ser un número finito ≥ 0 en m², sin comillas ni unidad (misma regla que el generador). Corrige la ficha.` };
+  if (typeof v !== "number" || !Number.isFinite(v) || v < 0) return { error: `instalacion.superficie_m2: la ficha trae ${JSON.stringify(v)}; debe ser un número finito ≥ 0 en m², sin comillas ni unidad (misma regla que el generador; dato de la ITC-BT-10 apdo. 2.1.2 y apdo. 3.3). Corrige la ficha.` };
   return { v };
 }
 function lgUnir(ficha, T) {
@@ -293,15 +297,15 @@ function lgUnir(ficha, T) {
       errores.push(`instalacion.tipo: el cliente indicó «${fi.tipo}» y el cálculo es de local u oficina («${LG_TIPO_LOCAL}»). Corrige el cálculo o la ficha.`);
     // superficie: la de la pág. 1 (ficha) y la de la previsión de la pág. 2 (cálculo del local) deben coincidir
     if (!T.viv && sup.v != null && sup.v !== T.superficie)
-      errores.push(`instalacion.superficie_m2: el cliente indicó ${fi.superficie_m2} m² y el cálculo del local usa ${T.superficie ?? "—"} m². Corrige el cálculo o la ficha.`);
+      errores.push(`instalacion.superficie_m2: el cliente indicó ${fi.superficie_m2} m² y el cálculo del local usa ${T.superficie ?? "—"} m² (mínimo por superficie de la ITC-BT-10 apdo. 3.3). Corrige el cálculo o la ficha.`);
     // vivienda (R2, 5.ª revisión): la superficie útil del asistente fija el grado (ITC-BT-10 apdo. 2.1.2). Si la ficha es
     // del formulario del cliente (su casilla es «Superficie útil (m²)»), las dos son útiles: si difieren → error. Si no
     // consta que lo sea, no se sabe si es útil o construida → aviso. Superficie útil vacía: ya bloquea (R1, «falta»).
     if (T.viv && sup.v != null && T.superficie != null && !(Math.abs(sup.v - T.superficie) < 1e-9)) {
       const umb = T10G.superficie_util_umbral_m2, ap = `ITC-BT-10 apdo. ${T10G.apartado_corto}`;
       if (lgSupUtil(ficha))
-        errores.push(`instalacion.superficie_m2: el cliente indicó una superficie útil de ${fi.superficie_m2} m² (formulario del cliente, casilla «Superficie útil») y el cálculo usa ${T.superficie} m² útiles. Corrige el cálculo o la ficha.`);
-      else avisos.push(`instalacion.superficie_m2: la ficha indica ${fi.superficie_m2} m² y el cálculo usa ${T.superficie} m² útiles. No consta que la ficha venga del formulario del cliente: no se sabe si su superficie es útil o construida. Compruébalo antes de firmar; si es útil, corrige el cálculo o la ficha${T.grado === "BASICA" && sup.v > umb ? ` (con más de ${umb} m² útiles la electrificación es elevada, ${ap})` : ""}.`);
+        errores.push(`instalacion.superficie_m2: el cliente indicó una superficie útil de ${fi.superficie_m2} m² (formulario del cliente, casilla «Superficie útil») y el cálculo usa ${T.superficie} m² útiles (la superficie útil fija el grado, ITC-BT-10 apdo. 2.1.2). Corrige el cálculo o la ficha.`);
+      else avisos.push(`instalacion.superficie_m2: la ficha indica ${fi.superficie_m2} m² y el cálculo usa ${T.superficie} m² útiles. No consta que la ficha venga del formulario del cliente: no se sabe si su superficie es útil o construida (la útil fija el grado, ITC-BT-10 apdo. 2.1.2). Compruébalo antes de firmar; si es útil, corrige el cálculo o la ficha${T.grado === "BASICA" && sup.v > umb ? ` (con más de ${umb} m² útiles la electrificación es elevada, ${ap})` : ""}.`);
     }
   }
   for (const [k, v] of Object.entries(ficha)) {
