@@ -19,3 +19,11 @@ Thumbs.db
 *.swp
 *.swo
 *~
+
+# Python (2.ª revisión de nexelldox-mep TASK-012): cachés nunca en el repo público
+__pycache__/
+*.pyc
+
+# Fuentes del montaje: viven en nexelldox-mep (privado, web/sitio_fuentes/ y tasks/TASK-011/asistente_py/).
+# Aquí solo la web montada (decisión de Rosen, 06/12/2026).
+_build/
