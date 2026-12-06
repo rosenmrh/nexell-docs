@@ -705,7 +705,9 @@ function ponAuto(id, v) { const e = document.getElementById(id); if (e && e.data
 for (const ev of ["input", "change"]) document.addEventListener(ev, (e) => {
   const t = e.target; if (!t || !t.dataset || !("auto" in t.dataset)) return;
   if (t.value === "") { t.dataset.auto = "1"; t.dataset.vaciado = "1"; return; }
-  if (t.dataset.vaciado === "1" && t.value === t.dataset.av) return;  // eco del vaciado (el predeterminado que se acaba de reponer)
+  // eco del vaciado (el predeterminado que se acaba de reponer). MENOR-1 (verificación de la entrega 2): solo en <input>;
+  // en un <select> elegir un valor, aunque sea el predeterminado, es siempre una elección de quien instala
+  if (t.tagName === "INPUT" && t.dataset.vaciado === "1" && t.value === t.dataset.av) return;
   delete t.dataset.vaciado; t.dataset.auto = "";
 }, true);
 // TASK-011 B: motivo concreto de una longitud larga (CRITERIO NEXELL) por circuito, en lugar de la casilla genérica.
