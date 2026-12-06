@@ -41,3 +41,11 @@ function pmaxCirc(c) {
 const pos = (x) => (typeof x === "number" && Number.isFinite(x) && x > 0 ? x : null);
 const miles = (x) => Number(x).toLocaleString("es-ES", { useGrouping: "always", maximumFractionDigits: 2 });  // 3.450
 
+// ---------- AUD-003 (auditoría P0): estado de una fila calculada ----------
+// El motor devuelve PARTIAL con «not_checked»: una fila calculada sin error parte de «CUMPLE LO COMPROBADO» y solo pasa a
+// «OK» si TODAS las comprobaciones aplicables se ejecutaron y son conformes, sin supuestos (regla 7 de CLAUDE.md de
+// nexelldox-mep). Lo no comprobado se lista, por fila, con su cita (logic.js, noComprobado).
+const CLC = "CUMPLE LO COMPROBADO";
+const conforme = (est) => typeof est === "string" && (est.startsWith("OK") || est.startsWith(CLC));  // sin error (completa o parcial)
+const conAviso = (est) => (est === "OK" ? "OK CON AVISO" : est === CLC ? CLC + " CON AVISO" : est);
+const conAvisoFuerte = (est) => (!conforme(est) ? est : est.startsWith("OK") ? "OK CON AVISO FUERTE" : CLC + " CON AVISO FUERTE");

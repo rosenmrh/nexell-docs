@@ -132,7 +132,7 @@ function fichaTecnica(U) {
     if (r.avisoVer) { const mo = r.confirmar ? motivoDe(r.id, r.L) : null;
       out.avisos.push(`${r.id}: ${r.avisoVer}${r.confirmar ? (mo ? ` Motivo declarado por quien instala: ${mo}.` : " Motivo no indicado (opcional).") : ""}`); }
     if (r.bornes) out.avisos.push(`${r.id}: ${r.bornes}`);
-    if (!r.est.startsWith("OK") && r.est !== "NO CUMPLE" && r.est !== "NO VEROSÍMIL") out.pendientes.push(`${r.id}: ${r.motivo || r.est}`);
+    if (!conforme(r.est) && r.est !== "NO CUMPLE" && r.est !== "NO VEROSÍMIL") out.pendientes.push(`${r.id}: ${r.motivo || r.est}`);
     if (r.aviso) out.avisos.push(`${r.id}: ${r.aviso}`);
     if (r.P != null) c.P_calc_kW = lgPcalcFila(r);
     // potencia instalada = U × In del PIA (hacia abajo, como la máxima admisible). SUPUESTO: el impreso de Madrid no
@@ -162,7 +162,7 @@ function fichaTecnica(U) {
   out.tecnica.protecciones = { iga_a: U.iga, diferencial: true, diferencial_in_a: U.grupos.length ? U.grupos[0].In : null, diferencial_sensibilidad_ma: 30 };
   if (U.grupos.some((g) => g.claseA)) out.avisos.push("Diferencial de la recarga: clase A (ITC-BT-52 apdo. 6.1). El unifilar del MTD no rotula la clase: indicarla a mano o en la memoria.");
   if (U.grupos.some((g) => g.In !== U.grupos[0].In)) out.avisos.push("Diferenciales de distinto calibre: el CIE recoge el primero; el resto va en el MTD (ITC-BT-04 apdo. 2.2) y el unifilar.");
-  if (U.di.est === "OK") out.tecnica.di = { seccion_mm2: U.di.s, material: "Cu", numero: 1 };
+  if (conforme(U.di.est)) out.tecnica.di = { seccion_mm2: U.di.s, material: "Cu", numero: 1 };
   else if (U.di.est === "NO CUMPLE") out.errores.push(`Derivación individual: NO CUMPLE (${U.di.motivo})`);
   else out.pendientes.push(`Derivación individual: ${U.di.motivo || U.di.est}`);
   paginas234(U, out);
@@ -251,7 +251,7 @@ function paginas234(U, out) {
       viviendas: { media_kW: kW, coeficiente: coef, carga_kW: lgArriba(kW * coef, 2) },
       carga_viviendas_A_kW: lgArriba(kW * coef, 2), sg: { total_kW: 0 }, carga_servicios_generales_B_kW: 0, carga_total_lga_kW: lgArriba(kW * coef, 2) };
   } else out.pendientes.push("Previsión de cargas del edificio (pág. 2): no la calcula el asistente");
-  if (di.est !== "OK") return;  // sin derivación calculada no hay págs. 3 y 4
+  if (!conforme(di.est)) return;  // sin derivación calculada no hay págs. 3 y 4
   const duV = lgArriba(di.du * tension / 100, 2), sum = {};
   if (U.fases === 1) sum.monofasicos = 1;
   else if (U.Pprev <= 15000) sum.trif_hasta_15kW = 1;

@@ -1,5 +1,8 @@
 // ---------- tabla de circuitos ----------
-const EST_B = { OK: "ok", "OK CON AVISO": "warn", "NO CUMPLE": "err", "NO VEROSÍMIL": "err", "OK CON AVISO FUERTE": "fuerte", "SIN DATO": "warn", PENDIENTE: "pend" };
+const EST_B = { OK: "ok", "OK CON AVISO": "warn", "NO CUMPLE": "err", "NO VEROSÍMIL": "err", "OK CON AVISO FUERTE": "fuerte", "SIN DATO": "warn", PENDIENTE: "pend",
+  [CLC]: "parc", [CLC + " CON AVISO"]: "warn", [CLC + " CON AVISO FUERTE"]: "fuerte" };  // AUD-003
+// AUD-003: lo no comprobado de una fila (o de la DI), legible y con sus citas; viaja a la página, al informe y a «_avisos»
+const noCompTxt = (id, x) => `${id} · ${x.est}. Sin comprobar: ${x.noComp.join("; ")}.`;
 // L máx. del circuito con la sección adoptada: la menor entre ΔU y cortocircuito (TASK-010)
 // N-3: el método gráfico de la GUÍA-BT-22 aplica 0,8·U en el ORIGEN DEL CIRCUITO; la GUÍA-BT-ANEXO 3 pone el 0,8 en el inicio
 // de la instalación del usuario (antes de la DI). Con derivaciones individuales largas la L máx. por cortocircuito puede ser optimista.
@@ -17,12 +20,12 @@ function pintaCircuitos(rows, viv) {
     rows.map((r) => {
       const pin = r.editP ? `<input type="number" min="0" data-p="${r.base}" value="${potencias[r.base] ?? ""}" placeholder="W" title="Potencia total">` : r.P != null ? nf(r.P, 0) : "—";
       const c13 = r.base === "C13" ? ` <select data-c13="1" title="Interruptor de la recarga">${(r.fases === 3 ? C13T.trifasico_230_400V : C13T.monofasico_230V).map(([a, w]) => `<option value="${a}"${a === c13ia ? " selected" : ""}>${a} A · ${nf(w)} W</option>`).join("")}</select>` : "";
-      const cls = r.est === "NO CUMPLE" ? "err" : r.est === "OK" ? "" : "warn";
+      const cls = r.est === "NO CUMPLE" ? "err" : r.est === "OK" || r.est === CLC ? "" : "warn";
       return `<tr class="${cls}"><td class="cid">${esc(r.id)}</td><td>${esc(nombreDe(r))}${r.base && r.id.startsWith("C12") ? ` <span class="hint">(${r.base})</span>` : ""}${c13}</td>${viv ? `<td class="n mono">${r.n ?? "—"}</td>` : ""}
         <td class="n mono">${pin}</td><td class="n mono">${r.In ?? "—"}</td><td class="n"><input type="number" min="0.5" step="0.5" data-len="${r.id}" value="${r.Lin ?? ""}" placeholder="m"></td>
         ${viv ? `<td class="n mono">${r.smin != null ? ns(r.smin) : "—"}</td>` : ""}<td class="n mono big">${r.s != null ? ns(r.s) : "—"}</td>
         <td class="n mono">${r.du != null ? nf(r.du, 2) : "—"}</td><td class="n mono" title="${esc(lmaxTit(r))}">${lmaxTxt(r)}</td><td class="n mono" title="${esc(r.tuboMotivo || "")}">${tuboTxt(r)}</td>
-        <td><span class="b ${EST_B[r.est]}" title="${esc(r.err || r.errVer || r.motivo || r.aviso || r.avisoVer || "")}">${r.est}</span></td></tr>`;
+        <td><span class="b ${EST_B[r.est]}" title="${esc([r.err || r.errVer || r.motivo || r.aviso || r.avisoVer || "", r.noComp && r.noComp.length ? "Sin comprobar: " + r.noComp.join("; ") : ""].filter(Boolean).join(" · "))}">${r.est}</span></td></tr>`;
     }).join("") + "</tbody>";
 }
 $("ctab").addEventListener("change", (ev) => {
@@ -177,7 +180,7 @@ function informe(R) {
       ["Suministro", esc(R.suministro), "Red de alimentación", esc(R.red)],
       [R.viv ? "Grado de electrificación" : "Superficie", esc(R.grado), R.viv ? "Superficie útil" : "Potencia mín. ITC-BT-10", esc(R.sup)],
       ["Potencia prevista", `${nf(R.Pprev)} W`, "Interruptor general", `${polos(R.fases)} ${R.iga} A`],
-      ["Caída máx. total", R.dutot != null ? `${nf(R.dutot, 2)} % (DI + circuito más desfavorable)` : '<span class="pend">PENDIENTE</span>', "Circuitos conformes", `${R.nok} de ${R.rows.length}`]])}</table>
+      ["Caída máx. total", R.dutot != null ? `${nf(R.dutot, 2)} % (DI + circuito más desfavorable)` : '<span class="pend">PENDIENTE</span>', "Circuitos que cumplen lo comprobado", `${R.nok} de ${R.rows.length}`]])}</table>
     <h3>2. Cuadro general de mando y protección</h3><table class="dat"><thead><tr><th>Aparato</th><th>Características</th><th>Protege</th><th>Base</th></tr></thead><tbody>
       <tr><td>Interruptor general automático</td><td>${polos(R.fases)} ${R.iga} A, corte omnipolar</td><td>Toda la instalación</td><td>${R.viv ? "ITC-BT-25 apdo. 2.1 (mín. 25 A); potencia = capacidad del IGA (ITC-BT-10 apdo. 2.2)" : "Calibre inmediato superior a la intensidad prevista"}</td></tr>
       <tr><td>Protector contra sobretensiones</td><td>${esc(R.spd.texto)}. ${esc(R.spd.nivel)}</td><td>Toda la instalación</td><td>${R.spd.base.map(esc).join("<br>")}</td></tr>
@@ -189,6 +192,7 @@ function informe(R) {
       ["Intensidad (potencia prevista)", di.ib ? `${nf(di.ib, 2)} A` : "—", "Caída de tensión", di.du != null ? `${nf(di.du, 2)} % (máx. ${nf(R.dimax, 1)} %)` : "—"],
       ["Distribuidora", esc(R.distTxt), "Caja / fusibles", `${R.caja.caja === "PENDIENTE" ? '<span class="pend">PENDIENTE</span>' : esc(R.caja.caja)} · ${esc(R.caja.fusible)}<br><small>${esc(R.caja.base)}</small>`],
       ["Criterio de la distribuidora", di.notas && di.notas.length ? di.notas.map(esc).join("<br>") : "—", "", ""],
+      ["Estado", esc(di.est) + (di.noComp && di.noComp.length ? `<br><small>Sin comprobar: ${esc(di.noComp.join("; "))}.</small>` : ""), "", ""],
       ["Tubo", di.tubo != null ? `Ø ${di.tubo} mm, ampliable al 100 % (ITC-BT-15 apdo. 2; GUÍA-BT-15 Tablas F/G)` : '<span class="pend">PENDIENTE</span>', "Cables", "No propagadores del incendio, baja emisión de humos (ITC-BT-15)"]])}</table>${foot(1)}</section><section class="pg">${head()}
     <h3>4. Circuitos</h3><table class="dat"><thead><tr><th>Circ.</th><th>Uso</th>${R.viv ? '<th class="n">Pts</th>' : ""}<th class="n">P (W)</th><th class="n">PIA (A)</th><th class="n">L (m)</th><th class="n">S (mm²)</th><th class="n">Tubo Ø</th><th class="n">ΔU (%)</th><th class="n">L máx. (m)</th><th>Estado</th></tr></thead><tbody>
       ${R.rows.map((r) => `<tr><td><b>${esc(r.id)}</b></td><td>${esc(nombreDe(r))}</td>${R.viv ? `<td class="n">${r.n ?? "—"}</td>` : ""}<td class="n">${r.P != null ? nf(r.P) : "—"}</td><td class="n">${r.In ?? "—"}</td><td class="n">${r.L != null ? nf(r.L, 1) : '<span class="pend">PEND.</span>'}</td><td class="n"><b>${r.s != null ? ns(r.s) : "—"}</b></td><td class="n">${tuboTxt(r)}</td><td class="n">${r.du != null ? nf(r.du, 2) : "—"}</td><td class="n">${lmaxTxt(r)}</td><td>${r.est}</td></tr>`).join("")}
@@ -280,12 +284,13 @@ function todo() {
   const iga = Number($("iga").value), di = calcDI(Pprev, fases), caja = cajaDistribuidora(tipo, fases, Pprev, iga);
   // TASK-011 A2/A3: Icc máxima, poder de corte e I²t; un I²t que no cumple deja el circuito en NO CUMPLE
   const cc = cortocircuito(rows, di, tipo, $("ais").value);
+  cierraEstados(rows, di, cc);  // AUD-003: «OK» solo si no queda nada sin comprobar
   pintaCircuitos(rows, viv);
   pintaMotivos(rows, tipo);
 
-  const okRows = rows.filter((r) => r.est.startsWith("OK"));
+  const okRows = rows.filter((r) => conforme(r.est));
   const worst = okRows.filter((r) => r.du != null).reduce((m, r) => Math.max(m, r.du), 0);
-  const dutot = di.est === "OK" && okRows.length === rows.length && rows.length ? di.du + worst : null;
+  const dutot = conforme(di.est) && okRows.length === rows.length && rows.length ? di.du + worst : null;
   const spd = sobretensiones(rows, fases);
 
   // diferenciales
@@ -312,7 +317,7 @@ function todo() {
   // un «err» del circuito es NO CUMPLE sea cual sea su estado (H3, 6.ª revisión); lo que además falte se pinta aparte
   rows.forEach((r) => { if (r.aviso) avisos.push(`${r.id}: ${r.aviso}`); if (r.err) avisos.push(`${r.id} · NO CUMPLE: ${r.err}`);
     if (r.errVer) avisos.push(`${r.id} · NO VEROSÍMIL: ${r.errVer}`);
-    if (!r.est.startsWith("OK") && !(r.err && r.est === "NO CUMPLE") && r.est !== "NO VEROSÍMIL") avisos.push(`${r.id} · ${r.est}: ${r.motivo || ""} (dato necesario para dimensionar el circuito: ITC-BT-19 apdo. 2.2.2 y GUÍA-BT-19 Tabla A).`);
+    if (!conforme(r.est) && !(r.err && r.est === "NO CUMPLE") && r.est !== "NO VEROSÍMIL") avisos.push(`${r.id} · ${r.est}: ${r.motivo || ""} (dato necesario para dimensionar el circuito: ITC-BT-19 apdo. 2.2.2 y GUÍA-BT-19 Tabla A).`);
     if (r.avisoVer) avisos.push(`${r.id}: ${r.avisoVer}${r.confirmar ? (motivoDe(r.id, r.L) ? ` Motivo declarado por quien instala: ${motivoDe(r.id, r.L)}.` : " Motivo no indicado (opcional).") : ""}`);
     if (r.motivoVer) avisos.push(`${r.id}: CRITERIO NEXELL (no REBT) no aplicado, ${r.motivoVer}. Justificación: nexell/criterios/longitud_verosimil.json.`);
     if (r.bornes) avisos.push(`${r.id}: ${r.bornes}.`);
@@ -339,17 +344,19 @@ function todo() {
   // N-3 (2.ª review): dónde se aplica el 0,8
   if (conLim) critLim.push(LCC_ORIGEN);
   critLim.push(...wT1);
-  if (di.est !== "OK") avisos.push(`Derivación individual · ${di.est}: ${di.motivo}`);
+  if (!conforme(di.est)) avisos.push(`Derivación individual · ${di.est}: ${di.motivo}`);
   // TASK-011 A1: tubo de la DI (GUÍA-BT-15 + ITC-BT-15 apdo. 2) y A2/A3: cortocircuito (los NO CUMPLE bloquean el envío)
   const critCc = [];
-  if (di.est === "OK") { if (di.tuboRef) critCc.push(`Tubo de la derivación individual: ${di.tuboRef}.`); if (di.tuboSup) critCc.push(`Tubo de la derivación individual: ${di.tuboSup}.`);
+  if (conforme(di.est)) { if (di.tuboRef) critCc.push(`Tubo de la derivación individual: ${di.tuboRef}.`); if (di.tuboSup) critCc.push(`Tubo de la derivación individual: ${di.tuboSup}.`);
     if (di.tuboMotivo) avisos.push(`Derivación individual · tubo ${di.tuboMotivo}`); }
   critCc.push(...cc.avisos, ...new Set([...(di.wtubo || []), ...cc.w]));
   cc.errores.forEach((e) => avisos.push(`Cortocircuito · NO CUMPLE: ${e}`));
-  avisos.push(...critDist);
+  // AUD-003: por fila y para la DI, lo que queda sin comprobar (viaja a «_avisos» con ULTIMO.criterio)
+  const critNoComp = [...rows.filter((r) => r.noComp && r.noComp.length).map((r) => noCompTxt(r.id, r)), ...(di.noComp && di.noComp.length ? [noCompTxt("Derivación individual", di)] : [])];
+  avisos.push(...critNoComp, ...critDist);
   if (caja.fusible.startsWith("PENDIENTE")) avisos.push(`Fusibles de la ${tipo === "edif" ? "derivación individual" : "CPM"}: PENDIENTE, los fija la distribuidora (${tipo === "edif" ? "ITC-BT-16 apdos. 1 y 2.2: fusibles de seguridad en el origen de cada derivación individual, en la concentración de contadores" : "ITC-BT-13 apdo. 2.2: caja de protección y medida con los fusibles generales, de los tipos de la empresa suministradora"}).`);
   avisos.push(...critCalc, ...critLim, ...critCc);
-  $("cfind").innerHTML = avisos.map((a) => `<li class="${/NO CUMPLE/.test(a) ? "e" : /(^|: )AVISO FUERTE ·/.test(a) ? "f" : /PENDIENTE|Falta|SUPUESTO|SIN DATO/.test(a) ? "w" : "i"}">${esc(a)}</li>`).join("");
+  $("cfind").innerHTML = avisos.map((a) => `<li class="${/NO CUMPLE/.test(a) ? "e" : /(^|: )AVISO FUERTE ·/.test(a) ? "f" : /PENDIENTE|Falta|SUPUESTO|SIN DATO|Sin comprobar/.test(a) ? "w" : "i"}">${esc(a)}</li>`).join("");
 
   // cuadro (panel derecho)
   const ico = (k) => `<svg viewBox="0 0 34 34">${k === "b" ? symBreaker(17, -3, 40) : k === "d" ? symDiff(20, -6, 44) : symSPD(17, 0)}</svg>`;
@@ -358,15 +365,15 @@ function todo() {
     ${grupos.map((g, i) => `<div class="dev">${ico("d")}<div><b>ID${i + 1} ${g.In} A · 30 mA${g.claseA ? " · clase A" : ""}</b><p class="mono">${g.c.map((c) => c.id).join(" · ")}</p></div></div>`).join("")}
     <p class="note">${viv ? "Un diferencial por cada 5 circuitos como máximo; In ≥ IGA (ITC-BT-25)." : "Agrupación de diferenciales: criterio de diseño."}</p>
     <div class="kv" id="ccout">${cc.icc != null ? `<span>Icc máx. cuadro</span><span>${fmtkA(cc.icc)}${$("iccred").value.trim() ? "" : " (SUPUESTO)"}</span><span>Poder de corte IGA</span><span>≥ ${fmtkA(cc.iga.required_A)} · ${cc.iga.status}</span><span>Poder de corte PIA</span><span>≥ ${fmtkA(cc.pia.required_A)} · ${cc.pia.status}</span>` : `<span>Icc máx. cuadro</span><span>PENDIENTE</span>`}</div>`;
-  $("diout").innerHTML = di.est === "OK"
-    ? `<div class="kv"><span>Sección</span><span>${fases === 3 ? 5 : 3}×${ns(di.s)} mm² Cu</span><span>Intensidad</span><span>${nf(di.ib, 2)} A</span><span>ΔU derivación</span><span>${nf(di.du, 2)} %</span><span>ΔU total máx.</span><span>${dutot != null ? nf(dutot, 2) + " %" : "PENDIENTE"}</span><span>Hilo de mando</span><span>1,5 mm² rojo</span><span>Tubo</span><span title="${esc(di.tuboRef || di.tuboMotivo || "")}">${di.tubo != null ? `Ø ${di.tubo} mm` : "PENDIENTE"}</span>${di.s_ide != null ? `<span>REBT / i-DE 1,5×IGA</span><span>${ns(di.s_rebt)} / ${ns(di.s_ide)} mm²</span>` : ""}${di.lmax != null ? `<span>L máx. UFD</span><span>${di.lmax} m</span>` : ""}<span>Caja</span><span>${esc(caja.caja)}</span><span>Fusibles</span><span>${esc(caja.fusible.startsWith("PENDIENTE") ? "PENDIENTE" : caja.fusible)}</span></div>
+  $("diout").innerHTML = conforme(di.est)
+    ? `<p class="note"><span class="b ${EST_B[di.est]}">${di.est}</span>${di.noComp && di.noComp.length ? " Sin comprobar: " + esc(di.noComp.join("; ")) + "." : ""}</p><div class="kv"><span>Sección</span><span>${fases === 3 ? 5 : 3}×${ns(di.s)} mm² Cu</span><span>Intensidad</span><span>${nf(di.ib, 2)} A</span><span>ΔU derivación</span><span>${nf(di.du, 2)} %</span><span>ΔU total máx.</span><span>${dutot != null ? nf(dutot, 2) + " %" : "PENDIENTE"}</span><span>Hilo de mando</span><span>1,5 mm² rojo</span><span>Tubo</span><span title="${esc(di.tuboRef || di.tuboMotivo || "")}">${di.tubo != null ? `Ø ${di.tubo} mm` : "PENDIENTE"}</span>${di.s_ide != null ? `<span>REBT / i-DE 1,5×IGA</span><span>${ns(di.s_rebt)} / ${ns(di.s_ide)} mm²</span>` : ""}${di.lmax != null ? `<span>L máx. UFD</span><span>${di.lmax} m</span>` : ""}<span>Caja</span><span>${esc(caja.caja)}</span><span>Fusibles</span><span>${esc(caja.fusible.startsWith("PENDIENTE") ? "PENDIENTE" : caja.fusible)}</span></div>
        <p class="note">ITC-BT-15: mín. 6 mm², cables no propagadores del incendio. Comprobada con el IGA; la protección de la DI son los fusibles de CGP/CPM.</p>${(di.notas || []).map((n) => `<p class="note">${esc(n)}</p>`).join("")}`
     : `<p class="note"><span class="b ${EST_B[di.est]}">${di.est}</span> ${esc(di.motivo)}</p>${(di.notas || []).map((n) => `<p class="note">${esc(n)}</p>`).join("")}`;
 
   // KPIs
   const nok = okRows.length;
   $("kpis").innerHTML = [[viv ? grado : "Local", viv ? "Electrificación" : "Superficie " + grado], [nf(Pprev) + " W", "Potencia prevista"], [`${iga} A`, "IGA"],
-    [dutot != null ? nf(dutot, 2) + " %" : "—", "ΔU total máx."], [`${nok}/${rows.length}`, "Circuitos OK", nok === rows.length && rows.length ? "ok" : "ko"]]
+    [dutot != null ? nf(dutot, 2) + " %" : "—", "ΔU total máx."], [`${nok}/${rows.length}`, "Cumplen lo comprobado", !rows.length || nok < rows.length ? "ko" : (rows.every((r) => r.est.startsWith("OK")) ? "ok" : "")]]  // AUD-003: verde solo si todas son «OK»
     .map(([v, l, c]) => `<div class="kpi ${c || ""}"><b class="mono">${esc(v)}</b><span>${esc(l)}</span></div>`).join("");
 
   // esquema, materiales, informe
@@ -380,7 +387,7 @@ function todo() {
   const meta = `Motor eléctrico v${META.engine_version} (huella ${META.engine_sha256.slice(0, 12)}, ${META.source_commit}); tablas ${META.tables.join(", ")}; ITC-BT-15, 23, 25 Tabla 2 y 52 y Guía BT-19 Tabla D transcritas del BOE y de la Guía el 04/12/2026.`;
   $("meta").textContent = meta;
   ULTIMO = { tipo, viv, fases, iga, Pprev, grado: A ? A.grado : null, S: A ? A.S : null, falta, errPrev, locPrev, rows, grupos, di, spd, caja, metodo: $("metodo").value, ais: $("ais").value,
-    criterio: [...critDist, ...critCalc, ...critLim, ...critCc], errCc: cc.errores, cc };
+    criterio: [...critNoComp, ...critDist, ...critCalc, ...critLim, ...critCc], errCc: cc.errores, cc };
   // predeterminados del panel de legalización (indicación de Rosen 06/12/2026), también sin ficha cargada
   ponAuto("lg-tipo", (typeof LG_COMPAT !== "undefined" && LG_COMPAT[ULTIMO.metodo] || [])[0] || "");
   ponAuto("lg-ubic", tipo === "edif" ? "centralizacion_modular" : "cpm_armario_fachada");

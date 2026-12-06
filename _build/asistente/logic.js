@@ -75,7 +75,7 @@ function linea({ P, fases, L, In, line, metodo, ais, material = "Cu", cos = 1 })
     arrangement: "1_empotrados_o_embutidos", n_circuits: 1, device: "MCB_UNE_EN_60898", in_A: In, conductivity: GAM[material][$("gam").value], line, section_mm2: 1.5 };
   if (metodo === "ENT") return enterrado(x, material);
   const r = E.evaluateDrawnLine(x);
-  return { sel: r.selection.section_mm2, ib: r.ib_A, sel_r: r.selection };
+  return { sel: r.selection.section_mm2, ib: r.ib_A, sel_r: r.selection, nc: r.selection.not_checked };
 }
 function enterrado(x, material) {
   if (x.insulation !== "XLPE") throw new E.MissingNormativeData("Enterrado bajo tubo: la Tabla D solo da XLPE.");
@@ -87,9 +87,9 @@ function enterrado(x, material) {
     const amp = { iz_table_A: iz, grouping_factor: 1, iz_A: iz, warnings: [E.EDITION_WARNING], key: { section_mm2: s, material } };
     const d = vdf(x.length_m, iVd, s, x.voltage_V, x.conductivity, x.cos_phi);
     const c = E.checkLine({ ib_A: ib, in_A: x.in_A, device: x.device, amp, section_mm2: s, drop_percent: d.drop_percent, line: x.line, material });
-    if (c.status !== "FAIL") return { sel: s, ib };
+    if (c.status !== "FAIL") return { sel: s, ib, nc: c.not_checked };
   }
-  return { sel: null, ib };
+  return { sel: null, ib, nc: E.NOT_YET_CHECKED.slice() };
 }
 function caida(fases, L, I, S, material = "Cu") {
   const f = fases === 3 ? E.voltageDropThreePhase : E.voltageDropSinglePhase;
@@ -168,7 +168,7 @@ function verosimil(row, S, tipo) {
   if (st === "AVISO_FUERTE" && !irve) {  // piso (v4): no bloquea
     row.fuerte = true; row.confirmar = true;
     row.avisoVer = `AVISO FUERTE · CRITERIO NEXELL (no REBT): ${nf(row.L, 1)} m > ${nf(lim.L_aviso_fuerte_m, 1)} m (${E.criterioLongitud.coeficientes.f_recorrido_exterior.valor} × ${nf(lim.L_vivienda_m, 1)} m de la vivienda)${sup}: ${txt}; ¿${E.criterioLongitud.texto_confirmacion.edif}? Se permite el envío.${JUST_CRIT}`;
-    if (row.est.startsWith("OK")) row.est = "OK CON AVISO FUERTE";
+    row.est = conAvisoFuerte(row.est);
     return;
   }
   const ref = irve ? (lim.L_recarga_m != null ? `recarga de VE: ${nf(row.L, 1)} m > ${nf(lim.L_recarga_m, 1)} m (vivienda ${nf(lim.L_vivienda_m, 1)} m + ${nf(lim.garaje_m, 1)} m hasta el punto de recarga declarados): revisa la longitud del C13`
@@ -178,7 +178,7 @@ function verosimil(row, S, tipo) {
   row.avisoVer = `CRITERIO NEXELL (no REBT): ${ref}.${JUST_CRIT}`;
   // MAYOR-3 (revisión TASK-011): el motivo es OPCIONAL y no bloquea; no se pide si ya se declaró el recorrido por la parcela
   row.confirmar = !irve && tipo !== "local" && !(tipo === "unif" && lim.parcela_m != null);
-  if (row.est === "OK") row.est = "OK CON AVISO";
+  row.est = conAviso(row.est);
 }
 
 // ---------- vivienda: tabla de circuitos ----------
@@ -211,7 +211,7 @@ function calcViv(A) {
       // particulares → se aplica el más restrictivo (decisión del supervisor, review H1; nota en tablas/itc_bt_52_c13.json)
       const line = "interior_vivienda";
       const r = linea({ P, fases: 1, L, In, line, metodo, ais });
-      row.ib = r.ib;
+      row.ib = r.ib; row.nc = r.nc;
       if (r.sel == null) { row.est = "NO CUMPLE"; row.motivo = "ninguna sección hasta 120 mm²"; out.push(row); continue; }
       row.scalc = r.sel; row.s = Math.max(r.sel, smin); row.du = caida(1, L, In, row.s);
       const tb = tuboDe(row.s, 3, metodo); row.tubo = tb.d; row.tuboMotivo = tb.motivo; row.wtubo = tb.w; row.tuboSup = tb.sup;
@@ -224,7 +224,7 @@ function calcViv(A) {
       limites(row, { fases: 1, line, I: In });
       // bornes: dato FABRICANTE. CRITERIO declarado: si la sección supera la mínima de la Tabla 1, se avisa (sin valores inventados)
       if (row.s > smin) row.bornes = `sección ${ns(row.s)} mm² > mínima de la ITC-BT-25 Tabla 1 (${ns(smin)} mm²): comprobar en la ficha del fabricante que los bornes del PIA de ${In} A y de la toma admiten ${ns(row.s)} mm² (dato FABRICANTE, no comprobado)`;
-      row.est = row.err ? "NO CUMPLE" : row.aviso || row.bornes ? "OK CON AVISO" : "OK";
+      row.est = row.err ? "NO CUMPLE" : row.aviso || row.bornes ? CLC + " CON AVISO" : CLC;  // AUD-003: «OK» solo en cierraEstados
       verosimil(row, A.S, $("tipo").value);
     } catch (e) { row.est = "SIN DATO"; row.motivo = e.message; }
     out.push(row);
@@ -247,9 +247,9 @@ function calcLoc() {
       const line = c.uso === "alum" ? "interior_no_vivienda_alumbrado" : "interior_no_vivienda_otros_usos";
       const r = linea({ P, fases: c.fases, L: row.L, In: row.In, line, metodo, ais });
       if (r.sel == null) { row.est = "NO CUMPLE"; row.motivo = "ninguna sección hasta 120 mm²"; return row; }
-      row.s = row.scalc = r.sel; row.du = caida(c.fases, row.L, ib, row.s);
+      row.s = row.scalc = r.sel; row.nc = r.nc; row.du = caida(c.fases, row.L, ib, row.s);
       const tb = tuboDe(row.s, c.fases === 3 ? 5 : 3, metodo); row.tubo = tb.d; row.tuboMotivo = tb.motivo; row.wtubo = tb.w; row.tuboSup = tb.sup;
-      limites(row, { fases: c.fases, line, I: ib }); row.est = row.err ? "NO CUMPLE" : "OK"; verosimil(row, pos(Number($("sloc").value)), "local");
+      limites(row, { fases: c.fases, line, I: ib }); row.est = row.err ? "NO CUMPLE" : CLC; verosimil(row, pos(Number($("sloc").value)), "local");
     } catch (e) { row.est = "SIN DATO"; row.motivo = e.message; }
     return row;
   }).concat(extrasLoc());
@@ -268,9 +268,9 @@ function extrasLoc() {
       const line = "interior_no_vivienda_otros_usos";
       const r = linea({ P, fases, L: row.L, In: row.In, line, metodo, ais });
       if (r.sel == null) { row.est = "NO CUMPLE"; row.motivo = "ninguna sección hasta 120 mm²"; return row; }
-      row.s = row.scalc = r.sel; row.du = caida(fases, row.L, row.ib, row.s);
+      row.s = row.scalc = r.sel; row.nc = r.nc; row.du = caida(fases, row.L, row.ib, row.s);
       const tb = tuboDe(row.s, fases === 3 ? 5 : 3, metodo); row.tubo = tb.d; row.tuboMotivo = tb.motivo; row.wtubo = tb.w; row.tuboSup = tb.sup;
-      limites(row, { fases, line, I: row.ib }); row.est = row.err ? "NO CUMPLE" : "OK"; verosimil(row, pos(Number($("sloc").value)), "local");
+      limites(row, { fases, line, I: row.ib }); row.est = row.err ? "NO CUMPLE" : CLC; verosimil(row, pos(Number($("sloc").value)), "local");
     } catch (e) { row.est = "SIN DATO"; row.motivo = e.message; }
     return row;
   };
@@ -312,7 +312,7 @@ function calcDI(Pprev, fases) {
     const r = linea({ P: Pprev, fases, L, In: iga, line, metodo: met, ais, material });
     if (r.sel == null) return { ...out, est: "NO CUMPLE", motivo: "ninguna sección hasta 120 mm² cumple la ΔU de la ITC-BT-15 apdo. 3 con la Iz de la GUÍA-BT-19 Tabla A" };
     let s = Math.max(r.sel, DIR.seccion_minima_mm2), du = caida(fases, L, r.ib, s);
-    Object.assign(out, { s_rebt: s, ib: r.ib, ais });
+    Object.assign(out, { s_rebt: s, ib: r.ib, ais, nc: r.nc });
     if (dist === "ide") {
       // MT 2.80.12 ed. 5, Cap. II apdo. 4: la DI se calcula para una potencia no inferior a 1,5 × la nominal del IGA
       const k = DISTR.ide.di_criterio_1_5.factor, P15 = k * (fases === 3 ? iga * 400 * Math.sqrt(3) : iga * 230);
@@ -336,7 +336,7 @@ function calcDI(Pprev, fases) {
         if (L > fila[j]) out.aviso = `Longitud ${nf(L, 1)} m mayor que la máxima de ${fila[j]} m de la Tabla 15 de UFD para ${ns(s)} mm² e IGA ${iga} A: subir sección.`;
       } else out.notas.push("UFD Tabla 15: sin fila para esta sección o IGA; comprobación no aplicable.");
     }
-    return { ...out, est: out.aviso ? "NO CUMPLE" : "OK", motivo: out.aviso, s, du, tubo };
+    return { ...out, est: out.aviso ? "NO CUMPLE" : CLC, motivo: out.aviso, s, du, tubo };  // AUD-003: «OK» solo en cierraEstados
   } catch (e) { return { ...out, est: "SIN DATO", motivo: e.message }; }
 }
 
@@ -355,7 +355,7 @@ function cortocircuito(rows, di, tipo, ais) {
   for (const [x, n, c] of [[red, "Icc de la red", "GUÍA-BT-ANEXO 3"], [pIga, "poder de corte del IGA", "ITC-BT-17 apdo. 1.3"], [pPia, "poder de corte de los PIA", "ITC-BT-17 apdo. 1.3; GUÍA-BT-22 pág. 7"], [i2t, "I²t de los PIA", "GUÍA-BT-22 págs. 7–8"]])
     if (x.bad != null) out.errores.push(`${n} no válido (${x.bad}), dato para la comprobación de la ${c}: corrígelo o déjalo vacío.`);
   if (out.errores.length) return out;
-  if (di.est !== "OK" || di.s == null || di.L == null) {
+  if (!conforme(di.est) || di.s == null || di.L == null) {
     out.avisos.push("Icc máxima en el cuadro (GUÍA-BT-ANEXO 3): PENDIENTE (falta la derivación individual calculada); sin ella no se comprueban el poder de corte (ITC-BT-17 apdo. 1.3) ni el I²t ≤ k²S² (GUÍA-BT-22 págs. 7–8).");
     return out;
   }
@@ -403,6 +403,59 @@ function cortocircuito(rows, di, tipo, ais) {
   }
   return out;
 }
+
+// ---------- AUD-003 (auditoría P0): lo que queda sin comprobar, por fila ----------
+// El motor marca cada línea PARTIAL con «not_checked» (cortocircuito_Ik_y_poder_de_corte, proteccion_termica_conductor_cc,
+// selectividad y, si hay secciones menores sin dato, minimalidad_no_demostrada). El asistente cubre parte con los datos
+// de la página (cortocircuito(): Icc máxima, poder de corte, I²t; limites(): Icc mínima > Im). Cada clave del motor se
+// resuelve aquí: comprobada y conforme → no se lista; si no, un texto en español con su cita (regla de citas). Una clave
+// desconocida no se calla nunca. No se añaden comprobaciones nuevas: solo se dice cuáles faltan.
+const ncSinIcc = (cc) => `sin Icc máxima (GUÍA-BT-ANEXO 3): ${cc.errores && cc.errores.length ? "hay un dato no válido en el cortocircuito" : "falta la derivación individual calculada"}`;
+const NC_CIRCUITO = {
+  cortocircuito_Ik_y_poder_de_corte: (r, cc) => {
+    const t = [];
+    if (cc.icc == null) t.push(`poder de corte del PIA frente a la Icc máxima del cuadro (ITC-BT-17 apdo. 1.3; GUÍA-BT-22 pág. 7, condición 1): ${ncSinIcc(cc)}`);
+    else if (cc.pia.status === "PROPUESTO") t.push(`poder de corte del PIA ≥ ${fmtkA(cc.pia.required_A)} (ITC-BT-17 apdo. 1.3; GUÍA-BT-22 pág. 7, condición 1): falta el del aparato instalado («Poder de corte de los PIA»)`);
+    else if (cc.pia.status === "AVISO") t.push(`poder de corte del PIA ≥ ${fmtkA(cc.pia.required_A)} (ITC-BT-17 apdo. 1.3; GUÍA-BT-22 pág. 7, condición 1): el indicado no queda justificado, ${cc.pia.motivo}`);
+    if (curvaPIA().sup) t.push("Icc mínima > Im (GUÍA-BT-22 pág. 8): hecha con la curva C predeterminada, no con la del aparato (GUÍA-BT-22 pág. 5); indica la curva real en «Curva de los PIA»");
+    return t;
+  },
+  proteccion_termica_conductor_cc: (r, cc) => r.i2t === "CUMPLE" ? []
+    : [cc.icc == null ? `I²t del PIA ≤ k²S² del conductor (GUÍA-BT-22 págs. 7–8): ${ncSinIcc(cc)}`
+      : `I²t que deja pasar el PIA ≤ k²S²${r.k2s2 != null ? ` = ${miles(Math.round(r.k2s2))} A²s` : ""} del conductor (GUÍA-BT-22 págs. 7–8): falta el I²t del fabricante («I²t que dejan pasar los PIA»)`],
+  selectividad: () => ["selectividad del PIA con el IGA que le precede (ITC-BT-19 apdo. 2.4): depende de las curvas del fabricante; el asistente no la comprueba"],
+  minimalidad_no_demostrada: () => ["sección mínima no demostrada: hay secciones menores sin Iz en la GUÍA-BT-19 Tabla A (la adoptada cumple lo comprobado)"],
+};
+const NC_DI = {
+  cortocircuito_Ik_y_poder_de_corte: () => ["protección de la derivación individual contra cortocircuitos por los fusibles de la CGP/CPM o de la centralización: poder de corte e Icc mínima (GUÍA-BT-22 págs. 7–8); calibre y tipo de los fusibles, dato de la distribuidora"],
+  proteccion_termica_conductor_cc: () => ["I²t de los fusibles ≤ k²S² de la derivación individual (GUÍA-BT-22 págs. 7–8): dato de la distribuidora y del fabricante"],
+  selectividad: () => ["selectividad del IGA con los fusibles que le preceden (ITC-BT-19 apdo. 2.4): dato del fabricante y de la distribuidora; el asistente no la comprueba"],
+  minimalidad_no_demostrada: NC_CIRCUITO.minimalidad_no_demostrada,
+};
+const ncDesconocida = (k) => `comprobación «${k}» que el motor declara pendiente, sin texto en el asistente (no comprobada)`;
+// claves del motor sin texto en el asistente (la prueba exige que no haya ninguna)
+function ncSinTexto() { return [...E.NOT_YET_CHECKED, "minimalidad_no_demostrada"].filter((k) => !Object.prototype.hasOwnProperty.call(NC_CIRCUITO, k) || !Object.prototype.hasOwnProperty.call(NC_DI, k)); }
+function noComprobado(nc, mapa, r, cc) {
+  // sin la lista del motor (null) se toma la de pendientes por defecto, lado seguro; una lista vacía es «todo comprobado»
+  return (Array.isArray(nc) ? nc : E.NOT_YET_CHECKED).flatMap((k) => (Object.prototype.hasOwnProperty.call(mapa, k) ? mapa[k](r, cc) : [ncDesconocida(k)]));
+}
+// Cierra el estado de cada fila y de la DI tras cortocircuito(): «OK» solo con la lista vacía. Un poder de corte de los PIA
+// que NO CUMPLE (dato de la distribuidora) es un incumplimiento del PIA de cada circuito: la fila pasa a NO CUMPLE.
+function cierraEstados(rows, di, cc) {
+  for (const r of rows) {
+    if (conforme(r.est) && cc.pia && cc.pia.status === "NO CUMPLE") {
+      const e = `poder de corte de los PIA NO CUMPLE: ${cc.pia.motivo}`;
+      r.err = r.err ? r.err + "; " + e : e; r.est = "NO CUMPLE";
+    }
+    r.noComp = conforme(r.est) ? noComprobado(r.nc, NC_CIRCUITO, r, cc) : null;
+    if (r.noComp) r.est = estadoFinal(r.est, r.noComp);
+  }
+  di.noComp = conforme(di.est) ? noComprobado(di.nc, NC_DI, di, cc) : null;
+  if (di.noComp) di.est = estadoFinal(di.est, di.noComp);
+}
+// Punto único de decisión: lo calculado antes solo dice «sin error» y el nivel de aviso; aquí se decide «OK» (nada sin
+// comprobar) o «CUMPLE LO COMPROBADO» (algo sin comprobar), aunque un paso anterior hubiera escrito «OK».
+function estadoFinal(est, noComp) { return (noComp.length ? CLC : "OK") + est.replace(/^(OK|CUMPLE LO COMPROBADO)/, ""); }
 
 // ---------- caja de protección y medida según la distribuidora (un solo usuario) ----------
 function cajaDistribuidora(tipo, fases, Pprev, iga) {
