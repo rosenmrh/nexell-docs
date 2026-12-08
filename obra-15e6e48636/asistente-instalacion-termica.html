@@ -4488,7 +4488,11 @@ const LOC = [];
 // Si un motor rechaza un dato (excepción), su texto pasa tal cual al estado global (web/estado_global.js), que decide.
 let R2 = null, errLoc = null, errCerr = null, errCarga = null;
 const avisosP2 = () => (R2 ? R2.citados : R3 && R3.citados ? R3.citados : []);   // R2.citados ya lleva los de R3 y R4
-const numero = (v) => { const x = String(v).trim().replace(",", "."); return x === "" ? null : Number(x); };
+// Un texto que no es un número se guarda tal cual lo escribió el instalador (Codex nexell-docs #7, P2): el motor lo sigue
+// rechazando (no es un número finito) y el borrador lo conserva literal, distinto de un campo vacío (null). Antes era NaN,
+// que JSON convertía en null.
+const numero = (v) => { const t = String(v).trim(), x = t.replace(",", "."); if (x === "") return null; const n = Number(x); return Number.isFinite(n) ? n : t; };
+const comaNum = (v) => (typeof v === "number" ? String(v).replace(".", ",") : String(v));   // un texto no válido se ve tal cual
 function nuevoLocal() { LOC.push({ nombre: "", tipo: "salon_comedor", planta: "", numero: 1, superficie_m2: null, orientacion: "", theta_int_C: null, ventilacion_l_s: null }); }
 const COL_LOC = { nombre: "Nombre", tipo: "Tipo", planta: "Planta", numero: "Nº", superficie_m2: "Superficie (m²)", orientacion: "Orientación",
   theta_int_C: "θint (°C)", ventilacion_l_s: "Ventilación (l/s)", refrigeracion: "Carga de refrigeración (W)" };
@@ -4496,7 +4500,7 @@ function filaHtml(l, i) {
   const opts = Object.entries(LT.TIPOS).map(([k, v]) => `<option value="${k}"${k === l.tipo ? " selected" : ""}>${esc(v)}</option>`).join("");
   const NUM = ["numero", "superficie_m2", "theta_int_C", "ventilacion_l_s"];      // solo los números llevan coma decimal
   const al = (k) => `aria-label="${COL_LOC[k]}, local ${i + 1}"`;            // nombre accesible (M-5)
-  const inp = (k, extra) => `<input data-i="${i}" data-k="${k}" value="${esc(l[k] == null ? "" : NUM.includes(k) ? String(l[k]).replace(".", ",") : l[k])}" ${al(k)} ${extra || ""}>`;
+  const inp = (k, extra) => `<input data-i="${i}" data-k="${k}" value="${esc(l[k] == null ? "" : NUM.includes(k) ? comaNum(l[k]) : l[k])}" ${al(k)} ${extra || ""}>`;
   return `<tr data-i="${i}"><td class="w-nom">${inp("nombre")}</td><td><select data-i="${i}" data-k="tipo" ${al("tipo")}>${opts}</select></td>`
     + `<td class="w-m">${inp("planta")}</td><td class="w-s">${inp("numero", 'inputmode="numeric"')}</td><td class="w-m">${inp("superficie_m2", 'inputmode="decimal"')}</td>`
     + `<td class="w-s">${inp("orientacion", 'list="dlOri"')}</td><td class="w-m">${inp("theta_int_C", 'inputmode="decimal"')}<span class="src" data-src="t"></span></td>`
@@ -4561,8 +4565,8 @@ function cerrHtml(c, i) {
     : hueco ? opciones(CAT.vidrios.map((o) => o.clave), c.vidrio, "Por defecto (caso más desfavorable)") : "";
   const d2 = opaco ? opciones(CAT.aislantes.map((o) => o.material), c.aislante, `Por defecto (λ ${String(AIS_DEF.lambda).replace(".", ",")}, el más desfavorable)`)
     : hueco ? opciones(CAT.marcos.map((o) => o.clave), c.marco, "Por defecto (caso más desfavorable)") : "";
-  const n = (v) => (v == null ? "" : String(v).replace(".", ","));
-  const d3 = opaco ? n(c.e_at_mm) : hueco ? n(c.fm == null ? null : Math.round(c.fm * 1e6) / 1e4) : "";
+  const n = (v) => (v == null ? "" : comaNum(v));
+  const d3 = opaco ? n(c.e_at_mm) : hueco ? n(c.fm == null || typeof c.fm === "string" ? c.fm : Math.round(c.fm * 1e6) / 1e4) : "";
   const al = (t) => `aria-label="${t}, cerramiento ${i + 1}"`;               // nombre accesible (M-5)
   return `<tr data-i="${i}"><td><select data-c="${i}" data-k="local" ${al("Local")}>${lsel}</select></td><td><select data-c="${i}" data-k="tipo" ${al("Tipo")}>${tsel}</select></td>`
     + `<td class="w-m"><input data-c="${i}" data-k="area_m2" inputmode="decimal" value="${esc(n(c.area_m2))}" ${al("Área (m²)")}></td>`
@@ -4597,7 +4601,7 @@ $("#tCerr").addEventListener("change", (ev) => {
   else if (k === "local") c.local = el.value;
   else if (k === "d1") { if (opaco) c.solucion = el.value || null; else c.vidrio = el.value || null; }
   else if (k === "d2") { if (opaco) c.aislante = el.value || null; else c.marco = el.value || null; }
-  else if (k === "d3") { const v = numero(el.value); if (opaco) c.e_at_mm = v; else c.fm = v == null ? null : v / 100; }
+  else if (k === "d3") { const v = numero(el.value); if (opaco) c.e_at_mm = v; else c.fm = typeof v === "number" ? v / 100 : v; }
   else if (k === "u") {
     let v = numero(el.value);
     if (R3 && R3.cerramientos[i] && v === R3.cerramientos[i].u.propuesta && c.u == null) v = null;   // la propuesta sin tocar no es una edición
