@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Calculadora de sección de cable y caída de tensión (REBT) | Nexell</title>
 <meta name="description" content="Calcula la sección de cable de una instalación eléctrica según el REBT: intensidad admisible, protección contra sobrecargas, caída de tensión y mínimos de la ITC-BT-25. Viviendas, locales, LGA y derivaciones individuales. Gratis.">
-<meta name="robots" content="index, follow">
+<meta name="robots" content="noindex, nofollow">
 <meta name="keywords" content="calculadora sección cable, cálculo caída de tensión, sección cable REBT, ITC-BT-25 secciones mínimas, ITC-BT-19 intensidad admisible, calculadora derivación individual, sección cable enterrado">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://nexell.es/calculadora-seccion-cable.html">
@@ -72,8 +72,8 @@ footer a{color:#fff}
 </head>
 <body>
 <nav>
-  <a href="/"><img src="logo-nexell-instalaciones.png" alt="Nexell Instalaciones"></a>
-  <a class="nav-cta" href="/calculos-tecnicos#contacto">Encargar cálculo completo</a>
+  <a href="/obra-15e6e48636/"><img src="logo-nexell-instalaciones.png" alt="Nexell Instalaciones"></a>
+  <a class="nav-cta" href="/obra-15e6e48636/calculos-tecnicos#contacto">Encargar cálculo completo</a>
 </nav>
 <header class="hero">
   <h1>Calculadora de sección de cable y caída de tensión</h1>
@@ -201,7 +201,7 @@ footer a{color:#fff}
       <li><strong>Sección mínima</strong> de LGA (10 mm² Cu) y DI (6 mm²), y en viviendas la de cada tipo de circuito de la ITC-BT-25 (Tabla 1), con su magnetotérmico y su potencia máxima.</li>
     </ul>
     <p class="note" style="margin-bottom:.6rem"><strong>No comprueba</strong>: cortocircuito y poder de corte, protección térmica del conductor en cortocircuito, selectividad, el circuito C13 de recarga de vehículo eléctrico (ITC-BT-52), aluminio al aire, cables directamente enterrados o con otras condiciones de terreno, agrupamiento de circuitos enterrados, temperaturas ambiente distintas de 40 °C, secciones mayores de 120 mm² ni la reactancia del cable. Si una combinación no está en la tabla, la calculadora lo dice y no da resultado.</p>
-    <p class="note">Las intensidades admisibles salen de la Guía BT-19 (feb. 2009, rev. 2), Tabla A (UNE 20460-5-523:2004). La ITC-BT-02 vigente remite a la UNE-HD 60364-5-52:2022; la equivalencia entre ambas ediciones no está verificada, y por eso cada resultado lleva el aviso E-006. Es una herramienta de orientación, no un proyecto ni una memoria técnica. <a href="/calculos-tecnicos#contacto">Si necesitas el cálculo firmado para legalizar, te lo hacemos.</a></p>
+    <p class="note">Las intensidades admisibles salen de la Guía BT-19 (feb. 2009, rev. 2), Tabla A (UNE 20460-5-523:2004). La ITC-BT-02 vigente remite a la UNE-HD 60364-5-52:2022; la equivalencia entre ambas ediciones no está verificada, y por eso cada resultado lleva el aviso E-006. Es una herramienta de orientación, no un proyecto ni una memoria técnica. <a href="/obra-15e6e48636/calculos-tecnicos#contacto">Si necesitas el cálculo firmado para legalizar, te lo hacemos.</a></p>
     <p class="note" style="margin-top:.6rem" id="meta"></p>
   </section>
   <section class="card full">
@@ -220,8 +220,8 @@ footer a{color:#fff}
 </main>
 
 <footer>
-  <p><a href="/">Nexell Instalaciones</a> · Nexell Instalaciones y Obras S.L. · CIF B87004370 · R.I. 206529</p>
-  <p><a href="/aviso-legal">Aviso legal</a> · <a href="/politica-privacidad">Privacidad</a></p>
+  <p><a href="/obra-15e6e48636/">Nexell Instalaciones</a> · Nexell Instalaciones y Obras S.L. · CIF B87004370 · R.I. 206529</p>
+  <p><a href="/obra-15e6e48636/aviso-legal">Aviso legal</a> · <a href="/obra-15e6e48636/politica-privacidad">Privacidad</a></p>
 </footer>
 
 <script>
@@ -798,7 +798,7 @@ const EXTRA = {"tablaD": {"_fuente": "Guía Técnica de Aplicación GUÍA-BT-19 
       </tbody></table>
       <p class="note"><strong>Sin comprobar:</strong> ${esc(notChecked.join("; "))}.${x.line === "interior_vivienda" ? " Tampoco el número de puntos de utilización ni el tubo (Tablas 1 y 2 de la ITC-BT-25), ni el circuito C13 de recarga (ITC-BT-52)." : ""}</p>
       <div class="tools"><button class="btn2" type="button" id="bpdf">Descargar informe (PDF)</button><button class="btn2" type="button" id="blink">Copiar enlace de este cálculo</button></div>
-      <a class="cta" href="/calculos-tecnicos#contacto">Necesito el cálculo completo y firmado</a>`;
+      <a class="cta" href="/obra-15e6e48636/calculos-tecnicos#contacto">Necesito el cálculo completo y firmado</a>`;
     out.insertAdjacentHTML("afterbegin", `<div class="print-only"><div class="rep-h">Informe de cálculo de línea · Nexell Instalaciones</div>
       <p class="note">Generado el ${new Date().toLocaleString("es-ES")} con la calculadora de nexell.es. Herramienta de orientación: no es un proyecto ni una memoria técnica.</p>
       <h3>Datos de entrada</h3><table><tbody>${resumenEntradas().map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join("")}</tbody></table>
