@@ -51,9 +51,9 @@
 
   <section class="card" id="cUbic">
     <div class="fila">
-      <div><label for="municipio">Municipio</label><input type="text" id="municipio" list="dlMun" autocomplete="off" placeholder="p. ej. Becerril de la Sierra"></div>
-      <div><label for="cp">C. P. (opcional)</label><input type="text" id="cp" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="28xxx"></div>
-      <div><label for="direccion">Dirección (calle y número)</label><input type="text" id="direccion" autocomplete="off" placeholder="p. ej. Avenida Obra Beta 6"></div>
+      <div><label for="municipio">Municipio</label><input type="text" id="municipio" list="dlMun" autocomplete="off"></div>
+      <div><label for="cp">C. P. (opcional)</label><input type="text" id="cp" inputmode="numeric" maxlength="5" autocomplete="off"></div>
+      <div><label for="direccion">Dirección (calle y número)</label><input type="text" id="direccion" autocomplete="off"></div>
       <div><button id="bBuscar" type="button">Buscar</button></div>
     </div>
     <datalist id="dlMun"></datalist>
@@ -96,7 +96,7 @@
     <h2>Cargas de calefacción</h2>
     <p class="sub">Las calcula el motor con los datos de arriba (CRITERIO NEXELL D9: método propio declarado, no es UNE-EN 12831-1). La carga de refrigeración no se calcula: escríbela si la tienes (no calculada por NEXELL) y di de qué procedimiento o documento sale; sin él no se escribe en el IT 3.1.5 y queda PENDIENTE (RITE art. 17.1.c; IT 1.2.4.1.1 apdo. 3.b).</p>
     <p><span class="mut">Procedimiento o documento de la carga de refrigeración:</span>
-      <input type="text" id="refrProc" placeholder="p. ej. cálculo con el programa X, informe del 01/12/2026" style="width:420px"></p>
+      <input type="text" id="refrProc" style="width:420px"></p>
     <table class="locs" id="tCargas"><thead><tr><th>Local</th><th>Δθ (K)</th><th>Transmisión (W)</th><th>Ventilación (W)</th><th>Calefacción (W)</th><th>W/m²</th><th>Refrigeración (W)</th></tr></thead><tbody></tbody></table>
     <p class="linea" id="cargaLinea"></p>
     <details class="avisos" id="dMetodo"><summary>Método, citas y limitaciones</summary><ul class="avisos" id="metodo"></ul></details>
@@ -127,7 +127,7 @@
     <p><label for="emisores">Emisores (elige uno o varios)</label>
       <select id="emisores" multiple size="6"><option value="radiadores">Radiadores</option><option value="fan_coil">Fan-coil</option><option value="conductos">Conductos</option>
         <option value="suelo_radiante">Suelo radiante</option><option value="expansion_directa">Expansión directa</option><option value="otros">Otros</option></select>
-      <input type="text" id="otrosTexto" placeholder="otros: cuáles" style="max-width:260px" hidden></p>
+      <input type="text" id="otrosTexto" aria-label="Otros emisores" style="max-width:260px" hidden></p>
     <p><label for="tImp">Temperatura de impulsión de cálculo (°C), para la cobertura y el SCOP</label><input type="text" id="tImp" inputmode="decimal" style="max-width:160px">
       <button type="button" id="bRestImp">Restaurar propuesta</button>
       <span class="src mut" id="tImpSrc"></span></p>
@@ -3899,7 +3899,7 @@ function filaHtml(l, i) {
   const opts = Object.entries(LT.TIPOS).map(([k, v]) => `<option value="${k}"${k === l.tipo ? " selected" : ""}>${esc(v)}</option>`).join("");
   const NUM = ["numero", "superficie_m2", "theta_int_C", "ventilacion_l_s"];      // solo los números llevan coma decimal
   const inp = (k, extra) => `<input data-i="${i}" data-k="${k}" value="${esc(l[k] == null ? "" : NUM.includes(k) ? String(l[k]).replace(".", ",") : l[k])}" ${extra || ""}>`;
-  return `<tr data-i="${i}"><td>${inp("nombre", 'placeholder="p. ej. Dormitorio 1"')}</td><td><select data-i="${i}" data-k="tipo">${opts}</select></td>`
+  return `<tr data-i="${i}"><td>${inp("nombre")}</td><td><select data-i="${i}" data-k="tipo">${opts}</select></td>`
     + `<td>${inp("planta")}</td><td>${inp("numero", 'inputmode="numeric"')}</td><td>${inp("superficie_m2", 'inputmode="decimal"')}</td>`
     + `<td>${inp("orientacion", 'list="dlOri"')}</td><td>${inp("theta_int_C", 'inputmode="decimal"')}<span class="src" data-src="t"></span></td>`
     + `<td>${inp("ventilacion_l_s", 'inputmode="decimal"')}<span class="src" data-src="v"></span></td>`
@@ -4026,7 +4026,7 @@ function pintarCargas() {
   const tb = $("#tCargas tbody");
   if (tb.children.length !== R4.locales.length)
     tb.innerHTML = R4.locales.map((x, i) => `<tr data-i="${i}"><td data-k="nombre"></td><td data-k="dt"></td><td data-k="t"></td><td data-k="v"></td>`
-      + `<td data-k="total"></td><td data-k="wm2"></td><td><input data-r="${i}" inputmode="decimal" placeholder="no calculada"></td></tr>`).join("");
+      + `<td data-k="total"></td><td data-k="wm2"></td><td><input data-r="${i}" inputmode="decimal"></td></tr>`).join("");
   R4.locales.forEach((x, i) => {
     const tr = tb.children[i], cel = (k) => tr.querySelector(`[data-k="${k}"]`);
     cel("nombre").textContent = x.nombre;
