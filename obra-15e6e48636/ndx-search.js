@@ -7,7 +7,7 @@
     'use strict';
 
     // === CONFIG ===
-    var INDEX_URL = '/search-index.json';
+    var INDEX_URL = '/obra-15e6e48636/search-index.json';
     var MIN_QUERY = 2;
     var MAX_RESULTS = 8;
     var DEBOUNCE_MS = 200;

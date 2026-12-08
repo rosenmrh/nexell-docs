@@ -22,7 +22,7 @@
         d.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#003C71;color:#fff;padding:14px 16px;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;box-shadow:0 -2px 12px rgba(0,0,0,.25);';
         var b = 'font:inherit;font-weight:600;padding:9px 18px;border-radius:6px;border:2px solid #fff;cursor:pointer;min-width:120px;';
         d.innerHTML = '<div style="max-width:980px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;">' +
-            '<p style="margin:0;flex:1 1 320px;">Usamos cookies de Google Ads para medir si nuestros anuncios generan solicitudes. Solo se activan si las aceptas. <a href="/politica-privacidad#cookies" style="color:#fff;text-decoration:underline;">Más información</a></p>' +
+            '<p style="margin:0;flex:1 1 320px;">Usamos cookies de Google Ads para medir si nuestros anuncios generan solicitudes. Solo se activan si las aceptas. <a href="/obra-15e6e48636/politica-privacidad#cookies" style="color:#fff;text-decoration:underline;">Más información</a></p>' +
             '<div style="display:flex;gap:10px;flex-wrap:wrap;">' +
             '<button type="button" id="ndx-consent-no" style="' + b + 'background:#fff;color:#003C71;">Rechazar</button>' +
             '<button type="button" id="ndx-consent-si" style="' + b + 'background:#fff;color:#003C71;">Aceptar</button></div></div>';
