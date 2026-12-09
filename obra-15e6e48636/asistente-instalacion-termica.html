@@ -164,14 +164,14 @@ input,select,button,textarea{font-family:var(--nx-font)}
 .bar{background:#fff;color:var(--ink);border-bottom:1px solid var(--line);height:60px;gap:10px}
 .bar .logo{height:38px;width:auto;display:block;flex:none}
 .bar h1{display:flex;align-items:center;gap:7px;font-size:14px;color:var(--ink);min-width:0;flex:0 1 auto}
-.bar h1>span{overflow:hidden;text-overflow:ellipsis;max-width:300px}
+.bar h1>span{overflow:hidden;text-overflow:ellipsis}
 .bar h1 small{color:var(--mut);opacity:1}
 .bar h1 .ico-t{width:28px;height:28px}
 .bbtn{border:1px solid #c9cfc5;color:var(--ink);background:#fff;border-radius:0;padding:6px 9px}
 .bbtn:hover{border-color:var(--mut)}
 .bbtn.pri{background:var(--ink);border-color:var(--ink);color:#fff}
 .bbtn.pri:hover{background:#000}
-.kpi{background:#fff;border:1px solid var(--line);border-radius:0;color:var(--ink);padding:3px 8px;min-width:0;max-width:150px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:0;color:var(--ink);padding:3px 8px;min-width:0}
 .kpis{align-items:center}
 .kpi b{font-size:13px;overflow:hidden;text-overflow:ellipsis}
 .kpi span{white-space:nowrap;font-size:9.5px}
@@ -209,6 +209,16 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
 @media (max-width:1180px){.app{height:auto}}
 @media (max-width:760px){.bar{height:auto;flex-wrap:wrap;padding:8px}.bar>*{flex-shrink:1}.bar h1>span{max-width:none}
   .bar .logo{height:34px}.kpi{max-width:none;flex:1}}
+/* Escritorio: los indicadores van en una segunda fila de la cabecera para que ni el título ni «CUMPLE LO COMPROBADO»
+   salgan cortados (capturas a 1024-1440 px, 09/12/2026). */
+@media (min-width:761px){
+.bar{height:auto;min-height:60px;flex-wrap:wrap;row-gap:4px;padding-top:8px;padding-bottom:8px}
+.bar .kpis{order:9;flex:1 0 100%;margin-left:0;height:40px;overflow:visible;flex-wrap:nowrap}
+.bar .kpis .kpi{flex:0 1 auto;min-width:110px;display:block}
+.kpi b{white-space:nowrap;overflow:visible}
+.guardado{margin-left:auto}
+}
+@media (min-width:1181px){.app{height:calc(100vh - 99px)}}
 
 </style>
 </head>
