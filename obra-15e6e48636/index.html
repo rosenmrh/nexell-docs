@@ -248,7 +248,6 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
         :root {
             --nexell-blue: #1F3B4D;
@@ -861,6 +860,25 @@
         }
     </style>
 <link rel="stylesheet" href="/obra-15e6e48636/ndx-search.css">
+<style id="nx-tema">
+:root{--nx-font:"Helvetica Neue",Helvetica,Arial,sans-serif;--nx-ink:#343434;--nx-muted:#545454;--nx-line:#d5dacd;--nx-green:#87c71f}
+body,h1,h2,h3,h4,h5,p,a,li,span,button,input,select,textarea,label,small,strong{font-family:var(--nx-font)!important}
+.herramientas{background:#f7f8f5}
+.herr-card{border-radius:0!important;border:1px solid var(--nx-line)!important;box-shadow:none!important;background:#fff}
+.herr-card:hover{transform:none!important;border-color:var(--nx-line)!important;box-shadow:inset 0 -3px 0 var(--nx-green)!important}
+.herr-card .herr-icon{display:block;width:64px;height:64px;margin:0 0 .8rem}
+.herr-card .herr-icon svg{width:64px;height:64px;display:block}
+.herr-card h3{color:var(--nx-ink);letter-spacing:-.01em}
+.herr-card .herr-tag{color:var(--nx-muted)}
+.herr-card .herr-btn{border-radius:0!important;background:var(--nx-ink)!important;color:#fff!important}
+.herr-card:hover .herr-btn{background:#000!important}
+.herr-card.pendiente{cursor:default}
+.herr-card.pendiente:hover{box-shadow:none!important}
+.herr-card.pendiente .herr-btn{background:#fff!important;color:var(--nx-muted)!important;border:1px dashed var(--nx-muted)}
+.herr-equipos{list-style:none;margin:0 0 1.1rem;padding:0;display:grid;gap:.4rem}
+.herr-equipos li{display:flex;align-items:center;gap:.45rem;font-size:.9rem;color:var(--nx-ink)}
+.herr-equipos svg{width:28px;height:28px;flex:none}
+</style>
 </head>
 <body>
 
@@ -925,32 +943,40 @@
 <!-- HERRAMIENTAS -->
 <section class="herramientas" id="herramientas">
     <div class="container">
-        <h2 class="section-title">Herramientas</h2>
-        <p class="herr-sub">Gratuitas y con la normativa citada en cada resultado (REBT, RD 842/2002; RITE, RD 1027/2007).</p>
+        <h2 class="section-title">Herramientas del instalador</h2>
+        <p class="herr-sub">Calcula, comprueba y prepara la documentación de tu obra.</p>
         <div class="herr-grid">
             <a class="herr-card" href="/obra-15e6e48636/asistente-instalacion-electrica">
-                <span class="herr-icon" aria-hidden="true">⚡</span>
+                <span class="herr-icon" aria-hidden="true"><svg class="ico-t" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="#545454" stroke-width="3" stroke-linecap="square" stroke-linejoin="round"><path d="M5 43l4.8-21h1L16 43M7.3 34h6.5M27 24c-1.6-2-2.6-2-4.1-2-3.1 0-4.5 3.5-4.5 10.5S20 43 23 43c1.7 0 2.8-.5 4-2.1M39 22h3c4.3 0 6 3.4 6 10.5S46.3 43 42 43h-3ZM60 24c-1.6-2-2.6-2-4.1-2-3.1 0-4.5 3.5-4.5 10.5S53 43 56 43c1.7 0 2.8-.5 4-2.1"/><path d="M29.5 46.5l6.3-28" stroke-width="2.6"/></svg></span>
                 <span class="herr-tag">Vivienda y local</span>
                 <h3>Asistente de instalación eléctrica</h3>
-                <p>Estancias, circuitos, secciones, protecciones, IGA y derivación individual, con informe de diseño listo para imprimir.</p>
+                <p>Te rellena la memoria técnica de diseño para legalizar en Industria. Tú das los datos de la obra; circuitos, secciones y protecciones salen calculados y con la norma citada.</p>
                 <span class="herr-btn">Abrir el asistente →</span>
             </a>
             <a class="herr-card" href="/obra-15e6e48636/asistente-instalacion-termica">
-                <span class="herr-icon" aria-hidden="true">🔥</span>
+                <span class="herr-icon" aria-hidden="true"><svg class="ico-t" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="#545454" stroke-width="3" stroke-linecap="square" stroke-linejoin="round"><path d="M12 19v20c0 3 2 5 5 5h4M7.5 26H20M54 23c-2-3-4-4-7-4-6.2 0-9 5.2-9 13s2.8 13 9 13c3 0 5-1 7-4"/><circle cx="28" cy="21" r="4"/></svg></span>
                 <span class="herr-tag">Vivienda · Comunidad de Madrid</span>
                 <h3>Asistente de instalación térmica</h3>
-                <p>Aerotermia y calefacción de 5 a 70 kW (RITE): temperatura exterior de proyecto, cargas por local, generador, emisores y pruebas de presión, con la norma citada en cada paso.</p>
+                <p>Te rellena los impresos del RITE para legalizar en Industria: memoria técnica y certificado de la instalación. Cargas, generador, emisores y pruebas salen calculados y con la norma citada.</p>
                 <span class="herr-btn">Abrir el asistente →</span>
             </a>
+            <div class="herr-card pendiente" aria-disabled="true">
+                <span class="herr-icon" aria-hidden="true"><svg class="ico-t" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="#545454" stroke-width="2.4" stroke-linecap="butt" stroke-linejoin="round"><path d="M19 48H9V14h38v9m0 16v9H39" /><rect x="37" y="23" width="20" height="16"/><path d="M42 24v14m5-14v14m5-14v14" /><circle cx="29" cy="48" r="10"/><path d="M33 42l-10 6 10 6Z" fill="#545454" stroke="none"/><path d="M13 14h10" stroke="#87c71f"/></svg></span>
+                <span class="herr-tag">Herramienta pendiente</span>
+                <h3>Cálculo y esquema de principio hidráulico</h3>
+                <p>Selección de los equipos del circuito hidráulico y su esquema de principio.</p>
+                <ul class="herr-equipos"><li><svg class="ico-t" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="#545454" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter"> <circle cx="30" cy="32" r="16"/> <path d="M4 32h10m32 0h14M22 18V8h24v24M22 46v8h16v-8M24 24l16 8-16 8Z"/> <path d="M50 32h10" stroke="#87c71f"/> </svg>Bombas de circulación</li><li><svg class="ico-t" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="#545454" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter"> <path d="M32 8c-10 0-17 8-17 18v13c0 10 7 16 17 16s17-6 17-16V26c0-10-7-18-17-18Z"/> <path d="M15 33c8-8 26-8 34 0M32 55v7M32 2v6M26 2h12"/> <path d="M26 44h12" stroke="#87c71f"/> </svg>Vasos de expansión</li><li><svg class="ico-t" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="#545454" stroke-width="2.4" stroke-linejoin="round"><rect x="17" y="7" width="30" height="50" rx="8"/><path d="M7 17h10m30 0h10M7 47h10m30 0h10M22 57v4m20-4v4"/><path d="M7 17h5" stroke="#87c71f"/></svg>Depósitos de inercia</li><li><svg class="ico-t" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="#545454" stroke-width="2.4" stroke-linejoin="round"><rect x="17" y="7" width="30" height="50" rx="8"/><path d="M28 7V2m9 55v5M6 22h28a4 4 0 0 1 0 8h-8a4 4 0 0 0 0 8h8a4 4 0 0 1 0 8H6"/><path d="M6 22h6" stroke="#87c71f"/></svg>Interacumuladores</li></ul>
+                <span class="herr-btn">Pendiente: aún no disponible</span>
+            </div>
             <a class="herr-card" href="/obra-15e6e48636/calculadora-seccion-cable">
-                <span class="herr-icon" aria-hidden="true">📐</span>
+                <span class="herr-icon" aria-hidden="true"><svg class="ico-t" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"><g stroke="#545454" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter"><circle cx="32" cy="28" r="20"/><circle cx="24" cy="23" r="5"/><circle cx="40" cy="23" r="5"/><circle cx="32" cy="36" r="5"/><path d="M12 52V60M52 52V60M12 56H52" stroke-width="1"/><path d="m12 56 5-3v6ZM52 56l-5-3v6Z" fill="#545454" stroke="none"/><path d="M27 56H37" stroke="#87c71f" stroke-width="2.5"/></g></svg></span>
                 <span class="herr-tag">Cálculo rápido</span>
                 <h3>Calculadora de sección de cable</h3>
                 <p>Sección por intensidad admisible y caída de tensión, con la tabla y el apartado del REBT que aplica.</p>
                 <span class="herr-btn">Calcular sección →</span>
             </a>
             <a class="herr-card" href="/obra-15e6e48636/datos-legalizacion">
-                <span class="herr-icon" aria-hidden="true">📄</span>
+                <span class="herr-icon" aria-hidden="true"><svg class="ico-t" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"><g stroke="#545454" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter"><path d="M17 7H39L49 17V57H17ZM39 7V17H49M23 23H42M23 30H36M23 39H42V50H23ZM31 39V50"/><path d="M36 44H42" stroke="#87c71f"/></g></svg></span>
                 <span class="herr-tag">Legalización</span>
                 <h3>Enviar datos para legalizar</h3>
                 <p>Formulario para el titular: datos de la instalación y del suministro para preparar el certificado y la memoria técnica.</p>
