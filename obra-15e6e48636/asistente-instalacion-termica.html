@@ -153,9 +153,11 @@ dialog.salir button.pri{background:var(--green);border-color:var(--green);color:
 @media (max-width:760px){.app{grid-template-columns:minmax(0,1fr)}.bar{height:auto;flex-wrap:wrap;padding:8px}.kpis{order:3;width:100%;margin:0}.bar h1 small{display:none}.kpi{min-width:0;flex:1}.kpi{overflow:hidden}.kpi b{white-space:normal;font-size:13px}}
 /* ===== Tema NEXELL INSTALACIONES (propuesta visual de Codex, integrada el 09/12/2026). Solo presentación: los cálculos,
    las validaciones, el guardado y los impresos no cambian. Tipografía Helvetica Neue; trazo y textos secundarios en el gris
-   de «INSTALACIONES» (#545454); verde de la marca solo como acento; esquinas rectas, dibujo técnico. */
+   de «INSTALACIONES» (#545454); verde de la marca solo como acento decorativo; esquinas rectas, dibujo técnico.
+   Revisión Codex PR #103: el verde de marca sobre blanco da 2,05:1; enlaces, foco y avisos usan colores de ≥ 4,5:1
+   (--acc verde oscuro #4f7a10: 5,09:1; «Cambios sin guardar» #8a4b00: 6,8:1; fallo de guardado #b3261e: 6,54:1). */
 :root{--ink:#343434;--navy:#fff;--blue:#343434;--mut:#545454;--line:#d5dacd;--bg:#f7f8f5;--pan:#fff;--green:#87c71f;
-  --gdark:#4f7a10;--acc:#87c71f;--nx-font:"Helvetica Neue",Helvetica,Arial,sans-serif}
+  --gdark:#4f7a10;--acc:#4f7a10;--nx-font:"Helvetica Neue",Helvetica,Arial,sans-serif}
 body{font-family:var(--nx-font);font-size:13.5px;color:var(--ink)}
 input,select,button,textarea{font-family:var(--nx-font)}
 /* barra superior blanca con el logotipo original */
@@ -178,6 +180,7 @@ input,select,button,textarea{font-family:var(--nx-font)}
 .kpi.ko{border-color:#d9a23a;box-shadow:inset 0 -3px 0 #d9a23a}
 .kpi.err{border-color:#c62828;background:#fdf2f2;box-shadow:inset 0 -3px 0 #c62828}
 .guardado{color:var(--mut);white-space:nowrap}
+.guardado.sucio{color:#8a4b00;font-weight:600}.guardado.fallo{color:#b3261e;font-weight:600}
 .bar>*{flex-shrink:0}.bar h1,.kpis{flex-shrink:1}
 .app{height:calc(100vh - 60px)}
 @media(max-width:1500px){.bar h1 small{display:none}}
