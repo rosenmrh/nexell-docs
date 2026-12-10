@@ -162,28 +162,32 @@ html{scroll-behavior:smooth}section[id]{scroll-margin-top:12px}
   });
 })();
 </script>
-<!-- Artículos del método (10/12/2026): uno por tarjeta, para el particular, con datos y fuentes verificables.
-     Se insertan en la portada en el hueco NX:ARTICULOS. Para actualizarlos (o reutilizarlos en un boletín), editar aquí
-     y cambiar la fecha de «Actualizado». Cada cifra lleva su fuente en la lista del final de su artículo. -->
+<!-- Artículos del método (10/12/2026): nuestra forma de trabajar, explicada al particular. Base: el orden de actuación
+     (primero la eficiencia: reducir, electrificar, generar, gestionar), medir antes de decidir y no vender lo que no
+     hace falta. Los datos apoyan la idea y cada cifra lleva su fuente [n] en la lista del final. Se insertan en la portada en
+     el hueco NX:ARTICULOS. Para actualizarlos (o reutilizarlos en un boletín), editar aquí y cambiar «Actualizado». -->
 <dialog id="art-demanda" class="nx-dlg nx-art" aria-labelledby="art-demanda-t">
   <article>
-    <header><span class="nx-art-etq">1 · Reducir la demanda</span><button type="button" class="nx-cerrar" aria-label="Cerrar">×</button></header>
-    <h2 id="art-demanda-t">La energía más barata es la que no gastas</h2>
-    <p class="nx-art-entr">Antes de cambiar la caldera o poner paneles, conviene saber por dónde se va la energía de tu casa.</p>
-    <h3>¿En qué se gasta la energía de una casa?</h3>
-    <p>En España, <b>la calefacción es casi la mitad</b> de toda la energía que consume un hogar: el 47 %. Detrás van los electrodomésticos (21,7 %) y el agua caliente (18,9 %) [1].</p>
-    <p>En la zona continental, donde está Madrid, la calefacción sube al <b>55,3 %</b>. Y una vivienda unifamiliar gasta el doble que un piso: unos 15.500 kWh al año frente a unos 7.500 kWh [1].</p>
-    <h3>¿Por qué importa tanto?</h3>
-    <p>En la Unión Europea los edificios consumen el <b>40 % de la energía</b> y generan el 36 % de las emisiones de gases de efecto invernadero. El 75 % de los edificios es ineficiente, y cada año se renueva menos del 1 % [2][3].</p>
-    <p>Por eso la norma europea pide poner <b>«primero, la eficiencia energética»</b>: antes de producir más energía, gastar menos [4].</p>
-    <h3>¿Qué significa para ti?</h3>
+    <header><span class="nx-art-etq">Paso 1 · Reducir la demanda</span><button type="button" class="nx-cerrar" aria-label="Cerrar">×</button></header>
+    <h2 id="art-demanda-t">No pagues por lo que se escapa</h2>
+    <p class="nx-art-entr">El primer paso no es comprar nada. Es ver por dónde se pierde la energía que ya estás pagando.</p>
+    <h3>La idea</h3>
+    <p>Nuestra regla es sencilla: <b>antes de producir más energía, deja de perderla</b>. En una casa, lo que se pierde es el calor que se va por una ventana vieja, una fachada sin aislar o una rendija. Lo pagas igual, pero no te calienta.</p>
+    <p>Por eso empezamos aquí. Si primero ponemos un equipo nuevo, estaríamos fabricando más calor para seguir perdiéndolo.</p>
+    <h3>Lo que dicen los datos</h3>
     <ul>
-      <li>Cada kWh que no se escapa por ventanas, fachada o rendijas <b>no lo pagas</b> ni tienes que producirlo.</li>
-      <li>La bomba de calor que necesites después será <b>más pequeña y más barata</b>, y los paneles FV, menos.</li>
-      <li>Ganas confort: menos corrientes, paredes menos frías y temperatura más estable.</li>
+      <li>La calefacción es casi <b>la mitad</b> de la energía de un hogar en España (47 %), y en zona continental como Madrid llega al <b>55,3 %</b> [1].</li>
+      <li>Una vivienda unifamiliar gasta el doble que un piso: unos 15.500 kWh al año frente a unos 7.500 kWh [1].</li>
+      <li>En Europa, el 75 % de los edificios es ineficiente y cada año se renueva menos del 1 % [2][3]. La norma europea lo resume así: <b>«primero, la eficiencia energética»</b> [4].</li>
+    </ul>
+    <h3>Qué ganas tú</h3>
+    <ul>
+      <li>Dejas de pagar por energía que no aprovechas.</li>
+      <li>Lo que pongas después (bomba de calor, paneles FV) será <b>más pequeño y más barato</b>.</li>
+      <li>Más confort: menos corrientes y una temperatura más estable.</li>
     </ul>
     <h3>Cómo lo hacemos</h3>
-    <p>Antes de proponer ningún equipo, revisamos aislamiento, ventanas y estanqueidad, y calculamos cuánta calefacción y refrigeración necesita de verdad tu casa. Si compensa mejorar algo, te lo decimos aunque no lo hagamos nosotros.</p>
+    <p>Medimos antes de opinar: revisamos aislamiento, ventanas y estanqueidad, y calculamos cuánta calefacción y refrigeración necesita de verdad tu casa. Si compensa mejorar algo, te lo decimos aunque no lo hagamos nosotros.</p>
     <footer>
       <p class="nx-art-fecha">Actualizado: 10/12/2026</p>
       <ol class="nx-art-fuentes">
@@ -197,22 +201,25 @@ html{scroll-behavior:smooth}section[id]{scroll-margin-top:12px}
 </dialog>
 <dialog id="art-electrificar" class="nx-dlg nx-art" aria-labelledby="art-electrificar-t">
   <article>
-    <header><span class="nx-art-etq">2 · Electrificar con eficiencia</span><button type="button" class="nx-cerrar" aria-label="Cerrar">×</button></header>
-    <h2 id="art-electrificar-t">Calentar sin quemar nada</h2>
-    <p class="nx-art-entr">Una bomba de calor no fabrica calor: lo traslada del aire de fuera al interior de tu casa. Por eso gasta tan poco.</p>
-    <h3>¿Cómo funciona?</h3>
-    <p>Funciona como una nevera al revés. Como la mayor parte del calor se traslada y no se genera, una bomba de calor doméstica típica entrega <b>unos 4 kWh de calor por cada kWh de electricidad</b> que consume. Esa relación se llama COP [1].</p>
-    <h3>¿Qué ganas frente a una caldera?</h3>
+    <header><span class="nx-art-etq">Paso 2 · Electrificar con eficiencia</span><button type="button" class="nx-cerrar" aria-label="Cerrar">×</button></header>
+    <h2 id="art-electrificar-t">El equipo justo, calculado, no a ojo</h2>
+    <p class="nx-art-entr">Con la casa ya sin pérdidas, toca cambiar cómo se calienta. Y aquí el error más caro es elegir el equipo «por si acaso».</p>
+    <h3>La idea</h3>
+    <p>Queremos que salga <b>bien a la primera</b>: medir, decidir con datos y no dejar nada a la suerte. Por eso la potencia del equipo sale de un cálculo de lo que necesita cada estancia, no del catálogo ni de la costumbre.</p>
+    <p>Un equipo demasiado grande cuesta más, se enciende y se apaga sin parar y rinde peor. Uno demasiado pequeño no llega. El bueno es el que sale del cálculo.</p>
+    <h3>Por qué bomba de calor</h3>
     <ul>
-      <li>Es <b>de 3 a 5 veces más eficiente</b> que una caldera de gas [1].</li>
-      <li>Reduce las emisiones <b>al menos un 20 %</b> frente a una caldera de gas, incluso con la electricidad más contaminante, y hasta un 80 % donde la electricidad es más limpia [1].</li>
-      <li>Un solo equipo da calefacción, refrigeración y agua caliente.</li>
+      <li>No quema nada: traslada el calor del aire de fuera al interior. Por cada kWh de electricidad entrega <b>unos 4 kWh de calor</b> [1].</li>
+      <li>Es <b>de 3 a 5 veces más eficiente</b> que una caldera de gas y reduce las emisiones al menos un 20 %, y hasta un 80 % donde la electricidad es más limpia [1].</li>
+      <li>Lo honesto: comprarla cuesta <b>de 2 a 4 veces más</b> que una caldera de gas [1]. Por eso el paso 1 importa: con la casa sin pérdidas, basta un equipo más pequeño.</li>
     </ul>
-    <p>Lo honesto: comprarla cuesta <b>de 2 a 4 veces más</b> que una caldera de gas [1]. Por eso importa tanto el tamaño del equipo.</p>
-    <h3>¿Por qué después de reducir la demanda?</h3>
-    <p>La potencia de la bomba de calor se elige según la calefacción que necesita tu casa. Si antes reduces las pérdidas, basta un equipo más pequeño: <b>cuesta menos, gasta menos</b> y trabaja mejor.</p>
+    <h3>Qué ganas tú</h3>
+    <ul>
+      <li>Un solo equipo para calefacción, refrigeración y agua caliente.</li>
+      <li>Pagas por la potencia que necesitas, ni un kW más.</li>
+    </ul>
     <h3>Cómo lo hacemos</h3>
-    <p>Calculamos lo que necesita cada estancia, elegimos el equipo con ese cálculo y no con el catálogo, lo instalamos y lo legalizamos ante la Comunidad de Madrid.</p>
+    <p>Calculamos lo que necesita cada estancia, elegimos el equipo con ese cálculo, lo instalamos y lo legalizamos ante la Comunidad de Madrid.</p>
     <footer>
       <p class="nx-art-fecha">Actualizado: 10/12/2026</p>
       <ol class="nx-art-fuentes">
@@ -223,20 +230,26 @@ html{scroll-behavior:smooth}section[id]{scroll-margin-top:12px}
 </dialog>
 <dialog id="art-generar" class="nx-dlg nx-art" aria-labelledby="art-generar-t">
   <article>
-    <header><span class="nx-art-etq">3 · Generar lo que consumes</span><button type="button" class="nx-cerrar" aria-label="Cerrar">×</button></header>
-    <h2 id="art-generar-t">Paneles FV a la medida de tu consumo</h2>
-    <p class="nx-art-entr">La pregunta no es cuántos paneles caben en tu tejado, sino cuánta energía usas y a qué horas.</p>
-    <h3>Lo que dice el IDAE</h3>
+    <header><span class="nx-art-etq">Paso 3 · Generar lo que consumes</span><button type="button" class="nx-cerrar" aria-label="Cerrar">×</button></header>
+    <h2 id="art-generar-t">Paneles para tu consumo, no para tu tejado</h2>
+    <p class="nx-art-entr">La pregunta no es cuántos paneles caben, sino cuánta energía usas y a qué horas.</p>
+    <h3>La idea</h3>
+    <p>Se trata de producir <b>lo que necesitas, cuando lo necesitas</b>. Producir de más también es perder dinero: la energía que usas en el momento te ahorra el kWh completo; la que te sobra y viertes a la red solo se compensa en parte.</p>
+    <p>Por eso los paneles van en el paso 3, después de reducir la demanda y electrificar: así se dimensionan con el consumo que de verdad te queda.</p>
+    <h3>Lo que dicen los datos</h3>
     <ul>
       <li>«El patrón de consumo determina cuánto podemos ahorrar» [1].</li>
-      <li>Como referencia, un sistema de 3 kW puede cubrir la mayoría de las necesidades de un hogar de cuatro personas en 70 m² [1].</li>
-      <li>La instalación se amortiza en <b>entre seis y diez años</b>, y el coste de la solar FV ha bajado un 80 % en cinco años [1].</li>
+      <li>Como referencia, 3 kW pueden cubrir la mayoría de las necesidades de un hogar de cuatro personas en 70 m² [1].</li>
+      <li>Una instalación de autoconsumo se amortiza en <b>entre seis y diez años</b> [1].</li>
+      <li>Puedes elegir instalación sin excedentes o con excedentes acogida a compensación, hasta 100 kW: lo que viertes se descuenta en parte de lo que compras [1].</li>
     </ul>
-    <h3>¿Qué pasa con la energía que te sobra?</h3>
-    <p>Puedes elegir instalación <b>sin excedentes</b> (no vierte nada a la red) o <b>con excedentes acogida a compensación</b>, para instalaciones de hasta 100 kW: lo que viertes se descuenta en parte de la energía que compras [1].</p>
-    <p>Nuestro criterio: dimensionamos para que <b>uses tú la energía</b>, no para verterla. La energía que consumes en el momento te ahorra el precio completo del kWh; la que viertes solo se compensa en parte.</p>
+    <h3>Qué ganas tú</h3>
+    <ul>
+      <li>No pagas paneles que solo sirven para regalar energía a la red.</li>
+      <li>Más ahorro por cada euro invertido.</li>
+    </ul>
     <h3>Cómo lo hacemos</h3>
-    <p>Partimos de tus facturas y de tu consumo hora a hora. La producción la calculamos con PVGIS, la herramienta pública de la Comisión Europea que estima lo que producirían unos paneles en cualquier lugar [2]. Con las dos curvas, elegimos la potencia que más rinde.</p>
+    <p>Medimos tu consumo hora a hora con tus facturas y calculamos la producción con PVGIS, la herramienta pública de la Comisión Europea [2]. Con las dos curvas elegimos la potencia que más rinde para ti.</p>
     <footer>
       <p class="nx-art-fecha">Actualizado: 10/12/2026</p>
       <ol class="nx-art-fuentes">
@@ -248,24 +261,26 @@ html{scroll-behavior:smooth}section[id]{scroll-margin-top:12px}
 </dialog>
 <dialog id="art-gestionar" class="nx-dlg nx-art" aria-labelledby="art-gestionar-t">
   <article>
-    <header><span class="nx-art-etq">4 · Gestionar y almacenar</span><button type="button" class="nx-cerrar" aria-label="Cerrar">×</button></header>
-    <h2 id="art-gestionar-t">El mismo kWh no cuesta lo mismo a todas horas</h2>
-    <p class="nx-art-entr">Gestionar es usar tu energía cuando la produces y comprar la de la red cuando es más barata.</p>
-    <h3>Las tres franjas de tu factura</h3>
-    <p>En una vivienda con menos de 15 kW contratados, la parte regulada del precio de la luz tiene tres franjas [1]:</p>
+    <header><span class="nx-art-etq">Paso 4 · Gestionar y almacenar</span><button type="button" class="nx-cerrar" aria-label="Cerrar">×</button></header>
+    <h2 id="art-gestionar-t">Usar la energía en el mejor momento</h2>
+    <p class="nx-art-entr">El último paso es ajustar: cuándo consumes, cuándo guardas y cuándo compras.</p>
+    <h3>La idea</h3>
+    <p>El último paso es <b>ajustar y medir</b>, para que el ahorro se mantenga en el tiempo. En tu casa eso es gestionar: que los equipos funcionen cuando la energía es tuya o es más barata.</p>
+    <h3>Lo que dicen los datos</h3>
+    <p>En una vivienda con menos de 15 kW contratados, la parte regulada del precio de la luz cambia según la hora [1]:</p>
     <ul>
       <li><b>Punta</b>, la más cara: de 10 h a 14 h y de 18 h a 22 h, de lunes a viernes laborables.</li>
       <li><b>Llano</b>: de 8 h a 10 h, de 14 h a 18 h y de 22 h a 24 h.</li>
-      <li><b>Valle</b>, la más barata: de 0 h a 8 h, y <b>todo el día</b> los sábados, domingos, el 6 de enero y los festivos nacionales.</li>
+      <li><b>Valle</b>, la más barata: de 0 h a 8 h, y todo el día los sábados, domingos, el 6 de enero y los festivos nacionales.</li>
     </ul>
-    <h3>¿Qué puedes hacer?</h3>
+    <h3>Qué ganas tú</h3>
     <ul>
-      <li>Programar lavadora, lavavajillas y termo para el valle o para las horas en que producen tus paneles.</li>
-      <li>Cargar el coche eléctrico de noche, en valle.</li>
-      <li>Con batería, guardar lo que producen los paneles a mediodía para usarlo en la punta de la tarde, de 18 h a 22 h.</li>
+      <li>Lavadora, lavavajillas y termo funcionando en valle o cuando producen tus paneles.</li>
+      <li>El coche eléctrico cargando de noche, en valle.</li>
+      <li>Con batería, lo que producen los paneles a mediodía sirve para la punta de la tarde, de 18 h a 22 h.</li>
     </ul>
     <h3>Cómo lo hacemos</h3>
-    <p>Miramos a qué horas consumes y cuánto producirías. Solo si las cuentas salen, proponemos batería, punto de recarga o un control que encienda los equipos en el mejor momento.</p>
+    <p>Miramos a qué horas consumes y cuánto producirías. Solo si las cuentas salen, proponemos batería, punto de recarga o un control que encienda los equipos en el mejor momento. Y lo dejamos medido, para que veas el resultado.</p>
     <footer>
       <p class="nx-art-fecha">Actualizado: 10/12/2026</p>
       <ol class="nx-art-fuentes">
