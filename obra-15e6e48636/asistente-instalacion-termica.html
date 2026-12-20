@@ -565,8 +565,9 @@ dialog.salir button.pri{background:var(--nx-dlg-pri);border-color:var(--nx-dlg-p
   </div>
 
   <div class="view" id="cCerr" data-titulo="Cerramientos y huecos" role="tabpanel" aria-labelledby="tabCerr">
-    <p class="hint" style="margin-bottom:6px">Escribe el local, el tipo y el área. La U la pone el programa («Propuesto»): cámbiala solo si conoces la de tu obra.</p>
-    <table class="ct" id="tCerr"><thead><tr><th>Local</th><th>Tipo</th><th class="n">Área m²</th><th>Solución / vidrio</th><th>Aislante / marco</th><th class="n">Esp. mm / marco %</th><th class="n">lv m</th><th class="n">U W/m²K</th><th></th></tr></thead><tbody></tbody></table>
+    <p class="hint" style="margin-bottom:6px">Primero, cómo es la obra: lo que elijas aquí vale para todas las filas de su tipo. Después, en cada fila, solo el local, el tipo y el área. Si un cerramiento es distinto, cámbialo en su fila. La U la pone el programa («Propuesto»): cámbiala solo si conoces la de tu obra.</p>
+    <table class="ct" id="tSolObra" aria-label="Soluciones de la obra"><thead><tr><th>En toda la obra</th><th>Solución / vidrio</th><th>Aislante / marco</th><th class="n">Esp. mm / marco %</th></tr></thead><tbody></tbody></table>
+    <table class="ct" id="tCerr" style="margin-top:8px"><thead><tr><th>Local</th><th>Tipo</th><th class="n">Área m²</th><th>Solución / vidrio</th><th>Aislante / marco</th><th class="n">Esp. mm / marco %</th><th class="n">lv m</th><th class="n">U W/m²K</th><th></th></tr></thead><tbody></tbody></table>
     <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px"><button type="button" class="sbtn" id="bAddCerr">+ Añadir cerramiento</button>
       <span class="hint">Solera (suelo sobre terreno, opcional):</span>
       <input type="text" id="solArea" inputmode="decimal" placeholder="área m²" aria-label="Solera: área (m²)" style="width:90px">
@@ -9409,6 +9410,47 @@ let R3 = null;
 const SOLERA = { area_m2: null, perimetro_m: null };
 const nombreLocal = (l) => String(l.nombre == null ? "" : l.nombre).trim() || LT.TIPOS[l.tipo];   // como el motor: sin espacios sobrantes
 const AIS_DEF = TR.aislantePorDefecto(CAT);
+// Soluciones de la obra (TASK-UX-RELLENO P1): la solución, el aislante y el espesor (o el vidrio, el marco y su fracción)
+// se eligen una vez por tipo de cerramiento; cada fila los toma salvo que tenga los suyos. El motor y la ficha reciben cada
+// fila ya completa, así que el IT 3.1.5 sigue teniendo el dato por cerramiento. lv es de cada hueco y no se comparte.
+const SOL_CLAVES = { fachada: ["solucion", "aislante", "e_at_mm"], cubierta: ["solucion", "aislante", "e_at_mm"],
+  hueco: ["vidrio", "marco", "fm"], lucernario: ["vidrio", "marco", "fm"] };
+const SOLOBRA = { fachada: {}, cubierta: {}, hueco: {}, lucernario: {} };
+const vacioSol = (v) => v == null || v === "";
+function cerrEfectivo(c) {
+  const ks = SOL_CLAVES[c.tipo], o = SOLOBRA[c.tipo];
+  if (!ks || !o) return c;
+  const r = { ...c };
+  for (const k of ks) if (vacioSol(r[k]) && !vacioSol(o[k])) r[k] = o[k];
+  return r;
+}
+function solObraHtml() {
+  const n = (v) => (v == null ? "" : comaNum(v));
+  return Object.keys(SOL_CLAVES).map((t) => {
+    const o = SOLOBRA[t], opaco = t === "fachada" || t === "cubierta";
+    // un valor guardado que ya no está en el catálogo se ve como tal (y el motor da su ERROR), no se cambia sin decirlo
+    const con = (lista, v) => (typeof v === "string" && v && !lista.includes(v) ? lista.concat([v]) : lista);
+    const d1 = opaco ? opciones(con(CAT[t].map((x) => x.codigo), o.solucion), o.solucion, "Caso más desfavorable")
+      : opciones(con(CAT.vidrios.map((x) => x.clave), o.vidrio), o.vidrio, "Caso más desfavorable");
+    const d2 = opaco ? opciones(con(CAT.aislantes.map((x) => x.material), o.aislante), o.aislante, `El más desfavorable (λ ${String(AIS_DEF.lambda).replace(".", ",")})`)
+      : opciones(con(CAT.marcos.map((x) => x.clave), o.marco), o.marco, "Caso más desfavorable");
+    const d3 = opaco ? n(o.e_at_mm) : n(o.fm == null || typeof o.fm === "string" ? o.fm : Math.round(o.fm * 1e6) / 1e4);
+    const al = (x) => `aria-label="${x}, ${TR.TIPOS[t]} (toda la obra)"`;
+    return `<tr><th scope="row">${esc(TR.TIPOS[t])}</th><td><select data-t="${t}" data-k="d1" style="max-width:220px" ${al(opaco ? "Solución" : "Vidrio")}>${d1}</select></td>`
+      + `<td><select data-t="${t}" data-k="d2" style="max-width:220px" ${al(opaco ? "Aislante" : "Marco")}>${d2}</select></td>`
+      + `<td class="w-m"><input data-t="${t}" data-k="d3" inputmode="decimal" value="${esc(d3)}" ${al(opaco ? "Espesor (mm)" : "Fracción de marco (%)")}></td></tr>`;
+  }).join("");
+}
+// vuelve lo que se guardó, tal cual: un espesor no válido sigue siendo un ERROR del motor hasta que se corrija, y una
+// referencia que ya no está en el catálogo también (se ve en su desplegable). Nada se sustituye por un supuesto (Codex PR 232).
+function restaurarSolObra(g) {
+  for (const t of Object.keys(SOL_CLAVES)) {
+    const src = g && typeof g === "object" && g[t] && typeof g[t] === "object" ? g[t] : {}, o = {};
+    for (const k of SOL_CLAVES[t]) if (typeof src[k] === "string" || (typeof src[k] === "number" && !Number.isNaN(src[k]))) o[k] = src[k];
+    SOLOBRA[t] = o;
+  }
+}
+function dibujarSolObra() { $("#tSolObra tbody").innerHTML = solObraHtml(); }
 function nuevoCerr() { CERR.push({ local: LOC.length ? nombreLocal(LOC[0]) : "", tipo: "fachada", area_m2: null }); }
 function opciones(lista, valor, vacio) {
   return `<option value="">${esc(vacio)}</option>` + lista.map((x) => `<option value="${esc(x)}"${x === valor ? " selected" : ""}>${esc(x)}</option>`).join("");
@@ -9419,26 +9461,32 @@ function cerrHtml(c, i) {
   const lsel = locs.map((n) => `<option value="${esc(n)}"${n === c.local ? " selected" : ""}>${esc(n)}</option>`).join("");
   const tsel = Object.entries(TR.TIPOS).map(([k, v]) => `<option value="${k}"${k === c.tipo ? " selected" : ""}>${esc(v)}</option>`).join("");
   const opaco = c.tipo === "fachada" || c.tipo === "cubierta", hueco = c.tipo === "hueco" || c.tipo === "lucernario";
-  const d1 = opaco ? opciones(CAT[c.tipo].map((o) => o.codigo), c.solucion, "Por defecto (caso más desfavorable)")
-    : hueco ? opciones(CAT.vidrios.map((o) => o.clave), c.vidrio, "Por defecto (caso más desfavorable)") : "";
-  const d2 = opaco ? opciones(CAT.aislantes.map((o) => o.material), c.aislante, `Por defecto (λ ${String(AIS_DEF.lambda).replace(".", ",")}, el más desfavorable)`)
-    : hueco ? opciones(CAT.marcos.map((o) => o.clave), c.marco, "Por defecto (caso más desfavorable)") : "";
+  const o = SOLOBRA[c.tipo] || {};
+  const obra = (v, si) => (vacioSol(v) ? si : `Como la obra: ${v}`);
+  const d1 = opaco ? opciones(CAT[c.tipo].map((x) => x.codigo), c.solucion, obra(o.solucion, "Por defecto (caso más desfavorable)"))
+    : hueco ? opciones(CAT.vidrios.map((x) => x.clave), c.vidrio, obra(o.vidrio, "Por defecto (caso más desfavorable)")) : "";
+  const d2 = opaco ? opciones(CAT.aislantes.map((x) => x.material), c.aislante, obra(o.aislante, `Por defecto (λ ${String(AIS_DEF.lambda).replace(".", ",")}, el más desfavorable)`))
+    : hueco ? opciones(CAT.marcos.map((x) => x.clave), c.marco, obra(o.marco, "Por defecto (caso más desfavorable)")) : "";
   const n = (v) => (v == null ? "" : comaNum(v));
-  const d3 = opaco ? n(c.e_at_mm) : hueco ? n(c.fm == null || typeof c.fm === "string" ? c.fm : Math.round(c.fm * 1e6) / 1e4) : "";
+  const pct = (v) => (v == null || typeof v === "string" ? v : Math.round(v * 1e6) / 1e4);
+  const d3 = opaco ? n(c.e_at_mm) : hueco ? n(pct(c.fm)) : "";
+  // vacío = el de la obra, que se dice al lado (no como texto de ejemplo dentro de la casilla)
+  const t3 = opaco && !vacioSol(o.e_at_mm) ? `obra: ${n(o.e_at_mm)}` : hueco && !vacioSol(o.fm) ? `obra: ${n(pct(o.fm))}` : "";
   const al = (t) => `aria-label="${t}, cerramiento ${i + 1}"`;               // nombre accesible (M-5)
   return `<tr data-i="${i}"><td><select data-c="${i}" data-k="local" ${al("Local")}>${lsel}</select></td><td><select data-c="${i}" data-k="tipo" ${al("Tipo")}>${tsel}</select></td>`
     + `<td class="w-m"><input data-c="${i}" data-k="area_m2" inputmode="decimal" value="${esc(n(c.area_m2))}" ${al("Área (m²)")}></td>`
     + `<td><select data-c="${i}" data-k="d1" ${opaco || hueco ? "" : "disabled"} style="max-width:180px" ${al("Solución o vidrio")}>${d1}</select></td><td><select data-c="${i}" data-k="d2" ${opaco || hueco ? "" : "disabled"} style="max-width:180px" ${al("Aislante o marco")}>${d2}</select></td>`
-    + `<td class="w-m"><input data-c="${i}" data-k="d3" inputmode="decimal" value="${esc(d3)}" ${opaco || hueco ? "" : "disabled"} ${al("Espesor (mm) o fracción de marco (%)")}></td>`
+    + `<td class="w-m"><input data-c="${i}" data-k="d3" inputmode="decimal" value="${esc(d3)}" ${opaco || hueco ? "" : "disabled"} ${al("Espesor (mm) o fracción de marco (%)")}><span class="src" data-src="d3">${esc(t3)}</span></td>`
     + `<td class="w-m"><input data-c="${i}" data-k="lv_m" inputmode="decimal" value="${esc(n(c.lv_m))}" ${hueco ? "" : "disabled"} ${al("lv (m)")}></td>`
     + `<td class="w-m"><input data-c="${i}" data-k="u" inputmode="decimal" ${al("U (W/m²K)")}><span class="src" data-src="u"></span></td>`
     + `<td><button type="button" class="x quitarC" data-c="${i}" title="Quitar cerramiento" aria-label="Quitar cerramiento ${i + 1}">×</button></td></tr>`;
 }
 function dibujarCerr() { $("#tCerr tbody").innerHTML = CERR.map(cerrHtml).join(""); }
+dibujarSolObra();
 function pintarCerr() {
   if ($("#tCerr tbody").children.length !== CERR.length) dibujarCerr();
   const sol = SOLERA.area_m2 == null && SOLERA.perimetro_m == null ? null : SOLERA;
-  try { R3 = TR.evaluar(CERR, sol, T.transmitancias); } catch (e) { R3 = null; errCerr = e.message; return; }
+  try { R3 = TR.evaluar(CERR.map(cerrEfectivo), sol, T.transmitancias); } catch (e) { R3 = null; errCerr = e.message; return; }
   R3.citados = R3.avisos.map((a) => P1.citar(T, a, "U"));
   R3.cerramientos.forEach((x, i) => {
     const tr = $(`#tCerr tr[data-i="${i}"]`);
@@ -9464,6 +9512,28 @@ $("#tCerr").addEventListener("change", (ev) => {
     if (R3 && R3.cerramientos[i] && v === R3.cerramientos[i].u.propuesta && c.u == null) v = null;   // la propuesta sin tocar no es una edición
     c.u = v;
   } else c[k] = numero(el.value);
+  recalcular();
+});
+$("#tSolObra").addEventListener("change", (ev) => {
+  const el = ev.target, t = el.dataset.t, k = el.dataset.k, o = SOLOBRA[t];
+  if (!o || !k) return;
+  const opaco = t === "fachada" || t === "cubierta";
+  if (k === "d1") { if (opaco) o.solucion = el.value || null; else o.vidrio = el.value || null; }
+  else if (k === "d2") { if (opaco) o.aislante = el.value || null; else o.marco = el.value || null; }
+  else if (k === "d3") { const v = numero(el.value); if (opaco) o.e_at_mm = v; else o.fm = typeof v === "number" ? v / 100 : v; }
+  // las filas no se vuelven a dibujar (el foco puede estar ya en una de ellas): solo cambia lo que dicen de la obra
+  CERR.forEach((c, i) => {
+    if (c.tipo !== t) return;
+    const tr = $(`#tCerr tr[data-i="${i}"]`), nuevo = document.createElement("tbody");
+    if (!tr) return;
+    nuevo.innerHTML = cerrHtml(c, i);
+    for (const kk of ["d1", "d2"]) {
+      const a = tr.querySelector(`[data-k="${kk}"] option`), b = nuevo.querySelector(`[data-k="${kk}"] option`);
+      if (a && b) a.textContent = b.textContent;
+    }
+    const a3 = tr.querySelector('[data-src="d3"]'), b3 = nuevo.querySelector('[data-src="d3"]');
+    if (a3 && b3) a3.textContent = b3.textContent;
+  });
   recalcular();
 });
 $("#tCerr").addEventListener("click", (ev) => {
@@ -10398,7 +10468,7 @@ function pintarPanel() {
 function fichaCompleta() {
   // Codex #88 (P2 4838906315): lo que el instalador escribió en locales y cerramientos viaja siempre, aunque un motor
   // rechace un dato (FICHA_P2 = null); se separa de los resultados, que solo existen si los tres motores responden.
-  const entradas = JSON.parse(JSON.stringify({ locales: LOC.map(({ obra, obraTipo, inicial, ...l }) => l), fila_total: $("#filaTotal").value, cerramientos: CERR, solera: SOLERA,
+  const entradas = JSON.parse(JSON.stringify({ locales: LOC.map(({ obra, obraTipo, inicial, ...l }) => l), fila_total: $("#filaTotal").value, cerramientos: CERR.map(cerrEfectivo), soluciones_obra: SOLOBRA, solera: SOLERA,
     refrigeracion_W: REFRIG, refrigeracion_procedimiento: REFR_PROC }));
   entradas._avisos = avisosP2().slice();
   // la ficha lleva «representante» solo si lo hay (ficha_obra no admite un representante vacío)
@@ -10419,7 +10489,7 @@ function leerObra() {
     // una búsqueda a medias no se guarda: al volver se busca otra vez (solo se conserva la dirección confirmada)
     estado: copia({ theta_no_valida: Number.isNaN(E.theta_instalador), theta_texto: $("#thetaValor").value,
       theta_v_no_valida: Number.isNaN(E.theta_verano_instalador), E: Object.assign({}, E, { geocodificacion: E.geocodificacion && E.geocodificacion.estado === "CONFIRMADO" ? E.geocodificacion : null,
-      altitud_mdt: E.geocodificacion && E.geocodificacion.estado === "CONFIRMADO" ? E.altitud_mdt : null }), direccion: $("#direccion").value, LOC, fila_total: $("#filaTotal").value, CERR, SOLERA, REFRIG, REFR_PROC, E4, E5, uidGen, HID }),
+      altitud_mdt: E.geocodificacion && E.geocodificacion.estado === "CONFIRMADO" ? E.altitud_mdt : null }), direccion: $("#direccion").value, LOC, fila_total: $("#filaTotal").value, CERR, SOLOBRA, SOLERA, REFRIG, REFR_PROC, E4, E5, uidGen, HID }),
     ficha: Object.assign(fichaCompleta(), { _borrador: true }),        // lo que lleva la ficha en ese momento (trazabilidad)
   };
 }
@@ -10431,7 +10501,7 @@ function restaurarObra(d) {
   if (!obj(x) || !obj(x.E) || !lista(x.LOC, obj) || !lista(x.CERR, obj) || !obj(x.SOLERA) || !obj(x.REFRIG)
       || !obj(x.E4) || !lista(x.E4.generadores, (g) => obj(g) && Number.isInteger(g.uid) && obj(g.editado))
       || !obj(x.E5) || !obj(x.E5.circuitos) || !obj(x.E5.fechas) || !obj(x.E5.medidosPorGen)) throw new TypeError("obra guardada con otra forma");
-  const previo = copia({ E, direccion: $("#direccion").value, LOC, fila_total: $("#filaTotal").value, CERR, SOLERA, REFRIG, REFR_PROC, E4, E5, uidGen, HID,
+  const previo = copia({ E, direccion: $("#direccion").value, LOC, fila_total: $("#filaTotal").value, CERR, SOLOBRA, SOLERA, REFRIG, REFR_PROC, E4, E5, uidGen, HID,
     theta_no_valida: Number.isNaN(E.theta_instalador), theta_texto: $("#thetaValor").value,
     theta_v_no_valida: Number.isNaN(E.theta_verano_instalador) });
   try { aplicarObra(x); }
@@ -10445,6 +10515,7 @@ function aplicarObra(x) {
   $("#thetaValor").value = x.theta_texto || "";
   LOC.splice(0, LOC.length, ...x.LOC);
   CERR.splice(0, CERR.length, ...x.CERR);
+  restaurarSolObra(x.SOLOBRA);                           // una obra guardada antes no la lleva: vuelve sin soluciones de obra
   Object.assign(SOLERA, x.SOLERA);
   Object.keys(REFRIG).forEach((k) => { delete REFRIG[k]; }); Object.assign(REFRIG, x.REFRIG);
   REFR_PROC = x.REFR_PROC || "";
@@ -10480,7 +10551,7 @@ function aplicarObra(x) {
   Object.entries(OBRA_P4).forEach(([k, sel]) => { if (Object.prototype.hasOwnProperty.call(E4, k)) $(sel).value = E4[k]; });
   Object.entries(DIST_PROP).forEach(([k, sel]) => { $(sel).value = Object.prototype.hasOwnProperty.call(E4, k) ? E4[k] : ""; });
   $("#pFin").value = Object.prototype.hasOwnProperty.call(E4, "reforma_potencia_final_kw") ? E4.reforma_potencia_final_kw : "";
-  dibujarFilas(); dibujarCerr(); dibujarGens(); $("#tRend tbody").dataset.uids = ""; $("#tRendAcs tbody").dataset.uids = ""; $("#tRendEta tbody").dataset.uids = "";
+  dibujarFilas(); dibujarSolObra(); dibujarCerr(); dibujarGens(); $("#tRend tbody").dataset.uids = ""; $("#tRendAcs tbody").dataset.uids = ""; $("#tRendEta tbody").dataset.uids = "";
   recalcular();
   // campos que los motores no reescriben cuando el instalador los cambió
   CERR.forEach((c, i) => { if (c.u != null) { const u = $(`#tCerr tr[data-i="${i}"] [data-k="u"]`); if (u) u.value = comaNum(c.u); } });
