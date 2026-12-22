@@ -294,7 +294,16 @@
             font-size: 1rem;
             border-radius: 8px;
         }
-    </style>
+    
+    /* Móvil: rejillas y cabecera que no cabían en 390 px (repaso de la web, 22/12/2026) */
+    @media (max-width: 768px) {
+      .three-col, .defect-grid, .four-col { grid-template-columns: 1fr !important; }
+      nav { padding-left: 1rem; padding-right: 1rem; }
+      nav .nav-cta-btn { padding: 0.45rem 0.6rem; font-size: 0.75rem; white-space: nowrap; }
+      nav .nav-brand img { max-width: 34vw; object-fit: contain; }
+      nav .nav-tools-link { font-size: 0.82rem; margin-right: 0.4rem; }
+    }
+</style>
 <link rel="stylesheet" href="/obra-15e6e48636/ndx-search.css">
 </head>
 <body>

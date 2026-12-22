@@ -4,467 +4,99 @@
  "entries": [
   {
    "page": "/obra-15e6e48636/",
-   "pageTitle": "Nexell — Legalización de Instalaciones",
-   "section": "¿Te encuentras en alguna de estas situaciones?",
-   "anchor": "te-encuentras-en-alguna-de-estas-situaciones",
-   "snippet": "Son los casos más frecuentes que resolvemos en la Comunidad de Madrid.",
-   "keywords": "Madrid legalización"
+   "pageTitle": "Nexell Instalaciones",
+   "section": "Cinco especialidades, una sola firma.",
+   "anchor": "servicios",
+   "snippet": "Electricidad · Climatización y agua caliente · Renovables · Autoconsumo · Autosuficiencia · Recarga de vehículo eléctrico · Gas, frío y detección · Eficiencia energética: un sistema, no equipos suelto",
+   "keywords": "Electricidad Climatización y agua caliente Renovables Autoconsumo Autosuficiencia Recarga de vehículo eléctrico Gas, frío y detección Eficiencia energética: un sistema, no equipos sueltos Potencia justa, con visión de futuro Fabricantes reconocidos Todo conectado"
   },
   {
    "page": "/obra-15e6e48636/",
-   "pageTitle": "Nexell — Legalización de Instalaciones",
-   "section": "Te instalaron un split sin documentación",
-   "anchor": "te-instalaron-un-split-sin-documentacion",
-   "snippet": "Comprobamos la instalación y te decimos qué documentación le corresponde.",
-   "keywords": "RITE documentación documentos legalización seguro térmica"
+   "pageTitle": "Nexell Instalaciones",
+   "section": "El orden importa: primero lo que más ahorra.",
+   "anchor": "metodo",
+   "snippet": "Reducir la demanda · Electrificar con eficiencia · Generar lo que consumes · Gestionar y almacenar · Otros venden equipos. Nosotros calculamos, te explicamos por qué y solo entonces proponemos.",
+   "keywords": "Reducir la demanda Electrificar con eficiencia Generar lo que consumes Gestionar y almacenar Otros venden equipos. Nosotros calculamos, te explicamos por qué y solo entonces proponemos."
   },
   {
    "page": "/obra-15e6e48636/",
-   "pageTitle": "Nexell — Legalización de Instalaciones",
-   "section": "Necesitas el boletín eléctrico",
-   "anchor": "necesitas-el-boletin-electrico",
-   "snippet": "Necesitas el certificado de instalación eléctrica para acreditar el estado de la instalación.",
-   "keywords": "CIE REBT boletín eléctrica legalización"
+   "pageTitle": "Nexell Instalaciones",
+   "section": "Dudas reales, respuestas exactas.",
+   "anchor": "preguntas",
+   "snippet": "¿Necesito boletín eléctrico? · ¿Cuánto cuesta un boletín eléctrico en Madrid? · ¿Hay que legalizar el aire acondicionado? · ¿Puedo poner un cargador en mi plaza de garaje? · Me han notificado una insp",
+   "keywords": "¿Necesito boletín eléctrico? ¿Cuánto cuesta un boletín eléctrico en Madrid? ¿Hay que legalizar el aire acondicionado? ¿Puedo poner un cargador en mi plaza de garaje? Me han notificado una inspección (OCA) Reformé o la instalación es antigua y no tiene papeles Más preguntas"
   },
   {
    "page": "/obra-15e6e48636/",
-   "pageTitle": "Nexell — Legalización de Instalaciones",
-   "section": "Vas a vender o alquilar y falta documentación",
-   "anchor": "vas-a-vender-o-alquilar-y-falta-documentacion",
-   "snippet": "Revisamos qué documentación tienen las instalaciones y qué falta.",
-   "keywords": "documentación documentos legalización"
+   "pageTitle": "Nexell Instalaciones",
+   "section": "Del primer contacto al certificado.",
+   "anchor": "como",
+   "snippet": "Nos cuentas tu caso · Visita y presupuesto · Diseño y cálculo · Instalación y pruebas · Certificado y alta",
+   "keywords": "Nos cuentas tu caso Visita y presupuesto Diseño y cálculo Instalación y pruebas Certificado y alta"
   },
   {
    "page": "/obra-15e6e48636/",
-   "pageTitle": "Nexell — Legalización de Instalaciones",
-   "section": "Te han notificado una inspección periódica",
-   "anchor": "te-han-notificado-una-inspeccion-periodica",
-   "snippet": "Revisión previa de la instalación y de su documentación antes de la inspección.",
-   "keywords": "OCA inspección legalización"
+   "pageTitle": "Nexell Instalaciones",
+   "section": "Herramientas del instalador",
+   "anchor": "herramientas",
+   "snippet": "Asistente eléctrico · Asistente térmico · Esquema unifilar · Esquema de principio hidráulico · Sección de cable",
+   "keywords": "Asistente eléctrico Asistente térmico Esquema unifilar Esquema de principio hidráulico Sección de cable"
+  },
+  {
+   "page": "/obra-15e6e48636/asistente-instalacion-electrica",
+   "pageTitle": "Herramientas",
+   "section": "Asistente eléctrico",
+   "anchor": "",
+   "snippet": "Vivienda y local. Memoria técnica y certificado rellenos.",
+   "keywords": "herramienta calculadora asistente"
+  },
+  {
+   "page": "/obra-15e6e48636/asistente-instalacion-termica",
+   "pageTitle": "Herramientas",
+   "section": "Asistente térmico",
+   "anchor": "",
+   "snippet": "Impresos del RITE: cargas, generador, emisores y pruebas.",
+   "keywords": "herramienta calculadora asistente"
+  },
+  {
+   "page": "/obra-15e6e48636/esquema-unifilar",
+   "pageTitle": "Herramientas",
+   "section": "Esquema unifilar",
+   "anchor": "",
+   "snippet": "Cuadros y circuitos dibujados desde tus datos, listos para el boletín.",
+   "keywords": "herramienta calculadora asistente"
+  },
+  {
+   "page": "/obra-15e6e48636/asistente-instalacion-termica",
+   "pageTitle": "Herramientas",
+   "section": "Esquema de principio hidráulico",
+   "anchor": "esquema",
+   "snippet": "Generador, bombas, vasos, inercia y emisores, desde los datos del térmico.",
+   "keywords": "herramienta calculadora asistente"
+  },
+  {
+   "page": "/obra-15e6e48636/calculadora-seccion-cable",
+   "pageTitle": "Herramientas",
+   "section": "Sección de cable",
+   "anchor": "",
+   "snippet": "Intensidad admisible y caída de tensión, con la tabla del REBT.",
+   "keywords": "herramienta calculadora asistente"
   },
   {
    "page": "/obra-15e6e48636/",
-   "pageTitle": "Nexell — Legalización de Instalaciones",
-   "section": "Has reformado y no has legalizado nada",
-   "anchor": "has-reformado-y-no-has-legalizado-nada",
-   "snippet": "Electricidad y climatización nuevas sin registrar. Comprobamos lo ejecutado y lo documentamos.",
-   "keywords": "REBT RITE eléctrica legalización reforma térmica"
+   "pageTitle": "Nexell Instalaciones",
+   "section": "Madrid y toda su Comunidad.",
+   "anchor": "donde",
+   "snippet": "Madrid capital · Comunidad de Madrid · Legalización ante Industria",
+   "keywords": "Madrid capital Comunidad de Madrid Legalización ante Industria"
   },
   {
    "page": "/obra-15e6e48636/",
-   "pageTitle": "Nexell — Legalización de Instalaciones",
-   "section": "Tienes una instalación antigua sin regularizar",
-   "anchor": "tienes-una-instalacion-antigua-sin-regularizar",
-   "snippet": "Instalaciones ejecutadas hace años sin papeles. Primero un diagnóstico; después, lo que se pueda regularizar.",
-   "keywords": "legalización"
-  },
-  {
-   "page": "/obra-15e6e48636/",
-   "pageTitle": "Nexell — Legalización de Instalaciones",
-   "section": "Te han entregado un proyecto y no sabes si está bien",
-   "anchor": "te-han-entregado-un-proyecto-y-no-sabes-si-esta-bien",
-   "snippet": "Revisamos proyectos de instalaciones elaborados por terceros. Doble filtro: IA + técnico habilitado.",
-   "keywords": "legalización"
-  },
-  {
-   "page": "/obra-15e6e48636/",
-   "pageTitle": "Nexell — Legalización de Instalaciones",
-   "section": "Legalización y documentación",
-   "anchor": "legalizacion-y-documentacion",
-   "snippet": "Si la instalación la hacemos nosotros, la legalización va incluida. Si ya está hecha, nos encargamos de la...",
-   "keywords": "legalización"
-  },
-  {
-   "page": "/obra-15e6e48636/",
-   "pageTitle": "Nexell — Legalización de Instalaciones",
-   "section": "Legalizar climatización",
-   "anchor": "legalizar-climatizacion",
-   "snippet": "AC, aerotermia, caldera. Memoria RITE, certificado y gestión ante Industria.",
-   "keywords": "RITE legalización térmica"
-  },
-  {
-   "page": "/obra-15e6e48636/",
-   "pageTitle": "Nexell — Legalización de Instalaciones",
-   "section": "Legalizar instalación eléctrica",
-   "anchor": "legalizar-instalacion-electrica",
-   "snippet": "Memoria técnica REBT, boletín y gestión con distribuidora e Industria.",
-   "keywords": "CIE MTD REBT boletín eléctrica legalización memoria técnica"
-  },
-  {
-   "page": "/obra-15e6e48636/",
-   "pageTitle": "Nexell — Legalización de Instalaciones",
-   "section": "Legalizar fotovoltaica / IRVE",
-   "anchor": "legalizar-fotovoltaica-irve",
-   "snippet": "Autoconsumo o punto de recarga. Memoria técnica y registro.",
-   "keywords": "IRVE MTD fotovoltaica legalización memoria técnica"
-  },
-  {
-   "page": "/obra-15e6e48636/",
-   "pageTitle": "Nexell — Legalización de Instalaciones",
-   "section": "Reforma completa",
-   "anchor": "reforma-completa",
-   "snippet": "Electricidad + climatización. Pack documental completo y tramitación unificada.",
-   "keywords": "REBT RITE eléctrica legalización reforma térmica"
-  },
-  {
-   "page": "/obra-15e6e48636/",
-   "pageTitle": "Nexell — Legalización de Instalaciones",
-   "section": "Preparación inspección periódica",
-   "anchor": "preparacion-inspeccion-periodica",
-   "snippet": "Revisión documental, checklist de defectos y preparación para OCA.",
-   "keywords": "OCA inspección legalización"
-  },
-  {
-   "page": "/obra-15e6e48636/",
-   "pageTitle": "Nexell — Legalización de Instalaciones",
-   "section": "Regularizar instalación antigua",
-   "anchor": "regularizar-instalacion-antigua",
-   "snippet": "Documentación técnica y legalización de instalaciones sin papeles.",
-   "keywords": "legalización"
-  },
-  {
-   "page": "/obra-15e6e48636/",
-   "pageTitle": "Nexell — Legalización de Instalaciones",
-   "section": "Diagnóstico técnico de la vivienda",
-   "anchor": "diagnostico-tecnico-de-la-vivienda",
-   "snippet": "Visita, revisión de las instalaciones eléctrica y térmica, informe de estado y propuesta de mejora valorada....",
-   "keywords": "legalización"
-  },
-  {
-   "page": "/obra-15e6e48636/",
-   "pageTitle": "Nexell — Legalización de Instalaciones",
-   "section": "Auditoría de proyecto + Presupuesto",
-   "anchor": "auditoria-de-proyecto-presupuesto",
-   "snippet": "Revisión técnica de proyectos de terceros. Informe de deficiencias + presupuesto optimizado.",
-   "keywords": "CIE auditoría boletín contacto legalización presupuesto"
-  },
-  {
-   "page": "/obra-15e6e48636/",
-   "pageTitle": "Nexell — Legalización de Instalaciones",
-   "section": "Catálogo de servicios técnicos",
-   "anchor": "catalogo-de-servicios-tecnicos",
-   "snippet": "Diseño, documentación y control de instalaciones en las que intervenimos. Precios orientativos; el precio cerrado se da...",
-   "keywords": "coste legalización precio tarifa"
-  },
-  {
-   "page": "/obra-15e6e48636/",
-   "pageTitle": "Nexell — Legalización de Instalaciones",
-   "section": "Memoria Técnica Eléctrica (REBT)",
-   "anchor": "memoria-tecnica-electrica-rebt",
-   "snippet": "MTD para viviendas, locales, oficinas e industria. Cálculos incluidos.",
-   "keywords": "MTD OCA REBT eléctrica inspección legalización memoria técnica vivienda"
-  },
-  {
-   "page": "/obra-15e6e48636/",
-   "pageTitle": "Nexell — Legalización de Instalaciones",
-   "section": "Memoria Técnica Térmica (RITE)",
-   "anchor": "memoria-tecnica-termica-rite",
-   "snippet": "MTD para climatización y ACS. Cargas térmicas y selección de equipos.",
-   "keywords": "MTD RITE legalización memoria técnica térmica"
-  },
-  {
-   "page": "/obra-15e6e48636/",
-   "pageTitle": "Nexell — Legalización de Instalaciones",
-   "section": "Documentación frigorífica (RSIF)",
-   "anchor": "documentacion-frigorifica-rsif",
-   "snippet": "Memorias y certificados para instalaciones frigoríficas.",
-   "keywords": "RSIF documentación documentos frigorífica legalización"
-  },
-  {
-   "page": "/obra-15e6e48636/",
-   "pageTitle": "Nexell — Legalización de Instalaciones",
-   "section": "Cálculos eléctricos / térmicos",
-   "anchor": "calculos-electricos-termicos",
-   "snippet": "Previsión de cargas, secciones, protecciones. Tablas y esquemas.",
-   "keywords": "REBT RITE eléctrica legalización térmica"
-  },
-  {
-   "page": "/obra-15e6e48636/",
-   "pageTitle": "Nexell — Legalización de Instalaciones",
-   "section": "Legalización fotovoltaica",
-   "anchor": "legalizacion-fotovoltaica",
-   "snippet": "MTD autoconsumo ITC-BT-40. Protecciones, esquemas y registro.",
-   "keywords": "IRVE ITC-BT MTD fotovoltaica legalización memoria técnica"
-  },
-  {
-   "page": "/obra-15e6e48636/",
-   "pageTitle": "Nexell — Legalización de Instalaciones",
-   "section": "Legalización IRVE",
-   "anchor": "legalizacion-irve",
-   "snippet": "Puntos de recarga ITC-BT-52. Cálculos, protecciones y gestión.",
-   "keywords": "IRVE ITC-BT fotovoltaica legalización"
-  },
-  {
-   "page": "/obra-15e6e48636/",
-   "pageTitle": "Nexell — Legalización de Instalaciones",
-   "section": "Pack legalización completo",
-   "anchor": "pack-legalizacion-completo",
-   "snippet": "MTD + Certificado + Gestión Industria. Llave en mano.",
-   "keywords": "MTD legalización memoria técnica"
-  },
-  {
-   "page": "/obra-15e6e48636/",
-   "pageTitle": "Nexell — Legalización de Instalaciones",
-   "section": "Certificados de Ahorro Energético (CAE)",
-   "anchor": "certificados-de-ahorro-energetico-cae",
-   "snippet": "Memoria técnica RITE de la instalación para expedientes CAE. RD 36/2023.",
-   "keywords": "CAE CIE ahorro energético boletín legalización"
-  },
-  {
-   "page": "/obra-15e6e48636/",
-   "pageTitle": "Nexell — Legalización de Instalaciones",
-   "section": "Preparación inspección OCA",
-   "anchor": "preparacion-inspeccion-oca",
-   "snippet": "Revisión documental, checklist y preparación para inspección.",
-   "keywords": "OCA inspección legalización"
-  },
-  {
-   "page": "/obra-15e6e48636/",
-   "pageTitle": "Nexell — Legalización de Instalaciones",
-   "section": "Diagnósticos e informes técnicos",
-   "anchor": "diagnosticos-e-informes-tecnicos",
-   "snippet": "Informe de estado de la instalación, deficiencias y propuesta de corrección.",
-   "keywords": "legalización"
-  },
-  {
-   "page": "/obra-15e6e48636/",
-   "pageTitle": "Nexell — Legalización de Instalaciones",
-   "section": "Cálculos técnicos bajo demanda",
-   "anchor": "calculos-tecnicos-bajo-demanda",
-   "snippet": "Previsión de cargas, secciones, protecciones y cargas térmicas. Excel + PDF.",
-   "keywords": "RITE legalización térmica"
-  },
-  {
-   "page": "/obra-15e6e48636/",
-   "pageTitle": "Nexell — Legalización de Instalaciones",
-   "section": "Preparación de ofertas y licitaciones",
-   "anchor": "preparacion-de-ofertas-y-licitaciones",
-   "snippet": "Memorias valoradas, mediciones, planning y presupuestos técnicos.",
-   "keywords": "legalización"
-  },
-  {
-   "page": "/obra-15e6e48636/",
-   "pageTitle": "Nexell — Legalización de Instalaciones",
-   "section": "Soporte normativo",
-   "anchor": "soporte-normativo",
-   "snippet": "Consultas REBT, RITE, RSIF, ordenanzas y criterios OCA. Respuesta documentada.",
-   "keywords": "OCA REBT RITE RSIF eléctrica frigorífica inspección legalización térmica"
-  },
-  {
-   "page": "/obra-15e6e48636/",
-   "pageTitle": "Nexell — Legalización de Instalaciones",
-   "section": "Auditoría de instalaciones",
-   "anchor": "auditoria-de-instalaciones",
-   "snippet": "Revisión de cálculos de terceros, informe de conformidad o lista de correcciones.",
-   "keywords": "auditoría legalización"
-  },
-  {
-   "page": "/obra-15e6e48636/",
-   "pageTitle": "Nexell — Legalización de Instalaciones",
-   "section": "Auditoría de proyecto + Presupuesto",
-   "anchor": "auditoria-de-proyecto-presupuesto-2",
-   "snippet": "Revisión técnica de proyectos de terceros. Informe de deficiencias + presupuesto optimizado.",
-   "keywords": "legalización"
-  },
-  {
-   "page": "/obra-15e6e48636/",
-   "pageTitle": "Nexell — Legalización de Instalaciones",
-   "section": "Aerotermia con instalador colaborador",
-   "anchor": "aerotermia-con-instalador-colaborador",
-   "snippet": "Tú montas; nosotros diseñamos y dimensionamos la instalación, controlamos la ejecución y hacemos las pruebas y la...",
-   "keywords": "legalización"
-  },
-  {
-   "page": "/obra-15e6e48636/",
-   "pageTitle": "Nexell — Legalización de Instalaciones",
-   "section": "Dirección Técnica externa",
-   "anchor": "direccion-tecnica-externa",
-   "snippet": "Profesional habilitado contratado por tu empresa, con dedicación real a tus obras. REBT y RSIF; RITE, a consultar....",
-   "keywords": "Director Técnico REBT RITE RSIF eléctrica frigorífica legalización térmica"
-  },
-  {
-   "page": "/obra-15e6e48636/",
-   "pageTitle": "Nexell — Legalización de Instalaciones",
-   "section": "Qué firmamos y qué necesita proyecto",
-   "anchor": "que-firmamos-y-que-necesita-proyecto",
-   "snippet": "No vendemos firmas. Se firma lo que se diseña, se controla y se prueba. La memoria se hace antes de ejecutar; el...",
-   "keywords": "legalización"
-  },
-  {
-   "page": "/obra-15e6e48636/",
-   "pageTitle": "Nexell — Legalización de Instalaciones",
-   "section": "Proceso de trabajo",
-   "anchor": "proceso-de-trabajo",
-   "snippet": "Documentación técnica con método y rigor normativo.",
-   "keywords": "legalización pasos proceso tramitación"
-  },
-  {
-   "page": "/obra-15e6e48636/",
-   "pageTitle": "Nexell — Legalización de Instalaciones",
-   "section": "Recogida de información",
-   "anchor": "recogida-de-informacion",
-   "snippet": "Envíanos los datos de tu instalación por formulario, email o WhatsApp: fotos, planos, boletines o cualquier...",
-   "keywords": "CIE boletín legalización"
-  },
-  {
-   "page": "/obra-15e6e48636/",
-   "pageTitle": "Nexell — Legalización de Instalaciones",
-   "section": "Revisión técnica",
-   "anchor": "revision-tecnica",
-   "snippet": "Analizamos la instalación, verificamos el cumplimiento normativo y te enviamos presupuesto cerrado sin compromiso.",
-   "keywords": "legalización"
-  },
-  {
-   "page": "/obra-15e6e48636/",
-   "pageTitle": "Nexell — Legalización de Instalaciones",
-   "section": "Preparación del expediente",
-   "anchor": "preparacion-del-expediente",
-   "snippet": "Elaboramos memoria técnica, cálculos, certificados y toda la documentación según normativa vigente (REBT, RITE o RSIF).",
-   "keywords": "MTD REBT RITE RSIF eléctrica frigorífica legalización memoria técnica normativa regulación térmica"
-  },
-  {
-   "page": "/obra-15e6e48636/",
-   "pageTitle": "Nexell — Legalización de Instalaciones",
-   "section": "Cierre documental",
-   "anchor": "cierre-documental",
-   "snippet": "Firma de lo diseñado, controlado y probado, y presentación ante la Comunidad de Madrid.",
-   "keywords": "CIE Madrid boletín legalización"
-  },
-  {
-   "page": "/obra-15e6e48636/",
-   "pageTitle": "Nexell — Legalización de Instalaciones",
-   "section": "Por qué Nexell",
-   "anchor": "por-que-nexell",
-   "snippet": "Especialización, criterio técnico y precios transparentes.",
-   "keywords": "RITE coste legalización precio tarifa térmica"
-  },
-  {
-   "page": "/obra-15e6e48636/",
-   "pageTitle": "Nexell — Legalización de Instalaciones",
-   "section": "Por qué tiene sentido trabajar con Nexell",
-   "anchor": "por-que-tiene-sentido-trabajar-con-nexell",
-   "snippet": "Por qué tiene sentido trabajar con Nexell",
-   "keywords": "legalización"
-  },
-  {
-   "page": "/obra-15e6e48636/",
-   "pageTitle": "Nexell — Legalización de Instalaciones",
-   "section": "Precios cerrados y publicados",
-   "anchor": "precios-cerrados-y-publicados",
-   "snippet": "Sabes cuánto cuesta antes de empezar. Sin presupuestos a medida que tardan días.",
-   "keywords": "coste legalización precio tarifa"
-  },
-  {
-   "page": "/obra-15e6e48636/",
-   "pageTitle": "Nexell — Legalización de Instalaciones",
-   "section": "Revisiones incluidas",
-   "anchor": "revisiones-incluidas",
-   "snippet": "Si Industria o la OCA solicita correcciones, las hacemos sin coste adicional.",
-   "keywords": "OCA coste inspección legalización precio tarifa"
-  },
-  {
-   "page": "/obra-15e6e48636/",
-   "pageTitle": "Nexell — Legalización de Instalaciones",
-   "section": "Técnico habilitado",
-   "anchor": "tecnico-habilitado",
-   "snippet": "REBT especialista, RITE, RSIF y Gas cat. B (R.I. 206529). Se firma lo que se diseña, se controla y se prueba.",
-   "keywords": "legalización"
-  },
-  {
-   "page": "/obra-15e6e48636/",
-   "pageTitle": "Nexell — Legalización de Instalaciones",
-   "section": "Más que memorias",
-   "anchor": "mas-que-memorias",
-   "snippet": "Cálculos sueltos, soporte normativo, preparación de ofertas y auditorías. Todo lo que necesita tu obra, de la instalación al expediente.",
-   "keywords": "auditoría legalización"
-  },
-  {
-   "page": "/obra-15e6e48636/",
-   "pageTitle": "Nexell — Legalización de Instalaciones",
-   "section": "Criterio técnico real",
-   "anchor": "criterio-tecnico-real",
-   "snippet": "Documentación elaborada por empresa instaladora habilitada con experiencia en obra, no por un despacho genérico.",
-   "keywords": "RITE instalador legalización térmica"
-  },
-  {
-   "page": "/obra-15e6e48636/",
-   "pageTitle": "Nexell — Legalización de Instalaciones",
-   "section": "Confidencialidad",
-   "anchor": "confidencialidad",
-   "snippet": "No trabajamos con dos clientes que compitan en la misma licitación simultáneamente.",
-   "keywords": "confidencialidad legalización"
-  },
-  {
-   "page": "/obra-15e6e48636/",
-   "pageTitle": "Nexell — Legalización de Instalaciones",
-   "section": "Garantías",
-   "anchor": "garantias",
-   "snippet": "Trabajamos con el mismo rigor que aplicamos a nuestras propias instalaciones.",
-   "keywords": "garantía legalización"
-  },
-  {
-   "page": "/obra-15e6e48636/",
-   "pageTitle": "Nexell — Legalización de Instalaciones",
-   "section": "Normativa aplicable a la legalización de instalaciones",
-   "anchor": "normativa-aplicable-a-la-legalizacion-de-instalaciones",
-   "snippet": "Toda nuestra documentación se elabora conforme a la normativa vigente en la Comunidad de Madrid.",
-   "keywords": "Madrid legalización normativa regulación"
-  },
-  {
-   "page": "/obra-15e6e48636/",
-   "pageTitle": "Nexell — Legalización de Instalaciones",
-   "section": "REBT — Instalaciones eléctricas",
-   "anchor": "rebt-instalaciones-electricas",
-   "snippet": "RD 842/2002 y sus ITC-BT. Memorias técnicas de diseño (ITC-BT-04), certificados de instalación eléctrica (CIE) y...",
-   "keywords": "CIE ITC-BT REBT boletín eléctrica legalización"
-  },
-  {
-   "page": "/obra-15e6e48636/",
-   "pageTitle": "Nexell — Legalización de Instalaciones",
-   "section": "RITE — Instalaciones térmicas",
-   "anchor": "rite-instalaciones-termicas",
-   "snippet": "RD 1027/2007, artículos 15 a 24. Documentación para climatización, calefacción, ACS, aerotermia y sistemas frigoríficos.",
-   "keywords": "RITE legalización térmica"
-  },
-  {
-   "page": "/obra-15e6e48636/",
-   "pageTitle": "Nexell — Legalización de Instalaciones",
-   "section": "Normativa CM — Comunidad de Madrid",
-   "anchor": "normativa-cm-comunidad-de-madrid",
-   "snippet": "Registro ante la Dirección General de Industria. Tramitación telemática y presencial. Ley 21/1992 de Industria.",
-   "keywords": "Madrid Registro Industrial legalización normativa regulación"
-  },
-  {
-   "page": "/obra-15e6e48636/",
-   "pageTitle": "Nexell — Legalización de Instalaciones",
-   "section": "Dirección Técnica externa para instaladores",
-   "anchor": "direccion-tecnica-externa-para-instaladores",
-   "snippet": "Profesional habilitado en REBT y RSIF vinculado a tu empresa por contrato, con dedicación real al control de tus...",
-   "keywords": "Director Técnico REBT RITE RSIF eléctrica frigorífica instalador legalización térmica"
-  },
-  {
-   "page": "/obra-15e6e48636/",
-   "pageTitle": "Nexell — Legalización de Instalaciones",
-   "section": "Preguntas frecuentes",
-   "anchor": "preguntas-frecuentes",
-   "snippet": "Sobre legalización de instalaciones en la Comunidad de Madrid.",
-   "keywords": "FAQ Madrid legalización preguntas frecuentes"
-  },
-  {
-   "page": "/obra-15e6e48636/",
-   "pageTitle": "Nexell — Legalización de Instalaciones",
-   "section": "Solicita tu presupuesto",
-   "anchor": "solicita-tu-presupuesto",
-   "snippet": "Cuéntanos qué necesitas. Te respondemos en horario laboral.",
-   "keywords": "contacto legalización presupuesto"
-  },
-  {
-   "page": "/obra-15e6e48636/",
-   "pageTitle": "Nexell — Legalización de Instalaciones",
-   "section": "Nexell Instalaciones",
-   "anchor": "nexell-instalaciones",
-   "snippet": "Empresa instaladora habilitada en la Comunidad de Madrid. Asumimos la instalación MEP completa —electricidad...",
-   "keywords": "Director Técnico REBT RITE RSIF Registro Industrial eléctrica frigorífica instalador legalización seguro térmica"
+   "pageTitle": "Nexell Instalaciones",
+   "section": "Cuéntanos tu caso",
+   "anchor": "contacto",
+   "snippet": "",
+   "keywords": ""
   },
   {
    "page": "/obra-15e6e48636/legalizar-instalacion-electrica",
