@@ -37,7 +37,7 @@ body{font:13px/1.4 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
 .dirCampos{margin-top:6px}
 @media (max-width:760px){.g4{grid-template-columns:1fr 1fr}.g4 .ancho{grid-column:span 2}}
 .g2 .full{grid-column:1/-1}
-#cAisl [hidden]{display:none!important}
+[hidden]{display:none!important}   /* lo que no toca no se ve aunque su clase sea una rejilla (.g2, .g4) */
 .tramo{border-top:1px solid var(--lin,#ddd);margin-top:6px;padding-top:4px}.tramo .tt{display:flex;justify-content:space-between;gap:6px;font-size:12px;font-weight:600}
 .tramo .tt button{font-size:11px;padding:0 6px}.tramo .res{font-size:11px;color:var(--mut)}.tramo .res.mal{color:var(--err,#b00020);font-weight:600}
 .na{font:inherit;font-size:11px;white-space:nowrap;margin-left:6px;border:1px solid var(--line);background:#fff;border-radius:4px;padding:3px 7px;cursor:pointer}
@@ -9080,6 +9080,7 @@ function pestana(id) {
   document.querySelectorAll(".view").forEach((v) => v.classList.toggle("on", v.id === id));
 }
 document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => pestana(t.dataset.v)));
+if (location.hash === "#esquema") pestana("cEsquema");   // tarjeta «Esquema de principio hidráulico» de la portada
 const pestanaDe = (el) => { const v = el && el.closest(".view"); return v ? v.id : null; };
 
 function municipioEscrito() {
