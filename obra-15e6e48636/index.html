@@ -308,5 +308,34 @@ html{scroll-behavior:smooth}section[id]{scroll-margin-top:12px}
   });
 })();
 </script>
+<script>
+// Copia vieja guardada en el navegador (22/12/2026: la portada seguía diciendo «En preparación» horas después de montar
+// la nueva, con la pestaña abierta o recuperada). Al abrirla y al volver a la pestaña se pregunta al servidor la fecha de
+// la portada (Last-Modified) y, si la del servidor es más nueva que la que se ve, se recarga una vez. Nunca con el
+// formulario de contacto abierto o escrito (no guarda borrador): entonces se espera a la próxima vez. Sin red o sin esa cabecera no hace nada.
+(function () {
+  if (!/^https?:$/.test(location.protocol) || !window.fetch) return;
+  var vista = Date.parse(document.lastModified);
+  function ocupada() {
+    if (document.querySelector("dialog[open]")) return true;
+    return Array.prototype.some.call(document.querySelectorAll("input, textarea"), function (c) {
+      if (c.type === "checkbox" || c.type === "radio") return c.checked !== c.defaultChecked;
+      return c.value !== c.defaultValue;
+    });
+  }
+  function mirar() {
+    fetch(location.pathname, { method: "HEAD", cache: "no-store" }).then(function (r) {
+      var m = r.headers.get("last-modified"), t = Date.parse(m || "");
+      if (!m || !(t > vista + 1000)) return;
+      if (ocupada()) return;   // con el formulario abierto o escrito no se recarga; se vuelve a mirar luego
+      try { if (sessionStorage.getItem("nx.portada.recargada") === m) return; sessionStorage.setItem("nx.portada.recargada", m); } catch (e) { return; }
+      location.reload();
+    }).catch(function () {});
+  }
+  mirar();
+  window.addEventListener("pageshow", function (e) { if (e.persisted) mirar(); });
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") mirar(); });
+})();
+</script>
 </body>
 </html>
