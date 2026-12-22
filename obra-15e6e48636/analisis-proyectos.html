@@ -693,7 +693,7 @@
       .pres-side { width: 100%; }
     }
     /* ─── CTA FINAL ─── */
-    .cta-section { padding: 100px 6%; text-align: center; position: relative; }
+    .cta-section { padding: 100px 6%; text-align: center; position: relative; overflow: hidden; }
     .cta-section::before {
       content: ''; position: absolute;
       top: 0; left: 50%;
@@ -764,7 +764,15 @@
     .deliverables-subtitle { color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 8px; }
     .cta-centered { justify-content: center; }
     .btn-full { width: 100%; justify-content: center; }
-  </style>
+  
+    /* Móvil: rejillas y cabecera que no cabían en 390 px (repaso de la web, 22/12/2026) */
+    @media (max-width: 768px) {
+      .three-col, .defect-grid, .four-col { grid-template-columns: 1fr !important; }
+      nav { padding-left: 1rem; padding-right: 1rem; }
+      nav .nav-cta-btn { padding: 0.45rem 0.6rem; font-size: 0.75rem; white-space: nowrap; }
+      nav img { max-width: 34vw; object-fit: contain; }
+    }
+</style>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -830,10 +838,9 @@
       <span></span><span></span><span></span>
     </button>
     <div class="nav-links">
-      <a href="/obra-15e6e48636/" onclick="this.parentElement.classList.remove('open')">Servicios</a>
-      <a href="/obra-15e6e48636/#proceso" onclick="this.parentElement.classList.remove('open')">Proceso</a>
-      <a href="/obra-15e6e48636/#garantias" onclick="this.parentElement.classList.remove('open')">Garantías</a>
-      <a href="/obra-15e6e48636/#faq" onclick="this.parentElement.classList.remove('open')">FAQ</a>
+      <a href="/obra-15e6e48636/#servicios" onclick="this.parentElement.classList.remove('open')">Servicios</a>
+      <a href="/obra-15e6e48636/#como" onclick="this.parentElement.classList.remove('open')">Proceso</a>
+      <a href="/obra-15e6e48636/#preguntas" onclick="this.parentElement.classList.remove('open')">FAQ</a>
       <a href="/obra-15e6e48636/analisis-proyectos" onclick="this.parentElement.classList.remove('open')">Auditoría de proyectos</a>
       <a href="#contacto" class="nav-cta" onclick="this.parentElement.classList.remove('open')">Solicitar auditoría</a>
     </div>

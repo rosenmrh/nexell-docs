@@ -286,7 +286,16 @@
             font-size: 1rem;
             border-radius: 8px;
         }
-    </style>
+    
+    /* Móvil: rejillas y cabecera que no cabían en 390 px (repaso de la web, 22/12/2026) */
+    @media (max-width: 768px) {
+      .three-col, .defect-grid, .four-col { grid-template-columns: 1fr !important; }
+      nav { padding-left: 1rem; padding-right: 1rem; }
+      nav .nav-cta-btn { padding: 0.45rem 0.6rem; font-size: 0.75rem; white-space: nowrap; }
+      nav .nav-brand img { max-width: 34vw; object-fit: contain; }
+      nav .nav-tools-link { font-size: 0.82rem; margin-right: 0.4rem; }
+    }
+</style>
 <link rel="stylesheet" href="/obra-15e6e48636/ndx-search.css">
 </head>
 <body>
@@ -421,7 +430,7 @@
         <h2>Riesgos de no tener la Memoria Técnica de Diseño</h2>
         <p>Sin memoria técnica (o proyecto, cuando corresponde) la instalación no puede tramitarse:</p>
 
-        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-top: 1.5rem; text-align: center;">
+        <div class="four-col" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-top: 1.5rem; text-align: center;">
             <div class="info-card" style="border-top: 3px solid #DC2626; padding: 1.5rem 1rem;">
                 <h4 style="font-size: 0.85rem;">Sin MTD</h4>
                 <p style="font-size: 0.8rem;">La instalación no puede registrarse ante Industria</p>
