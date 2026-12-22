@@ -77,6 +77,7 @@ input:disabled,select:disabled{background:#F1F3F5;color:#9AA5AF}
 table{width:100%;border-collapse:collapse}
 .ct th{position:sticky;top:0;background:#F4F7F9;font-size:10px;text-transform:uppercase;letter-spacing:.03em;color:var(--mut);font-weight:600;text-align:left;padding:5px 3px;border-bottom:1px solid var(--line);z-index:1;white-space:nowrap}
 #tLocales th{white-space:normal;vertical-align:bottom;line-height:1.15}
+#tLocales.sinFrio .c-refr{display:none}
 .ct td{padding:3px 3px;border-bottom:1px solid #ECEFF2;vertical-align:top;font-size:12.5px}
 .ct td.n,.ct th.n{text-align:right;white-space:nowrap}
 .ct td input{height:24px;min-width:44px}.ct td select{height:24px;font-size:11.5px;min-width:60px}
@@ -552,8 +553,8 @@ dialog.salir button.pri{background:var(--nx-dlg-pri);border-color:var(--nx-dlg-p
     <p class="hint" id="ayudaLocales" style="margin-bottom:6px">Una fila por cada habitación de la vivienda. Eliges el tipo (el nombre sale solo, «Dormitorio 1», «Dormitorio 2»…, y puedes cambiarlo) y escribes la planta, cuántas iguales hay, la superficie y hacia dónde da la fachada; la temperatura y la ventilación ya salen puestas. A la derecha, en gris, el programa calcula la potencia de calefacción que necesita cada habitación.</p>
     <table class="ct" id="tLocales"><thead><tr class="grp"><th colspan="8">Lo que escribes tú (por habitación)</th><th colspan="5" class="calc">Lo que calcula el programa</th><th colspan="2"></th></tr><tr><th>Tipo de habitación</th><th title="Sale solo a partir del tipo («Dormitorio 1», «Dormitorio 2»…); cámbialo si quieres llamarla de otra forma">Nombre (sale solo)</th><th>Planta</th><th class="n" title="Cuántas habitaciones iguales hay (misma superficie y orientación)">Cuántas iguales</th><th class="n">Superficie m²</th><th title="Hacia dónde da su fachada exterior: N, NE, E, SE, S, SO, O o NO">Orientación</th>
       <th class="n" title="Temperatura interior de cálculo (RITE IT 1.1.4.1.2); ya sale puesta">Temperatura interior °C</th><th class="n" title="Aire de ventilación (CTE DB-HS3, tabla 2.1); ya sale puesto">Ventilación l/s</th><th class="n calc" title="Diferencia entre la temperatura interior y la exterior de cálculo">Salto de temperatura K</th><th class="n calc" title="Pérdidas por paredes, techos, suelos y ventanas">Pérdidas por cerramientos W</th><th class="n calc" title="Pérdidas por el aire de ventilación">Pérdidas por ventilación W</th>
-      <th class="n calc" title="Potencia de calefacción que necesita la habitación">Calefacción necesaria W</th><th class="n calc">W por m²</th><th class="n" title="Solo si tienes la carga de refrigeración calculada por otro procedimiento">Refrigeración W (opcional)</th><th></th></tr></thead><tbody></tbody>
-      <tfoot><tr><td colspan="11" id="totNombre">Total vivienda</td><td class="calc" id="totCalef">PENDIENTE</td><td></td><td></td><td></td></tr></tfoot></table>
+      <th class="n calc" title="Potencia de calefacción que necesita la habitación">Calefacción necesaria W</th><th class="n calc">W por m²</th><th class="n c-refr" title="Solo si tienes la carga de refrigeración calculada por otro procedimiento">Refrigeración W (opcional)</th><th></th></tr></thead><tbody></tbody>
+      <tfoot><tr><td colspan="11" id="totNombre">Total vivienda</td><td class="calc" id="totCalef">PENDIENTE</td><td></td><td class="c-refr"></td><td></td></tr></tfoot></table>
     <!-- Planta: texto libre con sugerencias (dictamen agente B 09/12/2026). CRITERIO NEXELL (no es norma): el IT 3.1.5 no da lista;
          nombres como los escribe un expediente legalizado (BAJA, SOTANO, BUHARDILLA); se guarda lo que escriba el instalador -->
     <datalist id="dlPlanta"><option value="SÓTANO"><option value="SEMISÓTANO"><option value="BAJA"><option value="ENTREPLANTA"><option value="PRIMERA"><option value="SEGUNDA"><option value="TERCERA"><option value="BAJO CUBIERTA"><option value="BUHARDILLA"><option value="ÁTICO"></datalist>
@@ -561,7 +562,8 @@ dialog.salir button.pri{background:var(--nx-dlg-pri);border-color:var(--nx-dlg-p
     <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px"><button type="button" class="sbtn" id="bAddLocal">+ Añadir local</button>
       <select id="filaTotal" aria-label="Fila TOTAL en el IT 3.1.5" style="width:auto"><option value="no">Sin fila TOTAL en el IT 3.1.5</option><option value="si">Con fila TOTAL en el IT 3.1.5</option></select></div>
     <p class="linea" id="cargaLinea"></p>
-    <label class="f" for="refrProc" style="margin-top:6px">Procedimiento o documento de la carga de refrigeración (solo si la escribes)</label><input type="text" id="refrProc">
+    <div class="c-refr" id="refrProcBox"><label class="f" for="refrProc" style="margin-top:6px">Procedimiento o documento de la carga de refrigeración (solo si la escribes)</label><input type="text" id="refrProc"></div>
+    <p class="hint" id="sinFrioNota" hidden style="margin:4px 0 0">Sin refrigeración en los generadores: la carga de refrigeración no aplica y no se pide.</p>
   </div>
 
   <div class="view" id="cCerr" data-titulo="Cerramientos y huecos" role="tabpanel" aria-labelledby="tabCerr">
@@ -9381,7 +9383,7 @@ function filaHtml(l, i) {
     + `<td class="w-s">${inp("orientacion", 'list="dlOri"')}</td><td class="w-m">${inp("theta_int_C", 'inputmode="decimal"')}<span class="src" data-src="t"></span></td>`
     + `<td class="w-m">${inp("ventilacion_l_s", 'inputmode="decimal"')}<span class="src" data-src="v"></span></td>`
     + `<td class="calc" data-k="dt">—</td><td class="calc" data-k="t">—</td><td class="calc" data-k="v">—</td><td class="calc" data-k="total">—</td><td class="calc" data-k="wm2">—</td>`
-    + `<td class="w-m"><input data-r="${i}" inputmode="decimal" ${al("refrigeracion")}></td>`
+    + `<td class="w-m c-refr"><input data-r="${i}" inputmode="decimal" ${al("refrigeracion")}></td>`
     + `<td><button type="button" class="x quitar" data-i="${i}" title="Quitar local" aria-label="Quitar local ${i + 1}">×</button></td></tr>`;
 }
 function dibujarFilas() { $("#tLocales tbody").innerHTML = LOC.map(filaHtml).join(""); }
@@ -11190,11 +11192,24 @@ $("#bGenerar").addEventListener("click", () => {
 });
 
 // ---------------------------------------------------------------- todo se recalcula al momento, en el orden de los datos
+// Saltar lo que no aplica (TASK-UX-RELLENO P2): sin ningún generador con refrigeración, la carga de refrigeración de los
+// locales y su procedimiento no se ven. Lo ya escrito no se esconde nunca: con un valor, la columna sigue a la vista.
+function pintarSinFrio() {
+  // Solo se sabe que no hay frío cuando hay generadores y todos tienen sus servicios marcados; antes, se sigue viendo.
+  const svs = ((R45 && R45.generadores) || []).map((gg) => (gg.campos && gg.campos.servicios && gg.campos.servicios.v) || []);
+  const sinFrio = svs.length > 0 && svs.every((s) => s.length > 0) && !svs.some((s) => s.includes("refrigeracion"));
+  const escrito = Object.values(REFRIG).some((v) => v != null && String(v).trim() !== "") || String(REFR_PROC || "").trim() !== "";
+  const oculta = sinFrio && !escrito;
+  $("#tLocales").classList.toggle("sinFrio", oculta);
+  $("#refrProcBox").hidden = oculta;
+  $("#sinFrioNota").hidden = !oculta;
+}
 function recalcular() {
   pintarP1();          // obra → FICHA_P1 (θe)
   pintarTitular();     // titular y representante (dirección de la obra por defecto) → FICHA_TITULAR
   pintarLocales();     // locales, cerramientos y cargas → FICHA_P2 (con la θe de la obra)
   pintarP4();          // generadores y emisores → FICHA_P4 (con la carga y la θe)
+  pintarSinFrio();     // lo que no aplica sin refrigeración deja de verse (TASK-UX-RELLENO P2)
   pintarP5();          // pruebas → FICHA_P5
   pintarPanel();
   pintarEsquema();     // esquema de principio (fase 7 H-b) con emisores y generadores
