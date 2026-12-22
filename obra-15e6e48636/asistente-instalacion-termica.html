@@ -322,6 +322,16 @@ dialog.nx-empresa .err{color:var(--nx-fallo);font-size:12.5px;margin:0 0 8px}
   .pan>h2[data-nx-pliega]:focus-visible{outline:2px solid var(--nx-azul,#0070BB);outline-offset:-2px}
 }
 
+/* G1 (NEXELL 22/12/2026): la misma página montada como herramienta propia del esquema hidráulico (esquema-hidraulico.html,
+   <html data-modo="esquema">). Misma obra, mismos motores: solo se ve lo que el esquema usa. */
+html[data-modo="esquema"] #cTit,html[data-modo="esquema"] #cInt,html[data-modo="esquema"] #cVent,html[data-modo="esquema"] #cAisl,
+html[data-modo="esquema"] #cReg,html[data-modo="esquema"] .col.der,html[data-modo="esquema"] #cabImpresion,
+html[data-modo="esquema"] .tabs,html[data-modo="esquema"] .view:not(#cEsquema),html[data-modo="esquema"] #bGenerar,
+html[data-modo="esquema"] #kCob,html:not([data-modo="esquema"]) [data-solo="esquema"],html[data-modo="esquema"] [data-solo="termico"]{display:none!important}
+html[data-modo="esquema"] .app{grid-template-columns:340px minmax(0,1fr)}
+html[data-modo="esquema"] .view::before{content:none}
+@media (max-width:760px){html[data-modo="esquema"] .app{grid-template-columns:minmax(0,1fr)}}
+.esqEnlace{margin:0 0 8px;display:flex;gap:8px;flex-wrap:wrap}.esqEnlace a{text-decoration:none;display:inline-flex;align-items:center}
 </style>
 </head>
 <body>
@@ -653,6 +663,9 @@ dialog.nx-empresa .err{color:var(--nx-fallo);font-size:12.5px;margin:0 0 8px}
   <!-- fase 7 H-b (NEXELL 10/12, R6 de InstalApp): el esquema de principio se propone con los datos ya escritos (emisores y
        generadores) y se completa AQUÍ, en la misma obra: no hay editor aparte ni copia de los datos. -->
   <div class="view" id="cEsquema" data-titulo="Esquema de principio" role="tabpanel" aria-labelledby="tabEsquema">
+    <div id="esqAviso"></div>
+    <p class="esqEnlace"><a class="sbtn" data-solo="termico" id="aEditorHid" href="esquema-hidraulico">Abrir en la herramienta del esquema hidráulico</a>
+      <a class="sbtn" data-solo="esquema" id="aTermico" href="asistente-instalacion-termica">Ver esta obra en el asistente térmico</a></p>
     <p class="hint" style="margin-bottom:6px" id="esqAyuda">Sale solo con los emisores y generadores que ya has escrito. Cambia solo lo que tu obra tenga distinto; lo que falta sale abajo.</p>
     <div id="esqVacio"></div>
     <div id="esqCuerpo">
@@ -11701,7 +11714,7 @@ dialog.nx-empresa .err{color:var(--nx-fallo);font-size:12.5px;margin:0 0 8px}
 
     el.inicio.addEventListener("click", (ev) => { ev.preventDefault(); pedirSalida(op.inicio); });
     el.guardar.addEventListener("click", () => { guardar(); });
-    el.guardarSalir.addEventListener("click", () => { if (guardar()) ir(op.inicio); });
+    el.guardarSalir.addEventListener("click", () => { if (guardar()) ir(op.inicio); });   // el de la cabecera siempre va al inicio (Codex PR 252)
     if (el.nueva) el.nueva.addEventListener("click", () => {
       if (!sucio && !guardadoEn) return;                    // ya es una obra nueva y vacía
       abrir("nueva", "¿Empezar otra obra? Se borra la obra guardada en este navegador" + (sucio ? " y los cambios sin guardar." : "."));
@@ -11710,7 +11723,7 @@ dialog.nx-empresa .err{color:var(--nx-fallo);font-size:12.5px;margin:0 0 8px}
       const b = ev.target.closest("button[data-acc]");
       if (!b) return;
       const acc = b.dataset.acc;
-      if (acc === "cancelar") return cerrarDialogo();
+      if (acc === "cancelar") { destino = null; return cerrarDialogo(); }   // la salida cancelada no se queda pendiente
       if (acc === "guardar_salir" && !guardar()) {           // si no se pudo guardar, no se sale y se dice aquí mismo
         el.dialogo.querySelector("[data-texto]").textContent = "No se ha podido guardar: el navegador no lo permite (¿ventana privada?). Puedes salir sin guardar o seguir en la obra.";
         return;
@@ -11733,7 +11746,7 @@ dialog.nx-empresa .err{color:var(--nx-fallo);font-size:12.5px;margin:0 0 8px}
       return "";
     });
     pintar();
-    return { cambio, guardar, recuperar, get sucio() { return sucio; }, get guardadoEn() { return guardadoEn; } };
+    return { cambio, guardar, recuperar, pedirSalida, get sucio() { return sucio; }, get guardadoEn() { return guardadoEn; } };
   }
 
   return { VERSION, FORMATO, crear, hora };
@@ -12496,7 +12509,9 @@ function pestana(id) {
   document.querySelectorAll(".view").forEach((v) => v.classList.toggle("on", v.id === id));
 }
 document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => pestana(t.dataset.v)));
-if (location.hash === "#esquema") pestana("cEsquema");   // tarjeta «Esquema de principio hidráulico» de la portada
+// herramienta propia del esquema (esquema-hidraulico.html, G1): la misma página y la misma obra, solo con el esquema
+const MODO_ESQUEMA = document.documentElement.dataset.modo === "esquema";
+if (MODO_ESQUEMA || location.hash === "#esquema") pestana("cEsquema");   // y los enlaces viejos «…termica#esquema»
 const pestanaDe = (el) => { const v = el && el.closest(".view"); return v ? v.id : null; };
 
 function municipioEscrito() {
@@ -14163,6 +14178,28 @@ function hidVasoDeFicha() {
   if (!f || !f.vaso_integrado_l || ["marca", "modelo"].some((k) => (gg.campos[k] || {}).o !== "FABRICANTE")) return null;
   return f.vaso_integrado_l;
 }
+// Auditoría de NEXELL 22/12, punto 28: el generador del esquema (G) ya tiene marca y modelo en la pantalla de generadores;
+// con un solo generador de agua se proponen aquí (y su ficha si viene del catálogo), sin volver a escribirlos.
+// Con dos o más no se sabe cuál es G: se queda en blanco. Lo que escriba el instalador manda.
+function hidPropuestaEquipo(id) {
+  if (id !== "G") return {};
+  const { agua } = hidDatosObra();
+  if (agua.length !== 1) return {};
+  const gg = agua[0], v = (k) => String((gg.campos[k] || {}).v || "").trim();
+  const ref = [v("marca"), v("modelo")].filter(Boolean).join(" ");
+  if (!ref) return {};
+  // la ficha del catálogo solo si marca y modelo siguen siendo los de esa ficha (Codex PR 252, como hidVasoDeFicha)
+  const delCatalogo = ["marca", "modelo"].every((k) => (gg.campos[k] || {}).o === "FABRICANTE");
+  const f = delCatalogo && gg.ficha && T.p45.catalogo[gg.ficha];
+  const cita = f && f.campos && f.campos.marca ? String(f.campos.marca.cita || "") : "";
+  const ficha = f ? ((cita.match(/\((.*)\)\s*$/) || [])[1] || f.etiqueta) : "";
+  return { ref, ficha };
+}
+function hidEquipo(id) {   // lo escrito o, si está en blanco, lo propuesto; prop = qué campos vienen propuestos
+  const d = HID.equipos[id] || {}, p = hidPropuestaEquipo(id), o = { prop: {} };
+  ["ref", "ficha"].forEach((k) => { const e = String(d[k] || "").trim(); o[k] = e || p[k] || ""; if (!e && p[k]) o.prop[k] = true; });
+  return o;
+}
 function hidVasos(c, tub) {
   const datos = {}, tubos = {}, malos = [];
   const vf = hidVasoDeFicha();
@@ -14364,7 +14401,7 @@ function pintarEsquema() {
     delete HID.cambios.zonas; c = hidConfig(ESQ_HID);
     try { ESQ_S = HN.generar(c); } catch (e2) { Object.keys(HID.cambios).forEach((k) => { delete HID.cambios[k]; }); c = hidConfig(ESQ_HID); ESQ_S = HN.generar(c); }
   }
-  ESQ_S.equipos.forEach((q) => { q.referencia = (HID.equipos[q.id] && HID.equipos[q.id].ref) || ""; });
+  ESQ_S.equipos.forEach((q) => { q.referencia = hidEquipo(q.id).ref; });
   ESQ_S.tomas.forEach((t) => { t.fuente = (HID.tomas[t.id] && HID.tomas[t.id].fuente) || ""; });
   ESQ_R = HN.revisar(ESQ_S, []);
   // campos: valor propuesto o el cambiado (marcado), sin reescribir el que tiene el foco
@@ -14380,12 +14417,27 @@ function pintarEsquema() {
   $("#esqHid").innerHTML = HN.svg(ESQ_S, ESQ_R, { titulo: "Esquema de principio", generador: HN.simboloGenerador(R45 ? R45.generadores.map((gg) => ({ tipo: gg.campos.tipo.v,
     fuente_bc: (gg.campos.fuente_bc || {}).v, combustible: (gg.campos.combustible || {}).v, servicios: gg.campos.servicios.v || [] })) : []) });
   if (!$("#tEqH").contains(document.activeElement)) {
+    const prop = (v, k) => (v.prop && v.prop[k] ? ' title="Propuesto: de la pantalla de generadores"' : "");
     const fila = (tipo, id, nombre, v, pend) => `<tr><td>${tipo === "eq" && !/^(z|corte)-/.test(id) ? esc(id) : "—"}</td><td>${esc(nombre)}</td>`
-      + `<td><input type="text" data-${tipo}="${esc(id)}" data-k="ref" value="${esc(v.ref || "")}" maxlength="60" aria-label="Marca y modelo de ${esc(nombre)}"></td>`
-      + `<td><input type="text" data-${tipo}="${esc(id)}" data-k="${tipo === "eq" ? "ficha" : "fuente"}" value="${esc(v[tipo === "eq" ? "ficha" : "fuente"] || "")}" maxlength="80" aria-label="Ficha de ${esc(nombre)}"${pend ? ' class="pend"' : ""}></td></tr>`;
-    $("#tEqH").tBodies[0].innerHTML = ESQ_S.equipos.filter((q) => !["acometida", "consumo", "union_retorno", "colector_ida", "colector_retorno"].includes(q.familia))
-      .map((q) => fila("eq", q.id, hidNombre(q.id) + (q.integrador ? " (integrada en " + q.integrador + ")" : ""), HID.equipos[q.id] || {}, false)).join("")
+      + `<td><input type="text" data-${tipo}="${esc(id)}" data-k="ref" value="${esc(v.ref || "")}" maxlength="60" aria-label="Marca y modelo de ${esc(nombre)}"${prop(v, "ref")}></td>`
+      + `<td><input type="text" data-${tipo}="${esc(id)}" data-k="${tipo === "eq" ? "ficha" : "fuente"}" value="${esc(v[tipo === "eq" ? "ficha" : "fuente"] || "")}" maxlength="80" aria-label="Ficha de ${esc(nombre)}"${pend ? ' class="pend"' : prop(v, "ficha")}></td></tr>`;
+    const html = ESQ_S.equipos.filter((q) => !["acometida", "consumo", "union_retorno", "colector_ida", "colector_retorno"].includes(q.familia))
+      .map((q) => fila("eq", q.id, hidNombre(q.id) + (q.integrador ? " (integrada en " + q.integrador + ")" : ""), hidEquipo(q.id), false)).join("")
       + ESQ_S.tomas.map((t) => fila("tm", t.id, hidNombre(t.id), HID.tomas[t.id] || {}, !((HID.tomas[t.id] || {}).fuente || "").trim())).join("");
+    // mismas filas: se ponen los valores en los campos que ya están, sin rehacerlos. Si se rehicieran, el clic con el que
+    // el instalador entra en un campo de esta tabla (que dispara el «change» del que deja) se perdería con el campo viejo.
+    const tb = $("#tEqH").tBodies[0], nuevo = document.createElement("tbody");
+    nuevo.innerHTML = html;
+    const clave = (b) => [...b.querySelectorAll("input")].map((i) => (i.dataset.eq || "") + "|" + (i.dataset.tm || "") + "|" + i.dataset.k + "|" + i.getAttribute("aria-label")).join(";");
+    if (clave(tb) === clave(nuevo) && tb.rows.length === nuevo.rows.length) {
+      const nuevos = nuevo.querySelectorAll("input");
+      tb.querySelectorAll("input").forEach((i, n) => {
+        const o = nuevos[n];
+        if (i !== document.activeElement && i.value !== o.value) i.value = o.value;
+        if (o.hasAttribute("title")) i.setAttribute("title", o.getAttribute("title")); else i.removeAttribute("title");
+        i.className = o.className;
+      });
+    } else tb.innerHTML = html;
   }
   // H-c2: tuberías por circuito (IDAE, Apéndice B)
   const tub = hidTuberias(c);
@@ -14828,10 +14880,16 @@ SESION = NexellSesion.crear({ clave: "nexell.termico.obra", leer: leerObra, rest
   el: { inicio: $("#bInicio"), guardar: $("#bGuardar"), guardarSalir: $("#bGuardarSalir"), nueva: $("#bNueva"),
         indicador: $("#estadoGuardado"), dialogo: $("#dlgSalir") } });
 SESION.recuperar();                                    // la obra guardada en este navegador vuelve sola
-NexellObra.alAbrir({ desde: "termico", caja: $("#cTit"), leer: obraLeer, poner: obraPoner, cambio: () => SESION.cambio(),
+// en la página propia del esquema #cTit está oculto: el aviso de «obra activa distinta» y su botón van a un panel visible
+NexellObra.alAbrir({ desde: "termico", caja: document.documentElement.dataset.modo === "esquema" ? $("#esqAviso") : $("#cTit"), leer: obraLeer, poner: obraPoner, cambio: () => SESION.cambio(),
   estancias: OBRA_ESTANCIAS,
   nota: "Pulsa «Buscar» para confirmar la dirección." });
 // cualquier cosa escrita cuenta como cambio desde la primera tecla, también antes de buscar o de que responda un servicio
+// pasar del térmico al esquema (o al revés) no descarta lo escrito: con cambios, el diálogo de guardar / salir / cancelar
+["#aEditorHid", "#aTermico"].forEach((id) => $(id).addEventListener("click", (ev) => {
+  if (ev.defaultPrevented || ev.button || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
+  ev.preventDefault(); SESION.pedirSalida($(id).getAttribute("href"));
+}));
 ["input", "change"].forEach((ev) => $("main.app").addEventListener(ev, () => SESION.cambio()));
 </script>
 </body>
