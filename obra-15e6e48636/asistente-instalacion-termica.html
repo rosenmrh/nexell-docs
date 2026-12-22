@@ -280,6 +280,19 @@ dialog.salir button.pri{background:var(--nx-dlg-pri);border-color:var(--nx-dlg-p
 .nx-obra-aviso{margin:4px 0 8px;padding:6px 8px;border-left:3px solid var(--nx-azul,#0070BB);background:rgba(0,112,187,.06);font-size:12.5px;line-height:1.4}
 .nx-obra-aviso .sbtn{margin-left:4px}
 
+/* ficha de la empresa (nexell_empresa.js): botón de la cabecera con marca si falta lo básico, y su ventana */
+#bEmpresa[data-estado="incompleta"]::after{content:"";display:inline-block;width:7px;height:7px;margin-left:5px;border-radius:50%;background:var(--nx-sucio);vertical-align:middle}
+dialog.nx-empresa{margin:auto;max-width:640px;width:calc(100% - 24px);max-height:calc(100vh - 32px);overflow:auto}
+dialog.nx-empresa h2{font-size:16px;margin:0 0 6px}
+dialog.nx-empresa h3{grid-column:1/-1;font-size:12.5px;margin:10px 0 0;border-bottom:1px solid var(--line);padding-bottom:3px}
+dialog.nx-empresa .nota{font-size:12px;color:var(--mut)}
+dialog.nx-empresa .rej{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px 10px;margin-bottom:10px}
+dialog.nx-empresa input,dialog.nx-empresa select{width:100%;box-sizing:border-box}
+dialog.nx-empresa #emp-logo-ver{max-height:48px;max-width:160px;display:block;margin:4px 0}
+dialog.nx-empresa #emp-logo-ver[hidden],dialog.nx-empresa [hidden]{display:none}
+dialog.nx-empresa .err{color:var(--nx-fallo);font-size:12.5px;margin:0 0 8px}
+@media print{dialog.nx-empresa{display:none!important}}
+
 /* una línea por aviso, el detalle desplegable (avisos.js, auditoría 22/12 punto 16). Dos líneas en el móvil */
 @media screen{
   .nx-una-linea :is(ul.finds,ul.find,ul.avisos)>li{--nx-lin:1;position:relative;flex:none;box-sizing:content-box;line-height:1.45;padding-top:4px;padding-bottom:4px;max-height:calc(1.45em*var(--nx-lin));overflow:hidden}
@@ -320,6 +333,7 @@ dialog.salir button.pri{background:var(--nx-dlg-pri);border-color:var(--nx-dlg-p
     <div class="kpi"><b class="mono" id="kpiGen">PENDIENTE</b><span>Generadores</span></div>
     <div class="kpi" id="kCob"><b id="kpiCob">—</b><span>Cobertura</span></div></div>
   <span class="guardado" id="estadoGuardado" role="status" aria-live="polite"></span>
+  <button class="bbtn" id="bEmpresa" type="button">Mi empresa</button>
   <button class="bbtn" id="bNueva" type="button" title="Empezar otra obra (borra la guardada en este navegador)">Nueva obra</button>
   <button class="bbtn" id="bGuardar" type="button" title="Guarda la obra en este navegador, tal como está (con lo PENDIENTE marcado)">Guardar</button>
   <button class="bbtn" id="bGuardarSalir" type="button" title="Guarda la obra en este navegador y vuelve al inicio">Guardar y salir</button>
@@ -11969,6 +11983,293 @@ dialog.salir button.pri{background:var(--nx-dlg-pri);border-color:var(--nx-dlg-p
 
   return { CLAVE, FORMATO, DIRECCION, TITULAR, USOS, nuevoId, leer, publicar, olvidar, mismaObra, identificada, resumen, alAbrir, avisar, normalizar };
 });
+
+if (typeof NexellDatos === "undefined") {
+
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) module.exports = factory();
+  else root.NexellDatos = factory();
+})(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+  const LETRAS = "TRWAGMYFPDXBNJZSQVHLCKE", CIF_LETRAS = "ABCDEFGHJNPQRSUVW", CIF_CONTROL = "JABCDEFGHI";
+  const CRIT = " CRITERIO NEXELL, no es norma. Justificación: criterios NEXELL.";
+  const limpio = (v) => String(v == null ? "" : v).replace(/[\s\-.]/g, "");
+  const texto = (v) => String(v == null ? "" : v).trim();
+  function nif(valor) {
+    const v = limpio(valor).toUpperCase();
+    if (!v) return null;
+    const m = v.match(/^(\d{8})([A-Z])$/), n = v.match(/^([XYZKLM])(\d{7})([A-Z])$/), c = v.match(new RegExp(`^([${CIF_LETRAS}])(\\d{7})([0-9A-J])$`));
+    if (m || n) {
+      const num = m ? Number(m[1]) : Number(("XYZ".includes(n[1]) ? String("XYZ".indexOf(n[1])) : "") + n[2]);
+      const letra = (m || n)[(m || n).length - 1], bien = LETRAS[num % 23];
+      return letra !== bien ? `la letra no corresponde (sería «${bien}»)` : null;
+    }
+    if (c) {
+      const d = c[2], pares = Number(d[1]) + Number(d[3]) + Number(d[5]);
+      const impares = [0, 2, 4, 6].reduce((a, i) => { const x = Number(d[i]) * 2; return a + Math.floor(x / 10) + (x % 10); }, 0);
+      const k = (10 - (pares + impares) % 10) % 10;
+      return c[3] !== String(k) && c[3] !== CIF_CONTROL[k] ? `el dígito de control no corresponde (sería «${k}» o «${CIF_CONTROL[k]}»)` : null;
+    }
+    return "formato no válido (DNI: 8 cifras y letra; NIE: X, Y o Z, 7 cifras y letra; NIF K, L o M: letra, 7 cifras y letra; CIF: letra, 7 cifras y control)";
+  }
+  function cp(valor) {
+    const v = texto(valor);
+    if (!v) return null;
+    if (!/^\d{5}$/.test(v)) return "debe tener 5 cifras";
+    const p = Number(v.slice(0, 2));
+    return p < 1 || p > 52 ? "no existe: las dos primeras cifras son la provincia, de 01 a 52" : null;
+  }
+  function telefono(valor) {
+    const v = limpio(valor);
+    return !v || /^(\+34|0034)?[6789]\d{8}$/.test(v) ? null : "debe tener 9 cifras y empezar por 6, 7, 8 o 9";
+  }
+  const PARTE = '[^@\\s.,;:<>()\\[\\]"]+', CORREO = new RegExp(`^${PARTE}(\\.${PARTE})*@${PARTE}(\\.${PARTE})+$`);
+  function correo(valor) {
+    const v = texto(valor);
+    return !v || CORREO.test(v) ? null : "no es una dirección válida (revisa la arroba, el dominio y los puntos)";
+  }
+  function cups(valor) {
+    const c = limpio(valor).toUpperCase();
+    if (!c) return null;
+    if (!((c.length === 20 || c.length === 22) && /^ES\d{16}/.test(c))) return "formato no válido (ES, 16 cifras y 2 letras de control)";
+    const n = Number(BigInt(c.slice(2, 18)) % 529n), ctl = LETRAS[Math.floor(n / 23)] + LETRAS[n % 23];
+    return c.slice(18, 20) === ctl ? null : `las letras de control no corresponden (serían «${ctl}»)`;
+  }
+  const nifError = (valor, campo) => { const t = nif(valor); return t && `${campo} «${valor}»: ${t}. Corrígelo en el paso 1.${CRIT}`; };
+
+  const vigilados = [];
+  function pinta(x, avisa) {
+    const t = x.regla(x.el.value);
+    if (t && !x.p && !avisa) return;
+    if (!t) { if (x.p) { x.p.remove(); x.p = null; x.el.removeAttribute("aria-invalid"); x.el.removeAttribute("aria-describedby"); } return; }
+    if (!x.p) {
+      x.p = document.createElement("p");
+      x.p.className = "nx-dato-mal"; x.p.id = x.el.id + "-mal"; x.p.setAttribute("role", "alert");
+      x.p.style.cssText = "margin:4px 0 0;font-size:13px;line-height:1.35;color:#B3261E";
+      x.el.insertAdjacentElement("afterend", x.p);
+      x.el.setAttribute("aria-invalid", "true"); x.el.setAttribute("aria-describedby", x.p.id);
+    }
+    const f = t[0].toUpperCase() + t.slice(1) + ".";
+    if (x.p.textContent !== f) x.p.textContent = f;
+  }
+  function vigilar(el, regla) {
+    if (!el || vigilados.some((x) => x.el === el)) return;
+    const x = { el, regla, p: null };
+    vigilados.push(x);
+    el.addEventListener("input", () => pinta(x, false));
+    el.addEventListener("change", () => pinta(x, true));
+    el.addEventListener("blur", () => pinta(x, true));
+  }
+  function repasar() { vigilados.forEach((x) => pinta(x, x.el !== document.activeElement)); }
+  return { CRIT, LETRAS, limpio, nif, cp, telefono, correo, cups, nifError, vigilar, repasar };
+});
+
+}
+
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) module.exports = factory(require("./nexell_datos.js"));
+  else root.NexellEmpresa = factory(root.NexellDatos);
+})(typeof self !== "undefined" ? self : this, function (D) {
+  "use strict";
+  const CLAVE = "nexell.empresa.perfil";
+  const FORMATO = 1;
+  const MAX_LOGO = 300000;
+  const CAMPOS = [
+    ["empresa", "razon_social", "Razón social", "text"],
+    ["empresa", "nif", "NIF o CIF de la empresa", "text"],
+    ["empresa", "categoria", "Categoría (instalaciones de baja tensión)", "select", "categoria"],
+    ["empresa", "registro_industrial", "Nº de registro de empresa instaladora", "text"],
+    ["empresa", "tipo_via", "Tipo de vía", "select", "tipo_via"],
+    ["empresa", "via", "Nombre de la vía", "text"],
+    ["empresa", "numero", "Número", "text"],
+    ["empresa", "piso", "Piso", "text"],
+    ["empresa", "puerta", "Puerta", "text"],
+    ["empresa", "cp", "Código postal", "text"],
+    ["empresa", "municipio", "Municipio", "text"],
+    ["empresa", "provincia", "Provincia", "text"],
+    ["empresa", "telefono", "Teléfono", "tel"],
+    ["empresa", "movil", "Móvil", "tel"],
+    ["empresa", "correo", "Correo electrónico", "email"],
+    ["empresa", "fax", "Fax", "tel"],
+    ["empresa", "instalador_nombre", "Nombre del instalador", "text"],
+    ["empresa", "instalador_apellido1", "Primer apellido", "text"],
+    ["empresa", "instalador_apellido2", "Segundo apellido", "text"],
+    ["empresa", "instalador_nif", "NIF del instalador", "text"],
+    ["empresa", "instalador_correo", "Correo del instalador", "email"],
+    ["empresa", "instalador_carne_rite", "Nº de carné de instalaciones térmicas (RITE)", "text"],
+    ["empresa", "instalador_carne_tipo", "Tipo de carné RITE", "text"],
+    ["empresa", "instalador_carne_ccaa", "Comunidad que expide el carné", "text"],
+    ["tecnico", "nombre", "Nombre y apellidos del técnico", "text"],
+    ["tecnico", "colegiado", "Nº de colegiado", "text"],
+    ["tecnico", "colegio", "Colegio profesional", "text"],
+    ["tecnico", "domicilio", "Domicilio (calle o plaza)", "text"],
+    ["tecnico", "numero", "Número", "text"],
+    ["tecnico", "localidad", "Localidad", "text"],
+    ["tecnico", "cp", "Código postal", "text"],
+    ["tecnico", "telefono", "Teléfono", "tel"],
+    ["tecnico", "fax", "Fax", "tel"],
+    ["tecnico", "correo", "Correo electrónico", "email"],
+  ].map(([g, k, etiqueta, tipo, lista]) => ({ g, k, etiqueta, tipo, lista }));
+  const NIFS = { "empresa.nif": "NIF de la empresa", "empresa.instalador_nif": "NIF del instalador" };
+  const BASICOS = ["empresa.razon_social", "empresa.nif", "empresa.categoria", "empresa.registro_industrial",
+    "empresa.tipo_via", "empresa.via", "empresa.numero", "empresa.cp", "empresa.municipio", "empresa.provincia",
+    "empresa.instalador_nombre", "empresa.instalador_apellido1", "empresa.instalador_nif"];
+
+  const nifError = (valor, campo) => { const t = D.nif(valor); return t ? `${campo} «${valor}»: ${t}.${D.CRIT}` : null; };
+
+  const txt = (v) => (typeof v === "string" ? v.trim() : typeof v === "number" && isFinite(v) ? String(v) : "");
+  function almacen() { try { const a = window.localStorage; a.getItem(CLAVE); return a; } catch (e) { return null; } }
+
+  
+  function logoError(logo) {
+    if (!logo) return null;
+    if (typeof logo !== "string" || !/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(logo))
+      return "El logotipo tiene que ser una imagen PNG o JPG.";
+    return logo.length > MAX_LOGO ? "El logotipo es demasiado grande: usa una imagen de menos de 200 KB." : null;
+  }
+  
+  function normalizar(d) {
+    const perfil = { empresa: {}, tecnico: {} }, errores = [];
+    for (const c of CAMPOS) {
+      let v = txt(d && d[c.g] && d[c.g][c.k]);
+      if (!v) continue;
+      const nom = NIFS[c.g + "." + c.k];
+      if (nom) {
+        const err = nifError(v, nom);
+        if (err) { errores.push(err); continue; }
+        v = v.replace(/[\s\-.]/g, "").toUpperCase();
+      }
+      perfil[c.g][c.k] = v;
+    }
+    const e = perfil.empresa;
+    const completo = [e.instalador_nombre, e.instalador_apellido1, e.instalador_apellido2].filter(Boolean).join(" ");
+    if (completo) e.instalador = completo;
+    const err = logoError(d && d.logo);
+    if (err) errores.push(err); else if (d && d.logo) perfil.logo = d.logo;
+    return { perfil, errores };
+  }
+  const vacia = (p) => !p || (!Object.keys(p.empresa || {}).length && !Object.keys(p.tecnico || {}).length && !p.logo);
+
+  
+  function leer() {
+    const a = almacen();
+    if (!a) return null;
+    try {
+      const o = JSON.parse(a.getItem(CLAVE));
+      if (!o || o.formato !== FORMATO) return null;
+      const { perfil } = normalizar(o);
+      return vacia(perfil) ? null : { formato: FORMATO, actualizado: txt(o.actualizado), ...perfil };
+    } catch (e) { return null; }
+  }
+  
+  function guardar(d) {
+    const a = almacen();
+    const { perfil, errores } = normalizar(d);
+    if (errores.length) return { ok: false, errores };
+    if (!a) return { ok: false, errores: errores.concat(["Este navegador no deja guardar (¿ventana privada?)."]) };
+    try {
+      if (vacia(perfil)) a.removeItem(CLAVE);
+      else a.setItem(CLAVE, JSON.stringify({ formato: FORMATO, actualizado: new Date().toISOString(), ...perfil }));
+      return { ok: true, errores };
+    } catch (e) { return { ok: false, errores: errores.concat(["No se ha podido guardar: el navegador no tiene sitio."]) }; }
+  }
+  
+  function faltan(p) {
+    p = p || leer() || { empresa: {}, tecnico: {} };
+    return BASICOS.filter((r) => { const [g, k] = r.split("."); return !(p[g] && p[g][k]); })
+      .map((r) => CAMPOS.find((c) => c.g + "." + c.k === r).etiqueta);
+  }
+
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  function pintarBoton(b) {
+    const f = faltan();
+    b.textContent = "Mi empresa";
+    b.title = f.length ? "Datos de tu empresa e instalador, una vez para todas las obras. Faltan: " + f.join(", ") + "."
+      : "Datos de tu empresa e instalador, guardados para tus impresos";
+    b.setAttribute("aria-label", f.length ? "Mi empresa: faltan " + f.length + " datos" : "Mi empresa: completa");
+    b.dataset.estado = f.length ? "incompleta" : "completa";
+  }
+  
+  function montar(op) {
+    const b = op && op.boton;
+    if (!b || typeof document === "undefined") return null;
+    const listas = (op && op.listas) || {};
+    const d = document.createElement("dialog");
+    d.className = "salir nx-empresa"; d.id = "dlgEmpresa"; d.setAttribute("aria-labelledby", "dlgEmpresaTit");
+    let grupoAnt = "";
+    const filas = CAMPOS.map((c) => {
+      const id = `emp-${c.g}-${c.k}`;
+      let cab = "";
+      const gr = c.g === "tecnico" ? "Técnico cualificado (solo si firma él la memoria técnica de diseño)"
+        : /^instalador/.test(c.k) ? "Instalador habilitado que firma" : "Empresa instaladora";
+      if (gr !== grupoAnt) { cab = `<h3>${esc(gr)}</h3>`; grupoAnt = gr; }
+      const campo = c.tipo === "select"
+        ? `<select id="${id}" data-g="${c.g}" data-k="${c.k}"><option value="">— elegir —</option>${(listas[c.lista] || []).map((o) => `<option>${esc(o)}</option>`).join("")}</select>`
+        : `<input id="${id}" data-g="${c.g}" data-k="${c.k}" type="${c.tipo}" autocomplete="off" maxlength="120">`;
+      return `${cab}<div><label class="f" for="${id}">${esc(c.etiqueta)}</label>${campo}</div>`;
+    }).join("");
+    d.innerHTML = `<h2 id="dlgEmpresaTit">Mi empresa</h2>
+      <p class="nota">Se escribe una vez y queda guardada en este navegador para los impresos de todas tus obras; «Nueva obra» no la borra.</p>
+      <form method="dialog"><div class="rej">${filas}<h3>Logotipo</h3><div><label class="f" for="emp-logo">Imagen PNG o JPG</label>
+      <input id="emp-logo" type="file" accept="image/png,image/jpeg"><img id="emp-logo-ver" alt="Logotipo guardado" hidden><button type="button" id="emp-logo-quitar" hidden>Quitar logotipo</button></div></div>
+      <p class="err" id="emp-errores" role="alert"></p>
+      <div class="acc"><button type="button" data-emp="cancelar">Cerrar sin guardar</button><button type="button" class="pri" data-emp="guardar">Guardar mi empresa</button></div></form>`;
+    document.body.appendChild(d);
+    let logo = "";
+    const ver = d.querySelector("#emp-logo-ver"), quitar = d.querySelector("#emp-logo-quitar");
+    const pintaLogo = () => { ver.hidden = !logo; quitar.hidden = !logo; if (logo) ver.src = logo; else ver.removeAttribute("src"); };
+    function rellenar() {
+      const p = leer() || { empresa: {}, tecnico: {} };
+      d.querySelectorAll("[data-g]").forEach((el) => {
+        const v = (p[el.dataset.g] || {})[el.dataset.k] || "";
+        if (el.tagName === "SELECT" && v && ![...el.options].some((o) => o.value === v)) el.insertAdjacentHTML("beforeend", `<option>${esc(v)}</option>`);
+        el.value = v;
+      });
+      logo = p.logo || ""; pintaLogo();
+      d.querySelector("#emp-errores").textContent = ""; delete d.querySelector("#emp-errores").dataset.logo;
+    }
+    d.querySelector("#emp-logo").addEventListener("change", (ev) => {
+      const f = ev.target.files && ev.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        const nuevo = String(r.result || ""), err = logoError(nuevo);
+        const caja = d.querySelector("#emp-errores");
+        if (err) { caja.textContent = err; caja.dataset.logo = "1"; ev.target.value = ""; return; }
+        if (caja.dataset.logo) caja.textContent = "";
+        logo = nuevo; pintaLogo();
+      };
+      r.readAsDataURL(f);
+    });
+    quitar.addEventListener("click", () => { logo = ""; d.querySelector("#emp-logo").value = ""; pintaLogo(); });
+    d.addEventListener("click", (ev) => {
+      const x = ev.target.closest("[data-emp]");
+      if (!x) return;
+      if (x.dataset.emp === "cancelar") { d.close(); return; }
+      const datos = { empresa: {}, tecnico: {}, logo };
+      d.querySelectorAll("[data-g]").forEach((el) => { datos[el.dataset.g][el.dataset.k] = el.value; });
+      const r = guardar(datos);
+      pintarBoton(b);
+      delete d.querySelector("#emp-errores").dataset.logo;
+      if (!r.ok) { d.querySelector("#emp-errores").textContent = r.errores.join(" ") + " No se ha guardado nada: corrígelo y vuelve a pulsar «Guardar mi empresa»."; return; }
+      d.close();
+      try { window.dispatchEvent(new CustomEvent("nexell:empresa")); } catch (e) {  }
+    });
+    window.addEventListener("storage", (ev) => {
+      if (ev.key !== CLAVE && ev.key !== null) return;
+      pintarBoton(b);
+      if (d.open) rellenar();
+      try { window.dispatchEvent(new CustomEvent("nexell:empresa")); } catch (e) {  }
+    });
+    b.addEventListener("click", () => { rellenar(); if (typeof d.showModal === "function") d.showModal(); else d.setAttribute("open", ""); });
+    pintarBoton(b);
+    return d;
+  }
+
+  return { CLAVE, FORMATO, CAMPOS, BASICOS, nifError, logoError, normalizar, leer, guardar, faltan, montar };
+});
+
+(function () { const go = () => { const b = document.getElementById("bEmpresa"); if (b && !b.dataset.montado) { b.dataset.montado = "1"; NexellEmpresa.montar({ boton: b, listas: {"tipo_via": ["CALLE", "ACCESO", "ACUEDUCTO", "AERODROMO", "AEROPUERTO", "ALAMEDA", "ALMACEN", "ALTO", "APARTAMENTO", "ARROYO", "AUTOVIA", "AVENIDA", "BAJADA", "BARRANCO", "BARRIADA", "BARRIO", "BASILICA", "BLOQUE", "BULEVAR", "CALLEJA", "CALLEJON", "CAMINO", "CAMPAMENTO", "CANAL", "CANTON", "CAÑADA", "CARRERA", "CARRETERA", "CARRIL", "CERRO", "COLONIA", "COSTANILLA", "CUESTA", "DEHESA", "FINCA", "GLORIETA", "GRAN VIA", "PARAJE", "PARCELA", "PARQUE", "PASADIZO", "PASAJE", "PASEO", "PLAZA", "PLAZUELA", "POBLADO", "POLIGONO", "RINCON", "RINCONADA", "RONDA", "ROTONDA", "SECTOR", "SENDA", "TRASERA", "TRAVESIA", "URBANIZACION", "VEREDA", "VIA"], "categoria": ["Básica", "Especialista"]} }); } }; if (typeof document === "undefined") return; if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go(); })();
 
 /* NEXELL — coma decimal en todos los navegadores (carcasa común D-49, 17/12/2026).
  *
