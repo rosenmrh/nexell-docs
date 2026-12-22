@@ -7,8 +7,8 @@
    "pageTitle": "Nexell Instalaciones",
    "section": "Herramientas del instalador",
    "anchor": "herramientas",
-   "snippet": "Asistente eléctrico · Asistente térmico · Esquema unifilar · Esquema de principio hidráulico · Sección de cable",
-   "keywords": "Asistente eléctrico Asistente térmico Esquema unifilar Esquema de principio hidráulico Sección de cable"
+   "snippet": "Asistente eléctrico · Asistente térmico · Esquema unifilar · Esquema de principio hidráulico · Sección de cable · Banco hidráulico · Banco de baja tensión · Banco de frío industrial",
+   "keywords": "Asistente eléctrico Asistente térmico Esquema unifilar Esquema de principio hidráulico Sección de cable Banco hidráulico Banco de baja tensión Banco de frío industrial"
   },
   {
    "page": "/obra-15e6e48636/asistente-instalacion-electrica",
@@ -35,10 +35,10 @@
    "keywords": "herramienta calculadora asistente"
   },
   {
-   "page": "/obra-15e6e48636/asistente-instalacion-termica",
+   "page": "/obra-15e6e48636/esquema-hidraulico",
    "pageTitle": "Herramientas",
    "section": "Esquema de principio hidráulico",
-   "anchor": "esquema",
+   "anchor": "",
    "snippet": "Generador, bombas, vasos, inercia y emisores, desde los datos del térmico.",
    "keywords": "herramienta calculadora asistente"
   },
@@ -48,6 +48,30 @@
    "section": "Sección de cable",
    "anchor": "",
    "snippet": "Intensidad admisible y caída de tensión, con la tabla del REBT.",
+   "keywords": "herramienta calculadora asistente"
+  },
+  {
+   "page": "/obra-15e6e48636/banco-hidraulico",
+   "pageTitle": "Herramientas",
+   "section": "Banco hidráulico",
+   "anchor": "",
+   "snippet": "Calefacción y agua: generador, bombas, válvulas y emisores.",
+   "keywords": "herramienta calculadora asistente"
+  },
+  {
+   "page": "/obra-15e6e48636/banco-electricidad",
+   "pageTitle": "Herramientas",
+   "section": "Banco de baja tensión",
+   "anchor": "",
+   "snippet": "Cuadros, circuitos, tierras y arranque de motores.",
+   "keywords": "herramienta calculadora asistente"
+  },
+  {
+   "page": "/obra-15e6e48636/banco-frio",
+   "pageTitle": "Herramientas",
+   "section": "Banco de frío industrial",
+   "anchor": "",
+   "snippet": "Ciclo frigorífico, diagrama de Mollier, lecciones y averías.",
    "keywords": "herramienta calculadora asistente"
   },
   {
