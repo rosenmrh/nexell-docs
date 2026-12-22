@@ -10883,11 +10883,26 @@ function hidTuberias(c) {
     return { filas, malos, fallo: "" };
   } catch (e) { return { filas: [], malos, fallo: "Tuberías: no se han podido proponer con estos datos (" + e.message + ")." }; }
 }
+// Empezar el esquema desde cero (NEXELL 09/12: «el editor permite empezar de cero o abrir el básico»): sin emisores de
+// agua se marcan aquí mismo, con los mismos botones y la misma regla que la pantalla de emisores, y el esquema sale ya.
+const ESQ_EMPEZAR = ["radiadores", "suelo_radiante", "fan_coil"];
+function esqEmpezar() {
+  const txt = (k) => { const b = document.querySelector(`#emisores .chip[data-em="${k}"]`); return b ? b.textContent.replace("✓", "").trim() : k; };
+  return `<p class="hint" style="margin:8px 0 4px">Para empezar el esquema, marca los emisores de agua de la obra:</p><div class="eq" id="esqEmisores" role="group" aria-label="Emisores de agua">`
+    + ESQ_EMPEZAR.map((k) => `<button type="button" class="chip" data-esqem="${k}" aria-pressed="false"><span class="tick">✓</span>${esc(txt(k))}</button>`).join("")
+    + "</div>";
+}
+$("#esqVacio").addEventListener("click", (ev) => {
+  const b = ev.target.closest("[data-esqem]");
+  if (!b) return;
+  E4.emisores = NexellPantalla45Termica.marcarEmisor(E4.emisores || [], b.dataset.esqem)[0];
+  recalcular();
+});
 function pintarEsquema() {
   const gens = R45 ? R45.generadores.map((gg) => ({ tipo: gg.campos.tipo.v, servicios: gg.campos.servicios.v || [] })) : [];
   ESQ_HID = HN.desdeTermico({ generadores: gens, emisores: E4.emisores || [] });
   $("#esqCuerpo").hidden = !ESQ_HID.aplica;
-  $("#esqVacio").innerHTML = ESQ_HID.aplica ? "" : `<p class="note">${esc(ESQ_HID.motivo)}</p>`;
+  $("#esqVacio").innerHTML = ESQ_HID.aplica ? "" : `<p class="note">${esc(ESQ_HID.motivo)}</p>` + esqEmpezar();
   if (!ESQ_HID.aplica) { ESQ_S = ESQ_R = null; return; }
   let c = hidConfig(ESQ_HID);
   // un cambio que el generador no admite (copia antigua o tocada) no rompe la página: vuelve a la propuesta y lo dice
