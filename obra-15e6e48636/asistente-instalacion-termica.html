@@ -12003,6 +12003,10 @@ var NexellImpresos = (function () {
     const a = normalizar(x), b = normalizar(y);
     const n = (s) => txt(s).toUpperCase().replace(/[\s.\-]/g, "");
     if (!mismaObra(a, b, sinCasilla)) return false;
+    // localidad escrita en las dos y distinta: otra obra, aunque coincida el NIF (Codex, PR 244: mismo titular, misma vía
+    // y número en otro municipio y sin C. P. recibía el esquema de la primera)
+    const la = a.emplazamiento.localidad, lb = b.emplazamiento.localidad;
+    if (la && lb && n(la) !== n(lb)) return false;
     if (a.titular.nif && b.titular.nif) return n(a.titular.nif) === n(b.titular.nif);
     if (a.titular.nif || b.titular.nif) return false;   // NIF en una sola: no consta que sea el mismo titular
     const ea = a.emplazamiento, eb = b.emplazamiento;
@@ -12281,7 +12285,7 @@ if (typeof NexellDatos === "undefined") {
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   function pintarBoton(b) {
     const f = faltan();
-    b.textContent = "Mi empresa";
+    b.textContent = f.length ? "Rellenar Mi empresa" : "Mi empresa";
     b.title = f.length ? "Datos de tu empresa e instalador, una vez para todas las obras. Faltan: " + f.join(", ") + "."
       : "Datos de tu empresa e instalador, guardados para tus impresos";
     b.setAttribute("aria-label", f.length ? "Mi empresa: faltan " + f.length + " datos" : "Mi empresa: completa");
