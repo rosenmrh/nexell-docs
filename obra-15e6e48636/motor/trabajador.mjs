@@ -1,8 +1,9 @@
-// Trabajador del generador de CIE y MTD: ejecuta el código Python del motor en este navegador. No envía nada: solo
-// descarga su propia carpeta (motor/) y responde a la página con los archivos hechos.
+// Trabajador del generador de impresos (CIE y MTD del eléctrico; IT 3.1.5 e IT 3.1.8 del térmico): ejecuta el código
+// Python del motor en este navegador. No envía nada: solo descarga su propia carpeta (motor/) y responde a la página con
+// los archivos hechos.
 import { loadPyodide } from "./pyodide.mjs";
 
-const VERSION = "9b955b080a82";
+const VERSION = "0b08d06ed1f7";
 let listo = null;
 const avisa = (texto) => postMessage({ progreso: texto });
 
@@ -22,7 +23,10 @@ from nexell.legalizacion import navegador
 def _generar(entrada, logo):
     d = json.loads(entrada)
     try:
-        r = navegador.generar(d["ficha"], d["empresa"], logo.to_bytes() if logo is not None else None)
+        if d.get("servicio") == "termico":
+            r = navegador.generar_termico(d["ficha"], d["empresa"])
+        else:
+            r = navegador.generar(d["ficha"], d["empresa"], logo.to_bytes() if logo is not None else None)
     except Exception as e:
         # los errores de datos del motor (dato fuera de lista, CUPS, datos que no coinciden…) dicen qué corregir
         propio = type(e).__module__.startswith("nexell.")
@@ -33,13 +37,13 @@ def _generar(entrada, logo):
 }
 
 onmessage = async (ev) => {
-  const { id, ficha, empresa, logo } = ev.data;
+  const { id, ficha, empresa, logo, servicio } = ev.data;
   try {
     listo = listo || preparar();
     const py = await listo;
-    avisa("Rellenando el CIE y la MTD…");
+    avisa(servicio === "termico" ? "Rellenando el IT 3.1.5 y el IT 3.1.8…" : "Rellenando el CIE y la MTD…");
     const f = py.globals.get("_generar");
-    const res = f(JSON.stringify({ ficha, empresa }), logo || undefined);
+    const res = f(JSON.stringify({ ficha, empresa, servicio }), logo || undefined);
     const [json, archivos] = res.toJs();
     res.destroy(); f.destroy();
     postMessage({ id, ...JSON.parse(json), archivos: archivos.map(([nombre, bytes]) => ({ nombre, bytes: bytes.slice() })) });
