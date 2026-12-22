@@ -2,7 +2,7 @@
 // descarga su propia carpeta (motor/) y responde a la página con los archivos hechos.
 import { loadPyodide } from "./pyodide.mjs";
 
-const VERSION = "886e4070614f";
+const VERSION = "9b955b080a82";
 let listo = null;
 const avisa = (texto) => postMessage({ progreso: texto });
 
