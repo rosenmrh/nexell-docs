@@ -1,0 +1,10 @@
+Programas de terceros incluidos en esta carpeta, sin modificar:
+
+- Pyodide 314.0.8 — Mozilla Public License 2.0 — https://github.com/pyodide/pyodide
+  (incluye CPython — Python Software Foundation License — https://github.com/python/cpython)
+- pypdf 6.17.0 — BSD-3-Clause — https://github.com/py-pdf/pypdf
+- reportlab 5.0.1 — BSD — https://www.reportlab.com/
+- xlrd 2.0.2 — BSD — https://github.com/python-excel/xlrd
+
+El texto de la licencia de pypdf, reportlab y xlrd va dentro de generador.zip, en sus carpetas *.dist-info.
+Los modelos oficiales del CIE y de la MTD son de la Comunidad de Madrid.
