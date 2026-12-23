@@ -217,6 +217,7 @@ html body .app{display:grid;grid-template:minmax(0,1fr) auto auto/236px minmax(0
 .tmat{font-size:14px;margin:12px 0 6px}.mat{display:flex;flex-wrap:wrap;gap:4px 6px;font-size:13px}.mat li{border:1px solid #B8C2CA;padding:2px 8px}.mat li.ok{color:var(--ok);border-color:var(--ok)}
 .conex{list-style:none;padding:0;margin:0}.conex button{display:flex;gap:9px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:8px 0;min-height:40px;font-size:14px;line-height:1.3}.conex button:hover{background:#F1F5F8}
 .dice.mal{background:var(--rojo)}
+.choque{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:6;width:min(520px,calc(100% - 24px));max-height:calc(100% - 36px);overflow:auto;background:#fff;border:2px solid var(--rojo);padding:12px 16px}.choque .tit{margin:0 0 6px;color:var(--rojo);font-weight:600;font-size:14px}.choque .av{border:0;padding:0;margin:0}
 .hola{position:absolute;left:16px;bottom:18px;width:min(396px,calc(100% - 32px));background:#fff;padding:18px 20px;box-shadow:0 10px 36px rgba(15,36,54,.25)}
 .hola h2{font-size:24px;line-height:1.12;margin-bottom:6px}.hola .acc{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 aside{grid-column:3;overflow-y:auto;background:#fff}
@@ -232,7 +233,7 @@ select{width:100%;min-height:44px;border:1px solid #B8C2CA;background:#fff;paddi
 .av h3{font-size:15px;line-height:1.25;display:flex;gap:8px}.av h3::before{content:"";flex:none;width:11px;height:11px;margin-top:4px;background:var(--rojo)}.av.aviso h3::before{background:#E09A1A;border-radius:50%}
 .av p{font-size:14px;margin-top:3px}.av .cita{color:var(--mut);font-size:13px}.av .acc{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.av .b{min-height:40px}
 .av h3[data-n]:not([data-n=""])::before{content:attr(data-n);width:20px;height:20px;margin-top:0;color:#fff;font-size:12px;display:grid;place-items:center;font-weight:700;border-radius:50%}.av.aviso h3[data-n]:not([data-n=""])::before{color:var(--ink)}
-.av p b,ul.mal b{font-weight:600}.av ol{margin:4px 0 0;padding-left:20px;font-size:14px}.av.foco{background:#E8F2FA;box-shadow:0 0 0 8px #E8F2FA}.choque{background:#FCEFED}
+.av p b,ul.mal b{font-weight:600}.av ol{margin:4px 0 0;padding-left:20px;font-size:14px}.av.foco{background:#E8F2FA;box-shadow:0 0 0 8px #E8F2FA}
 .pin{margin-top:-24px;position:absolute;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:var(--rojo);color:#fff;font-weight:700;font-size:13px;padding:0;pointer-events:auto;box-shadow:0 2px 6px rgba(15,36,54,.35)}.pin.aviso{background:#E09A1A;color:var(--ink)}
 ul.mal{padding-left:16px;list-style:disc;font-size:13px;color:var(--mut)}ul.mal li{margin-top:3px}.globo details{border-top:1px solid var(--line);margin-top:6px;padding-top:2px}
 .exige{border-top:1px solid var(--line);margin-top:10px;padding-top:4px}.exige>div{padding:7px 0 4px 26px;position:relative;font-size:14px}.exige>div b{font-weight:600}.exige>div::before{content:"";position:absolute;left:0;top:9px;width:14px;height:14px;border-radius:50%;border:2px solid var(--ambar)}.exige>.si::before{background:var(--ok);border-color:var(--ok)}.exige>.pte::before{border-style:dashed}
@@ -1865,7 +1866,7 @@ if (typeof NexellDatos === "undefined") {
  *   fondo(ctx), encima(ctx)                 opcionales, por debajo y por encima de todo, en las coordenadas de la vista
  *   marco(estado) → [x0, y0, x1, y1]        opcional, en celdas (y hacia arriba): lo que «Todo» debe dejar siempre a la vista (un armario)
  *   orden(p)                                opcional: lo mayor se dibuja y se elige por encima
- *   Estilo: dibujo técnico de línea fina (Nexell, 23/12/2026): sin brillos, sombras ni degradados de adorno. Ayudas y rayados: comun/cad.js
+ *   Estilo: aparato reconocible en alzado, tintas planas de NxCad.MAT y contorno fino (Nexell, 23/12/2026): sin brillos, sombras ni degradados.
  *   ocupa(p) → [x0, y0, x1, y1]           opcional, en celdas (y hacia arriba): lo que tapa el dibujo si sobresale de su caja; ahí no se ponen nombres
  *   (la escena guarda en ctl.abajo los píxeles que «Todo» deja libres por debajo: el aparato de medida)
  *   bocas: false                            el banco dibuja sus bornes: la vista solo resalta el elegido o señalado
@@ -1881,7 +1882,7 @@ if (typeof NexellDatos === "undefined") {
   const puntos = (r) => r.map((c) => r3(c[0]) + "," + r3(-c[1])).join(" ");
   const NADA = { on: false, rev: null, estado: null };
   const CSS = `.nxp{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;background:#fff;color:${TINTA};font-family:var(--nx-font,Helvetica Neue,Arial,sans-serif)}
-.nxp .recto{transform:rotate(calc(-1*var(--r,0deg)));transform-box:fill-box;transform-origin:center}
+.nxp .recto{transform:rotate(calc(-1*var(--r,0deg)));transform-box:fill-box;transform-origin:center}.nxp .recto .recto{transform:none}
 .nxp .gira{animation:nxgira var(--t,1.2s) linear infinite;transform-box:fill-box;transform-origin:center}.nxp .late{animation:nxlate var(--t,1s) ease-in-out infinite}
 .nxp .corre{animation:nxcorre var(--t,1s) linear infinite}@keyframes nxcorre{to{stroke-dashoffset:var(--d,-1.6)}}@keyframes nxgira{to{transform:rotate(360deg)}}@keyframes nxlate{50%{opacity:.35}}@media (prefers-reduced-motion:reduce){.nxp .gira,.nxp .late,.nxp .corre{animation:none}}`;
 
@@ -2214,7 +2215,7 @@ if (typeof NexellDatos === "undefined") {
       inicio: $("bInicio").getAttribute("href"), el: { inicio: $("bInicio"), guardar: $("bGuardar"), guardarSalir: $("bGuardarSalir"), nueva: $("bNueva"), indicador: $("estadoGuardado"), dialogo: $("dlgSalir") } });
     if (SESION.recuperar()) viejo = null;
   }
-  function poner(e, sinHistoria) { if (!sinHistoria) { atras.push(E); if (atras.length > 80) atras.shift(); delante = []; } const antes = marcha && cfg.cambio ? { rev, e: E } : null; E = e; choque = null; if (sel && !E.piezas.some((p) => p.id === sel) && !E.tubos.some((t) => t.id === sel)) sel = null; refrescar(); guardar(); iluminar(antes && cfg.cambio(antes, { rev, e: E })); }
+  function poner(e, sinHistoria) { if (!sinHistoria) { atras.push(E); if (atras.length > 80) atras.shift(); delante = []; } const antes = marcha && cfg.cambio ? { rev, e: E } : null; E = e; choque = null; tarjetaChoque(); if (sel && !E.piezas.some((p) => p.id === sel) && !E.tubos.some((t) => t.id === sel)) sel = null; refrescar(); guardar(); iluminar(antes && cfg.cambio(antes, { rev, e: E })); }
   /** Lo que empieza y lo que deja de funcionar al accionar algo: se ilumina unos segundos y se dice. */
   let tCambio; function iluminar(c) { clearTimeout(tCambio); const hay = c && (c.entra.length || c.sale.length); S.cambio(hay ? c : null); $("cambio").hidden = !hay; if (hay) { if (c.texto) dice(c.texto); tCambio = setTimeout(() => iluminar(null), 7000); } }
   function refrescar() { rutas = Z.trazar(E); rev = revisar(E, rutas); S.seleccionar(sel); S.asas(asas()); S.resaltar(resalta); S.marcha(marcha); S.pintar(E, rev, rutas); goteo(); indicadores(); panel(); clases(); globo(); rotulos(); propio(); if (MED) MED.pintar(); $("bDes").disabled = !atras.length; $("bReh").disabled = !delante.length; }
@@ -2231,7 +2232,19 @@ if (typeof NexellDatos === "undefined") {
     S.gotear(cfg.goteo ? cfg.goteo(rev, E) : []);
   }
   let tDice; function dice(t, mal) { const d = $("dice"); d.textContent = t; d.className = "dice" + (mal ? " mal" : ""); d.hidden = false; clearTimeout(tDice); tDice = setTimeout(() => { d.hidden = true; }, 4200); }
-  function hacer(r, bien) { if (r.estado) { poner(r.estado); if (bien) dice(bien); } else { choque = typeof r.error === "object" ? r.error : null; dice(choque ? choque.titulo + "." : r.error, true); if (choque) { panel(); $("panel").parentElement.scrollTop = 0; } } return !!r.estado; }
+  function hacer(r, bien) {
+    const no = r.estado && Z.admite && Z.admite(E, r.estado); if (no) r = { error: no };
+    if (r.estado) { poner(r.estado); if (bien) dice(bien); } else if (typeof r.error === "object") { choque = r.error; $("dice").hidden = true; tarjetaChoque(); } else dice(r.error, true);
+    return !!r.estado;
+  }
+  const sinChoque = () => { if (choque) { choque = null; tarjetaChoque(); } };
+  /** La conexión que no se puede hacer se explica encima del dibujo, en el momento: por qué no y dónde va. Se queda hasta cerrarla o hacer otra cosa. */
+  function tarjetaChoque() {
+    const v = $("choque"); if (v) v.remove(); if (!choque) return;
+    const cerrar = () => { sinChoque(); L.focus({ preventScroll: true }); };
+    $("esc").append(el("div", { id: "choque", class: "choque", role: "alert" }, el("p", { class: "tit" }, choque.rotulo || "Conexión imposible"), tarjetaAviso({ nivel: "error", ...choque, piezas: [], auto: null }), el("div", { class: "acc" }, boton("Entendido", cerrar, "pri"))));
+    $("choque").scrollIntoView({ block: "nearest" });
+  }
 
   function ponerMarcha(m) {
     iluminar(null);
@@ -2308,8 +2321,8 @@ if (typeof NexellDatos === "undefined") {
   }
   function soltarArr(cancela) {
     const a = arr; arr = null; if (!a) return;
-    if (!cancela && a.r && a.r.estado) { sel = null; sobreK = null; poner(a.r.estado); if (a.r.engancha) dice(M.CAT[a.tipo].linea ? X.intercalada : X.colgada); }
-    else { if (!cancela && a.r) dice(a.r.error, true); refrescar(); }
+    if (!cancela && a.r && a.r.estado) { sel = null; sobreK = null; if (!hacer(a.r)) refrescar(); else if (a.r.engancha) dice(M.CAT[a.tipo].linea ? X.intercalada : X.colgada); }
+    else { if (!cancela && a.r) hacer(a.r); refrescar(); }
   }
   let pal = null;
   $("cat").addEventListener("pointerdown", (ev) => { const b = ev.target.closest(".fi"); if (!b || ev.button) return; pal = { t: b.dataset.t, x: ev.clientX, y: ev.clientY, id: ev.pointerId, tactil: ev.pointerType !== "mouse" }; });
@@ -2329,14 +2342,14 @@ if (typeof NexellDatos === "undefined") {
     if (falta && Z.arreglar && !solo()) { const r = Z.arreglar(E, falta.auto); if (r.estado) { sel = null; poner(r.estado); return dice(`${M.CAT[t].n}: puesta en su sitio.`); } }
     const r = $("lienzo").getBoundingClientRect(), c = S.celda(r.left + r.width / 2, r.top + r.height / 2) || [23, 12], h = Z.hueco(E, t, c[0], c[1], rutas);
     if (!h) return dice(X.sinSitio, true);
-    const q = Z.poner(E, t, h.x, h.y); sel = PRAC ? null : q.id; poner(q.estado); dice(M.CAT[t].linea || M.CAT[t].toma ? X.encima : "Tira de sus bocas para conectarla.");
+    const q = Z.poner(E, t, h.x, h.y); if (!q.estado) return hacer(q); sel = PRAC ? null : q.id; poner(q.estado); dice(M.CAT[t].linea || M.CAT[t].toma ? X.encima : "Tira de sus bocas para conectarla.");
   }
 
   // ---- lienzo
   const L = $("lienzo"); let ges = null;
   const tol = (ev) => (ev.pointerType === "mouse" ? 17 : 28);
   L.addEventListener("pointerdown", (ev) => {
-    if (ges || !ev.isPrimary || ev.button) return; empezar(); L.focus({ preventScroll: true });
+    if (ges || !ev.isPrimary || ev.button) return; empezar(); sinChoque(); L.focus({ preventScroll: true });
     const suya = sel && !origen && E.tubos.find((x) => x.id === sel), cerca = suya && asas().map((a) => { const q = S.pantalla(a.x, a.y, 1 + (a.z || 0)); return { a, d: Math.hypot(q[0] - ev.clientX, q[1] - ev.clientY) }; }).filter((q) => q.d <= tol(ev)).sort((x, y) => x.d - y.d)[0], enElla = suya && S.tuboEn(ev.clientX, ev.clientY, tol(ev) * 0.8);
     if (cerca || (enElla && enElla.id === sel)) {                         // la tubería elegida se mueve: un extremo, un punto de paso o el tramo que se coge
       ges = cerca && cerca.a.lado ? { t: "extremo", tubo: sel, lado: cerca.a.lado } : { t: "via", tubo: sel, i: cerca ? cerca.a.via : null, desde: enElla && enElla.celda };
@@ -2581,7 +2594,6 @@ if (typeof NexellDatos === "undefined") {
         k.append(el("div", { class: "acc" }, !ok && !verCausa && boton("Ver la causa", () => { verCausa = true; resalta = (rev.avisos.find((a) => a.codigo === x.codigo) || { piezas: [] }).piezas; panel(); pintarSel(); }), boton("Empezar de nuevo", () => ir(modo, cual)))); P.append(k); if (verCausa || ok) P.append(comprobacion());
       }
     }
-    if (choque) P.prepend(el("section", { class: "sec choque" }, tarjetaAviso({ nivel: "error", piezas: [], ...choque })));
     const suya = cfg.seccion && (modo !== "averia" || verCausa) && cfg.seccion(rev, E, { el, controles, lecturas, norma, poner, ver: (ids) => { sel = null; resalta = ids; pintarSel(); } }); if (suya) P.append(suya);
     P.parentElement.scrollTop = y;
     guia();
@@ -2596,7 +2608,7 @@ if (typeof NexellDatos === "undefined") {
       cfg.dibujos && el("i", { style: "background:" + cfg.dibujos.tramo(r.t, { on: false, rev, estado: E }).color }), el("span", {}, voz(r.bocas[0]) + " → " + r.bocas.slice(1).map(voz).join(" + ")))))));
   }
   function ir(m, i, sinMarcha, solucion) {
-    iluminar(null); sol = !!(PRAC && m === "leccion" && solucion); modo = m; cual = i || 0; pista = 0; respuesta = null; choque = null; verCausa = false; logrado = false; sel = null; origen = null; sobreK = null; resalta = []; atras = []; delante = []; $("hola").hidden = true;
+    iluminar(null); sol = !!(PRAC && m === "leccion" && solucion); modo = m; cual = i || 0; pista = 0; respuesta = null; choque = null; tarjetaChoque(); verCausa = false; logrado = false; sel = null; origen = null; sobreK = null; resalta = []; atras = []; delante = []; $("hola").hidden = true;
     if (m === "averia" || sol) marcha = true; else if (!sinMarcha) marcha = false;
     rotMarcha();
     const x = m === "leccion" ? R.LECCIONES[cual] : R.AVERIAS[cual], nada = { piezas: [], tubos: [] };
@@ -2608,7 +2620,7 @@ if (typeof NexellDatos === "undefined") {
   function clases() {
     const q = $("clases"); if (!cfg.clases || !q) return; q.hidden = sol; q.textContent = ""; const br = document.querySelector(".barra"); q.style.top = Math.max(64, br.offsetTop + br.offsetHeight + 8) + "px";
     const t = sel && E.tubos.find((x) => x.id === sel), v = t ? t.clase : clase;
-    q.append(el("span", {}, cfg.clases.t), ...cfg.clases.lista.map(([id, n, color]) => el("button", { type: "button", class: "b", "aria-pressed": String(v === id), on: () => { clase = id; if (t) poner(Z.conTubo(E, t.id, { clase: id })); else clases(); } }, el("i", { style: "background:" + color }), n)));
+    q.append(el("span", {}, cfg.clases.t), ...cfg.clases.lista.map(([id, n, color]) => el("button", { type: "button", class: "b", "aria-pressed": String(v === id), on: () => { clase = id; sinChoque(); if (t) { if (!hacer({ estado: Z.conTubo(E, t.id, { clase: id }) })) { clase = t.clase || clase; clases(); } } else clases(); } }, el("i", { style: "background:" + color }), n)));
   }
   $("modos").onclick = (ev) => { const m = ev.target.dataset.m; if (m && m !== modo) ir(m, 0); };
   function empezar() { $("hola").hidden = true; }
@@ -3183,6 +3195,199 @@ if (typeof NexellDatos === "undefined") {
   return { MARGEN, interna, ciclo, disenar, regimen, presionOptima, comprimir, tubo };
 });
 
+/* NEXELLdox — banco de frío: qué lleva cada boca y qué uniones son imposibles.
+ *
+ * Cada boca admite unas líneas. Una tubería lleva una sola, así que todas las bocas que une tienen que coincidir en alguna; las piezas que
+ * no cambian el refrigerante (llaves, filtros…) la pasan de un lado a otro. Si al unir no queda ninguna posible, la unión no se hace.
+ *   D descarga · B descarga de la etapa baja, a la botella · I gas de la botella, a la etapa alta · L líquido de alta
+ *   M mezcla de baja, tras la expansión · S aspiración · A aceite · V boca de la válvula de seguridad
+ * Solo mira a qué va cada boca, no si ya circula: lo que está a medias y lo que va en paralelo no se bloquea. El sentido de las flechas y el
+ * sitio exacto los avisa motor.js. Lo que ya estaba mal (una avería, un montaje guardado) no impide tocar el resto.
+ */
+(function (root, f) {
+  if (typeof module === "object" && module.exports) module.exports = f(require("./catalogo.js")); else root.NxFrioBocas = f(root.NxFrioCatalogo);
+})(typeof self !== "undefined" ? self : this, function (CAT) {
+  "use strict";
+  const OFICIO = "Recomendación de Nexell; no es norma", GAS = "DBILMS", TODO = GAS + "AV";
+  const T = (p) => CAT[p.tipo].es || p.tipo, idDe = (k) => k.slice(0, k.indexOf(".")), bDe = (k) => k.slice(k.indexOf(".") + 1);
+  const COND = { e: "DL", s: "L" }, EXP = { e: "L", s: "M" }, pasa = (l) => ({ e: l, s: l }), toma = (l) => ({ t: l });
+  /** Lo que admite cada boca. Lo que no está aquí deja pasar cualquier refrigerante. */
+  const ADMITE = {
+    compresor: { asp: "SI", desc: "DB", ac: "A" }, c_dosetapas: { asp: "S", desc: "D", iny: "M", ac: "A" }, condensador: COND, condevap: COND,
+    vet: EXP, vee: EXP, vem: EXP, flotador: EXP, flotbaja: EXP, capilar: { e: "LM", s: "LM" }, evaporador: { e: "M", s: "S" },
+    recipiente: { e: "L", s: "L", vs: "V" }, botella: { gb: "B", gs: "I", le: "M", ls: "L", vs: "V" }, botella_c: { gb: "B", gs: "I", iny: "M", le: "L", ls: "L", vs: "V" },
+    sepaceite: { e: "DB", s: "DB", ac: "A" }, sepasp: pasa("SI"), ila: { le: "L", ls: "L", ve: "S", vs: "S" },
+    depaceite: pasa("A"), nivelaceite: pasa("A"), enfaceite: pasa("A"), dif_aceite: toma("A"),
+    filtro: pasa("L"), filtroasp: pasa("SI"), silenciador: pasa("DB"), solasp: pasa("S"), gascal: { e: "D", s: "SM" },
+    kvp: pasa("S"), kvr: pasa("L"), kvl: pasa("SI"), kvc: { e: "D", s: "SIM" }, kvd: { e: "D", s: "L" }, nrd: { e: "D", s: "L" },
+    seguridad: toma(GAS + "V"), conmutadora: { e: GAS + "V", a: GAS + "V", b: GAS + "V" }, llave: pasa(GAS + "V"),
+    psa: toma("DBLV"), psb: toma("SI"), psd: { b: "SI", a: "DBL" }, ventcond: toma("DL"), tdesc: toma("DB"), central: toma("SI"), ctrlevap: toma("S"),
+    manometro: toma(TODO), obus: toma(TODO), transmisor: toma(TODO), sonda: toma(TODO)
+  };
+  const deTipo = (p) => ADMITE[p.tipo] || ADMITE[T(p)] || {}, admite = (p, b) => (T(p) === "te" ? TODO : deTipo(p)[b] || GAS);
+  /** Parejas [boca, boca, ¿vale esta con esta?] de las piezas por las que pasa el refrigerante. */
+  const IGUAL = (x, y) => x === y;
+  function enlaces(p) {
+    const t = T(p), b = Object.keys(CAT[p.tipo].p);
+    if (t === "compresor") return CAT[p.tipo].dos ? [] : [["asp", "desc", (x, y) => !(x === "I" && y === "B")]];
+    if (t === "condensador" || t === "condevap") return [];      // condensa: lo que sale no es lo que entra. Admite líquido a la entrada porque se montan en serie
+    if (t === "capilar") return [["e", "s", (x, y) => x !== y]];
+    if (t === "retencion") return [["e", "s", (x, y) => x === y || (x === "M" && y === "L")]];      // en un desescarche, de la entrada del evaporador a la línea de líquido
+    if (t === "conmutadora") return [["e", "a", IGUAL], ["e", "b", IGUAL]];
+    return b.includes("e") && b.includes("s") && [...admite(p, "e")].some((x) => admite(p, "s").includes(x)) ? [["e", "s", IGUAL]] : [];
+  }
+  /** Tramos: bocas unidas solo por tubería. */
+  function tramos(e) {
+    const padre = new Map(), f = (x) => { while (padre.get(x) !== x) x = padre.get(x); return x; };
+    for (const p of e.piezas) for (const b of Object.keys(CAT[p.tipo].p)) padre.set(p.id + "." + b, p.id + "." + b);
+    for (const t of e.tubos) if (padre.has(t.a) && padre.has(t.b)) padre.set(f(t.a), f(t.b));
+    const g = new Map(); for (const k of padre.keys()) { const r = f(k); if (!g.has(r)) g.set(r, []); g.get(r).push(k); }
+    return { f, g };
+  }
+  /** Líneas posibles de cada tramo. solo: sin mirar lo que hay al otro lado de las piezas. */
+  function lineas(e, solo, adm = admite) {
+    const { f, g } = tramos(e), pz = new Map(e.piezas.map((p) => [p.id, p])), D = new Map();
+    for (const [r, ks] of g) D.set(r, [...TODO].filter((x) => ks.every((k) => adm(pz.get(idDe(k)), bDe(k)).includes(x))));
+    for (let mas = !solo; mas;) {
+      mas = false;
+      for (const p of e.piezas) for (const [a, b, ok] of enlaces(p)) {
+        const u = f(p.id + "." + a), v = f(p.id + "." + b), x = D.get(u), y = D.get(v); if (!x.length || !y.length) continue;
+        const nx = x.filter((i) => y.some((j) => ok(i, j))), ny = y.filter((j) => x.some((i) => ok(i, j)));
+        if (nx.length < x.length) { D.set(u, nx); mas = true; } if (ny.length < D.get(v).length) { D.set(v, u === v ? nx.filter((i) => ny.includes(i)) : ny); mas = true; }
+      }
+    }
+    return { f, g, D, mal: [...D.values()].some((l) => !l.length) };
+  }
+  /** El montaje sin las uniones que ya lo estropean: lo demás sigue contando para lo que se una ahora. */
+  function sano(e, adm, alReves) {
+    let n = { ...e, tubos: [] }; for (const t of alReves ? [...e.tubos].reverse() : e.tubos) { const m = { ...n, tubos: [...n.tubos, t] }; if (!lineas(m, false, adm).mal) n = m; }
+    return n;
+  }
+  const fallos = (e) => (lineas(e).mal ? e.tubos.length - Math.max(sano(e).tubos.length, sano(e, admite, true).tubos.length) : 0);
+  /** Un aparato de medida mal colgado mide mal, pero no cambia por dónde va el refrigerante. */
+  const sinTomas = (p, b) => (Object.values(CAT[p.tipo].p).every((x) => x[4] === "toma") ? TODO : admite(p, b));
+  /** Piezas con la entrada y la salida en el mismo tramo: el refrigerante pasaría de largo. El visor sí se monta a veces en una derivación. */
+  const PARES = [["e", "s"], ["le", "ls"], ["ve", "vs"], ["e", "a"], ["e", "b"], ["a", "b"]];
+  function puenteadas(e, f) { return e.piezas.filter((p) => !["te", "visor", "psd"].includes(T(p)) && PARES.some(([a, b]) => CAT[p.tipo].p[a] && CAT[p.tipo].p[b] && f(p.id + "." + a) === f(p.id + "." + b))).map((p) => p.id); }
+
+  const LLEVA = { D: "la descarga", B: "la descarga de la etapa baja", I: "el gas de la botella intermedia", L: "la línea de líquido", M: "la salida de la expansión", S: "la aspiración", A: "la línea de aceite", V: "la boca de la válvula de seguridad" };
+  const principal = (l) => ["D", "S", "L", "M", "A", "V", "B", "I"].find((x) => l.includes(x));
+  const PASARIA = {
+    DS: "El gas caliente volvería al compresor sin pasar por el condensador ni por la cámara: no haría frío y el compresor se quemaría.",
+    DL: "El gas caliente se saltaría el condensador: a la válvula de expansión tiene que llegarle líquido.",
+    DM: "El gas caliente pasaría a la baja sin condensar: daría calor donde tiene que hacer frío.",
+    LM: "El líquido se saltaría la válvula de expansión. Sin bajar la presión no hierve en frío.",
+    LS: "El líquido llegaría al compresor. No se comprime: rompe las válvulas y arrastra el aceite.",
+    MS: "Se saltaría el evaporador: la cámara no enfriaría y al compresor le llegaría líquido."
+  };
+  const INTERMEDIA = "La botella trabaja a la presión intermedia, entre los dos compresores. Ahí se juntarían dos presiones distintas.";
+  function pasaria(x, y, wa, wb) {
+    if ([[x, wb], [y, wa]].some(([i, w]) => i === "A" && admite(w.p, w.b).length > 3)) return "Los retornos de aceite de este banco van directos, sin llaves ni piezas de refrigerante por medio.";
+    if (x === "A" || y === "A") return "El retorno de aceite une el separador con el cárter del compresor. No lleva refrigerante.";
+    if (x === "V" || y === "V") return "Esa boca está arriba del recipiente, en el gas, y es solo para la válvula de seguridad. Por ahí el refrigerante se saltaría su recorrido.";
+    if ([x, y].some((i) => "BI".includes(i))) return INTERMEDIA;
+    if (wa && wb && wa.p.id !== wb.p.id && T(wa.p) === "compresor" && T(wb.p) === "compresor") return "Un compresor aspiraría la descarga del otro. El segundo recibiría gas ya caliente y descargaría ardiendo.";
+    return PASARIA[["D", "L", "M", "S"].filter((i) => i === x || i === y).join("")] || "Cada una lleva el refrigerante en un estado distinto.";
+  }
+  /** Dónde va cada boca, dicho para el que la tiene en la mano. */
+  const EXPA = { e: "a la línea de líquido", s: "a la entrada del evaporador" }, CON = { e: "a la descarga del compresor", s: "al recipiente de líquido o, si no hay, a la válvula de expansión" };
+  const DESTINO = {
+    compresor: { asp: "a la salida del evaporador", desc: "a la entrada del condensador", ac: "al retorno del separador de aceite" }, c_dosetapas: { asp: "a la salida del evaporador", desc: "a la entrada del condensador", iny: "a la salida de una válvula de expansión", ac: "al retorno del separador de aceite" },
+    condensador: CON, condevap: CON, vet: EXPA, vee: EXPA, vem: EXPA, flotador: EXPA, flotbaja: EXPA, capilar: { e: "a la línea de líquido o al evaporador", s: "a la línea de líquido o al evaporador" }, evaporador: { e: "a la salida de la válvula de expansión", s: "a la aspiración del compresor" },
+    recipiente: { e: "a la salida del condensador", s: "a la válvula de expansión, pasando por el filtro y el visor", vs: "a la válvula de seguridad" },
+    botella: { gb: "a la descarga del primer compresor", gs: "a la aspiración del segundo compresor", le: "a la salida de una válvula de expansión o un flotador", ls: "a la válvula de expansión de la cámara", vs: "a la válvula de seguridad" },
+    botella_c: { gb: "a la descarga del primer compresor", gs: "a la aspiración del segundo compresor", iny: "a la salida de una válvula de expansión", le: "a la línea de líquido", ls: "a la válvula de expansión de la cámara", vs: "a la válvula de seguridad" },
+    sepaceite: { e: "a la descarga del compresor", s: "a la entrada del condensador", ac: "a la boca de aceite del compresor" }, sepasp: { e: "a la salida del evaporador", s: "a la aspiración del compresor" },
+    ila: { le: "a la línea de líquido", ls: "a la válvula de expansión", ve: "a la salida del evaporador", vs: "a la aspiración del compresor" },
+    gascal: { e: "a la descarga del compresor", s: "a la salida del evaporador" }, kvc: { e: "a la descarga del compresor", s: "a la aspiración o a la entrada del evaporador" }, kvd: { e: "a la descarga del compresor", s: "a la entrada del recipiente" }, nrd: { e: "a la descarga del compresor", s: "a la entrada del recipiente" },
+    depaceite: { e: "al separador de aceite", s: "a los compresores" }, nivelaceite: { e: "al depósito de aceite", s: "a la boca de aceite del compresor" }, enfaceite: { e: "al separador de aceite", s: "a la boca de aceite del compresor" },
+    psd: { b: "a la aspiración", a: "a la descarga" }
+  };
+  const nom = (p) => CAT[p.tipo].n, min = (t) => t[0].toLowerCase() + t.slice(1), rot = (w) => `«${CAT[w.p.tipo].p[w.b][3]}» (${nom(w.p)})`;
+  const destino = (w) => { const d = (DESTINO[w.p.tipo] || DESTINO[T(w.p)] || {})[w.b]; return d ? `${rot(w)} va ${d}.` : `${nom(w.p)}: ${min(CAT[w.p.tipo].d)}`; };
+  /** Bocas que fijan la línea de este lado, de cerca a lejos: la propia, las de su tramo y las que hay tras las piezas de paso. */
+  function testigos(e, k, L) {
+    const pz = new Map(e.piezas.map((p) => [p.id, p])), o = [], vis = new Set(), cola = [k];
+    for (const x of cola) { const r = L.f(x); for (const y of [x, ...(vis.has(r) ? [] : L.g.get(r))]) { const p = pz.get(idDe(y)), b = bDe(y); if (vis.has(y)) continue; vis.add(y); if (T(p) !== "te" && admite(p, b).length < 4 && T(p) !== "psa") o.push({ p, b }); for (const [u, v, ok] of enlaces(p)) if (ok === IGUAL) { if (u === b) cola.push(p.id + "." + v); if (v === b) cola.push(p.id + "." + u); } } vis.add(r); }
+    return o;
+  }
+  const cruza = (x, y) => x.some((i) => y.includes(i));
+  function explica(e, a, b, L) {
+    const A = testigos(e, a, L), B = testigos(e, b, L), ad = (w) => [...admite(w.p, w.b)]; let par = null;
+    for (const [i, x] of A.entries()) for (const [j, y] of B.entries()) if (!cruza(ad(x), ad(y)) && (!par || i + j < par.i)) par = { x, y, i: i + j };
+    const pz = (k) => ({ p: e.piezas.find((p) => p.id === idDe(k)), b: bDe(k) }), wa = par ? par.x : A[0] || pz(a), wb = par ? par.y : B[0] || pz(b), x = principal(ad(wa)), y = principal(ad(wb));
+    const claro = par || [x, y].some((i) => "AV".includes(i)), comp = (w) => T(w.p) === "compresor", dos = comp(wa) && comp(wb) && wa.p !== wb.p && ![x, y].includes("A");
+    return { titulo: `No se puede unir ${rot(wa)} con ${rot(wb)}`, porque: claro ? pasaria(x, y, wa, wb) : "Con lo que ya hay conectado, por esa tubería irían dos cosas distintas: cada pieza espera el refrigerante en un estado.",
+      arreglo: [...new Set([destino(wa), destino(wb)])].join(" ") + (dos ? " En paralelo, aspiración con aspiración y descarga con descarga. En doble etapa, con una botella intermedia entre los dos." : ""), cita: OFICIO, piezas: [wa.p.id, wb.p.id] };
+  }
+  /** Dos bocas de la misma pieza. */
+  function propia(e, a, b) {
+    const p = e.piezas.find((x) => x.id === idDe(a)), u = { p, b: bDe(a) }, v = { p, b: bDe(b) }, n = (w) => CAT[p.tipo].p[w.b][3], c = T(p) === "compresor" && [u.b, v.b].sort().join() === "asp,desc";
+    return { titulo: `«${n(u)}» y «${n(v)}» son de la misma pieza (${nom(p)})`, porque: c ? PASARIA.DS : "La tubería saldría de la pieza y volvería a ella, sin llevar a ninguna parte.", arreglo: [...new Set([destino(u), destino(v)])].join(" "), cita: OFICIO, piezas: [p.id] };
+  }
+  /** ¿Es imposible unir estas dos bocas? Devuelve la explicación, o null si se puede. */
+  function impide(e, a, b, adm) {
+    const L = lineas(e, false, adm), n = { ...e, tubos: [...e.tubos, { id: "?", a, b }] }, f = L.f;
+    if (!L.f(a) || !L.f(b) || f(a) === f(b)) return null;
+    // si el montaje ya traía un fallo se aparta, y lo que toca ese mismo tramo se deja hacer para poder arreglarlo
+    if (L.mal) { const Y = lineas(e, true, adm), b0 = sano(e, adm); if (Y.D.get(f(a)).length && Y.D.get(f(b)).length && lineas({ ...b0, tubos: [...b0.tubos, { id: "?", a, b }] }, false, adm).mal) return explica(b0, a, b, lineas(b0, false, adm)); }
+    else if (lineas(n, false, adm).mal) return explica(e, a, b, L);
+    const ya = new Set(puenteadas(e, f)), q = puenteadas(n, tramos(n).f).find((id) => !ya.has(id));
+    if (!q) return null; const p = e.piezas.find((z) => z.id === q);
+    return { titulo: `${nom(p)}: esa tubería se la salta`, porque: "Su entrada y su salida quedarían en la misma tubería. Todo pasaría de largo, sin entrar en la pieza.", arreglo: `Une su entrada a un lado y su salida al otro. ${CAT[p.tipo].d}`, cita: OFICIO, piezas: [q] };
+  }
+  /** ¿Se acaba de poner una pieza donde no puede ir? antes y despues: el montaje sin ella y con ella. */
+  function impidePieza(antes, despues, id) {
+    const L = lineas(despues); if (!L.mal) return null;
+    const p = despues.piezas.find((x) => x.id === id), ks = Object.keys(CAT[p.tipo].p).map((b) => p.id + "." + b), roto = lineas(antes).mal, resto = { piezas: despues.piezas.filter((x) => x !== p), tubos: despues.tubos.filter((t) => idDe(t.a) !== id && idDe(t.b) !== id) }, Y = lineas(roto ? sano(resto) : resto);
+    // lo que llega a cada boca de la pieza por el otro extremo de su tubería
+    const llega = ks.flatMap((k) => despues.tubos.filter((t) => t.a === k || t.b === k).map((t) => ({ b: bDe(k), l: Y.D.get(Y.f(t.a === k ? t.b : t.a)) || [] }))), malo = llega.find((x) => x.l.length && !cruza(x.l, [...admite(p, x.b)]));
+    if (roto && !malo) return null;
+    const l = (malo || llega.find((x) => x.l.length) || { l: [] }).l, va = l.length && l.length < 4 ? principal(l) : null;
+    return { titulo: `${nom(p)}: no va ${va ? "en " + LLEVA[va] : "ahí"}`, porque: `${CAT[p.tipo].q} ${va && malo ? `Por esa tubería va ${LLEVA[va]}, y no es lo que necesita.` : "En esa tubería se cruzarían dos cosas distintas."}`, arreglo: `Su sitio: ${min(CAT[p.tipo].d)}`, cita: OFICIO };
+  }
+  /** La unión imposible que trae un montaje ya hecho, o null: { tubo, titulo, porque, arreglo }. */
+  function imposible(e) {
+    const L = lineas(e, false, sinTomas); if (!L.mal && !puenteadas(e, L.f).length) return null; let n = { ...e, tubos: [] };
+    for (const t of e.tubos) { const no = impide(n, t.a, t.b, sinTomas); if (no) return { ...no, tubo: t.id, piezas: [...new Set([...(no.piezas || []), idDe(t.a), idDe(t.b)])], titulo: no.titulo.replace(/^No se puede unir (.*) con (?=«)/, "$1 no puede ir con ") }; n = { ...n, tubos: [...n.tubos, t] }; }
+    return null;
+  }
+  /** Tuberías cuyo tipo elegido no es el de su línea. */
+  const TUBO = { D: ["descarga", "DBV"], L: ["líquido", "LV"], M: ["líquido y vapor", "MV"], S: ["aspiración", "SIV"], A: ["aceite", "A"] };
+  const tipoDe = (l) => { const c = Object.keys(TUBO).filter((k) => cruza([...TUBO[k][1]].filter((x) => x !== "V"), l)); return c.length === 1 ? c[0] : null; };
+  function tiposMal(e) {
+    let L = lineas(e); const pz = new Map(e.piezas.map((p) => [p.id, p])), o = [], n = L.mal ? sano(e) : e; if (L.mal) L = lineas(n);      // un fallo en otra parte no quita de mirar lo que está bien
+    for (const t of n.tubos) {
+      if (!TUBO[t.clase] || [t.a, t.b].some((k) => CAT[pz.get(idDe(k)).tipo].p[bDe(k)][4] === "toma")) continue;
+      const l = L.D.get(L.f(t.a)), va = tipoDe(l); if (va && va !== t.clase && !l.includes("V")) o.push({ t, va, clave: va + t.clase, L });
+    }
+    return o;
+  }
+  /** Una pieza que cambia el refrigerante (una expansión) parte la tubería en dos líneas distintas: cada lado, con su tipo. Lo que ya estaba mal no se toca. */
+  function repinta(antes, ahora, id) {
+    const eran = new Set(tiposMal(antes).map((x) => x.t.id)), nuevo = new Map(tiposMal(ahora).filter((x) => !eran.has(x.t.id) && Object.keys(CAT[ahora.piezas.find((p) => p.id === id).tipo].p).some((b) => x.L.f(id + "." + b) === x.L.f(x.t.a))).map((x) => [x.t.id, x.va]));
+    return nuevo.size ? { ...ahora, tubos: ahora.tubos.map((t) => (nuevo.has(t.id) ? { ...t, clase: nuevo.get(t.id) } : t)) } : ahora;
+  }
+  /** ¿Trae el montaje «ahora» una unión imposible que no estaba en «antes»? */
+  function nuevas(antes, ahora) {
+    const La = lineas(antes), Lb = lineas(ahora), ya = new Set(puenteadas(antes, La.f));
+    if ((Lb.mal && !La.mal) || fallos(ahora) > fallos(antes) || puenteadas(ahora, Lb.f).some((id) => !ya.has(id))) {
+      const hay = new Set(antes.piezas.map((p) => p.id)), par = (t) => [t.a, t.b].sort().join(), tub = new Set(antes.tubos.map(par));
+      for (const p of ahora.piezas) if (!hay.has(p.id) && T(p) !== "te") { const no = impidePieza(antes, ahora, p.id); if (no) return no; }
+      let e = { ...ahora, tubos: ahora.tubos.filter((t) => tub.has(par(t))) };
+      for (const t of ahora.tubos) if (!tub.has(par(t))) { const no = impide(e, t.a, t.b); if (no) return no; e = { ...e, tubos: [...e.tubos, t] }; }
+    }
+    // ya estaba mal si es la misma tubería, o un trozo de la que se acaba de partir con una derivación o una pieza
+    const mal = tiposMal(antes), habia = new Set(antes.piezas.map((p) => p.id)), fin = (t) => [t.a, t.b].sort().join(), siguen = new Set(ahora.tubos.map(fin)), eran = new Set(antes.tubos.map(fin));
+    const deAntes = (y) => mal.some((w) => w.clave === y.clave && (eran.has(fin(y.t)) ? fin(w.t) === fin(y.t) : !siguen.has(fin(w.t)) && [y.t.a, y.t.b].every((k) => k === w.t.a || k === w.t.b || !habia.has(idDe(k))))), x = tiposMal(ahora).find((y) => !deAntes(y)); if (!x) return null;
+    const w = testigos(ahora, x.t.a, x.L)[0];
+    return { rotulo: "Tubería equivocada", titulo: `Ahí va tubería de ${TUBO[x.va][0]}, no de ${TUBO[x.t.clase][0]}`, porque: PASA[x.va] + (w ? ` Lo marca ${rot(w)}.` : ""), arreglo: `Elige «${NOMBRE[x.va]}» y vuelve a unir. Si querías otra cosa, mira a qué boca vas.`, cita: OFICIO };
+  }
+  const NOMBRE = { D: "Descarga", L: "Líquido", M: "Líquido y vapor", S: "Aspiración", A: "Aceite" };
+  const PASA = { D: "Por ahí pasa el gas caliente que sale del compresor.", L: "Por ahí pasa líquido, camino de la válvula de expansión.", M: "Está detrás de la válvula de expansión: lleva líquido y vapor fríos.", S: "Por ahí vuelve el vapor frío al compresor.", A: "Por ahí vuelve el aceite al compresor. No lleva refrigerante." };
+  return { ADMITE, DESTINO, TODO, admite, enlaces, tramos, lineas, impide, impidePieza, propia, nuevas, repinta, tiposMal, imposible };
+});
+
 /* NEXELLdox — banco de pruebas de frío: qué está conectado, por dónde va el refrigerante, en qué estado y qué falta.
  *
  * estado = { piezas:[{id,tipo,x,y,rot,…datos de la pieza}], tubos:[{id,a:"P1.s",b:"P2.e"}], datos:{ref,tamb,hoy:{…}} }
@@ -3192,9 +3397,9 @@ if (typeof NexellDatos === "undefined") {
  * declaran que no son norma.
  */
 (function (root, f) {
-  if (typeof module === "object" && module.exports) module.exports = f(require("../comun/piezas.js"), require("./catalogo.js"), require("./propiedades.js"), require("./ciclo.js"));
-  else root.NxFrioMotor = f(root.NxPiezas, root.NxFrioCatalogo, root.NxFrioProps, root.NxFrioCiclo);
-})(typeof self !== "undefined" ? self : this, function (NxPiezas, CAT, P, C) {
+  if (typeof module === "object" && module.exports) module.exports = f(require("../comun/piezas.js"), require("./catalogo.js"), require("./propiedades.js"), require("./ciclo.js"), require("./bocas.js"));
+  else root.NxFrioMotor = f(root.NxPiezas, root.NxFrioCatalogo, root.NxFrioProps, root.NxFrioCiclo, root.NxFrioBocas);
+})(typeof self !== "undefined" ? self : this, function (NxPiezas, CAT, P, C, B) {
   "use strict";
   const OFICIO = "Recomendación de Nexell; no es norma";
   const N = (k, cita) => [cita, k];
@@ -3395,8 +3600,10 @@ if (typeof NexellDatos === "undefined") {
     for (const p of cerradas) if (!corte.ids.has(p.id)) decir("aviso", "circuito", "CERRADA", [p.id], `${nom(p)}: cerrada`, "Lo que hay detrás no recibe refrigerante." + (quieta(p, "e>s", "cond") && conds.some((k) => q(c, k, "e>s")) ? " Con menos condensador en servicio, la presión de alta sube." : quieta(p, "asp>desc", "compresor") && comps.some((k) => q(c, k, "asp>desc")) ? " Ese compresor tiene que estar parado: la cuenta es con los demás." : ""), "Ábrela.", null, { op: "abrir", id: p.id });
     for (const [id, m] of retorno) if (m === "reves") decir("error", "circuito", "RETORNO_REVES", [id], "El retorno del desescarche está al revés", "Mete líquido a alta presión en el evaporador sin pasar por la válvula de expansión.", "Dale la vuelta: la flecha va del evaporador a la línea de líquido.", null, { op: "invertir", id });
     const activos = evs.filter((p) => q(c, p, "e>s") > 0 && fa[clave(p, "e")] === "M"), hayCond = conds.some((p) => q(c, p, "e>s") > 0);
-    const gordo = av.some((a) => a.nivel === "error" && a.codigo !== "FALTA_PIEZA"), circula = activos.length > 0 && hayCond && ciclo(c);
-    if (!circula && !gordo && comps.length && conds.length && exps.length && evs.length && !cerradas.length && !av.some((a) => a.codigo === "SUELTA")) decir("error", "circuito", "ABIERTO", [comps[0].id], "El circuito no se cierra", "El refrigerante tiene que volver al compresor.", "Sigue el recorrido: compresor, condensador, expansión, evaporador y otra vez compresor.");
+    // una unión imposible (de un montaje guardado o de un ejercicio que empieza mal): no hay caudal que valga
+    const imp = B.imposible(estado);
+    const gordo = av.some((a) => a.nivel === "error" && a.codigo !== "FALTA_PIEZA"), circula = !imp && activos.length > 0 && hayCond && ciclo(c);
+    if (!circula && !imp && !gordo && comps.length && conds.length && exps.length && evs.length && !cerradas.length && !av.some((a) => a.codigo === "SUELTA")) decir("error", "circuito", "ABIERTO", [comps[0].id], "El circuito no se cierra", "El refrigerante tiene que volver al compresor.", "Sigue el recorrido: compresor, condensador, expansión, evaporador y otra vez compresor.");
     if (corte.des.length && !activos.length && ciclo(ab)) decir("error", "montaje", "GC_TODAS", corte.des, "No queda ninguna cámara enfriando", "El calor del gas caliente sale de las cámaras que siguen en marcha. Sin ellas, el compresor no tiene qué aspirar.", "Desescarcha de una en una: vuelve a poner en frío otra cámara.");
     // ---- protección y buen montaje (con el circuito que habría con las llaves abiertas)
     const malDes = new Set(), prot = {}, hayCiclo = ciclo(ab) && evs.some((p) => fab[clave(p, "e")] === "M");
@@ -3590,6 +3797,8 @@ if (typeof NexellDatos === "undefined") {
     const dispara = alta && lim && num(lim.hpMax) && alta - P.ATM > lim.hpMax && prot.alta;                    // no hay número, pero es seguro que pasa del ajuste
     if (dispara) decir("error", "funcionamiento", "SALTA_ALTA", comps.map((p) => p.id), "Salta el presostato de alta: el compresor se para", `La alta pasaría de ${uno(alta - P.ATM)} bar y el presostato no puede ir por encima de ${uno(lim.hpMax)} bar.`, "Limpia el condensador, dale aire o elige uno mayor. No subas el presostato.", RSIF.psSup);
     else if (alta && lim && num(lim.psA) && alta - P.ATM > lim.psA && !prot.alta) decir("error", "funcionamiento", "SOBRE_PS", conds.filter((p) => q(ab, p, "e>s")).map((p) => p.id), `La alta pasaría de ${uno(alta - P.ATM)} bar`, `La norma exige que los equipos aguanten al menos ${uno(lim.psA)} bar, y no hay presostato que pare el compresor.`, "Pon el presostato de alta y corrige la causa.", RSIF.ps);
+    // si otro error ya explica esa misma pieza, con uno basta
+    if (imp && !av.some((a) => a.nivel === "error" && a.tema !== "proteccion" && a.codigo !== "CLASE" && a.piezas.some((id) => imp.piezas.includes(id)))) decir("error", "circuito", "IMPOSIBLE", imp.piezas.filter((id) => T(pz.get(id)) !== "te"), imp.titulo, imp.porque, "Quita esa tubería. " + imp.arreglo);
     const errores = av.filter((a) => a.nivel === "error").length, cruce = res && res.mb > 1e-9 ? cruza : null, pesoC = (p) => capDe(p) / comps.filter((z) => q(c, z, "asp>desc") > 0 && (etapa[z.id] || "") === (etapa[p.id] || "")).reduce((t, z) => t + capDe(z), 0), nodos = res && !res.parado ? termo(estado, c, fa, res, F, pesoC, cruce, etapa) : { nodo: {}, m: {} };
     if (cruce) { fa[clave(cruce, "e")] = "D"; fa[clave(cruce, "s")] = "S"; }
     // la cámara ha llegado: sin líquido, el compresor vacía la baja y lo para el presostato de baja
@@ -3739,12 +3948,7 @@ if (typeof NexellDatos === "undefined") {
     }
     return [...m.values()];
   }
-  function impide(e, a, b) {
-    const medio = (k) => { const vis = new Set([k]), pila = [k]; while (pila.length) { const x = pila.pop(), p = e.piezas.find((z) => z.id === idDe(x)), m = p && CAT[p.tipo].p[x.slice(x.indexOf(".") + 1)]; if (p && T(p) !== "te" && m[4] !== "toma") return m[4] || "gas"; for (const t of e.tubos) for (const [u, v] of [[t.a, t.b], [t.b, t.a]]) if (u === x && !vis.has(v)) { vis.add(v); pila.push(v); } } return null; };
-    const x = medio(a), y = medio(b); if (!x || !y || x === y) return null;
-    return { titulo: "Esa tubería es de aceite", porque: "El retorno de aceite une el separador con el cárter del compresor. No lleva refrigerante.", arreglo: "Une «retorno de aceite» con «aceite».", cita: OFICIO };
-  }
-  return { ...base, T, capDe, viDe, VI, BOT, camDe, gasDe, usar, OFICIO, RSIF, DATOS, PIEZA, EXP, COND, GENERA: new Set(["compresor"]), con, abierta, canales, circular, fases, rastrear, parte, consumo, revisar, limites, impide };
+  return { ...base, T, capDe, viDe, VI, BOT, camDe, gasDe, usar, OFICIO, RSIF, DATOS, PIEZA, EXP, COND, GENERA: new Set(["compresor"]), con, abierta, canales, circular, fases, rastrear, parte, consumo, revisar, limites, impide: B.impide, impidePieza: B.impidePieza, nuevas: B.nuevas, propia: B.propia, repinta: B.repinta };
 });
 
 /* NEXELLdox — banco de frío: trazado de la base común y los arreglos que proponen los avisos de motor.js. */
@@ -3753,7 +3957,19 @@ if (typeof NexellDatos === "undefined") {
   else root.NxFrioTrazado = f(root.NxFrioMotor, root.NxTrazado);
 })(typeof self !== "undefined" ? self : this, function (M, NxTrazado) {
   "use strict";
-  const Z = NxTrazado.crear(M, { sentido: (e, id) => M.circular(e, { abiertas: true }).tubo[id] || 0, une: M.impide }), { idDe } = M;
+  const sentido = (e, id) => M.circular(e, { abiertas: true }).tubo[id] || 0, { idDe } = M;
+  const Z = NxTrazado.crear(M, { sentido, une: M.impide }), base = { intercalar: Z.intercalar, colgar: Z.colgar, unir: Z.unir };
+  /** Sin comprobar: para montar a propósito las averías y los ejercicios que empiezan mal. */
+  Z.libre = NxTrazado.crear(M, { sentido });
+  /** Lo que mira la pantalla antes de dar por buena cualquier acción: null, o por qué es imposible. */
+  Z.admite = M.nuevas;
+  Z.unir = (e, a, b, ...x) => (a !== b && idDe(a) === idDe(b) ? { error: M.propia(e, a, b) } : base.unir(e, a, b, ...x));
+  // una pieza que se suelta donde no puede ir tampoco se pone. Si solo estaba mirando al revés, se le da la vuelta
+  Z.intercalar = (e, ...x) => {
+    const r = base.intercalar(e, ...x); if (!r.estado) return r; const no = M.impidePieza(e, r.estado, r.id), v = no ? Z.invertir(r.estado, r.id) : r.estado;
+    return no && M.impidePieza(e, v, r.id) ? { error: no } : { ...r, estado: M.repinta(e, v, r.id) };
+  };
+  Z.colgar = (e, ...x) => { const r = base.colgar(e, ...x), no = r.estado && M.impidePieza(e, r.estado, r.id); return no ? { error: no } : r; };
   /** Tuberías desde una boca siguiendo (1) o remontando (-1) la corriente, de cerca a lejos. */
   function desde(e, k, dir, pasa) {
     const q = M.circular(e, { abiertas: true }).tubo, pz = new Map(e.piezas.map((p) => [p.id, p])), o = [], vis = new Set([k]), cola = [k];
@@ -3845,7 +4061,7 @@ if (typeof NexellDatos === "undefined") {
   "use strict";
   function monta(piezas, uniones, datos) {
     let e = { piezas: Object.entries(piezas).map(([id, [tipo, x, y, rot, mas]]) => ({ id, tipo, x, y, rot: rot || 0, ...(mas || {}) })), tubos: [], ...(datos ? { datos } : {}) };
-    for (const u of uniones) { const [ab, via] = u.split("@"), [a, b] = ab.split(">"), r = Z.unir(e, a, b); if (!r.estado) throw new Error(u + ": " + JSON.stringify(r.error)); e = r.estado; if (via) e.tubos[e.tubos.length - 1].via = JSON.parse(via); }   // «a>b@[[x,y],…]»: puntos de paso
+    for (const u of uniones) { const [ab, via] = u.split("@"), [a, b] = ab.split(">"), r = Z.libre.unir(e, a, b); if (!r.estado) throw new Error(u + ": " + JSON.stringify(r.error)); e = r.estado; if (via) e.tubos[e.tubos.length - 1].via = JSON.parse(via); }   // «a>b@[[x,y],…]»: puntos de paso
     return e;
   }
   const memo = (f) => { let v; return () => Z.copia(v || (v = f())); };
@@ -4570,7 +4786,7 @@ if (typeof NexellDatos === "undefined") {
     return { texto: rev.reposo ? "En reposo: la cámara está a su temperatura. Toca el termostato y elige «Pide frío»." : mal && e.piezas.length ? "Corrige primero: " + mal.titulo + ". " + mal.arreglo : falta ? "Siguiente: " + falta[3] : "Está completo. Prueba a accionar una válvula o el termostato y mira qué cambia.", pasos: l.map((x) => x.slice(0, 3)) };
   }
   NxPantalla.montar({
-    M, Z, retos: NxFrioRetos, dibujos: NxFrioSimbolos, instrumentos: [NxFrioPuente.instrumento(NX_DATOS.propiedades)], practica: true, clases: { t: "Tubería", meta: "Cada tramo, con su tubería", lista: NxFrioSimbolos.CLASES }, clave: "nexell.banco.frio.v1", revisar: M.revisar, abiertas: ["Comprimir", "Condensar", "Expandir", "Evaporar"],
+    M, Z, retos: NxFrioRetos, dibujos: NxFrioSimbolos, instrumentos: [NxFrioPuente.instrumento(NX_DATOS.propiedades)], practica: true, puentes: true, clases: { t: "Tubería", meta: "Cada tramo, con su tubería", lista: NxFrioSimbolos.CLASES }, clave: "nexell.banco.frio.v1", revisar: M.revisar, abiertas: ["Comprimir", "Condensar", "Expandir", "Evaporar"],
     rotuladas: new Set([...Object.keys(M.CAT).filter((t) => M.CAT[t].es === "compresor"), "inundado", "compresor", "condensador", "condevap", "evaporador", "recipiente", "sepaceite", "sepasp", "ila", "botella", "botella_c"]), altas: new Set(["condensador", "condevap"]),
     cambio, guia, leyenda: [["D", "Gas caliente, alta"], ["L", "Líquido, alta"], ["M", "Líquido y vapor, baja"], ["S", "Vapor frío, baja"], ["aceite", "Aceite"]].map(([k, t]) => [NxFrioSimbolos.COL[k], t]),
     campos, lecturas, etiquetas, seccion, propio: { alto: "clamp(230px,30dvh,380px)", pintar: pintarPanel },
