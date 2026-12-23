@@ -1865,7 +1865,7 @@ if (typeof NexellDatos === "undefined") {
  *   fondo(ctx), encima(ctx)                 opcionales, por debajo y por encima de todo, en las coordenadas de la vista
  *   marco(estado) → [x0, y0, x1, y1]        opcional, en celdas (y hacia arriba): lo que «Todo» debe dejar siempre a la vista (un armario)
  *   orden(p)                                opcional: lo mayor se dibuja y se elige por encima
- *   Estilo: dibujo técnico de línea fina (Nexell, 23/12/2026): sin brillos, sombras ni degradados de adorno. Ayudas y rayados: comun/cad.js
+ *   Estilo: aparato reconocible en alzado, tintas planas de NxCad.MAT y contorno fino (Nexell, 23/12/2026): sin brillos, sombras ni degradados.
  *   ocupa(p) → [x0, y0, x1, y1]           opcional, en celdas (y hacia arriba): lo que tapa el dibujo si sobresale de su caja; ahí no se ponen nombres
  *   (la escena guarda en ctl.abajo los píxeles que «Todo» deja libres por debajo: el aparato de medida)
  *   bocas: false                            el banco dibuja sus bornes: la vista solo resalta el elegido o señalado
@@ -1881,7 +1881,7 @@ if (typeof NexellDatos === "undefined") {
   const puntos = (r) => r.map((c) => r3(c[0]) + "," + r3(-c[1])).join(" ");
   const NADA = { on: false, rev: null, estado: null };
   const CSS = `.nxp{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;background:#fff;color:${TINTA};font-family:var(--nx-font,Helvetica Neue,Arial,sans-serif)}
-.nxp .recto{transform:rotate(calc(-1*var(--r,0deg)));transform-box:fill-box;transform-origin:center}
+.nxp .recto{transform:rotate(calc(-1*var(--r,0deg)));transform-box:fill-box;transform-origin:center}.nxp .recto .recto{transform:none}
 .nxp .gira{animation:nxgira var(--t,1.2s) linear infinite;transform-box:fill-box;transform-origin:center}.nxp .late{animation:nxlate var(--t,1s) ease-in-out infinite}
 .nxp .corre{animation:nxcorre var(--t,1s) linear infinite}@keyframes nxcorre{to{stroke-dashoffset:var(--d,-1.6)}}@keyframes nxgira{to{transform:rotate(360deg)}}@keyframes nxlate{50%{opacity:.35}}@media (prefers-reduced-motion:reduce){.nxp .gira,.nxp .late,.nxp .corre{animation:none}}`;
 
@@ -2933,7 +2933,7 @@ if (typeof NexellDatos === "undefined") {
 
   // ---------------------------------------------------------------- dibujo del esquema de principio (presentación)
   const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const NOMBRES = { generador: "Generador", circuladora: "Bomba", filtro: "Filtro", desviadora: "Válvula 3 vías",
+  const NOMBRES = { generador: "Generador", circuladora: "Bomba", filtro: "Filtro", desviadora: "Válvula de 3 vías en la ida",
     union_retorno: "Unión de retornos", interacumulador: "Interacumulador ACS", acometida: "Agua fría", consumo: "Consumo ACS", recirculacion_acs: "Bomba de recirculación de ACS",
     intercambiador_placas: "Placas", colector_ida: "Colector de ida", colector_retorno: "Colector de retorno",
     emisor: "Emisores", corte_zona: "Válvula de zona", inercia_serie: "Depósito de inercia" };
@@ -5962,122 +5962,187 @@ if (typeof NexellDatos === "undefined") {
   return { crear, cambio };
 });
 
-/* NEXELLdox — banco hidráulico: cómo se dibuja cada pieza en plano y qué enseña en marcha. Interfaz en comun/plano.js; estilo técnico y
- * ayudas en comun/cad.js. Cada pieza lleva su estado: llaves abiertas o cerradas, vías de la válvula, emisores calientes, llama, rodete,
- * aguja del manómetro. Todo número es de calculo.js. */
+/* NEXELLdox — banco hidráulico: cómo se dibuja cada pieza en plano y qué enseña en marcha. Interfaz en comun/plano.js; ayudas en comun/cad.js.
+ * Aspecto de aparato real en alzado (Nexell, 23/12/2026): tintas planas de material de NxCad.MAT y contorno fino; sin degradados, brillos, sombras
+ * proyectadas ni marcas. El estado solo se ve donde lo enseña el aparato: pantalla, piloto, llama, rodete, maneta, aguja, agua que sale. Se mueve
+ * solo lo que de verdad se mueve, y despacio. Todo número es de calculo.js. */
 (function (root, f) {
   if (typeof module === "object" && module.exports) module.exports = f(() => require("../../../esquema_hidraulico.js").g, require("../comun/cad.js")); else root.NxBancoDibujos = f(() => root.NexellEsquemaHid.g, root.NxCad);
 })(typeof self !== "undefined" ? self : this, function (formato, K) {
   "use strict";
-  const { INK, GR, W, R, R2, X, n, p, g, f, eje, rc, ci, th, tv, br, bv, tq, tx, flecha, aletas, vent, esfera } = K;
-  const USO = { ida: "#d3261c", ret: "#1f6fc0", fria: "#1f8a5a", acs: "#e07010" }, VERDE = "#4f9a00", AGUA = "#5AA9DC";
+  const { INK, GR, X, MAT, n, p, g, f, rc, ci, tx, flecha, esfera } = K, s = K.tinta;
+  const { chapa: CH, blanco: BL, pintura: PI, fundicion: FU, inox: IN, cobre: CU, laton: LA, negro: NE, rojo: RO } = MAT;
+  const USO = { ida: "#d3261c", ret: "#1f6fc0", fria: "#1f8a5a", acs: "#e07010" }, VERDE = "#4f9a00", AGUA = "#5AA9DC", PAPEL = "#fbfcfb", APAGADO = "#aab3b9", AZUL = ["#6f9fd0", "#2f6fb0", "#1f4f82"];
   const num = (x) => formato()(x);
   const mezcla = (a, b, t) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, "0")).join("");
   // estado de la pieza: caudal por un paso interno y calor (0-1) en una boca
   const vivo = (q, c) => ({ q: (k) => (c.on && c.rev && c.rev.canal[q.id + ":" + k]) || 0, T: (k) => (c.on && c.rev && c.rev.calor[q.id + "." + k]) || 0, calc: c.rev && c.rev.calc });
   const caliente = (q, c) => { const v = vivo(q, c); return v.q("e>s") ? Math.max(v.T("e"), v.T("s")) : 0; };
   const abiertos = (q, c, ...k) => { const i = c.estado && c.estado.tubos.find((t) => k.some((b) => t.a === q.id + "." + b || t.b === q.id + "." + b)); return !!(c.on && i && c.rev && c.rev.flujo[i.id]); };
-  const luz = (x, y, on) => f(ci(x, y, 0.07), on ? { f: VERDE } : W);
-  const pantalla = (q, c, x, y) => { const v = vivo(q, c), t = v.q("ret>ida") > 0 && v.calc ? v.calc.temp[q.id + ".ida"] : undefined; return f(rc(x - 0.68, y - 0.3, 1.36, 0.6), W) + tx(x, y + 0.15, t === undefined ? "--" : num(Math.round(t)) + " °C", 0.42, { c: t === undefined ? GR : INK, b: t !== undefined }); };
+
+  // ---- materiales: [luz, base, sombra]. Lo tumbado, clara arriba y oscura abajo; lo de pie, clara a la izquierda y oscura a la derecha
+  const ch = (x, y, w, h, m) => s(rc(x, y, w, h), m[1]) + s(rc(x, y + h * 0.12, w, h * 0.18), m[0]) + s(rc(x, y + h * 0.7, w, h * 0.3), m[2]) + f(rc(x, y, w, h));
+  const cv = (x, y, w, h, m, l) => s(rc(x, y, w, h), m[1]) + s(rc(x + w * 0.12, y, w * 0.18, h), m[0]) + s(rc(x + w * 0.7, y, w * 0.3, h), m[2]) + p(rc(x, y, w, h), l || K.F);
+  /** Tuerca hexagonal centrada en (x, y): tres caras. */
+  const hx = (x, y, w, h, m) => s(rc(x - w / 2, y - h / 2, w, h), m[1]) + s(rc(x - w / 2, y - h / 2, w, h / 4), m[0]) + s(rc(x - w / 2, y + h / 4, w, h / 4), m[2]) + f(rc(x - w / 2, y - h / 2, w, h)) + p(`M${n(x - w / 2)},${n(y - h / 4)}h${n(w)}M${n(x - w / 2)},${n(y + h / 4)}h${n(w)}`, X);
+  const hv = (x, y, w, h, m) => s(rc(x - w / 2, y - h / 2, w, h), m[1]) + s(rc(x - w / 2, y - h / 2, w / 4, h), m[0]) + s(rc(x + w / 4, y - h / 2, w / 4, h), m[2]) + f(rc(x - w / 2, y - h / 2, w, h)) + p(`M${n(x - w / 4)},${n(y - h / 2)}v${n(h)}M${n(x + w / 4)},${n(y - h / 2)}v${n(h)}`, X);
+  const placa = (d, c, w) => s(d, c) + (w ? g(d) : f(d));
+  const rosca = (x, y, w, h) => { let d = ""; for (let a = y + 0.06; a < y + h; a += 0.07) d += `M${n(x)},${n(a)}h${n(w)}`; return p(d, 0.4); };
+  const tornillo = (x, y, r = 0.05) => s(ci(x, y, r), IN[1]) + p(ci(x, y, r) + `M${n(x - r * 0.6)},${n(y - r * 0.6)}L${n(x + r * 0.6)},${n(y + r * 0.6)}M${n(x - r * 0.6)},${n(y + r * 0.6)}L${n(x + r * 0.6)},${n(y - r * 0.6)}`, 0.45);
+  const tornillos = (l, r) => l.map(([x, y]) => tornillo(x, y, r)).join("");
+  /** Espiga roscada con su tuerca hasta la boca; hacia la izquierda, la derecha o abajo. */
+  const bocas = (m = LA, t = IN, e = 0.13) => ch(-1, -e, 0.32, 2 * e, t) + ch(0.68, -e, 0.32, 2 * e, t) + hx(-0.65, 0, 0.26, 0.58, m) + hx(0.65, 0, 0.26, 0.58, m);
+  const pie = (y0, m = LA) => cv(-0.13, y0, 0.26, n(1 - y0), m) + rosca(-0.13, y0 + 0.04, 0.26, n(0.94 - y0));
+  /** Toma de un equipo: tubo y racor, desde el cuerpo (x0) hasta la boca (x1). */
+  const toma = (x0, x1, y, m = LA) => { const d = Math.sign(x1 - x0), a = Math.min(x0, x1); return ch(a, y - 0.13, Math.abs(x1 - x0), 0.26, m) + hx(x1 - d * 0.2, y, 0.24, 0.46, m); };
+  /** Tubo con grosor propio, en celdas: contorno, color y línea clara. */
+  const cano = (d, e, color, luz) => [[e, INK], [e * 0.74, color], ...(luz ? [[e * 0.2, luz, 1]] : [])].map(([w, k, o]) => `<path d="${d}" fill="none" stroke="${k}" stroke-width="${n(w)}" stroke-linejoin="round"${o ? ' stroke-opacity=".7"' : ""}/>`).join("");
+  const piloto = (x, y, on, c = VERDE) => s(ci(x, y, 0.07), on ? c : APAGADO) + p(ci(x, y, 0.07), X);
+  /** Rótulo que se lee derecho aunque la pieza esté girada: gira la chapa con su texto. */
+  const derecho = (t) => `<g class="recto">${t}</g>`;
+  const pantalla = (q, c, x, y, w = 1.08) => { const v = vivo(q, c), t = v.q("ret>ida") > 0 && v.calc ? v.calc.temp[q.id + ".ida"] : undefined;
+    return derecho(placa(rc(x - w / 2, y - 0.31, w, 0.62, 0.06), NE[2]) + tx(x, y + 0.12, t === undefined ? "--" : num(Math.round(t)) + "°C", 0.34, { c: t === undefined ? "#7f8a93" : "#dff1ff", b: 1 })); };
+  const etiqueta = (x, y, w, h, t, tam = 0.42) => derecho(placa(rc(x, y, w, h, 0.04), PAPEL) + (t ? tx(x + w / 2, y + h / 2 + tam * 0.36, t, tam, { b: 1 }) : p([0.2, 0.4, 0.6, 0.8].map((k, i) => `M${n(x + w * 0.1)},${n(y + h * k)}h${n(w * [0.55, 0.8, 0.68, 0.4][i])}`).join(""), 0.45)));
   const chorro = (x, y, h) => p([-0.42, -0.14, 0.14, 0.42].map((d) => `M${n(x + d * 0.7)},${y}L${n(x + d * 1.5)},${n(y + h)}`).join(""), 1, { c: AGUA, d: "5 3" });
-  const bomba = (x, y, r, on) => f(ci(x, y, r), W) + f(`M${n(x - r * 0.5)},${n(y + r * 0.6)}L${x},${n(y - r * 0.8)}L${n(x + r * 0.5)},${n(y + r * 0.6)}Z`, { f: on ? VERDE : INK });
-  /** Válvula de tres cuerpos: brazos izquierdo, derecho y de abajo. */
-  const tres = () => th(-1, -0.6, 0, 0.12) + th(0.6, 1, 0, 0.12) + tv(0, 0.6, 1, 0.12) + tq(-0.62, 0, 0.46) + tq(0.62, 0, 0.46) + f(rc(-0.23, 0.53, 0.46, 0.18), W) + p("M-.08,.53v.18M.08,.53v.18", X)
-    + g("M-.53,-.24H-.34A.42,.42 0 0 1 .34,-.24H.53V.24H.34A.42,.42 0 0 1 .24,.34V.53H-.24V.34A.42,.42 0 0 1 -.34,.24H-.53Z", R);
-  /** Depósito en sección: chapa, aislamiento rayado y agua; h = media altura. caliente: de arriba abajo, templada y fría. */
-  const deposito = (h, cal) => { const a = 1.4, b = 1.2, k = n(h - 0.2), y = n(-h * 0.1);
-    let olas = ""; for (let i = 0, q = -k + 0.55; q < k - 0.35; q += 0.42, i++) olas += `M${i % 2 ? -0.95 : -0.75},${n(q)}H${i % 2 ? 0.75 : 0.95}`;
-    return g(rc(-a, -h, 2 * a, 2 * h, 0.75), R2) + f(rc(-b, -k, 2 * b, 2 * k, 0.6), W) + (cal ? `<path d="M${-b},${y}V${n(-k + 0.6)}a.6,.6 0 0 1 .6,-.6H.6a.6,.6 0 0 1 .6,.6V${y}Z" fill="${USO.ida}" fill-opacity=".12"/><path d="M${-b},${y}V${n(k - 0.6)}a.6,.6 0 0 0 .6,.6H.6a.6,.6 0 0 0 .6,-.6V${y}Z" fill="${USO.ret}" fill-opacity=".1"/>` : "")
-      + p(olas, X, { c: "#8fb4d2", d: "6 4" }) + g(`M-.95,${n(h - 0.12)}V${n(h + 0.32)}M.95,${n(h - 0.12)}V${n(h + 0.32)}`) + f(`M-1.1,${n(h + 0.32)}h.3M.8,${n(h + 0.32)}h.3`); };
-  /** Vaso de membrana en sección: agua arriba, del color de la que lleva, y gas abajo. */
-  const vasoDe = (color, rotulo) => tv(0, -2, -1.35, 0.11) + tq(0, -1.62, 0.3) + g("M-1.4,-.3C-1.4,-1.2 -.8,-1.4 0,-1.4S1.4,-1.2 1.4,-.3V.3C1.4,1.2 .8,1.4 0,1.4S-1.4,1.2 -1.4,.3Z", W) + `<path d="M-1.4,-.02V-.3C-1.4,-1.2 -.8,-1.4 0,-1.4S1.4,-1.2 1.4,-.3V-.02C.9,.42 -.9,.42 -1.4,-.02Z" fill="${color}" fill-opacity=".12"/>` + p("M-.9,-.75H.3M-.6,-.5H.95M-1,-.25H.5", X, { c: "#8fb4d2", d: "6 4" }) + p("M-1.4,-.02C-.9,.42 .9,.42 1.4,-.02", 1.8)
-      + g(rc(-1.47, -0.1, 2.94, 0.16), W) + p("M-1.4,-.02H1.4", X) + tx(0, 0.88, rotulo, 0.4, { c: GR }) + f(rc(-0.08, 1.4, 0.16, 0.18), W) + f(rc(-0.12, 1.55, 0.24, 0.12), { f: INK });
+  /** Trazado de coordenadas absolutas girado a grados y a escala e. Sin «transform»: el navegador centra el giro en la caja, y un grupo girado la agranda. */
+  const girado = (d, a, e) => { const w = a * Math.PI / 180, C = Math.cos(w) * e, S = Math.sin(w) * e; return d.replace(/(-?[\d.]+),(-?[\d.]+)/g, (_, x, y) => `${n(x * C - y * S)},${n(x * S + y * C)}`); };
+  /** Ventilador: hueco oscuro, palas y, si se pide, rejilla. */
+  const ventilador = (x, y, r, on, rejilla) => { const e = r * 0.9 / 1.52, pala = "M.1,-.3C-.1,-.8 .1,-1.3 .55,-1.4C1.05,-1.25 1.3,-.85 1.2,-.55C.9,-.62 .55,-.45 .3,-.05Z"; let ar = "", ra = "";
+    for (let k = 0.3; k < 0.95; k += 0.1) ar += ci(x, y, n(r * k)); for (let a = 0; a < 360; a += 30) { const w = a * Math.PI / 180; ra += `M${n(x + r * 0.2 * Math.cos(w))},${n(y + r * 0.2 * Math.sin(w))}L${n(x + r * Math.cos(w))},${n(y + r * Math.sin(w))}`; }
+    return s(ci(x, y, r), NE[1]) + `<g transform="translate(${x},${y})"><g${on ? ' class="gira" style="--t:3s"' : ""}><circle r="${n(r * 0.97)}" fill="none"/>` + [0, 120, 240].map((a) => s(girado(pala, a, e), PI[2]) + s(girado("M.55,-1.4C1.05,-1.25 1.3,-.85 1.2,-.55C1,-.6 .8,-.95 .55,-1.4Z", a, e), FU[2]) + p(girado(pala, a, e), 0.6)).join("") + "</g></g>"
+      + (rejilla ? p(ar + ra, 0.7, { c: "#cfd6da" }) : "") + g(ci(x, y, r)) + placa(ci(x, y, r * 0.21), CH[0]); };
+  const lamas = (x, y, w, h, paso, c = PI[2]) => { let d = ""; for (let a = y; a < y + h; a += paso) d += `M${x},${n(a)}h${w}`; return p(d, 1.1, { c }); };
+  /** Cuerpo de una circuladora de rotor húmedo; m = material de la carcasa. */
+  const motor = (on, m) => s(rc(-0.62, -0.24, 1.24, 0.48), m[1]) + s(rc(-0.62, 0.1, 1.24, 0.14), m[2]) + g(rc(-0.62, -0.24, 1.24, 0.48)) + s(ci(0, 0, 0.66), m[1]) + s("M.47,-.46A.66,.66 0 1 1 -.47,.46A.8,.8 0 0 0 .47,-.46Z", m[2]) + g(ci(0, 0, 0.66)) + tornillos([[-0.39, -0.39], [0.39, -0.39], [-0.39, 0.39], [0.39, 0.39]], 0.065)
+    + s(rc(-0.43, -0.43, 0.86, 0.86, 0.14), NE[1]) + s("M-.43,.25H.43V.29A.14,.14 0 0 1 .29,.43H-.29A.14,.14 0 0 1 -.43,.29Z", NE[2]) + g(rc(-0.43, -0.43, 0.86, 0.86, 0.14)) + p("M-.24,.1A.27,.27 0 1 1 .24,.1", 2, { c: on ? VERDE : FU[2] })
+    + `<g${on ? ' class="gira" style="--t:3s"' : ""}>` + placa(ci(0, -0.03, 0.17), IN[1]) + p("M-.1,-.03H.1M0,-.13V.07", 1.2) + "</g>" + s(rc(-0.2, 0.25, 0.4, 0.1), "#0f1417") + (on ? s(rc(-0.17, 0.275, 0.34, 0.05), VERDE) : "");
+  /** Cuerpo de válvula de tres vías: brazos izquierdo, derecho y de abajo. */
+  const tres = (m) => bocas(m) + cv(-0.13, 0.68, 0.26, 0.32, IN) + hv(0, 0.65, 0.58, 0.26, m) + s("M-.52,-.24H-.32A.4,.4 0 0 1 .32,-.24H.52V.24H.32L.24,.32V.52H-.24V.32L-.32,.24H-.52Z", m[1]) + s("M-.52,.12H.52V.24H.32L.24,.32V.52H.1V.24H-.52Z", m[2]) + s("M-.52,-.18H.52V-.1H-.52Z", m[0]) + g("M-.52,-.24H-.32A.4,.4 0 0 1 .32,-.24H.52V.24H.32L.24,.32V.52H-.24V.32L-.32,.24H-.52Z");
+  /** Válvula de bola: cuerpo y maneta. */
+  const bola = (m) => { const d = "M-.5,-.24L-.3,-.38H.3L.5,-.24V.24L.3,.38H-.3L-.5,.24Z"; return s(d, m[1]) + s("M-.5,.12H.5V.24L.3,.38H-.3L-.5,.24Z", m[2]) + s("M-.42,-.24L-.28,-.33H.28L.42,-.24Z", m[0]) + g(d); };
+  const maneta = (a, m) => { const d = "M-.17,-.13H.34L.44,-.17H1.28A.17,.17 0 0 1 1.28,.17H.44L.34,.13H-.17Z", t = "M-.13,-.075L0,-.15L.13,-.075V.075L0,.15L-.13,.075Z"; return `<g transform="rotate(${a})">` + s(d, m[1]) + s("M-.17,.05H.36L.44,.08H1.41A.17,.17 0 0 1 1.28,.17H.44L.34,.13H-.17Z", m[2]) + g(d) + "</g>" + placa(t, IN[1]); };
+  /** Cuerpo de latón de una pieza en línea, con su banda clara y su sombra. */
+  const barra = (x, y, w, h, m) => s(rc(x, y, w, h, 0.05), m[1]) + s(rc(x + 0.04, y + h * 0.1, w - 0.08, h * 0.16), m[0]) + s(rc(x + 0.04, y + h * 0.72, w - 0.08, h * 0.24), m[2]) + g(rc(x, y, w, h, 0.05));
+  /** Depósito de pie con cubierta de chapa; h = media altura. */
+  const deposito = (h, m) => { const a = 1.4, y = n(h - 0.25);
+    return [-0.95, 0.95].map((x) => cv(x - 0.12, h - 0.05, 0.24, 0.3, NE)).join("") + s(rc(-a, -y, 2 * a, 2 * y, 0.12), m[1]) + s(rc(-a + 0.14, n(-y + 0.05), 0.22, n(2 * y - 0.1)), m[0]) + s(rc(a - 0.42, n(-y + 0.05), 0.42, n(2 * y - 0.1)), m[2]) + g(rc(-a, -y, 2 * a, 2 * y, 0.12))
+      + [-h, y - 0.05].map((v) => s(rc(-a - 0.05, v, 2 * a + 0.1, 0.3, 0.08), NE[1]) + s(rc(a - 0.4, v + 0.03, 0.38, 0.24), NE[2]) + g(rc(-a - 0.05, v, 2 * a + 0.1, 0.3, 0.08))).join(""); };
+  /** Ventana de corte: enseña el agua de dentro, caliente arriba y fría abajo cuando se calienta. */
+  const ventana = (x, y, w, h, cal) => { let o = ""; for (let v = y + 0.35, i = 0; v < y + h - 0.15; v += 0.42, i++) o += `M${n(x + (i % 2 ? 0.12 : 0.3))},${n(v)}H${n(x + w - (i % 2 ? 0.3 : 0.12))}`;
+    return s(rc(x, y, w, h, 0.1), "#e4f0f8") + (cal ? s(`M${x},${n(y + h * 0.45)}V${n(y + 0.1)}a.1,.1 0 0 1 .1,-.1h${n(w - 0.2)}a.1,.1 0 0 1 .1,.1V${n(y + h * 0.45)}Z`, "#f4d3cd") : "") + p(o, X, { c: "#8fb4d2", d: "6 4" }) + g(rc(x, y, w, h, 0.1)); };
+  const termo = (x, y, r = 0.2) => placa(ci(x, y, r), "#fff") + p(`M${n(x)},${n(y)}L${n(x + r * 0.5)},${n(y - r * 0.6)}`, 1, { c: "#c8281e" }) + p(ci(x, y, r * 0.15), X);
+  const vasoDe = (m, rotulo, pie2) => { const d = "M-1.4,-.12C-1.4,-1.05 -.85,-1.4 0,-1.4S1.4,-1.05 1.4,-.12V.12C1.4,1.05 .85,1.4 0,1.4S-1.4,1.05 -1.4,.12Z";
+    return cv(-0.13, -2, 0.26, 0.4, IN) + rosca(-0.13, -2, 0.26, 0.36) + hv(0, -1.5, 0.44, 0.24, IN) + s(d, m[1]) + s("M.72,-1.24C1.16,-1.03 1.4,-.7 1.4,-.12V.12C1.4,.7 1.16,1.03 .72,1.24C1,.7 1,-.7 .72,-1.24Z", m[2]) + s("M-.98,-.98C-.78,-1.15 -.62,-1.22 -.5,-1.26C-.88,-.9 -1.02,-.5 -1.04,-.2H-1.22C-1.2,-.5 -1.14,-.78 -.98,-.98Z", m[0]) + g(d)
+      + ch(-1.48, -0.13, 2.96, 0.26, IN) + (pie2 ? tx(0, -0.42, pie2, 0.46, { b: 1 }) : "") + etiqueta(-0.62, 0.3, 1.24, 0.66, rotulo) + cv(-0.09, 1.38, 0.18, 0.14, LA) + placa(rc(-0.13, 1.5, 0.26, 0.2, 0.05), NE[1]); };
+  /** Caudal a la vista en la pieza: una marca del color de lo que pasa por ahí. */
+  const marca = (x, y, c, r = 0.1) => s(ci(x, y, r), c) + p(ci(x, y, r), X);
 
   const pieza = {
     aerotermia(q, c) {
       const on = vivo(q, c).q("ret>ida") > 0;
-      return th(2.4, 3, -1, 0.14) + th(2.4, 3, 1, 0.14) + br(2.88, -1, 0.44) + br(2.88, 1, 0.44) + g(rc(-2.45, -2.4, 4.9, 4.75), W) + f("M-2.45,-2.22H2.45") + f("M.92,-2.22V2.35") + aletas(-2.35, -2.12, 3.2, 4.37, 0.16)
-        + vent(-0.76, 0.06, 1.42, on) + p("M2.45,-1H1.25V-.72H2.15V-.44H1.25V-.16H2.15V.12H1.25V.4H2.15V.68H1.25V1H2.45", 1.1, { c: on ? USO.ida : GR }) + pantalla(q, c, 1.69, -1.72) + luz(1.12, 2.1, on)
-        + g("M-2.1,2.35V2.62H-1.5V2.35M1.5,2.35V2.62H2.1V2.35") + f("M-2.25,2.62H-1.35M1.35,2.62H2.25") + (q.bomba ? bomba(1.75, 1.55, 0.36, on) : "") + p([-2.3, 2.3].map((x) => ci(x, -2.31, 0.035)).join(""), X);
+      return toma(2.42, 3, -1) + toma(2.42, 3, 1) + [-1.8, 1.8].map((x) => placa(rc(x - 0.42, 2.3, 0.84, 0.2), IN[2]) + placa(rc(x - 0.3, 2.5, 0.6, 0.18), NE[1])).join("")
+        + s(rc(-2.45, -2.2, 4.9, 4.5, 0.08), BL[1]) + s("M.98,-2.2H2.37V2.3H.98Z", CH[1]) + s("M2.2,-2.2H2.45V2.3H2.2Z", CH[2]) + s("M-2.45,2.12H2.45V2.3H-2.45Z", CH[2]) + g(rc(-2.45, -2.2, 4.9, 4.5, 0.08)) + placa(rc(-2.52, -2.4, 5.04, 0.24, 0.06), BL[0], 1) + f("M.98,-2.16V2.3")
+        + placa(ci(-0.8, 0.02, 1.64), CH[2]) + ventilador(-0.8, 0.02, 1.52, on, true) + pantalla(q, c, 1.66, -1.6, 1.0) + piloto(1.66, -1.06, on) + etiqueta(1.2, -0.74, 0.94, 0.62) + placa(rc(1.36, 0.12, 0.62, 0.18, 0.08), CH[2])
+        + (q.bomba ? placa(ci(1.67, 0.76, 0.33), NE[1]) + p("M1.44,.86A.25,.25 0 1 1 1.9,.86", 2, { c: on ? VERDE : FU[2] }) + placa(ci(1.67, 0.74, 0.1), IN[1]) : lamas(1.22, 0.56, 0.9, 0.5, 0.14)) + lamas(1.22, 1.26, 0.9, 0.72, 0.14)
+        + tornillos([[1.08, -2.02], [2.1, -2.02], [1.08, 2.02], [2.1, 2.02], [-2.3, -2.02], [-2.3, 2.02], [0.86, 2.02]]);
     },
     caldera(q, c) {
-      const v = vivo(q, c), on = v.q("ret>ida") > 0 || v.q("af>ac") > 0, a = v.q("af>ac") > 0, ida = on ? USO.ida : GR, ret = on ? USO.ret : GR;
-      return tv(1.7, -5.5, -4.4, 0.38) + f("M1.52,-5.5V-4.4M1.88,-5.5V-4.4") + bv(1.7, -4.56, 1) + tx(2.35, -4.95, "humos", 0.42, { a: "start", c: GR })
-        + [-2, -1, 1, 2].map((x) => tv(x, 2.4, 3, 0.12) + bv(x, 2.72, 0.4)).join("") + p("M0,2.4V3.1", 1.8, { c: "#b8860b" }) + tx(0, 3.52, "gas", 0.42, { c: GR })
-        + g(rc(-2.45, -4.4, 4.9, 6.8, 0.1), W) + f(rc(-2.3, -4.25, 4.6, 6.5))
-        // cámara de combustión: intercambiador, llama y quemador
-        + g("M-1.5,-1.2V-3.3L-.7,-3.85H1.32V-4.4M2.08,-4.4V-3.3H1.5V-1.2", { j: "round" }) + f(rc(-1.4, -3.2, 2.8, 0.72), W) + aletas(-1.4, -3.2, 2.8, 0.72, 0.14) + p("M-2,2.4V-3.02H1.2V-2.84H-1.2V-2.66H2V2.4", 1.2, { c: ida }) + p("M2,2.4V-2.66", 1.2, { c: ret })
-        + g(rc(-1.2, -1.42, 2.4, 0.22), R) + [-0.75, -0.25, 0.25, 0.75].map((x) => (on ? `<g class="late" style="--t:${n(0.7 + Math.abs(x))}s">` : "<g>") + f(`M${x},-2.2C${n(x + 0.24)},-1.85 ${n(x + 0.2)},-1.55 ${x},-1.46C${n(x - 0.2)},-1.55 ${n(x - 0.24)},-1.85 ${x},-2.2Z`, on ? { f: "#f6b04a", c: "#c8500a" } : { c: "#b9c4cd" }) + "</g>").join("") + p("M0,3.1V-1.2", 1, { c: "#b8860b" })
-        // intercambiador de placas del agua de grifos
-        + g(rc(-1.25, -0.4, 2.5, 0.62), R2) + p("M-1,2.4V.22M1,2.4V.22", 1.2, { c: a ? USO.acs : GR }) + (a ? p("M1,2.4V.22", 1.2, { c: USO.fria }) : "")
-        + pantalla(q, c, 0, 1.15) + luz(0, 1.75, on) + (q.bomba ? bomba(2, 1.35, 0.32, on) : "");
+      const v = vivo(q, c), a = v.q("af>ac") > 0, on = v.q("ret>ida") > 0 || a, L = [[-2, "ida"], [-1, "acs"], [1, "fria"], [2, "ret"]];
+      return cv(1.42, -5.5, 0.56, 1.12, BL) + placa(rc(1.3, -4.72, 0.8, 0.32, 0.04), BL[2]) + tx(2.35, -4.95, "humos", 0.42, { a: "start", c: GR })
+        + cv(-0.1, 2.3, 0.2, 0.8, LA) + placa(rc(-0.08, 2.72, 0.5, 0.12, 0.04), MAT.naranja[1]) + tx(0, 3.52, "gas", 0.42, { c: GR })
+        + L.map(([x, u]) => cv(x - 0.13, 2.3, 0.26, 0.7, CU) + hv(x, 2.62, 0.46, 0.22, LA) + s(rc(x - 0.13, 2.88, 0.26, 0.06), USO[u])).join("")
+        + s(rc(-2.45, -4.4, 4.9, 6.8, 0.16), BL[1]) + s("M2.12,-4.4H2.29A.16,.16 0 0 1 2.45,-4.24V2.24A.16,.16 0 0 1 2.29,2.4H2.12Z", BL[2]) + s("M-2.45,-4.1V-4.24A.16,.16 0 0 1 -2.29,-4.4H2.29A.16,.16 0 0 1 2.45,-4.24V-4.1Z", BL[0]) + g(rc(-2.45, -4.4, 4.9, 6.8, 0.16)) + p("M-2.45,-4.1H2.45", X) + f(rc(-1.95, -3.75, 3.9, 4.05, 0.2))
+        // mirilla con la llama
+        + placa(rc(-0.95, -1.95, 1.9, 1.2, 0.6), PI[1]) + placa(rc(-0.8, -1.8, 1.6, 0.9, 0.45), NE[2]) + [-0.42, 0, 0.42].map((x) => (on ? `<g class="late" style="--t:${n(2 + Math.abs(x))}s">` + s(`M${x},-1.6C${n(x + 0.22)},-1.35 ${n(x + 0.18)},-1.05 ${x},-1C${n(x - 0.18)},-1.05 ${n(x - 0.22)},-1.35 ${x},-1.6Z`, "#5b9bd8") + s(`M${x},-1.3C${n(x + 0.1)},-1.18 ${n(x + 0.08)},-1.04 ${x},-1.02C${n(x - 0.08)},-1.04 ${n(x - 0.1)},-1.18 ${x},-1.3Z`, "#f0b65a") + "</g>" : "")).join("") + p("M-.62,-.98H.62", 1.2, { c: IN[2] })
+        // mandos: pantalla, dos ruletas, manómetro y los pilotos de calefacción y de agua de grifos
+        + s(rc(-2.45, 0.72, 4.9, 1.16), CH[1]) + p("M-2.45,.72H2.45M-2.45,1.88H2.45", 0.7) + pantalla(q, c, 0, 1.18, 1.3) + [-1.62, 1.62].map((x) => placa(ci(x, 1.26, 0.34), NE[1]) + placa(ci(x, 1.26, 0.23), NE[0]) + p(`M${x},1.26L${n(x + 0.12)},1.1`, 1.4, { c: "#fff" })).join("")
+        + piloto(-0.42, 1.68, v.q("ret>ida") > 0) + piloto(0.42, 1.68, a, USO.acs) + (q.bomba ? placa(ci(1, 1.62, 0.14), NE[1]) + p("M.91,1.67A.1,.1 0 1 1 1.09,1.67", 1.4, { c: on ? VERDE : FU[2] }) : "");
     },
     radiador(q, c) {
-      const t = caliente(q, c), e = mezcla("#FFFFFF", "#F2A493", t); let d = "", l = ""; for (let i = 0; i < 8; i++) { const x = n(-2.1 + i * 0.56); d += rc(x, -1.4, 0.5, 2.8, 0.14); l += `M${n(x + 0.16)},-1.12V1.12M${n(x + 0.34)},-1.12V1.12`; }
-      return th(-3, -2.1, -1, 0.1) + th(-3, -2.1, 1, 0.1) + g(d, { f: e }) + p(l, X, { c: GR }) + p("M-2.1,-1H2.3M-2.1,1H2.3", X, { c: GR, d: "9 2.5 1.5 2.5" }) + f(rc(-2.66, -1.2, 0.3, 0.4), W) + g(rc(-2.62, -1.72, 0.22, 0.52, 0.06), W) + p("M-2.62,-1.6h.22M-2.62,-1.48h.22M-2.62,-1.36h.22", X) + f(rc(-2.66, 0.8, 0.3, 0.4), W) + f(rc(-2.59, 1.2, 0.16, 0.16), W) + f("M2.38,-1.08h.14v.16h-.14");
+      const t = caliente(q, c), e = mezcla(BL[1], "#f3c3b8", t), o = mezcla(BL[2], "#dba195", t); let d = "";
+      for (let i = 0; i < 8; i++) { const x = n(-2.12 + i * 0.56); d += s(rc(x, -1.42, 0.53, 2.84, 0.16), e) + s(rc(x + 0.36, -1.28, 0.14, 2.56), o) + s(rc(x + 0.07, -1.26, 0.08, 2.52), BL[0]) + p(`M${n(x + 0.265)},-1.12V1.12`, X, { c: GR }) + f(rc(x, -1.42, 0.53, 2.84, 0.16)); }
+      return ch(-3, -1.13, 0.88, 0.26, LA) + ch(-3, 0.87, 0.88, 0.26, LA) + hx(-2.3, -1, 0.2, 0.46, LA) + hx(-2.3, 1, 0.2, 0.46, LA) + d
+        // cabezal termostático en la ida y detentor en el retorno
+        + placa(rc(-2.76, -1.78, 0.42, 0.62, 0.1), BL[0], 1) + p("M-2.66,-1.7v.42M-2.55,-1.7v.42M-2.44,-1.7v.42", X) + placa(rc(-2.7, -1.2, 0.3, 0.1), NE[1]) + placa(rc(-2.67, 0.58, 0.24, 0.3, 0.04), LA[0]) + p("M-2.62,.66h.14", 1)
+        + placa(rc(2.33, -1.08, 0.13, 0.18), IN[1]) + placa(rc(2.33, 0.9, 0.13, 0.2), IN[1]);
     },
     suelo(q, c) {
-      const t = caliente(q, c), y = [-1, -0.6, -0.2, 0.2, 0.6, 1], col = (i) => (t ? mezcla(USO.ida, USO.ret, i / 5) : GR);
-      return g(rc(-3.45, -1.45, 6.9, 2.9), R) + f(rc(-3.3, -1.3, 6.6, 2.6), W) + p("M-3.3,-.8H3.3M-3.3,0H3.3M-3.3,.8H3.3M-1.65,-1.3V1.3M0,-1.3V1.3M1.65,-1.3V1.3", 0.35, { c: "#b9c4cd" })
-        + y.map((v, i) => p((i === 0 ? "M-4,-1H" : `M${i % 2 ? 2.7 : -2.7},${v}H`) + (i % 2 ? (i === 5 ? -4 : -2.7) : 2.7) + (i < 5 ? `A.2,.2 0 0 ${i % 2 ? 0 : 1} ${i % 2 ? -2.7 : 2.7},${y[i + 1]}` : ""), 1.8, { c: col(i) })).join("");
+      const t = caliente(q, c), y = [-1, -0.6, -0.2, 0.2, 0.6, 1], col = (i) => (t ? mezcla("#e2574c", "#5d97d0", i / 5) : "#e9e4da"); let d = "";
+      for (let a = -3.05; a < 3.2; a += 0.38) for (let b = -1.2; b < 1.3; b += 0.4) d += ci(n(a), n(b), 0.09);
+      return s(rc(-3.45, -1.45, 6.9, 2.9, 0.05), PI[1]) + g(rc(-3.45, -1.45, 6.9, 2.9, 0.05)) + placa(rc(-3.3, -1.3, 6.6, 2.6), CH[0]) + s(d, CH[2])
+        + y.map((v, i) => cano((i === 0 ? "M-4,-1H" : `M${i % 2 ? 2.7 : -2.7},${v}H`) + (i % 2 ? (i === 5 ? -4 : -2.7) : 2.7) + (i < 5 ? `A.2,.2 0 0 ${i % 2 ? 0 : 1} ${i % 2 ? -2.7 : 2.7},${y[i + 1]}` : ""), 0.2, col(i), "#fff")).join("")
+        + hx(-3.66, -1, 0.22, 0.4, LA) + hx(-3.66, 1, 0.22, 0.4, LA) + tornillos([[-3.38, -1.38], [3.38, -1.38], [-3.38, 1.38], [3.38, 1.38]], 0.04);
     },
     fancoil(q, c) {
-      const t = caliente(q, c);
-      return th(-3, -2.4, -1, 0.12) + th(-3, -2.4, 1, 0.12) + br(-2.9, -1, 0.4) + br(-2.9, 1, 0.4) + g(rc(-2.45, -1.45, 4.9, 2.9), W) + aletas(-2.1, -1.2, 1.9, 2.4, 0.13) + f(rc(-2.1, -1.2, 1.9, 2.4))
-        + p("M-2.45,-1H-.4V-.72H-1.9V-.44H-.4V-.16H-1.9V.12H-.4V.4H-1.9V.68H-.4V1H-2.45", 1.1, { c: t ? USO.ida : GR }) + f("M.05,-1.45V1.45") + vent(1.25, 0, 0.98, t > 0) + luz(2.28, 1.28, t > 0) + g("M-2.45,1.45H.05L-.1,1.62H-2.3Z", W);
+      const t = caliente(q, c); let al = ""; for (let x = -1.98; x < -0.24; x += 0.1) al += `M${n(x)},-1.2V1.2`;
+      return toma(-2.4, -3, -1) + toma(-2.4, -3, 1) + s(rc(-2.45, -1.45, 4.9, 2.9, 0.06), CH[1]) + s("M-2.45,1.25H2.45V1.45H-2.45Z", CH[2]) + s("M-2.45,-1.45H2.45V-1.32H-2.45Z", CH[0]) + g(rc(-2.45, -1.45, 4.9, 2.9, 0.06))
+        // batería de cobre y aletas de aluminio
+        + placa(rc(-2.08, -1.2, 1.86, 2.4), IN[0]) + p(al, X, { c: IN[2] }) + cano("M-2.45,-1H-.42V-.72H-1.9V-.44H-.42V-.16H-1.9V.12H-.42V.4H-1.9V.68H-.42V1H-2.45", 0.13, t ? mezcla(CU[1], "#d3261c", 0.45) : CU[1], CU[0])
+        + f("M.02,-1.32V1.25") + placa(ci(1.18, -0.03, 1.12), CH[2]) + ventilador(1.18, -0.03, 1.02, t > 0) + piloto(2.28, 1.08, t > 0) + placa(rc(-2.2, 1.45, 2.2, 0.17), IN[2]) + tornillos([[-2.3, -1.3], [2.3, -1.3], [-0.1, -1.22], [-0.1, 1.14]]);
     },
-    circuladora(q, c) {
-      const on = !!c.on;
-      return th(-1, -0.7, 0, 0.13) + th(0.7, 1, 0, 0.13) + tq(-0.74, 0, 0.5) + tq(0.74, 0, 0.5) + g(ci(0, 0, 0.62), W) + f(ci(0, 0, 0.52)) + `<g${on ? ' class="gira" style="--t:.9s"' : ""}><circle r=".5" fill="none"/>` + [0, 60, 120, 180, 240, 300].map((a) => `<g transform="rotate(${a})">${f("M.12,0Q.32,.02 .4,.24")}</g>`).join("") + "</g>" + f(ci(0, 0, 0.13), { f: on ? VERDE : "#fff" }) + flecha(0, -0.84, 0.7);
-    },
-    filtro: (q) => ((q.rot & 3) === 2 ? '<g transform="scale(1 -1)">' : "<g>") + th(-1, -0.55, 0, 0.12) + th(0.55, 1, 0, 0.12) + tq(-0.6, 0, 0.46) + tq(0.6, 0, 0.46) + g("M-.51,-.22H.51V.22H.42L.82,.7L.5,.96L-.12,.22H-.51Z", R) + f("M-.51,-.12H.51V.12H.24L.68,.68L.52,.81L-.04,.12H-.51Z", W) + p("M.08,.02L.6,.68", 1.6, { d: "2 1.5" }) + f("M.94,.66L.46,1.05L.38,.95L.86,.56Z", W) + flecha(0, -0.5, 0.6) + "</g>",
-    filtrom: (q) => ((q.rot & 3) === 2 ? '<g transform="scale(1 -1)">' : "<g>") + th(-1, -0.55, 0, 0.12) + th(0.55, 1, 0, 0.12) + tq(-0.62, 0, 0.46) + tq(0.62, 0, 0.46) + g("M-.53,-.26H.53V.2H.4V.96H-.4V.2H-.53Z", R) + f("M-.53,-.12H.53V.12H.28V.84H-.28V.12H-.53Z", W) + p("M-.2,.06V.62H.2V.06", 1.4, { d: "2 1.5" }) + g(rc(-0.07, 0.12, 0.14, 0.62), { f: "#b3261e", c: "#7d1a15" }) + f(rc(-0.16, 0.96, 0.32, 0.12), W) + f("M.16,1.02H.34") + flecha(0, -0.5, 0.6) + "</g>",
-    recir: (q, c) => pieza.circuladora(q, c) + f(ci(0, 0, 0.57), { c: USO.acs, w: 1.4 }) + tx(0, 1.12, "ACS", 0.4, { c: GR }),
+    circuladora: (q, c) => bocas() + motor(!!c.on, FU) + flecha(0, -0.86, 0.7),
+    recir: (q, c) => bocas(LA, CU) + motor(!!c.on, LA) + flecha(0, -0.86, 0.7) + derecho(placa(rc(-0.42, 0.74, 0.84, 0.42, 0.05), USO.acs) + tx(0, 1.07, "ACS", 0.36, { c: "#fff", b: 1 })),
+    filtro: (q) => ((q.rot & 3) === 2 ? '<g transform="scale(1 -1)">' : "<g>") + bocas() + `<g transform="translate(.02 .05) rotate(-42)">` + cv(-0.24, 0, 0.48, 0.84, LA) + hv(0, 0.92, 0.62, 0.2, LA) + "</g>" + barra(-0.53, -0.28, 1.06, 0.56, LA) + p("M-.3,-.02H.22M.1,-.11L.24,-.02L.1,.07", 1.2) + flecha(0, -0.52, 0.6) + "</g>",
+    filtrom: (q) => ((q.rot & 3) === 2 ? '<g transform="scale(1 -1)">' : "<g>") + bocas() + barra(-0.53, -0.28, 1.06, 0.5, LA) + cv(-0.42, 0.06, 0.84, 0.86, NE) + placa(rc(-0.48, 0.1, 0.96, 0.16, 0.04), NE[0]) + placa(rc(-0.24, 0.4, 0.24, 0.32), RO[1]) + placa(rc(0, 0.4, 0.24, 0.32), IN[0]) + hv(0, 1, 0.34, 0.18, LA) + flecha(0, -0.52, 0.6) + "</g>",
     corte(q) {
       const no = q.abierta === false;
-      return th(-1, -0.6, 0, 0.12) + th(0.6, 1, 0, 0.12) + tq(-0.62, 0, 0.46) + tq(0.62, 0, 0.46) + g("M-.53,-.2H-.36A.4,.4 0 0 1 .36,-.2H.53V.2H.36A.4,.4 0 0 1 -.36,.2H-.53Z", R) + g(ci(0, 0, 0.27), W) + (no ? f(rc(-0.1, -0.255, 0.2, 0.51), { f: "#f3d6d3", c: "#b3261e" }) : f("M-.53,-.1H.53V.1H-.53Z", W))
-        + f(rc(-0.07, -0.58, 0.14, 0.2), W) + (no ? g(rc(-0.08, -1.3, 0.16, 0.74, 0.05), { f: "#b3261e", c: "#b3261e" }) + tx(0, 0.95, "CERRADA", 0.42, { c: "#b3261e", b: 1 }) : g(rc(-0.1, -0.7, 0.86, 0.14, 0.05), W));
+      return bocas(IN) + bola(IN) + maneta(no ? -90 : 0, RO) + (no ? tx(0, q.rot & 1 ? 1.55 : 0.85, "CERRADA", 0.4, { c: "#b3261e", b: 1 }) : "");
     },
-    retencion: () => th(-1, -0.6, 0, 0.13) + th(0.6, 1, 0, 0.13) + tq(-0.64, 0, 0.48) + tq(0.64, 0, 0.48) + g(rc(-0.55, -0.3, 1.1, 0.6), W) + g("M-.32,-.21L.18,0L-.32,.21Z", { f: INK }) + g("M.22,-.22V.22") + p("M.22,0L.28,-.1L.34,.1L.4,-.1L.46,.1L.52,0", X) + flecha(0, -0.52, 0.6),
+    retencion: () => bocas() + barra(-0.53, -0.32, 1.06, 0.64, LA) + p("M-.18,-.32V.32M.3,-.32V.32", X) + s("M-.12,-.17L.24,0L-.12,.17Z", INK) + p("M.27,-.2V.2", 2) + flecha(0, -0.54, 0.6),
     v3(q, c) {
-      const a = q.pos === "acs", r = q.tipo === "v3r", pasa = c.on && c.rev && c.rev.canal[q.id + ":" + (r ? (a ? "acs" : "cal") + ">com" : "com>" + (a ? "acs" : "cal"))] ? (r ? "#cfe0f2" : "#f6cfca") : "#fff";
-      return tres() + f("M-.53,-.12H.53V.12H.12V.53H-.12V.12H-.53Z", W) + g(ci(0, 0, 0.29), W) + f(a ? "M-.27,-.1H-.02A.12,.12 0 0 1 .1,.02V.27H-.1V.1H-.27Z" : "M-.27,-.1H.27V.1H-.27Z", { f: pasa }) + g(a ? "M.32,-.12V.12" : "M-.12,.32H.12", { c: "#b3261e" })
-        + f(rc(-0.06, -0.62, 0.12, 0.24), W) + g(rc(-0.42, -1.24, 0.84, 0.64, 0.04), W) + tx(0, -0.77, "M", 0.42, { b: 1 }) + luz(0.3, -1.12, !!c.on) + (r ? `<g transform="translate(-.95 -.45) scale(-1 1)">${flecha(0, 0, 0.6)}</g>` : flecha(-0.95, -0.45, 0.6));
+      const a = q.pos === "acs", r = q.tipo === "v3r", pasa = c.on && c.rev && c.rev.canal[q.id + ":" + (r ? (a ? "acs" : "cal") + ">com" : "com>" + (a ? "acs" : "cal"))] ? (r ? "#7db3e6" : "#ec7a6f") : "#fff";
+      return tres(LA) + cv(-0.12, -0.56, 0.24, 0.3, IN) + s(rc(-0.5, -1.3, 1, 0.78, 0.08), PI[1]) + s("M.3,-1.3H.42A.08,.08 0 0 1 .5,-1.22V-.6A.08,.08 0 0 1 .42,-.52H.3Z", PI[2]) + g(rc(-0.5, -1.3, 1, 0.78, 0.08)) + tx(-0.08, -0.76, "M", 0.42, { b: 1 }) + piloto(0.38, -1.16, !!c.on)
+        // disco del eje: enseña por dónde deja pasar; en rojo, la boca cerrada
+        + placa(ci(0, 0, 0.34), NE[1]) + f(a ? "M-.3,-.09H.0A.09,.09 0 0 1 .09,0V.3H-.09V.09H-.3Z" : "M-.3,-.09H.3V.09H-.3Z", { f: pasa }) + p(a ? "M.4,-.17V.17" : "M-.17,.42H.17", 2.4, { c: "#b3261e" })
+        + (r ? `<g transform="translate(-.95 -.5) scale(-1 1)">${flecha(0, 0, 0.6)}</g>` : flecha(-0.95, -0.5, 0.6));
     },
     v3r: (q, c) => pieza.v3(q, c),
-    mezcla: () => tres() + f("M-.53,-.12H.53V.12H.12V.53H-.12V.12H-.53Z", W) + p("M-1,0H-.14", 1.8, { c: USO.ida }) + p("M0,1V.14", 1.8, { c: USO.ret }) + p("M.14,0H1", 1.8, { c: mezcla(USO.ida, USO.ret, 0.4) }) + f(rc(-0.12, -0.14, 0.24, 0.28), R2) + f("M0,-.14V-.5") + g(rc(-0.3, -1.08, 0.6, 0.62, 0.08), W) + p("M-.18,-1.08v.62M-.06,-1.08v.62M.06,-1.08v.62M.18,-1.08v.62", X) + f(rc(-0.2, -1.2, 0.4, 0.12), W),
-    colector: () => th(-4, -3.4, 0, 0.16) + tq(-3.5, 0, 0.62) + [-2, 0, 2].map((x) => tv(x, -1, -0.28, 0.1) + f(rc(x - 0.19, -0.62, 0.38, 0.3), W) + p(`M${n(x - 0.06)},-.62v.3M${n(x + 0.06)},-.62v.3`, X) + g(`M${n(x - 0.3)},.62h.6M${x},.62V.28`) + f(rc(x - 0.22, 0.62, 0.44, 0.14, 0.04), W)).join("") + g(rc(-3.4, -0.28, 6.8, 0.56, 0.06), W) + f("M-3.4,-.17H3.4M-3.4,.17H3.4") + g(rc(3.4, -0.2, 0.14, 0.4), W) + f("M-1.1,-.28V-.5H-.9V-.28M.9,-.28V-.5H1.1V-.28M-1.1,.28V.5H-.9V.28M.9,.28V.5H1.1V.28") + eje("M-3.9,0H3.75"),
-    seguridad: () => tv(0, 0.55, 1, 0.12) + f(rc(-0.24, 0.42, 0.48, 0.2), W) + p("M-.08,.42v.2M.08,.42v.2", X) + g("M-.26,.42V-.08H.26V.02H.62V.28H.26V.42Z", R) + f("M-.13,.42V.18H.13V.42M.13,.08H.62V.22H.13Z", W) + g("M-.16,.17H.16L.09,.06H-.09Z", { f: INK }) + g(rc(-0.19, -0.74, 0.38, 0.66), W) + f("M-.13,-.02L.13,-.1L-.13,-.2L.13,-.3L-.13,-.4L.13,-.5L-.13,-.6L0,-.68") + g(rc(-0.3, -0.98, 0.6, 0.24, 0.05), { f: "#c8281e" }) + p("M-.15,-.98v.24M0,-.98v.24M.15,-.98v.24", X, { c: "#fff" }) + br(0.66, 0.15, 0.4),
-    vaso: () => vasoDe(USO.ret, "gas"),
-    vasoacs: () => vasoDe(USO.fria, "ACS"),
-    purga: () => tv(0, 0.5, 1, 0.1) + f(rc(-0.2, 0.42, 0.4, 0.18), W) + g(rc(-0.45, -0.56, 0.9, 1, 0.1), R) + f(rc(-0.33, -0.44, 0.66, 0.78, 0.06), W) + `<path d="M-.33,.02H.33V.34H-.33Z" fill="${USO.ret}" fill-opacity=".16"/>` + f(ci(0, 0.02, 0.2), W) + f("M0,-.18V-.3L.22,-.36") + g(rc(-0.1, -0.72, 0.2, 0.16), W) + f("M.1,-.64H.36V-.84") + f(rc(0.28, -0.96, 0.16, 0.12), W),
-    purgam: () => tv(0, 0.4, 1, 0.1) + f(rc(-0.2, 0.32, 0.4, 0.18), W) + p("M-.07,.32v.18M.07,.32v.18", X) + g(rc(-0.17, -0.2, 0.34, 0.52), R) + f("M-.05,.32V0H.17M.05,.32V.1H.17", W) + g("M.17,-.02H.46V.3H.36V.12H.17Z", W) + g(rc(-0.1, -0.42, 0.2, 0.22), W) + g(rc(-0.3, -0.62, 0.6, 0.2, 0.05), W) + p("M-.16,-.62v.2M0,-.62v.2M.16,-.62v.2", X),
-    vaciado: () => tv(0, -1, -0.5, 0.11) + tq(0, -0.55, 0.3) + g("M-.2,-.46V-.32A.36,.36 0 0 0 -.2,.32V.46H.2V.32A.36,.36 0 0 0 .2,-.32V-.46Z", R) + g(ci(0, 0, 0.24), W) + f(rc(-0.235, -0.09, 0.47, 0.18), { f: "#dfe4e8" }) + f(rc(0.36, -0.07, 0.2, 0.14), W) + g(rc(0.52, -0.1, 0.14, 0.72, 0.05), W) + f("M-.14,.46V.86H.14V.46M-.19,.56H.19M-.19,.68H.19M-.19,.8H.19") + f(rc(-0.22, 0.86, 0.44, 0.14, 0.03), W),
-    llenado: () => tv(0, -1, -0.12, 0.09) + p(rc(-1.5, -0.68, 3, 1.3), X, { c: GR, d: "6 3" }) + th(-2.3, 1.35, 0, 0.09) + tx(-2.3, -0.3, "red", 0.42, { c: GR })
-      + g(ci(-1.2, 0, 0.2), W) + f("M-1.2,-.2V-.38M-1.36,-.38h.32") + f(rc(-0.86, -0.18, 0.34, 0.36), W) + f(rc(-0.79, -0.18, 0.2, 0.52), R2) + g(ci(-0.24, 0, 0.24), W) + p("M-.38,-.05h.28M-.38,.06h.28", X) + g(rc(0.36, -0.22, 0.72, 0.44), W) + g("M.46,-.12L.64,0L.46,.12ZM.78,-.12L.96,0L.78,.12Z", { f: INK }) + f("M.72,.22V.4M.58,.4H.86L.72,.56Z", W) + p("M1.35,0V-.42H0", X, { c: GR }),
+    mezcla: () => tres(LA) + cv(-0.13, -0.42, 0.26, 0.2, LA) + s(rc(-0.36, -1.12, 0.72, 0.72, 0.1), NE[1]) + s(rc(0.14, -1.08, 0.2, 0.64), NE[2]) + g(rc(-0.36, -1.12, 0.72, 0.72, 0.1)) + p("M-.24,-1.06v.6M-.12,-1.06v.6M0,-1.06v.6M.12,-1.06v.6M.24,-1.06v.6", X, { c: NE[0] }) + placa(rc(-0.12, -1.24, 0.24, 0.13, 0.03), RO[1]) + marca(-0.36, 0, USO.ida) + marca(0, 0.36, USO.ret) + marca(0.36, 0, mezcla(USO.ida, USO.ret, 0.4)),
+    colector: () => ch(-4, -0.17, 0.6, 0.34, IN) + hx(-3.6, 0, 0.28, 0.7, LA) + [-1, 1].map((x) => placa(rc(x - 0.16, -0.62, 0.32, 1.24, 0.04), PI[1])).join("") + [-2, 0, 2].map((x) => cv(x - 0.12, -1, 0.24, 0.74, LA) + hv(x, -0.6, 0.46, 0.24, LA) + cv(x - 0.1, 0.26, 0.2, 0.16, LA) + s(rc(x - 0.26, 0.4, 0.52, 0.42, 0.06), NE[1]) + s(rc(x + 0.1, 0.43, 0.14, 0.36), NE[2]) + g(rc(x - 0.26, 0.4, 0.52, 0.42, 0.06)) + p(`M${n(x - 0.14)},.44v.34M${n(x)},.44v.34`, X, { c: NE[0] })).join("")
+      + s(rc(-3.46, -0.3, 6.86, 0.6), LA[1]) + s(rc(-3.46, -0.22, 6.86, 0.1), LA[0]) + s(rc(-3.46, 0.13, 6.86, 0.17), LA[2]) + g(rc(-3.46, -0.3, 6.86, 0.6)) + hx(3.52, 0, 0.26, 0.7, LA) + tornillos([[-1, 0], [1, 0]], 0.07),
+    seguridad: () => pie(0.62) + hv(0, 0.52, 0.54, 0.24, LA) + ch(0.2, -0.04, 0.42, 0.36, LA) + hx(0.68, 0.14, 0.16, 0.48, LA) + s("M-.28,.4V-.1L-.2,-.28H.2L.28,-.1V.4Z", LA[1]) + s("M.1,-.28H.2L.28,-.1V.4H.1Z", LA[2]) + s("M-.2,-.16h.07V.36h-.07Z", LA[0]) + g("M-.28,.4V-.1L-.2,-.28H.2L.28,-.1V.4Z") + cv(-0.17, -0.42, 0.34, 0.14, NE)
+      + s("M-.34,-.42V-.86Q-.34,-.98 -.22,-.98H.22Q.34,-.98 .34,-.86V-.42Z", RO[1]) + s("M.16,-.98H.22Q.34,-.98 .34,-.86V-.42H.16Z", RO[2]) + p("M-.2,-.92V-.44M-.07,-.92V-.44M.07,-.92V-.44M.2,-.92V-.44", 0.6, { c: RO[2] }) + g("M-.34,-.42V-.86Q-.34,-.98 -.22,-.98H.22Q.34,-.98 .34,-.86V-.42Z"),
+    vaso: (q) => vasoDe(RO, q.vol_l ? num(q.vol_l) + " L" : ""),
+    vasoacs: () => vasoDe(BL, "", "ACS"),
+    purga: () => pie(0.6) + hv(0, 0.5, 0.5, 0.22, LA) + cv(-0.42, -0.46, 0.84, 0.86, LA) + placa(rc(-0.46, -0.56, 0.92, 0.18, 0.05), LA[0]) + cv(-0.1, -0.72, 0.2, 0.16, LA) + ch(0.1, -0.7, 0.26, 0.12, LA) + placa(rc(0.26, -0.98, 0.2, 0.4, 0.04), NE[1]) + p("M.32,-.94v.32M.4,-.94v.32", X, { c: NE[0] }),
+    purgam: () => pie(0.5) + hv(0, 0.4, 0.46, 0.22, LA) + cv(-0.17, -0.2, 0.34, 0.5, LA) + ch(0.17, -0.04, 0.24, 0.16, LA) + cv(0.3, 0.06, 0.13, 0.24, LA) + cv(-0.09, -0.4, 0.18, 0.2, IN) + placa("M-.09,-.4H.09V-.52H.34A.1,.1 0 0 0 .34,-.74H-.34A.1,.1 0 0 0 -.34,-.52H-.09Z", IN[1], 1) + p("M-.3,-.68H.3", X, { c: "#fff" }),
+    vaciado: () => cv(-0.13, -1, 0.26, 0.5, LA) + rosca(-0.13, -0.98, 0.26, 0.3) + hv(0, -0.52, 0.5, 0.22, LA) + cv(-0.26, -0.42, 0.52, 0.86, LA) + `<g transform="scale(.55)">${maneta(0, NE)}</g>` + hv(0, 0.5, 0.44, 0.16, LA) + cv(-0.15, 0.58, 0.3, 0.3, LA) + p("M-.18,.65H.18M-.18,.73H.18M-.18,.81H.18", 0.7) + placa(rc(-0.24, 0.86, 0.48, 0.18, 0.04), NE[1]) + p("M.24,.95Q.5,.9 .36,.6", 0.8, { c: NE[1] }),
+    llenado: () => cv(-0.11, -1, 0.22, 0.9, CU) + ch(-2.3, -0.11, 3.7, 0.22, CU) + tx(-2.2, -0.36, "red", 0.42, { c: GR })
+      // de izquierda a derecha: llave, filtro, contador y desconector con su desagüe
+      + `<g transform="translate(-1.42 0) scale(.62)">${bola(IN)}${maneta(-90, RO)}</g>` + cv(-0.98, 0, 0.26, 0.46, LA) + hv(-0.85, 0.5, 0.34, 0.12, LA) + hx(-0.85, 0, 0.36, 0.4, LA) + placa(ci(-0.3, 0, 0.31), AZUL[1], 1) + placa(ci(-0.3, 0, 0.22), "#fff") + p("M-.42,-.04h.24M-.42,.06h.24", 0.8) + barra(0.3, -0.25, 0.86, 0.5, LA) + p("M.48,0H.96M.86,-.08L.98,0L.86,.08", 1.1) + placa("M.6,.25H.86L.82,.44H.64Z", NE[1]) + cv(0.65, 0.44, 0.16, 0.16, NE)
+      + p("M1.4,0H1.5V-.44H.11", 2.2, { c: CU[2] }),
     manometro(q, c) {
       const m = vivo(q, c).calc, x = m && m.presion[q.id + ".t"], v = x ? (c.on ? x.marcha_bar : x.frio_bar) : null;
-      return tv(0, 1.4, 2, 0.1) + f(rc(-0.2, 1.3, 0.4, 0.24), W) + p("M-.07,1.3v.24M.07,1.3v.24", X) + `<g class="recto">${esfera(0, 0, 1.36, { max: 4, valor: v, unidad: "bar", texto: v === null || v === undefined ? "--" : num(v), zonas: [[3, 4, "#c8281e"]] })}</g>`;
+      return cv(-0.12, 1.6, 0.24, 0.4, LA) + rosca(-0.12, 1.66, 0.24, 0.32) + hv(0, 1.52, 0.46, 0.22, LA) + placa(ci(0, 0, 1.47), NE[1], 1) + `<g class="recto">${esfera(0, 0, 1.33, { max: 4, valor: v, unidad: "bar", texto: v === null || v === undefined ? "--" : num(v), zonas: [[3, 4, "#c8281e"]] })}</g>`;
     },
-    tpres: () => tv(0, 0.4, 1, 0.1) + f(rc(-0.24, 0.3, 0.48, 0.2), W) + p("M-.08,.3v.2M.08,.3v.2", X) + g("M-.2,.3V-.14H.2V.3Z", R) + f(rc(-0.06, -0.14, 0.12, 0.44), W) + f("M.2,.08H.38") + g(rc(0.38, -0.12, 0.12, 0.4, 0.04), W) + f(rc(-0.13, -0.44, 0.26, 0.3), W) + p("M-.13,-.36H.13M-.13,-.28H.13M-.13,-.2H.13", X) + g(rc(-0.2, -0.78, 0.4, 0.32, 0.05), { f: "#1f6fc0" }) + p("M-.1,-.78v.32M0,-.78v.32M.1,-.78v.32", X, { c: "#fff" }),
+    tpres: () => pie(0.5) + hv(0, 0.4, 0.5, 0.22, LA) + cv(-0.2, -0.16, 0.4, 0.46, LA) + cv(-0.12, -0.44, 0.24, 0.28, LA) + rosca(-0.12, -0.44, 0.24, 0.26) + s(rc(-0.24, -0.86, 0.48, 0.44, 0.07), AZUL[1]) + s(rc(0.09, -0.83, 0.13, 0.38), AZUL[2]) + g(rc(-0.24, -0.86, 0.48, 0.44, 0.07)) + p("M-.13,-.82v.36M0,-.82v.36", X, { c: AZUL[0] }) + p("M.24,-.6Q.5,-.5 .2,.02", 0.8, { c: AZUL[2] }),
     inter(q, c) {
-      const s = vivo(q, c).q("se>ss"), l = 4; let d = "M-2,-1H-1.05"; for (let i = 0; i < l; i++) d += `M-1.05,${n(-1 + i * 0.5)}H.75A.125,.125 0 0 1 .75,${n(-0.75 + i * 0.5)}H-.85A.125,.125 0 0 0 -.85,${n(-0.5 + i * 0.5)}`;
+      const z = vivo(q, c).q("se>ss"); let d = "M-2,-1H-1.02"; for (let i = 0; i < 4; i++) d += `${i ? "" : "H.4"}A.125,.125 0 0 1 .4,${n(-0.75 + i * 0.5)}H-.72A.125,.125 0 0 0 -.72,${n(-0.5 + i * 0.5)}${i < 3 ? "H.4" : ""}`;
       const rec = c.estado && c.estado.tubos.some((t) => t.a === q.id + ".rec" || t.b === q.id + ".rec");      // sin recirculación, tapón
-      return th(1.3, 2, 0, 0.11) + (rec ? br(1.9, 0, 0.36) : f(rc(1.84, -0.2, 0.16, 0.4), { f: INK })) + th(1.3, 2, -2, 0.13) + th(1.3, 2, 2, 0.13) + br(1.9, -2, 0.42) + br(1.9, 2, 0.42) + th(-2, -1.3, -1, 0.11) + th(-2, -1.3, 1, 0.11) + deposito(3.4, s) + p(d + "M-.85,1H-2", 1.8, { c: s ? USO.ida : GR }) + g(rc(-0.16, -3.62, 0.32, 0.24), W) + f(rc(-0.06, -3.38, 0.12, 1.3), R2) + f(ci(0.95, -0.75, 0.09), W) + f("M1.04,-.75H1.4");
+      return toma(1.3, 2, -2) + toma(1.3, 2, 2) + (rec ? toma(1.3, 2, 0) : ch(1.3, -0.13, 0.5, 0.26, LA) + ch(1.76, -0.2, 0.24, 0.4, NE)) + ch(-2, -1.13, 0.7, 0.26, LA) + ch(-2, 0.87, 0.7, 0.26, LA) + deposito(3.4, BL)
+        + ventana(-0.95, -2.5, 1.62, 4.2, z) + cano(d + "H-2", 0.17, z ? mezcla(CU[1], USO.ida, 0.55) : CU[1], CU[0]) + hx(-1.8, -1, 0.24, 0.46, LA) + hx(-1.8, 1, 0.24, 0.46, LA)
+        + termo(1.04, -1.2) + etiqueta(-0.62, 2.12, 1, 0.62, "ACS", 0.4) + cv(-0.16, -3.6, 0.32, 0.2, LA);
     },
-    acometida: () => th(-1, -0.52, 0, 0.11) + th(0.52, 1.3, 0, 0.11) + tq(-0.58, 0, 0.44) + tq(0.58, 0, 0.44) + g(ci(0, 0, 0.5), W) + f(ci(0, 0, 0.4)) + f(rc(-0.28, -0.2, 0.56, 0.18), W) + p("M-.14,-.2v.18M0,-.2v.18M.14,-.2v.18", X) + f(ci(0.12, 0.17, 0.08)) + g("M1.1,-.16L.8,0L1.1,.16Z", { f: INK }) + tx(1.05, -0.36, "red", 0.42, { c: GR }),
-    grifo: (q, c) => (abiertos(q, c, "t") ? chorro(0.62, 0.66, 0.9) : "") + th(-1, -0.4, 0, 0.11) + br(-0.42, 0, 0.6) + g("M-.36,-.16H.3Q.8,-.16 .8,.34V.56H.46V.38Q.46,.18 .26,.18H-.36Z", W) + f("M.42,.56H.84V.64H.42Z", W) + f(rc(-0.12, -0.38, 0.24, 0.22), W) + g("M-.42,-.5H.42V-.38H-.42Z", W) + f("M0,-.5V-.6M-.05,-.6H.05"),
-    ducha: (q, c) => p(rc(-1.45, -2.45, 2.9, 4.9), X, { c: GR, d: "9 2.5 1.5 2.5" }) + (abiertos(q, c, "ac", "af") ? chorro(0.55, -1.2, 2.9) : "") + th(-2, -1.1, -1, 0.09) + th(-2, -1.1, 1, 0.09) + tv(-1, -1.09, -0.5, 0.09) + tv(-1, 0.5, 1.09, 0.09) + g(rc(-1.22, -0.5, 0.44, 1, 0.1), W) + f("M-1.22,-.24h.44M-1.22,.24h.44") + f(ci(-1, 0, 0.12)) + p("M-1,-.42v.1", 1.8, { c: USO.acs }) + p("M-1,.32v.1", 1.8, { c: USO.fria })
-      + f("M-.78,-.06H-.5V-2.1H.62V-1.78H.48V-1.96H-.36V.06H-.78Z", W) + g("M.2,-1.62L.34,-1.78H.76L.9,-1.62V-1.5H.2Z", W) + p("M.3,-1.5v.08M.45,-1.5v.08M.6,-1.5v.08M.75,-1.5v.08", X) + g("M-1.3,2.1H1.3V2.3H-1.3Z", R) + f("M-1.15,2.1V1.98M1.15,2.1V1.98M.42,2.3V2.42H.68V2.3"),
-    lavabo: (q, c) => (abiertos(q, c, "ac", "af") ? chorro(0.42, -0.42, 0.6) : "") + th(-2, -0.95, -1, 0.09) + th(-2, -0.95, 1, 0.09) + f("M-1.04,-1.09H-.7V-.74H-.86V-.91H-1.04ZM-1.04,1.09H-.7V.1H-.86V.91H-1.04Z", W) + g(rc(-0.98, -0.74, 0.4, 0.84, 0.08), W) + f(ci(-0.78, -0.32, 0.12)) + f("M-.58,-.4H-.2V-.95H.5V-.5H.34V-.8H-.04V-.24H-.58Z", W) + g("M-.4,.3H1.45Q1.38,1.25 .8,1.28V1.42H.26V1.28Q-.33,1.25 -.4,.3Z", W) + f("M-.28,.42H1.33Q1.24,1.12 .72,1.14H.34Q-.18,1.12 -.28,.42") + g("M-.52,.2H1.57V.3H-.52Z", W),
-    gseg: () => tv(0, -1, -0.5, 0.11) + tq(0, -0.62, 0.3) + g(rc(-0.62, -0.5, 1.24, 0.6, 0.05), W) + g("M-.46,-.34V-.06L-.22,-.2Z", { f: INK }) + g("M-.19,-.36V-.04") + f("M.06,-.2L.12,-.3L.2,-.1L.28,-.3L.36,-.1L.44,-.2") + g(rc(0.62, -0.32, 0.16, 0.24, 0.03), { f: "#c8281e" }) + f(rc(-0.8, -0.27, 0.18, 0.14), W) + g(rc(-0.9, -0.42, 0.1, 0.44, 0.03), W) + f("M-.1,.1V.42H.1V.1") + g("M-.32,.52H.32L.12,.8V1H-.12V.8Z", W) + p("M0,.42V.62", 1, { c: AGUA, d: "2 2" }),
-    inercia: (q, c) => th(1.3, 2, -1, 0.13) + th(-2, -1.3, 1, 0.13) + br(1.9, -1, 0.42) + br(-1.9, 1, 0.42) + deposito(2.4, vivo(q, c).q("e>s")) + g(rc(-0.12, -2.6, 0.24, 0.2), W) + f(rc(-0.12, 2.4, 0.24, 0.2), W) + f("M1.2,-1H.55L.4,-.8M-1.2,1H-.55L-.4,.8") + tx(0, 0.14, "INERCIA", 0.38),
-    aguja: (q, c) => [[-1, -0.5, -2], [-1, -0.5, 2], [0.5, 1, -2], [0.5, 1, 2]].map(([a, b, y]) => th(a, b, y, 0.13)).join("") + [[-0.86, -2], [-0.86, 2], [0.86, -2], [0.86, 2]].map(([x, y]) => br(x, y, 0.42)).join("") + g("M-.55,-2.2C-.55,-2.65 .55,-2.65 .55,-2.2V2.2C.55,2.65 -.55,2.65 -.55,2.2Z", W) + (c.on ? `<path d="M-.55,0V-2.2C-.55,-2.65 .55,-2.65 .55,-2.2V0Z" fill="${USO.ida}" fill-opacity=".12"/><path d="M-.55,0V2.2C-.55,2.65 .55,2.65 .55,2.2V0Z" fill="${USO.ret}" fill-opacity=".1"/>` : "") + f("M-.55,-2.2H.55M-.55,2.2H.55")
-      + f(rc(-0.42, -1.2, 0.84, 0.1), R2) + f(rc(-0.42, 1.1, 0.84, 0.1), R2) + p("M-.25,-.7V.7M0,-.7V.7M.25,-.7V.7", X, { c: GR, d: "5 3" }) + g(rc(-0.1, -2.78, 0.2, 0.24), W) + f("M-.16,-2.78H.16") + g(rc(-0.1, 2.54, 0.2, 0.2), W) + eje("M0,-3V3"),
+    acometida: () => ch(-1, -0.13, 0.5, 0.26, LA) + ch(0.5, -0.13, 0.8, 0.26, LA) + hx(-0.62, 0, 0.24, 0.5, LA) + hx(0.62, 0, 0.24, 0.5, LA) + s(ci(0, 0, 0.52), AZUL[1]) + s("M.37,-.37A.52,.52 0 0 1 -.37,.37A.62,.62 0 0 0 .37,-.37Z", AZUL[2]) + g(ci(0, 0, 0.52)) + placa(ci(0, 0, 0.4), "#fff") + placa(rc(-0.28, -0.2, 0.56, 0.18), NE[2]) + p("M-.14,-.2v.18M0,-.2v.18M.14,-.2v.18", X, { c: "#fff" }) + f(ci(0.12, 0.17, 0.08)) + p("M.12,.17L.16,.11", 1, { c: "#c8281e" }) + s("M1.24,-.24L.94,-.36V-.12Z", INK) + tx(1.15, -0.46, "red", 0.42, { c: GR }),
+    grifo: (q, c) => (abiertos(q, c, "t") ? chorro(0.63, 0.66, 0.9) : "") + ch(-1, -0.12, 0.6, 0.24, IN) + s("M-.42,-.17H.3Q.82,-.17 .82,.36V.56H.44V.38Q.44,.19 .26,.19H-.42Z", IN[1]) + s("M-.42,.07H.28Q.56,.07 .58,.38V.56H.44V.38Q.44,.19 .26,.19H-.42Z", IN[2]) + s("M-.36,-.12H.3V-.06H-.36Z", IN[0]) + g("M-.42,-.17H.3Q.82,-.17 .82,.36V.56H.44V.38Q.44,.19 .26,.19H-.42Z") + ch(0.41, 0.54, 0.44, 0.12, IN) + placa(rc(-0.52, -0.42, 0.12, 0.84, 0.04), IN[1]) + cv(-0.13, -0.42, 0.26, 0.25, IN) + placa(rc(-0.46, -0.58, 0.92, 0.17, 0.08), IN[1], 1) + marca(0, -0.495, USO.acs, 0.06),
+    ducha: (q, c) => p(rc(-1.45, -2.45, 2.9, 4.9), X, { c: GR, d: "9 2.5 1.5 2.5" }) + (abiertos(q, c, "ac", "af") ? chorro(0.55, -1.36, 3.1) : "") + ch(-2, -1.1, 0.86, 0.2, IN) + ch(-2, 0.9, 0.86, 0.2, IN) + cv(-1.1, -1.1, 0.2, 0.6, IN) + cv(-1.1, 0.5, 0.2, 0.6, IN)
+      // columna, rociador, grifería y plato
+      + cano("M-.72,0H-.42V-2H.55V-1.74", 0.16, IN[1], "#fff") + cv(-1.24, -0.62, 0.48, 1.24, IN) + placa(rc(-1.3, -0.66, 0.6, 0.3, 0.06), IN[0]) + placa(rc(-1.3, 0.36, 0.6, 0.3, 0.06), IN[0]) + marca(-1, -0.51, USO.acs) + marca(-1, 0.51, USO.fria) + placa("M.05,-1.5L.3,-1.74H.8L1.05,-1.5V-1.38H.05Z", IN[1], 1) + p("M.2,-1.38v.07M.37,-1.38v.07M.55,-1.38v.07M.73,-1.38v.07M.9,-1.38v.07", 0.8)
+      + s(rc(-1.4, 2.02, 2.8, 0.3, 0.05), BL[1]) + s(rc(-1.4, 2.2, 2.8, 0.12), BL[2]) + g(rc(-1.4, 2.02, 2.8, 0.3, 0.05)) + placa(rc(0.38, 2.32, 0.34, 0.12), IN[2]),
+    lavabo: (q, c) => (abiertos(q, c, "ac", "af") ? chorro(0.4, -0.42, 0.6) : "") + ch(-2, -1.1, 1.3, 0.2, IN) + ch(-2, 0.9, 1.3, 0.2, IN) + cv(-0.9, -0.9, 0.24, 1.8, IN) + placa(rc(-1.02, -0.7, 0.48, 0.8, 0.08), IN[1], 1) + s(rc(-0.7, -0.66, 0.13, 0.72), IN[2]) + cano("M-.56,-.32H-.12V-.82H.4V-.46", 0.18, IN[1], "#fff") + placa(rc(-1.06, -0.86, 0.56, 0.16, 0.06), IN[0]) + marca(-0.9, -0.78, USO.acs) + marca(-0.66, -0.78, USO.fria)
+      + s("M-.4,.3H1.45Q1.38,1.25 .8,1.28V1.45H.26V1.28Q-.33,1.25 -.4,.3Z", BL[1]) + s("M1,.3H1.45Q1.38,1.25 .8,1.28V1.45H.6V1.24Q1,1 1,.3Z", BL[2]) + g("M-.4,.3H1.45Q1.38,1.25 .8,1.28V1.45H.26V1.28Q-.33,1.25 -.4,.3Z") + placa(rc(-0.54, 0.16, 2.12, 0.16, 0.06), BL[0], 1),
+    gseg: () => cv(-0.13, -1, 0.26, 0.4, IN) + rosca(-0.13, -0.98, 0.26, 0.3) + hv(0, -0.6, 0.52, 0.22, IN) + barra(-0.6, -0.5, 1.2, 0.6, IN) + ch(0.6, -0.3, 0.14, 0.2, IN) + placa(rc(0.72, -0.44, 0.22, 0.48, 0.05), RO[1], 1) + p("M.78,-.36v.32M.86,-.36v.32", X, { c: RO[0] }) + ch(-0.76, -0.28, 0.16, 0.16, IN) + placa(rc(-0.94, -0.46, 0.19, 0.52, 0.05), NE[1], 1) + p("M-.3,-.2H.2M.08,-.28L.22,-.2L.08,-.12", 1.1)
+      + cv(-0.12, 0.1, 0.24, 0.3, IN) + s("M-.34,.5H.34L.14,.8V1H-.14V.8Z", BL[1]) + s("M.1,.5H.34L.14,.8V1H.02V.8Z", BL[2]) + g("M-.34,.5H.34L.14,.8V1H-.14V.8Z") + p("M0,.42V.62", 1, { c: AGUA, d: "2 2" }),
+    inercia: (q, c) => toma(1.3, 2, -1) + toma(-1.3, -2, 1) + deposito(2.4, PI) + ventana(-0.95, -1.75, 0.42, 3.5, vivo(q, c).q("e>s")) + etiqueta(-0.34, -0.32, 1.22, 0.64, "INERCIA", 0.24) + termo(0.36, -1.3) + termo(0.36, 1.3) + cv(-0.14, -2.6, 0.28, 0.2, LA) + cv(-0.12, 2.4, 0.24, 0.24, LA),
+    aguja(q, c) {
+      const d = "M-.6,-2.2C-.6,-2.62 -.3,-2.7 0,-2.7S.6,-2.62 .6,-2.2V2.2C.6,2.62 .3,2.7 0,2.7S-.6,2.62 -.6,2.2Z";
+      return [[-0.55, -1, -2], [-0.55, -1, 2], [0.55, 1, -2], [0.55, 1, 2]].map(([a, b, y]) => toma(a, b, y)).join("") + cv(-0.1, -2.86, 0.2, 0.2, LA) + cv(-0.1, 2.66, 0.2, 0.2, LA) + s(d, PI[1]) + s("M.22,-2.68C.45,-2.64 .6,-2.52 .6,-2.2V2.2C.6,2.52 .45,2.64 .22,2.68Z", PI[2]) + s("M-.44,-2.3h.12V2.3h-.12Z", PI[0]) + g(d) + p("M-.6,-2.2H.6M-.6,2.2H.6", 0.7) + ventana(-0.2, -1.4, 0.4, 2.8, !!c.on);
+    },
     placas(q, c) {
-      const a = vivo(q, c).q("pe>ps"), b = vivo(q, c).q("se>ss"); let l = ""; for (let i = 1; i < 12; i++) l += `M${n(-0.95 + i * 0.158)},-1.3V1.3`;
-      return th(-2, -1.2, -1, 0.13) + th(-2, -1.2, 1, 0.13) + th(1.2, 2, -1, 0.13) + th(1.2, 2, 1, 0.13) + [[-1.86, -1], [-1.86, 1], [1.86, -1], [1.86, 1]].map(([x, y]) => br(x, y, 0.42)).join("") + f("M-1.4,-1.42H1.4M-1.4,1.42H1.4") + g(rc(-1.2, -1.55, 0.25, 3.1), R) + g(rc(0.95, -1.55, 0.25, 3.1), R) + g(rc(-0.95, -1.3, 1.9, 2.6), W) + p(l, X, { c: GR })
-        + p("M-.95,-1H.42V-.6H-.5V-.2H.42V.2H-.5V.6H.42V1H-.95", 1.3, { c: a ? USO.ida : GR }) + p("M.95,1H-.26V.8H.7V.4H-.26V0H.7V-.4H-.26V-.8H.7V-1H.95", 1.3, { c: b ? USO.ret : "#aab4bc" });
+      const a = vivo(q, c).q("pe>ps"), b = vivo(q, c).q("se>ss"); let l = ""; for (let i = 1; i < 14; i++) l += cv(-0.95 + (i - 1) * 0.1462, -1.34, 0.1462, 2.68, i % 2 ? IN : [IN[1], IN[2], PI[2]], 0.4);
+      return toma(-1.2, -2, -1) + toma(-1.2, -2, 1) + toma(1.2, 2, -1) + toma(1.2, 2, 1) + [-1.42, 1.24].map((y) => ch(-1.42, y, 2.84, 0.16, IN) + hx(-1.36, y + 0.08, 0.16, 0.3, LA) + hx(1.36, y + 0.08, 0.16, 0.3, LA)).join("") + l + [-1.24, 0.95].map((x) => cv(x, -1.6, 0.29, 3.2, AZUL)).join("")
+        // recorrido de cada agua, sin mezclarse
+        + cano("M-.95,-1H.42V-.6H-.5V-.2H.42V.2H-.5V.6H.42V1H-.95", 0.13, a ? USO.ida : APAGADO) + cano("M.95,1H-.26V.8H.7V.4H-.26V0H.7V-.4H-.26V-.8H.7V-1H.95", 0.13, b ? USO.ret : "#d4dade");
     },
   };
   /** Color de lo que lleva; algo más gruesa si el diámetro calculado es mayor; flechas y corriente hacia donde va el agua; atenuada si no pasa. */
