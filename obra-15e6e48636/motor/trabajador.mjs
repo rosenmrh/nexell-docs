@@ -1,9 +1,9 @@
-// Trabajador del generador de impresos (CIE y MTD del eléctrico; IT 3.1.5 e IT 3.1.8 del térmico): ejecuta el código
+// Trabajador del generador de impresos (CIE y MTD del eléctrico; IT 3.1.5 e IT 3.1.8 del térmico; memoria, A1 y A2 del agua): ejecuta el código
 // Python del motor en este navegador. No envía nada: solo descarga su propia carpeta (motor/) y responde a la página con
 // los archivos hechos.
 import { loadPyodide } from "./pyodide.mjs";
 
-const VERSION = "7ce9c693664d";
+const VERSION = "98a01569ed71";
 let listo = null;
 const avisa = (texto) => postMessage({ progreso: texto });
 
@@ -25,6 +25,8 @@ def _generar(entrada, logo):
     try:
         if d.get("servicio") == "termico":
             r = navegador.generar_termico(d["ficha"], d["empresa"])
+        elif d.get("servicio") == "agua":
+            r = navegador.generar_agua(d["ficha"], d["empresa"])
         else:
             r = navegador.generar(d["ficha"], d["empresa"], logo.to_bytes() if logo is not None else None)
     except Exception as e:
@@ -41,7 +43,7 @@ onmessage = async (ev) => {
   try {
     listo = listo || preparar();
     const py = await listo;
-    avisa(servicio === "termico" ? "Rellenando el IT 3.1.5 y el IT 3.1.8…" : "Rellenando el CIE y la MTD…");
+    avisa({ termico: "Rellenando el IT 3.1.5 y el IT 3.1.8…", agua: "Haciendo la memoria, el A1 y el A2 del agua…" }[servicio] || "Rellenando el CIE y la MTD…");
     const f = py.globals.get("_generar");
     const res = f(JSON.stringify({ ficha, empresa, servicio }), logo || undefined);
     const [json, archivos] = res.toJs();
