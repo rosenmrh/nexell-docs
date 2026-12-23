@@ -679,6 +679,7 @@ html[data-modo="esquema"] .view::before{content:none}
     <div id="esqAviso"></div>
     <p class="esqEnlace"><a class="sbtn" data-solo="termico" id="aEditorHid" href="esquema-hidraulico">Abrir en la herramienta del esquema hidráulico</a>
       <a class="sbtn" data-solo="esquema" id="aTermico" href="asistente-instalacion-termica">Ver esta obra en el asistente térmico</a>
+      <a class="sbtn" data-solo="esquema" id="aMano" href="esquema-hidraulico-lienzo" hidden>Editarlo a mano en el lienzo</a>
       <a class="sbtn" data-solo="esquema" id="aLienzo" href="esquema-hidraulico-lienzo">Dibujar un esquema a mano (hoja en blanco)</a></p>
     <p class="hint" style="margin-bottom:6px" id="esqAyuda">Sale solo con los emisores y generadores que ya has escrito. Cambia solo lo que tu obra tenga distinto; lo que falta sale abajo.</p>
     <div id="esqVacio"></div>
@@ -12038,7 +12039,10 @@ var NexellImpresos = (function () {
     pintar();
     if (op.obra) montarObras(el, () => !sucio || guardar());
     else { const b = document.getElementById("bObras"); if (b) b.hidden = true; }   // la calculadora no es una obra
-    return { cambio, guardar, recuperar, pedirSalida, get sucio() { return sucio; }, get guardadoEn() { return guardadoEn; } };
+    // la obra de «Mis obras» que tiene esta pestaña (null: aún ninguna, o la herramienta no es de obra). Lo que una
+    // herramienta pasa a otra lleva este id, para que una pestaña antigua no escriba en la obra que hay abierta ahora.
+    const obraDeEstaPestana = () => { if (!op.obra) return null; otraObra(); return obraId; };
+    return { cambio, guardar, recuperar, pedirSalida, get sucio() { return sucio; }, get guardadoEn() { return guardadoEn; }, get obra() { return obraDeEstaPestana(); } };
   }
 
   // ---------- ventana «Mis obras» (botón #bObras de la cabecera) ----------
@@ -14797,7 +14801,7 @@ function pintarEsquema() {
   ESQ_HID = HN.desdeTermico({ generadores: gens, emisores: E4.emisores || [] });
   $("#esqCuerpo").hidden = !ESQ_HID.aplica;
   $("#esqVacio").innerHTML = ESQ_HID.aplica ? "" : `<p class="note">${esc(ESQ_HID.motivo)}</p>` + esqEmpezar();
-  if (!ESQ_HID.aplica) { ESQ_S = ESQ_R = null; return; }
+  if (!ESQ_HID.aplica) { ESQ_S = ESQ_R = null; pintarEnlacesLienzo(); return; }
   let c = hidConfig(ESQ_HID);
   // un cambio que el generador no admite (copia antigua o tocada) no rompe la página: vuelve a la propuesta y lo dice
   try { ESQ_S = HN.generar(c); } catch (e) {
@@ -14808,6 +14812,7 @@ function pintarEsquema() {
   ESQ_S.equipos.forEach((q) => { q.referencia = hidEquipo(q.id).ref; });
   ESQ_S.tomas.forEach((t) => { t.fuente = (HID.tomas[t.id] && HID.tomas[t.id].fuente) || ""; });
   ESQ_R = HN.revisar(ESQ_S, []);
+  pintarEnlacesLienzo();
   // campos: valor propuesto o el cambiado (marcado), sin reescribir el que tiene el foco
   const val = { distribucion: c.distribucion, acs: c.acs ? "si" : "no", bomba_primaria: c.bomba_primaria, fuente_bomba: c.fuente_bomba, inercia: c.inercia };
   document.querySelectorAll("#cEsquema [data-h]").forEach((el) => {
@@ -14818,8 +14823,7 @@ function pintarEsquema() {
   if (!$("#hZonas").contains(document.activeElement))
     $("#hZonas").innerHTML = c.zonas.map((z, i) => `<div class="zonaH"><input type="text" value="${esc(z)}" data-hz="${i}" list="dlZonas" maxlength="48" aria-label="Zona ${i + 1}" title="Letras, números y guiones"><button type="button" class="x" data-hzx="${i}" aria-label="Quitar la zona ${esc(z)}" ${c.zonas.length < 2 ? "disabled" : ""}>×</button></div>`).join("");
   $("#bZonasProp").hidden = !Object.prototype.hasOwnProperty.call(HID.cambios, "zonas");
-  $("#esqHid").innerHTML = HN.svg(ESQ_S, ESQ_R, { titulo: "Esquema de principio", generador: HN.simboloGenerador(R45 ? R45.generadores.map((gg) => ({ tipo: gg.campos.tipo.v,
-    fuente_bc: (gg.campos.fuente_bc || {}).v, combustible: (gg.campos.combustible || {}).v, servicios: gg.campos.servicios.v || [] })) : []) });
+  $("#esqHid").innerHTML = HN.svg(ESQ_S, ESQ_R, { titulo: "Esquema de principio", generador: generadorDibujable() });
   if (!$("#tEqH").contains(document.activeElement)) {
     const prop = (v, k) => (v.prop && v.prop[k] ? ' title="Propuesto: de la pantalla de generadores"' : "");
     const fila = (tipo, id, nombre, v, pend) => `<tr><td>${tipo === "eq" && !/^(z|corte)-/.test(id) ? esc(id) : "—"}</td><td>${esc(nombre)}</td>`
@@ -15364,7 +15368,32 @@ NexellObra.alAbrir({ desde: "termico", caja: document.documentElement.dataset.mo
   nota: "Pulsa «Buscar» para confirmar la dirección." });
 // cualquier cosa escrita cuenta como cambio desde la primera tecla, también antes de buscar o de que responda un servicio
 // pasar del térmico al esquema (o al revés) no descarta lo escrito: con cambios, el diálogo de guardar / salir / cancelar
-["#aEditorHid", "#aTermico", "#aLienzo"].forEach((id) => $(id).addEventListener("click", (ev) => {
+// G2b: el esquema propuesto pasa al lienzo para editarlo a mano (el lienzo lo convierte en piezas al abrirse). Con un esquema
+// ya dibujado en el lienzo, los textos dicen cuál se abre y que el propuesto lo sustituye; no hay más preguntas.
+// (claves escritas dentro de las funciones: pintarEsquema() las llama antes de que el guion llegue aquí)
+function lienzoDibujado() {    // también el guardado por la primera versión del lienzo (G2), que el lienzo recupera al abrirse
+  const hay = (k) => { try { const o = JSON.parse(localStorage.getItem(k) || "null"); return !!(o && o.datos && o.datos.piezas && o.datos.piezas.length); } catch (e) { return false; } };
+  return hay("nexell.hidraulico.obra") || hay("nexell.esquema.lienzo.v1.obra");
+}
+// el tipo de generador que se puede dibujar con su símbolo (caldera de llama o bomba de calor aire-agua; si no, ninguno):
+// la misma lectura para el esquema propuesto y para lo que se pasa al lienzo (Codex PR 269)
+function generadorDibujable() {
+  return HN.simboloGenerador(R45 ? R45.generadores.map((gg) => ({ tipo: gg.campos.tipo.v, fuente_bc: (gg.campos.fuente_bc || {}).v,
+    combustible: (gg.campos.combustible || {}).v, servicios: gg.campos.servicios.v || [] })) : []);
+}
+function pintarEnlacesLienzo() {
+  if (!$("#aMano")) return;
+  const hay = lienzoDibujado();
+  $("#aMano").hidden = !ESQ_S;
+  $("#aMano").textContent = hay ? "Pasar este esquema al lienzo (sustituye el dibujado a mano)" : "Editarlo a mano en el lienzo";
+  $("#aLienzo").textContent = hay ? "Seguir con el esquema dibujado a mano" : "Dibujar un esquema a mano (hoja en blanco)";
+}
+$("#aMano").addEventListener("click", () => {
+  // con la obra de esta pestaña y la hora: el lienzo no lo pasa a otra obra ni lo recoge mucho después (salida cancelada)
+  try { localStorage.setItem("nexell.hidraulico.propuesto", JSON.stringify({ esquema: ESQ_S, generador: generadorDibujable() || null, pendientes: ESQ_R ? ESQ_R.avisos.filter((a) => a.nivel === "pendiente") : [], obra: SESION.obra, en: Date.now() })); } catch (e) { /* sin almacenamiento: el lienzo abre lo que tenga */ }
+}, true);
+$("#aLienzo").addEventListener("click", () => { try { localStorage.removeItem("nexell.hidraulico.propuesto"); } catch (e) { /* nada que quitar */ } }, true);
+["#aEditorHid", "#aTermico", "#aLienzo", "#aMano"].forEach((id) => $(id).addEventListener("click", (ev) => {
   if (ev.defaultPrevented || ev.button || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
   ev.preventDefault(); SESION.pedirSalida($(id).getAttribute("href"));
 }));
