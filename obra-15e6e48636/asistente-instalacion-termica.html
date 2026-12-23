@@ -322,6 +322,17 @@ dialog.nx-empresa .err{color:var(--nx-fallo);font-size:12.5px;margin:0 0 8px}
   .pan:has(>h2[data-nx-pliega]){padding-top:0}
   .pan>h2[data-nx-pliega]:focus-visible{outline:2px solid var(--nx-azul,#0070BB);outline-offset:-2px}
 }
+/* «Mis obras» (nexell_sesion.js): lista de obras guardadas en el navegador */
+dialog.nx-obras{margin:auto;max-width:560px;width:calc(100% - 24px);max-height:calc(100vh - 32px);overflow:auto}
+dialog.nx-obras h2{font-size:16px;margin:0 0 6px}
+dialog.nx-obras .nota{font-size:12px;color:var(--mut)}
+dialog.nx-obras .err{color:var(--nx-fallo);font-size:12.5px}
+dialog.nx-obras .lista{list-style:none;margin:0 0 12px;padding:0}
+dialog.nx-obras .lista li{display:flex;align-items:center;gap:6px;padding:7px 0;border-bottom:1px solid var(--line)}
+dialog.nx-obras .lista li span{flex:1;min-width:0}
+dialog.nx-obras .lista li small{display:block;color:var(--mut);font-size:11.5px}
+dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
+@media print{dialog.nx-obras{display:none!important}}
 
 /* G1 (NEXELL 22/12/2026): la misma página montada como herramienta propia del esquema hidráulico (esquema-hidraulico.html,
    <html data-modo="esquema">). Misma obra, mismos motores: solo se ve lo que el esquema usa. */
@@ -345,7 +356,8 @@ html[data-modo="esquema"] .view::before{content:none}
     <div class="kpi" id="kCob"><b id="kpiCob">—</b><span>Cobertura</span></div></div>
   <span class="guardado" id="estadoGuardado" role="status" aria-live="polite"></span>
   <button class="bbtn" id="bEmpresa" type="button">Mi empresa</button>
-  <button class="bbtn" id="bNueva" type="button" title="Empezar otra obra (borra la guardada en este navegador)">Nueva obra</button>
+  <button class="bbtn" id="bObras" type="button" title="Tus obras guardadas en este navegador: abrir otra o borrarla">Mis obras</button>
+  <button class="bbtn" id="bNueva" type="button" title="Empezar otra obra (la de ahora queda en «Mis obras»)">Nueva obra</button>
   <button class="bbtn" id="bGuardar" type="button" title="Guarda la obra en este navegador, tal como está (con lo PENDIENTE marcado)">Guardar</button>
   <button class="bbtn" id="bGuardarSalir" type="button" title="Guarda la obra en este navegador y vuelve al inicio">Guardar y salir</button>
   <button class="bbtn pri" id="bGenerar" type="button" title="IT 3.1.5 e IT 3.1.8 oficiales de la Comunidad de Madrid, rellenos en este navegador">Generar impresos</button>
@@ -11728,6 +11740,14 @@ var NexellImpresos = (function () {
  *   - Al salir con cambios: «Guardar y salir», «Salir sin guardar» y «Cancelar».
  *   - Aviso del navegador al cerrar o recargar la pestaña con cambios sin guardar.
  *   - Al volver a abrir la herramienta, la obra guardada se recupera sola (mismo proyecto activo, D-40).
+ *
+ * Auditoría del 22/12/2026, punto 4 («una sola obra guardada por herramienta, sin lista de obras ni autoguardado»):
+ *   - Autoguardado: cada cambio se guarda solo tras una pausa corta, y al cerrar o salir de la página. «Guardar» sigue
+ *     ahí. Solo si el navegador no deja guardar se avisa al salir.
+ *   - «Mis obras»: la obra (titular y dirección comunes + lo de cada herramienta de obra: térmico, eléctrico, editor del
+ *     unifilar, editor hidráulico) se archiva sola al guardar. La lista deja abrir otra obra (todas las herramientas pasan
+ *     a ella) o borrarla. «Nueva obra» ya no borra nada: la de ahora queda en la lista y todas las herramientas empiezan
+ *     otra vacía. La calculadora de cables no es una obra: guarda solo su cálculo, como antes.
  */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();
@@ -11736,6 +11756,107 @@ var NexellImpresos = (function () {
   "use strict";
   const VERSION = "1.0.0";
   const FORMATO = 1;                                   // versión del contenido guardado (cambia si cambia su forma)
+  const PAUSA_AUTOGUARDADO = 1200;                     // ms sin escribir antes de guardar solo
+  // los huecos de las herramientas que forman una obra (el editor hidráulico, al llegar, añade aquí el suyo)
+  const CLAVES_OBRA = ["nexell.termico.obra", "nexell.electrico.obra", "nexell.unifilar.obra", "nexell.hidraulico.obra"];
+  const ACTIVA = "nexell.obra.activa";                 // titular, dirección, estancias y esquema comunes (nexell_obra.js)
+  const INDICE = "nexell.obras.indice", ACTUAL = "nexell.obras.actual", PREF = "nexell.obras.";
+  const NOMBRE_HERR = { "nexell.termico.obra": "térmico", "nexell.electrico.obra": "eléctrico", "nexell.unifilar.obra": "unifilar",
+    "nexell.hidraulico.obra": "hidráulico" };
+
+  // ---------- «Mis obras»: archivo de obras en este navegador ----------
+  function alm() { try { const a = window.localStorage; a.getItem(INDICE); return a; } catch (e) { return null; } }
+  function indice(a) {
+    try { const l = JSON.parse(a.getItem(INDICE) || "[]"); return Array.isArray(l) ? l.filter((x) => x && typeof x.id === "string") : []; }
+    catch (e) { return []; }
+  }
+  const nuevoId = () => "o" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  function nombreObra(activaRaw) {
+    try {
+      const o = JSON.parse(activaRaw || "null"), O = typeof NexellObra !== "undefined" ? NexellObra : null;
+      if (o && O) { const r = O.resumen(O.normalizar(o)); if (r) return r; }
+    } catch (e) { /* sin nombre */ }
+    return "";
+  }
+  /** Guarda en «Mis obras» la obra que está abierta (lo de todas las herramientas de obra). true si cabe. */
+  function archivar() {
+    const a = alm();
+    if (!a) return false;
+    const partes = {};
+    for (const k of CLAVES_OBRA) { const v = a.getItem(k); if (v !== null) partes[k] = v; }
+    const activa = a.getItem(ACTIVA);
+    if (!Object.keys(partes).length && activa === null) return true;          // nada escrito: nada que archivar
+    let id = a.getItem(ACTUAL);
+    if (!id || !/^[\w-]{1,40}$/.test(id)) id = nuevoId();
+    const ahora = new Date().toISOString();
+    // si falla un paso, se deja todo como estaba: ni archivo huérfano fuera de la lista ni índice a medias (Codex PR 264)
+    const claves = [PREF + id, INDICE, ACTUAL], previo = {};
+    for (const k of claves) previo[k] = a.getItem(k);
+    try {
+      a.setItem(PREF + id, JSON.stringify({ formato: FORMATO, guardado: ahora, activa, partes }));
+      const l = indice(a).filter((x) => x.id !== id);
+      l.unshift({ id, nombre: nombreObra(activa), actualizado: ahora, herramientas: Object.keys(partes).map((k) => NOMBRE_HERR[k]) });
+      a.setItem(INDICE, JSON.stringify(l));
+      a.setItem(ACTUAL, id);
+      return true;
+    } catch (e) {
+      for (const k of claves) {
+        try { if (previo[k] === null) a.removeItem(k); else a.setItem(k, previo[k]); } catch (e2) { /* lo de antes ya cabía */ }
+      }
+      return false;
+    }
+  }
+  /** Las obras archivadas, la más reciente primero; `abierta` marca la que está en pantalla. */
+  function obras() {
+    const a = alm();
+    if (!a) return [];
+    const act = a.getItem(ACTUAL);
+    return indice(a).slice().sort((x, y) => String(y.actualizado).localeCompare(String(x.actualizado)))
+      .map((x) => ({ ...x, abierta: x.id === act }));
+  }
+  function vaciarAbierta(a) {
+    for (const k of CLAVES_OBRA) a.removeItem(k);
+    a.removeItem(ACTIVA); a.removeItem(ACTUAL);
+  }
+  /** Otra obra vacía en todas las herramientas; la de ahora queda en «Mis obras». false si no se pudo archivar. */
+  function nuevaObra() {
+    const a = alm();
+    if (!a || !archivar()) return false;
+    vaciarAbierta(a);
+    return true;
+  }
+  /** Abre una obra de la lista en todas las herramientas (la de ahora queda archivada antes). */
+  function abrirObra(id) {
+    const a = alm();
+    if (!a) return false;
+    let o = null;
+    try { o = JSON.parse(a.getItem(PREF + id) || "null"); } catch (e) { o = null; }
+    if (!o || o.formato !== FORMATO || !o.partes || typeof o.partes !== "object") return false;
+    if (!archivar()) return false;
+    // si algo no cabe a medias, se vuelve a dejar la obra de antes tal cual: nunca queda una mezcla (Codex PR 264)
+    const claves = CLAVES_OBRA.concat([ACTIVA, ACTUAL]), antes = {};
+    for (const k of claves) antes[k] = a.getItem(k);
+    try {
+      vaciarAbierta(a);
+      for (const k of CLAVES_OBRA) if (typeof o.partes[k] === "string") a.setItem(k, o.partes[k]);
+      if (typeof o.activa === "string") a.setItem(ACTIVA, o.activa);
+      a.setItem(ACTUAL, id);
+      return true;
+    } catch (e) {
+      try {
+        for (const k of claves) a.removeItem(k);
+        for (const k of claves) if (antes[k] !== null) a.setItem(k, antes[k]);
+      } catch (e2) { /* lo de antes ya cabía: no debería fallar */ }
+      return false;
+    }
+  }
+  /** Borra una obra de la lista. La que está abierta no se borra desde aquí («Nueva obra» primero). */
+  function borrarObra(id) {
+    const a = alm();
+    if (!a || a.getItem(ACTUAL) === id) return false;
+    try { a.removeItem(PREF + id); a.setItem(INDICE, JSON.stringify(indice(a).filter((x) => x.id !== id))); return true; }
+    catch (e) { return false; }
+  }
 
   function hora(iso) {
     const d = new Date(iso);
@@ -11754,36 +11875,65 @@ var NexellImpresos = (function () {
    * } */
   function crear(op) {
     const doc = document, el = op.el;
-    let sucio = false, guardadoEn = null, cargando = false, saliendo = false, destino = null, fallo = false, otra = false, noRecuperada = false;
+    let sucio = false, guardadoEn = null, cargando = false, saliendo = false, destino = null, fallo = false, otra = false, noRecuperada = false, lleno = false;
     let almacen = null;
     try { almacen = window.localStorage; almacen.getItem(op.clave); } catch (e) { almacen = null; }
+    // la obra que tiene esta pestaña («Mis obras»): si otra pestaña abre o empieza otra, esta deja de guardar, para no
+    // escribir una obra encima de otra (Codex PR 264). Sin obra todavía (null), adopta la primera que se guarde.
+    const actualAhora = () => { try { return almacen ? almacen.getItem(ACTUAL) : null; } catch (e) { return null; } };
+    let obraId = op.obra ? actualAhora() : null, cambiada = false;
+    const otraObra = () => {
+      if (!op.obra || cambiada) return cambiada;
+      const act = actualAhora();
+      if (obraId === null) { obraId = act; return false; }
+      if (act !== obraId) { cambiada = true; clearTimeout(temporizador); pintar(); }
+      return cambiada;
+    };
 
     function pintar() {
       const t = el.indicador;
       t.classList.toggle("sucio", sucio);
       t.classList.toggle("fallo", fallo);
-      t.textContent = fallo ? "No se ha podido guardar: el navegador no lo permite (¿ventana privada?)"
+      t.textContent = cambiada ? "En otra pestaña se ha abierto otra obra: esta ya no se guarda. Recarga la página para seguir"
+        : fallo ? "No se ha podido guardar: el navegador no lo permite (¿ventana privada?)"
         : noRecuperada ? "No se ha podido abrir la obra guardada (es de otra versión)"
         : otra ? "Guardada desde otra pestaña: si guardas aquí, la sustituyes"
+        : lleno ? "Guardada, pero no cabe en «Mis obras»: borra alguna obra vieja"
         : sucio ? "Cambios sin guardar"
         : guardadoEn ? "Guardado " + hora(guardadoEn)
         : "Sin cambios";
-      t.classList.toggle("fallo", fallo || noRecuperada || otra);
-      el.indicador.dataset.estado = fallo ? "fallo" : noRecuperada ? "no_recuperada" : otra ? "otra_pestana" : sucio ? "sucio" : guardadoEn ? "guardado" : "vacio";
+      t.classList.toggle("fallo", cambiada || fallo || noRecuperada || otra || lleno);
+      el.indicador.dataset.estado = cambiada ? "otra_obra" : fallo ? "fallo" : noRecuperada ? "no_recuperada" : otra ? "otra_pestana" : sucio ? "sucio" : guardadoEn ? "guardado" : "vacio";
     }
-    function cambio() {
-      if (cargando || sucio) return;
-      sucio = true; pintar();
+    let temporizador = null;
+    // datos que llegan sin que el instalador escriba (un enlace compartido): no se guardan solos encima de su obra;
+    // en cuanto escribe algo, vuelven a guardarse solos
+    let soloAMano = false;
+    // se guardan solas las herramientas de obra (obra: true) y las que lo piden (autoguardar: true, la calculadora); el banco
+    // de pruebas, no: allí guardar es un gesto del alumno (y su migración de la versión anterior depende de él)
+    const auto = () => (op.autoguardar === true || (op.obra && op.autoguardar !== false)) && !soloAMano && !cambiada;
+    function cambio(opc) {
+      if (cargando) return;
+      soloAMano = !!(opc && opc.sinAutoguardar);
+      if (!sucio) { sucio = true; pintar(); }
+      // autoguardado (auditoría 22/12, punto 4): tras una pausa sin cambios
+      clearTimeout(temporizador);
+      if (auto()) temporizador = setTimeout(() => { if (sucio && auto()) guardar(); }, PAUSA_AUTOGUARDADO);
     }
     function guardar() {
+      if (otraObra()) return false;                         // otra obra abierta en otra pestaña: no se escribe encima
       if (!almacen) { fallo = true; pintar(); return false; }
       const ahora = new Date().toISOString();
       try {
         almacen.setItem(op.clave, JSON.stringify({ formato: FORMATO, guardado: ahora, datos: op.leer() }));
       } catch (e) { fallo = true; pintar(); return false; }
-      fallo = false; sucio = false; otra = false; noRecuperada = false; guardadoEn = ahora; pintar();
+      clearTimeout(temporizador);
+      fallo = false; sucio = false; soloAMano = false; otra = false; noRecuperada = false; guardadoEn = ahora; pintar();
       // la obra guardada pasa a ser la obra activa de todas las herramientas (titular y dirección, nexell_obra.js)
       if (typeof op.alGuardar === "function") { try { op.alGuardar(); } catch (e) { /* la obra ya está guardada */ } }
+      // y queda en «Mis obras»; si no cabe, se dice (la obra de esta herramienta sí está guardada)
+      if (op.obra && !archivar()) { lleno = true; pintar(); } else lleno = false;
+      if (op.obra) obraId = actualAhora();                  // la primera vez, la obra recién archivada
       return true;
     }
     // null = no hay nada guardado; {ilegible: true} = hay una copia que no se puede abrir (otra versión o dañada):
@@ -11820,11 +11970,13 @@ var NexellImpresos = (function () {
       d.querySelector('[data-acc="guardar_salir"]').hidden = m !== "salir";
       d.querySelector('[data-acc="salir"]').hidden = m !== "salir";
       d.querySelector('[data-acc="nueva"]').hidden = m !== "nueva";
+      d.querySelector('[data-acc="nueva"]').textContent = op.obra ? "Empezar otra obra" : "Borrar y empezar otra";
       d.querySelector('[data-acc="cancelar"]').textContent = m === "nueva" ? "Seguir con esta obra" : "Seguir en la obra";
       if (typeof d.showModal === "function") d.showModal(); else d.setAttribute("open", "");
     }
     function cerrarDialogo() { modo = null; if (typeof el.dialogo.close === "function") el.dialogo.close(); else el.dialogo.removeAttribute("open"); }
     function pedirSalida(url) {
+      if (sucio && auto()) guardar();     // autoguardado: se guarda y se sale
       if (!sucio) return ir(url);
       destino = url;
       abrir("salir", "Tienes cambios sin guardar en esta obra. ¿Qué quieres hacer?");
@@ -11835,7 +11987,9 @@ var NexellImpresos = (function () {
     el.guardarSalir.addEventListener("click", () => { if (guardar()) ir(op.inicio); });   // el de la cabecera siempre va al inicio (Codex PR 252)
     if (el.nueva) el.nueva.addEventListener("click", () => {
       if (!sucio && !guardadoEn) return;                    // ya es una obra nueva y vacía
-      abrir("nueva", "¿Empezar otra obra? Se borra la obra guardada en este navegador" + (sucio ? " y los cambios sin guardar." : "."));
+      if (sucio && auto()) guardar();
+      abrir("nueva", op.obra ? "¿Empezar otra obra? Esta queda guardada en «Mis obras» y todas las herramientas empiezan otra vacía."
+        : "¿Empezar otra obra? Se borra la obra guardada en este navegador" + (sucio ? " y los cambios sin guardar." : "."));
     });
     el.dialogo.addEventListener("click", (ev) => {
       const b = ev.target.closest("button[data-acc]");
@@ -11846,7 +12000,18 @@ var NexellImpresos = (function () {
         el.dialogo.querySelector("[data-texto]").textContent = "No se ha podido guardar: el navegador no lo permite (¿ventana privada?). Puedes salir sin guardar o seguir en la obra.";
         return;
       }
-      if (acc === "nueva" && almacen) { try { almacen.removeItem(op.clave); } catch (e) { /* nada que borrar */ } }
+      if (acc === "nueva" && op.obra) {
+        if (sucio && !guardar()) {   // los últimos cambios no se han guardado: no se archiva una copia vieja (Codex PR 264)
+          el.dialogo.querySelector("[data-texto]").textContent = cambiada
+            ? "En otra pestaña se ha abierto otra obra: recarga la página antes de empezar otra."
+            : "No se han podido guardar los últimos cambios (el navegador no tiene sitio): no se empieza otra obra para no perderlos. Borra alguna obra vieja en «Mis obras».";
+          return;
+        }
+        if (!nuevaObra()) {   // si la de ahora no cabe en «Mis obras», no se tira: se dice y se sigue en ella
+          el.dialogo.querySelector("[data-texto]").textContent = "No se puede archivar esta obra: el navegador no tiene sitio. Borra alguna obra vieja en «Mis obras».";
+          return;
+        }
+      } else if (acc === "nueva" && almacen) { try { almacen.removeItem(op.clave); } catch (e) { /* nada que borrar */ } }
       // otra obra: la activa deja de serlo, para que las demás herramientas no traigan el titular de la anterior
       if (acc === "nueva" && typeof op.alNueva === "function") { try { op.alNueva(); } catch (e) { /* nada */ } }
       const url = acc === "nueva" ? window.location.pathname + window.location.search : destino;
@@ -11854,20 +12019,68 @@ var NexellImpresos = (function () {
       ir(url);
     });
     // otra pestaña con la misma herramienta ha guardado: se avisa antes de sustituir su obra
-    window.addEventListener("storage", (ev) => { if (ev.key === op.clave) { otra = true; pintar(); } });
+    window.addEventListener("storage", (ev) => {
+      if (ev.key === op.clave) { otra = true; pintar(); }
+      if (op.obra && (ev.key === ACTUAL || ev.key === null)) otraObra();
+    });
     // al volver con «Atrás» desde la caché del navegador, la página sigue viva: el aviso de salida vuelve a valer
     window.addEventListener("pageshow", () => { saliendo = false; });
+    // al cerrar, recargar o irse: lo último escrito se guarda solo; el aviso del navegador, solo si no se pudo
+    window.addEventListener("pagehide", () => { if (sucio && auto()) guardar(); });
     window.addEventListener("beforeunload", (ev) => {
+      if (sucio && auto() && !saliendo) guardar();
       if (!sucio || saliendo) return;
       ev.preventDefault();
       ev.returnValue = "";                                  // el navegador muestra su propio aviso
       return "";
     });
     pintar();
+    if (op.obra) montarObras(el, () => !sucio || guardar());
+    else { const b = document.getElementById("bObras"); if (b) b.hidden = true; }   // la calculadora no es una obra
     return { cambio, guardar, recuperar, pedirSalida, get sucio() { return sucio; }, get guardadoEn() { return guardadoEn; } };
   }
 
-  return { VERSION, FORMATO, crear, hora };
+  // ---------- ventana «Mis obras» (botón #bObras de la cabecera) ----------
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  function montarObras(el, antes) {
+    const b = document.getElementById("bObras");
+    if (!b || b.dataset.montado) return;
+    b.dataset.montado = "1";
+    const d = document.createElement("dialog");
+    d.className = "salir nx-obras"; d.id = "dlgObras"; d.setAttribute("aria-labelledby", "dlgObrasTit");
+    document.body.appendChild(d);
+    function pintarLista(msg) {
+      const l = obras();
+      d.innerHTML = `<h2 id="dlgObrasTit">Mis obras</h2>
+        <p class="nota">Cada obra se guarda sola en este navegador, con lo de todas las herramientas. Al abrir una, todas pasan a ella.</p>
+        ${msg ? `<p class="err" role="alert">${esc(msg)}</p>` : ""}
+        ${l.length ? `<ul class="lista">${l.map((o) => `<li data-id="${esc(o.id)}"><span><b>${esc(o.nombre || "Obra sin titular ni dirección")}</b>
+          <small>${esc(hora(o.actualizado))}${o.herramientas && o.herramientas.length ? " · " + esc(o.herramientas.join(", ")) : ""}</small></span>
+          ${o.abierta ? `<em>Abierta</em>` : `<button type="button" data-obras="abrir">Abrir</button><button type="button" data-obras="borrar">Borrar</button>`}</li>`).join("")}</ul>`
+          : `<p>Aún no hay obras guardadas.</p>`}
+        <div class="acc"><button type="button" data-obras="cerrar">Cerrar</button></div>`;
+    }
+    d.addEventListener("click", (ev) => {
+      const x = ev.target.closest("[data-obras]");
+      if (!x) return;
+      const acc = x.dataset.obras, li = x.closest("li"), id = li && li.dataset.id;
+      if (acc === "cerrar") { d.close(); return; }
+      if (acc === "borrar") {
+        if (li.dataset.confirmar !== "1") { li.dataset.confirmar = "1"; x.textContent = "¿Borrarla del todo?"; return; }
+        pintarLista(borrarObra(id) ? "" : "No se ha podido borrar.");
+        return;
+      }
+      if (acc === "abrir") {
+        // sin poder guardar lo de ahora no se cambia de obra: se perdería (Codex PR 264)
+        if (!antes()) { pintarLista("Los últimos cambios de esta obra no se han podido guardar (¿el navegador no tiene sitio?): no se abre otra hasta que se guarden."); return; }
+        if (!abrirObra(id)) { pintarLista("No se ha podido abrir esa obra (¿el navegador no tiene sitio?). La de ahora sigue igual."); return; }
+        window.location.href = window.location.pathname + window.location.search;   // la herramienta abre la obra elegida
+      }
+    });
+    b.addEventListener("click", () => { pintarLista(antes() ? "" : "Los últimos cambios de esta obra no se han podido guardar todavía."); if (typeof d.showModal === "function") d.showModal(); else d.setAttribute("open", ""); });
+  }
+
+  return { VERSION, FORMATO, CLAVES_OBRA, crear, hora, archivar, obras, nuevaObra, abrirObra, borrarObra };
 });
 
 /* NEXELLdox — la obra activa, común a todas las herramientas (D-40; TASK-UX-RELLENO P1, 19/12/2026).
@@ -15139,7 +15352,7 @@ function obraPoner(o) {
   $("#cp").value = e.cp || "";
   recalcular(); nuevoCP();
 }
-SESION = NexellSesion.crear({ clave: "nexell.termico.obra", leer: leerObra, restaurar: restaurarObra, inicio: "./",
+SESION = NexellSesion.crear({ clave: "nexell.termico.obra", obra: true, leer: leerObra, restaurar: restaurarObra, inicio: "./",
   alGuardar: () => NexellObra.publicar("termico", obraLeer()), alNueva: () => NexellObra.olvidar(),
   el: { inicio: $("#bInicio"), guardar: $("#bGuardar"), guardarSalir: $("#bGuardarSalir"), nueva: $("#bNueva"),
         indicador: $("#estadoGuardado"), dialogo: $("#dlgSalir") } });
