@@ -183,7 +183,7 @@ html body .app{display:grid;grid-template:minmax(0,1fr) auto auto/236px minmax(0
 .b.marcha{background:var(--acc);border-color:var(--acc);color:#fff;min-width:168px;min-height:36px;display:inline-flex;align-items:center;justify-content:center;gap:9px}
 .b.marcha i{width:0;height:0;border:7px solid transparent;border-left:12px solid #fff;border-right:0}.b.marcha.on{background:var(--rojo);border-color:var(--rojo)}.b.marcha.on i{border:0;width:12px;height:12px;background:#fff}
 .cat,aside{grid-row:1/4;border:1px solid var(--line)}.cat{grid-column:1;background:#fff;overflow-y:auto;padding:10px 12px 20px;user-select:none;-webkit-user-select:none}
-.cat h2{font-size:14px}.cat .g{border-bottom:1px solid var(--line);padding-bottom:2px}.fam{width:100%;min-height:44px;border:0;background:none;display:flex;align-items:center;gap:8px;text-align:left;font-weight:600;padding:0 2px}.fam small{font-weight:400;font-size:13px;color:var(--mut);margin-left:auto}
+.busca{padding-bottom:6px}.busca input{width:100%;min-height:40px;border:1px solid #C9D1D8;background:#fff;padding:0 10px;font:inherit;font-size:14px}.fi[hidden],.cat .g[hidden]{display:none!important}.cat h2{font-size:14px}.cat .g{border-bottom:1px solid var(--line);padding-bottom:2px}.fam{width:100%;min-height:44px;border:0;background:none;display:flex;align-items:center;gap:8px;text-align:left;font-weight:600;padding:0 2px}.fam small{font-weight:400;font-size:13px;color:var(--mut);margin-left:auto}
 .fam::before{content:"";width:8px;height:8px;border:solid var(--acc);border-width:0 2px 2px 0;transform:rotate(-45deg);flex:none}.fam[aria-expanded=true]::before{transform:rotate(45deg) translate(-1px,-1px)}
 .cat .fichas{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-bottom:10px}
 .fi{display:flex;flex-direction:column;border:1px solid var(--line);background:#F5F7F9;padding:0 0 6px;text-align:center;font-size:13px;line-height:1.2;touch-action:pan-y;cursor:grab;position:relative}
@@ -206,7 +206,7 @@ html body .app{display:grid;grid-template:minmax(0,1fr) auto auto/236px minmax(0
 .vista{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:6px}
 .vista .b{padding:0 10px;min-width:44px;min-height:44px}.vista .b[aria-pressed=true],#bDat[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
 @media (min-width:901px){.vista{gap:4px}.vista .b{min-height:38px}}   /* los ocho caben en un visor de 400 px */
-.barra{position:absolute;left:12px;top:12px;display:flex;gap:6px}.barra .b{min-height:44px}
+.barra{position:absolute;left:12px;top:12px;right:76px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}.barra>*{pointer-events:auto}.barra .b{min-height:44px}
 .globo{position:absolute;z-index:2;width:300px;background:#fff;border:1px solid var(--ink);padding:12px;box-shadow:0 8px 28px rgba(15,36,54,.22);pointer-events:auto}
 .globo h3{font-size:16px;margin-bottom:3px;padding-right:30px}.globo p{font-size:14px}.globo p+p{margin-top:5px;color:var(--mut)}
 .globo .acc{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.globo .x{position:absolute;right:4px;top:4px;width:36px;height:36px;border:0;background:none;font-size:20px}
@@ -244,8 +244,8 @@ details summary{cursor:pointer;font-size:13px;color:var(--acc);padding:4px 0}det
 @media (max-width:900px){
   html body .app{display:block}body{display:block}.propio{height:46dvh!important}
   .b.marcha{flex:none;min-width:0}.esc{height:58dvh;min-height:340px}
-  .cat{border:0;border-bottom:1px solid var(--line);display:flex;gap:14px;overflow-x:auto;overflow-y:hidden;padding:8px 12px}.cat .g{flex:none}.cat .g{border:0;display:flex;align-items:center;gap:8px}.fam{width:auto;white-space:nowrap;padding:0 12px 0 10px;border:1px solid #C9D1D8;background:#fff}.fam small{display:none}.cat .fichas{display:flex;padding:0}.fi{width:92px;touch-action:pan-x}
-  aside{border:0;overflow:visible}.modos{position:static}.globo{width:240px}.hola{padding:14px 16px;left:12px;bottom:12px;width:calc(100% - 24px)}.hola h2{font-size:20px}.barra .b.txt{padding:0 9px;font-size:13px}.barra{left:8px;top:8px;gap:4px}.vista{right:8px;top:8px;gap:4px}.vista .b{font-size:13px;padding:0 9px}#bMas,#bMen,.hola p{display:none}.dice{width:calc(100% - 24px);bottom:10px}
+  .cat{border:0;border-bottom:1px solid var(--line);display:flex;gap:14px;overflow-x:auto;overflow-y:hidden;padding:8px 12px}.busca{flex:none;width:150px;padding:0;align-self:center}.busca input{font-size:16px;min-height:44px}.cat .g{flex:none}.cat .g{border:0;display:flex;align-items:center;gap:8px}.fam{width:auto;white-space:nowrap;padding:0 12px 0 10px;border:1px solid #C9D1D8;background:#fff}.fam small{display:none}.cat .fichas{display:flex;padding:0}.fi{width:92px;touch-action:pan-x}
+  aside{border:0;overflow:visible}.modos{position:static}.globo{width:240px}.hola{padding:14px 16px;left:12px;bottom:12px;width:calc(100% - 24px)}.hola h2{font-size:20px}.barra .b.txt{padding:0 9px;font-size:13px}.barra{left:8px;top:8px;right:72px;gap:4px}#bDes,#bReh{font-size:0;width:44px;padding:0;justify-content:center}#bDes::before,#bReh::before{font-size:20px;line-height:1}#bDes::before{content:"↶"}#bReh::before{content:"↷"}.vista{right:8px;top:8px;gap:4px}.vista .b{font-size:13px;padding:0 9px}#bMas,#bMen,.hola p{display:none}.dice{width:calc(100% - 24px);bottom:10px}
 }
 </style><style>.vista [data-v],#modos,#hola,#bMarcha,.cambio{display:none!important}#lienzo{touch-action:none}#bMas,#bMen{display:inline-block!important}.nx-lienzo2d-caja svg{display:block}</style></head><body>
 <header class="bar nx-cab">
@@ -272,7 +272,7 @@ details summary{cursor:pointer;font-size:13px;color:var(--acc);padding:4px 0}det
   <main class="esc" id="esc">
     <canvas id="lienzo" tabindex="0" aria-label="Lienzo del esquema. Arrastra el fondo para desplazarte y usa la rueda para acercar. Con un equipo elegido: flechas para moverlo, R para girarlo, Supr para borrarlo."></canvas>
     <div class="capa" id="capa"></div>
-    <div class="barra"><button class="b txt" id="bDes" type="button">Deshacer</button><button class="b txt" id="bReh" type="button">Rehacer</button><button class="b txt" id="bDat" type="button" aria-pressed="true" hidden>Datos</button></div>
+    <div class="barra"><button class="b txt" id="bDes" type="button" title="Deshacer">Deshacer</button><button class="b txt" id="bReh" type="button" title="Rehacer">Rehacer</button><button class="b txt" id="bDat" type="button" aria-pressed="true" hidden>Datos</button></div>
     <div class="vista"><button class="b" data-v="3d" id="b3d" type="button" aria-pressed="true" title="Arrastra el fondo para girar alrededor; botón derecho o dos dedos para desplazarte">3D</button><button class="b" data-v="plano" id="bFre" type="button" aria-pressed="false" title="De frente, como un esquema">Plano</button><button class="b" data-v="arriba" type="button" aria-pressed="false" title="Desde arriba: arrastra un equipo para separarlo de la pared">Arriba</button><button class="b" data-v="lado" type="button" aria-pressed="false">Lado</button><button class="b" data-v="detras" type="button" aria-pressed="false">Detrás</button><button class="b" id="bMas" type="button" aria-label="Acercar">+</button><button class="b" id="bMen" type="button" aria-label="Alejar">−</button><button class="b" id="bEnc" type="button" title="Ver todo el montaje">Todo</button></div>
     <div class="hola" id="hola" hidden><h2>Esquema de principio</h2><p></p><div class="acc"><button class="b pri" id="hLec" type="button">Empezar la primera lección</button><button class="b" id="hLib" type="button">Montar a mi aire</button></div></div>
     <div class="clases" id="clases" role="group" aria-label="Con qué se une" hidden></div>
@@ -1617,7 +1617,7 @@ if (typeof NexellDatos === "undefined") {
   function poner(e, tipo, x, y, rot) {
     const n = copia(e), p = { id: nuevoId(n, "P"), tipo, x, y, rot: rot || 0 };
     if (tipo === "corte") p.abierta = true;
-    if (tipo === "v3") p.pos = "cal";
+    if (tipo === "v3" || tipo === "v3r") p.pos = "cal";
     n.piezas.push(p);
     return { estado: n, id: p.id };
   }
@@ -1793,6 +1793,62 @@ if (typeof NexellDatos === "undefined") {
   return { conTubo, moverExtremo, pasarPor, ANCHO, ALTO, trazar, camino, ocupacion, cabe, hueco, poner, conPieza, derivar, unir, unirATubo, borrar, borrarTubo, invertir, intercalar, colgar, boca, copia, ocupada };
 } });
 
+/* NEXELLdox — bancos de pruebas (base común): ayudas para dibujar las piezas en el estilo técnico aprobado por Nexell (23/12/2026).
+ *
+ *   Coordenadas en celdas, y hacia abajo (como cfg.dibujos de comun/plano.js). Los grosores son píxeles de pantalla: no engordan al acercar.
+ *   Reglas: contorno 1,25 px, detalle 0,7, ejes y rayado 0,5; tinta y gris; las secciones, rayadas; color solo para lo que lleva y para el estado.
+ *
+ *   p(d, px, {c: color, f: relleno, d: trazos}) · g contorno · f detalle · eje · R, R2, W rellenos (rayados y blanco)
+ *   rc(x, y, ancho, alto, radio) y ci(x, y, r) devuelven el trazado, para juntarlos en un mismo p()
+ *   th / tv: tubo horizontal / vertical · br / bv: brida · tq: tuerca · aletas · vent: ventilador · tx: texto que no gira con la pieza
+ *   flecha(x, y, largo) · esfera(x, y, r, { max, paso, sub, valor, unidad, texto, zonas }): manómetro o termómetro con sus números
+ *   defs: los rayados; comun/plano.js ya los pone en el lienzo y en las miniaturas */
+(function (root, api) {
+  if (typeof module === "object" && module.exports) module.exports = api; else root.NxCad = api;
+})(typeof self !== "undefined" ? self : this, (() => {
+  "use strict";
+  const INK = "#1b2631", GR = "#6d7a85", LETRA = "Consolas,'DejaVu Sans Mono',Menlo,monospace", FIJO = ' vector-effect="non-scaling-stroke"';
+  const G = 1.25, F = 0.7, X = 0.5, n = (v) => Math.round(v * 1000) / 1000;
+  const p = (d, w, o = {}) => `<path d="${d}" fill="${o.f || "none"}"${o.op ? ` fill-opacity="${o.op}"` : ""} stroke="${o.c || INK}" stroke-width="${w}"${FIJO}${o.d ? ` stroke-dasharray="${o.d}"` : ""} stroke-linejoin="${o.j || "miter"}"/>`;
+  const g = (d, o) => p(d, G, o), f = (d, o) => p(d, F, o), eje = (d) => p(d, X, { c: GR, d: "9 2.5 1.5 2.5" });
+  const rc = (x, y, w, h, r) => (r ? `M${n(x + r)},${n(y)}h${n(w - 2 * r)}a${r},${r} 0 0 1 ${r},${r}v${n(h - 2 * r)}a${r},${r} 0 0 1 ${-r},${r}h${n(2 * r - w)}a${r},${r} 0 0 1 ${-r},${-r}v${n(2 * r - h)}a${r},${r} 0 0 1 ${r},${-r}Z` : `M${n(x)},${n(y)}h${n(w)}v${n(h)}h${n(-w)}Z`);
+  const ci = (x, y, r) => `M${n(x - r)},${n(y)}a${r},${r} 0 1 0 ${n(2 * r)},0a${r},${r} 0 1 0 ${n(-2 * r)},0Z`;
+  const W = { f: "#fff" }, R = { f: "url(#cadR)" }, R2 = { f: "url(#cadR2)" };
+  const raya = (id, l, a, w, c) => `<pattern id="${id}" width="${l}" height="${l}" patternUnits="userSpaceOnUse" patternTransform="rotate(${a})"><rect width="${l}" height="${l}" fill="#fff"/><path d="M0,0V${l}" stroke="${c || INK}" stroke-width="${w}"/></pattern>`;
+  const defs = raya("cadR", 0.13, 45, 0.028) + raya("cadR2", 0.09, -45, 0.022) + raya("cadA", 0.22, 25, 0.03, "#93a0aa");
+  const th = (x0, x1, y, e) => f(`M${x0},${n(y - e)}H${x1}V${n(y + e)}H${x0}Z`, W), tv = (x, y0, y1, e) => f(`M${n(x - e)},${y0}V${y1}H${n(x + e)}V${y0}Z`, W);
+  const br = (x, y, h) => f(rc(x - 0.045, y - h / 2, 0.09, h), W), bv = (x, y, w) => f(rc(x - w / 2, y - 0.045, w, 0.09), W);
+  const tq = (x, y, h) => f(rc(x - 0.09, y - h / 2, 0.18, h), W) + p(`M${n(x - 0.09)},${n(y - h / 6)}h.18M${n(x - 0.09)},${n(y + h / 6)}h.18`, X);
+  const tx = (x, y, t, s, o = {}) => `<text class="recto" x="${n(x)}" y="${n(y)}" font-size="${s}" text-anchor="${o.a || "middle"}" fill="${o.c || INK}" font-family="${LETRA}"${o.b ? ' font-weight="700"' : ""}>${t}</text>`;
+  const flecha = (x, y, l) => g(`M${n(x - l / 2)},${y}H${n(x + l / 2)}M${n(x + l / 2 - 0.12)},${n(y - 0.07)}L${n(x + l / 2)},${y}L${n(x + l / 2 - 0.12)},${n(y + 0.07)}`);
+  const aletas = (x, y, w, h, s) => { let d = ""; for (let a = x + s; a < x + w - 0.01; a += s) d += `M${n(a)},${n(y)}v${n(h)}`; return p(d, 0.35, { c: "#93a0aa" }); };
+  const vent = (x, y, r, on) => g(ci(x, y, r), W) + `<g transform="translate(${x},${y})"><g${on ? ' class="gira" style="--t:1.4s"' : ""}><circle r="${n(r * 0.86)}" fill="none"/>`
+    + [0, 120, 240].map((a) => `<g transform="rotate(${a})">${f(`M${n(r * 0.12)},${n(-r * 0.1)}C${n(r * 0.02)},${n(-r * 0.5)} ${n(r * 0.2)},${n(-r * 0.84)} ${n(r * 0.5)},${n(-r * 0.7)}C${n(r * 0.66)},${n(-r * 0.5)} ${n(r * 0.42)},${n(-r * 0.2)} ${n(r * 0.16)},${n(r * 0.02)}`)}</g>`).join("") + "</g></g>"
+    + p([0.34, 0.52, 0.7, 0.87].map((k) => ci(x, y, n(r * k))).join("") + [45, 135, 225, 315].map((a) => { const q = a * Math.PI / 180; return `M${n(x + r * 0.2 * Math.cos(q))},${n(y + r * 0.2 * Math.sin(q))}L${n(x + r * Math.cos(q))},${n(y + r * Math.sin(q))}`; }).join(""), 0.35, { c: GR })
+    + f(ci(x, y, n(r * 0.2)), W) + eje(`M${n(x - r * 1.14)},${y}H${n(x + r * 1.14)}M${x},${n(y - r * 1.14)}V${n(y + r * 1.14)}`);
+  /** Esfera con sus números. valor null: la aguja se queda en el tope y el texto, si lo hay, dice por qué. min por defecto 0; 270° de recorrido. */
+  function esfera(x, y, r, o) {
+    const min = o.min || 0, max = o.max, paso = o.paso || 1, sub = o.sub || 5, an = (v) => (-135 + 270 * (v - min) / (max - min)) * Math.PI / 180, pt = (v, k) => `${n(x + r * k * Math.sin(an(v)))},${n(y - r * k * Math.cos(an(v)))}`;
+    let largas = "", cortas = "", num = "";
+    const N = Math.round((max - min) / paso); for (let i = 0; i <= N; i++) { const v = min + i * paso; largas += `M${pt(v, 0.74)}L${pt(v, 0.88)}`; const [a, b] = pt(v, 0.56).split(",").map(Number); if (!o.cada || i % o.cada === 0) num += tx(a, b + r * 0.075, String(n(v)).replace(".", ","), n(r * (o.letra || 0.25)));
+      if (i < N) for (let k = 1; k < sub; k++) cortas += `M${pt(v + k * paso / sub, 0.8)}L${pt(v + k * paso / sub, 0.88)}`; }
+    const arco = ([a, b, c]) => p(`M${pt(a, 0.93)}A${n(r * 0.93)},${n(r * 0.93)} 0 ${b - a > (max - min) * 2 / 3 ? 1 : 0} 1 ${pt(b, 0.93)}`, 2.2, { c });
+    const v = o.valor === null || o.valor === undefined ? min : Math.max(min, Math.min(max, o.valor));
+    return g(ci(x, y, r), W) + (o.zonas || []).map(arco).join("") + p(cortas, 0.45) + p(largas, 0.9) + num + (o.unidad ? tx(x, y - r * 0.2, o.unidad, n(r * 0.17), { c: GR }) : "") + g(`M${n(x - 0.16 * r * Math.sin(an(v)))},${n(y + 0.16 * r * Math.cos(an(v)))}L${pt(v, 0.76)}`, { c: "#c8281e" }) + f(ci(x, y, n(r * 0.06)), { f: INK }) + (o.texto ? tx(x, y + r * 0.8, o.texto, n(r * 0.24), { b: 1 }) : "");
+  }
+  // ---- aparato reconocible (Nexell, 23/12/2026): tintas planas de material, [luz, base, sombra]; sin degradados, brillos ni sombras proyectadas
+  const MAT = { chapa: ["#f1f4f5", "#dde3e6", "#bcc6cb"], blanco: ["#ffffff", "#f1f4f6", "#d3dade"], pintura: ["#c3ced4", "#a3b2ba", "#7f909a"], fundicion: ["#aebac1", "#8d9ca5", "#6c7c86"], inox: ["#eef2f4", "#cfd7db", "#9fabb2"],
+    cobre: ["#dcb79b", "#c49573", "#9c7152"], laton: ["#dccf9f", "#c6b072", "#9c8850"], negro: ["#5a666f", "#38444d", "#222c34"], carril: ["#f0f1ef", "#dcdfdc", "#b9bfbb"], naranja: ["#eda766", "#dc8238", "#ad6122"], rojo: ["#cf5a50", "#b8382f", "#8f2a23"] };
+  const tinta = (d, c) => `<path d="${d}" fill="${c}" stroke="none"/>`;
+  /** Cuerpo cilíndrico tumbado o de pie, con una banda clara y otra oscura; r = radio de las esquinas. */
+  const cilH = (x, y, w, h, m, r = 0) => tinta(rc(x, y, w, h, r), m[1]) + tinta(rc(n(x + r * 0.5), n(y + h * 0.1), n(w - r), n(h * 0.16)), m[0]) + tinta(rc(n(x + r * 0.6), n(y + h * 0.8), n(w - r * 1.2), n(h * 0.17)), m[2]) + g(rc(x, y, w, h, r));
+  const cilV = (x, y, w, h, m, r = 0) => tinta(rc(x, y, w, h, r), m[1]) + tinta(rc(n(x + w * 0.14), n(y + r * 0.5), n(w * 0.16), n(h - r)), m[0]) + tinta(rc(n(x + w * 0.8), n(y + r * 0.6), n(w * 0.17), n(h - r * 1.2)), m[2]) + g(rc(x, y, w, h, r));
+  /** Tubo de semiancho e, abierto por los extremos. */
+  const tuboH = (x0, x1, y, e, m) => tinta(rc(x0, n(y - e), n(x1 - x0), n(2 * e)), m[1]) + tinta(rc(x0, n(y - e * 0.7), n(x1 - x0), n(e * 0.4)), m[0]) + tinta(rc(x0, n(y + e * 0.55), n(x1 - x0), n(e * 0.45)), m[2]) + f(`M${x0},${n(y - e)}H${x1}M${x0},${n(y + e)}H${x1}`);
+  const tuboV = (x, y0, y1, e, m) => tinta(rc(n(x - e), y0, n(2 * e), n(y1 - y0)), m[1]) + tinta(rc(n(x - e * 0.7), y0, n(e * 0.4), n(y1 - y0)), m[0]) + tinta(rc(n(x + e * 0.55), y0, n(e * 0.45), n(y1 - y0)), m[2]) + f(`M${n(x - e)},${y0}V${y1}M${n(x + e)},${y0}V${y1}`);
+  return { MAT, tinta, cilH, cilV, tuboH, tuboV, INK, GR, LETRA, G, F, X, W, R, R2, defs, n, p, g, f, eje, rc, ci, th, tv, br, bv, tq, tx, flecha, aletas, vent, esfera };
+})());
+
 /* NEXELLdox — bancos de pruebas (base común): la pared en plano, en SVG. Sustituye a escena.js (3D) con su misma interfaz.
  *
  *   NxPlano.crear(lienzo, { M, Z, dibujos })      // una unidad del SVG = una celda; en pantalla la y va hacia abajo (y = -celda)
@@ -1800,21 +1856,25 @@ if (typeof NexellDatos === "undefined") {
  * dibujos (cfg.dibujos de cada banco) = {
  *   pieza: { tipo: (p, ctx) → texto SVG }   función pura, centrada en (0,0), y hacia abajo; ctx = { on, rev, estado } (en la miniatura, on
  *                                           es false y rev y estado, null). Los trazos llegan justo a las bocas del catálogo.
- *   tramo(t, ctx) → { color, grosor, funda, sentido: -1|0|1, vel, apagado, resalte, borde, encima }
+ *   tramo(t, ctx) → { color, px, grosor, funda, sentido: -1|0|1, vel, apagado, resalte, borde, encima }
+ *      px: grosor en píxeles, igual a cualquier distancia (1,8 por defecto); grosor: en celdas, si tiene que crecer al acercar;
+ *      funda: aislamiento, dos líneas finas con rayado;
  *      sentido: flechas fijas hacia donde va; vel (celdas por segundo): además se ve correr lo que lleva (agua, refrigerante); sin vel, nada
  *      se mueve; apagado: atenuado, no pasa nada por él; resalte: luz suave alrededor (cable con tensión);
  *      borde: ancho que añade el borde blanco (0,2 celdas; menos, si van muchos juntos); encima: true, pasa por encima de las piezas
  *   fondo(ctx), encima(ctx)                 opcionales, por debajo y por encima de todo, en las coordenadas de la vista
  *   marco(estado) → [x0, y0, x1, y1]        opcional, en celdas (y hacia arriba): lo que «Todo» debe dejar siempre a la vista (un armario)
  *   orden(p)                                opcional: lo mayor se dibuja y se elige por encima
- *   Estilo: dibujo técnico de línea fina (Nexell, 23/12/2026): sin brillos, sombras ni degradados de adorno
+ *   Estilo: dibujo técnico de línea fina (Nexell, 23/12/2026): sin brillos, sombras ni degradados de adorno. Ayudas y rayados: comun/cad.js
+ *   ocupa(p) → [x0, y0, x1, y1]           opcional, en celdas (y hacia arriba): lo que tapa el dibujo si sobresale de su caja; ahí no se ponen nombres
+ *   (la escena guarda en ctl.abajo los píxeles que «Todo» deja libres por debajo: el aparato de medida)
  *   bocas: false                            el banco dibuja sus bornes: la vista solo resalta el elegido o señalado
  * }
  * La vista gira la pieza con p.rot, pone bocas y tapones, lo elegido y lo que entra y sale. Clases para los dibujos: «gira» (da vueltas
  * sobre su centro) y «late» (parpadea), con style="--t:.8s"; «recto» (texto que no gira con la pieza). Las tres se paran con «reducir movimiento». */
 (function (root, api) {
-  if (typeof module === "object" && module.exports) module.exports = api; else root.NxPlano = api;
-})(typeof self !== "undefined" ? self : this, (() => {
+  if (typeof module === "object" && module.exports) module.exports = api(require("./cad.js")); else root.NxPlano = api(root.NxCad);
+})(typeof self !== "undefined" ? self : this, ((CAD) => {
   "use strict";
   const TINTA = "#1B2631", r3 = (v) => Math.round(v * 1000) / 1000;
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -1826,34 +1886,36 @@ if (typeof NexellDatos === "undefined") {
 .nxp .corre{animation:nxcorre var(--t,1s) linear infinite}@keyframes nxcorre{to{stroke-dashoffset:var(--d,-1.6)}}@keyframes nxgira{to{transform:rotate(360deg)}}@keyframes nxlate{50%{opacity:.35}}@media (prefers-reduced-motion:reduce){.nxp .gira,.nxp .late,.nxp .corre{animation:none}}`;
 
   /** Flechas fijas en el sentido del paso: una por tramo recto, en medio, y más si es largo. */
-  function flechas(r, sentido, color, g) {
-    const o = [], s = Math.max(0.36, g * 1.8), h = s * 0.5;
+  function flechas(r, sentido, color, k) {
+    const o = [], s = 0.3 * (k || 1), h = 0.14 * (k || 1);
     for (let a = 0, i = 1; i <= r.length; i++) {
       if (i < r.length && (i - a < 2 || Math.abs((r[i][0] - r[a][0]) * (r[i - 1][1] - r[a][1]) - (r[i][1] - r[a][1]) * (r[i - 1][0] - r[a][0])) < 1e-6)) continue;
       const p = r[a], q = r[i - 1], l = Math.hypot(q[0] - p[0], q[1] - p[1]); a = i - 1;
       if (l < 2.5) continue; const n = Math.max(1, Math.round(l / 9)), dx = (q[0] - p[0]) / l * sentido, dy = -(q[1] - p[1]) / l * sentido;
-      for (let k = 0; k < n; k++) { const u = (k + 0.5) / n, x = p[0] + (q[0] - p[0]) * u, y = -(p[1] + (q[1] - p[1]) * u);
-        o.push(`<path d="M${r3(x + dx * s)} ${r3(y + dy * s)}L${r3(x - dx * s - dy * h)} ${r3(y - dy * s + dx * h)}L${r3(x - dx * s + dy * h)} ${r3(y - dy * s - dx * h)}Z" fill="${color}" stroke="#fff" stroke-width=".04"/>`); }
+      for (let k2 = 0; k2 < n; k2++) { const u = (k2 + 0.5) / n, x = p[0] + (q[0] - p[0]) * u, y = -(p[1] + (q[1] - p[1]) * u);
+        o.push(`<path d="M${r3(x + dx * s)} ${r3(y + dy * s)}L${r3(x - dx * s - dy * h)} ${r3(y - dy * s + dx * h)}L${r3(x - dx * s + dy * h)} ${r3(y - dy * s - dx * h)}Z" fill="${color}"/>`); }
     }
     return o.join("");
   }
-  /** Una unión: borde blanco (al cruzarse, la de arriba se ve pasar por encima), funda, tubo y flechas. */
+  /** Una unión: borde blanco (al cruzarse, la de arriba se ve pasar por encima), aislamiento, tubo, corriente y flechas. */
   function union(t, r, d, sel) {
-    const g = d.grosor || 0.13, pl = (c, w, mas) => `<polyline points="${puntos(r)}" fill="none" stroke="${c}" stroke-width="${r3(w)}" stroke-linejoin="round"${mas || ""}/>`;
-    const corre = d.sentido && d.vel > 0 ? pl("#fff", g * 0.5, ` stroke-dasharray=".4 1.2" class="corre" style="--t:${r3(1.6 / d.vel)}s;--d:${-1.6 * d.sentido}"`) : "";
-    return (d.resalte && !d.apagado && !sel ? pl(d.color, g + 0.36, ' stroke-opacity=".2"') : "") + pl(sel ? "#8CC4EA" : "#fff", g + (sel ? 0.34 : d.borde !== undefined ? d.borde : d.resalte ? 0.1 : 0.2) + (d.funda ? 0.16 : 0)) + (d.funda ? pl(d.funda, g + 0.16) + pl("#fff", g + 0.1) : "")
-      + (d.apagado ? `<g opacity=".35">${pl(d.color, g)}</g>` : pl(d.color, g) + corre + (d.sentido ? flechas(r, d.sentido, d.color, g) : ""));
+    const enPx = !d.grosor, g = d.grosor || d.px || 1.8, u = enPx ? 20 : 1;     // u: lo que mide una celda en la unidad del grosor
+    const pl = (c, w, mas) => `<polyline points="${puntos(r)}" fill="none" stroke="${c}" stroke-width="${r3(w)}" stroke-linejoin="round"${enPx ? ' vector-effect="non-scaling-stroke"' : ""}${mas || ""}/>`;
+    const corre = d.sentido && d.vel > 0 ? pl("#fff", g * 0.5, ` stroke-dasharray="${0.35 * u} ${1.25 * u}" class="corre" style="--t:${r3(1.6 / d.vel)}s;--d:${-1.6 * u * d.sentido}"`) : "";
+    const borde = d.borde !== undefined ? d.borde : (d.resalte ? 0.1 : 0.2) * u, funda = d.funda ? 0.42 * u : 0;
+    return (d.resalte && !d.apagado && !sel ? pl(d.color, g + 0.36 * u, ' stroke-opacity=".2"') : "") + pl(sel ? "#8CC4EA" : "#fff", g + (sel ? 0.34 * u : borde) + funda) + (funda ? pl(TINTA, g + funda) + pl("#fff", g + funda - (enPx ? 1.4 : 0.07)) + pl("url(#cadA)", g + funda - (enPx ? 1.4 : 0.07)) : "")
+      + (d.apagado ? `<g opacity=".4">${pl(d.color, g)}</g>` : pl(d.color, g) + corre + (d.sentido ? flechas(r, d.sentido, d.color, d.flecha) : ""));
   }
 
   function crear(lienzo, { M, Z, dibujos: D }) {
     const doc = lienzo.ownerDocument, NS = "http://www.w3.org/2000/svg", ANCHO = Z.ANCHO, ALTO = Z.ALTO, orden = (p) => (p.tipo === "te" ? -1 : D.orden ? D.orden(p) : 0);
     const svg = doc.createElementNS(NS, "svg"); svg.setAttribute("class", "nxp"); svg.setAttribute("aria-hidden", "true");
     const CAPAS = ["fondo", "uniones", "piezas", "arriba", "bocas", "encima", "marcas"];
-    svg.innerHTML = `<style>${CSS}</style><defs><pattern id="nxpRej" width="1" height="1" patternUnits="userSpaceOnUse" x="-.5" y="-.5"><circle cx=".5" cy=".5" r=".055" fill="#B9C4CD"/></pattern></defs><rect x="-200" y="-200" width="500" height="500" fill="url(#nxpRej)"/>` + CAPAS.map((c) => `<g data-capa="${c}"></g>`).join("");
+    svg.innerHTML = `<style>${CSS}</style><defs><pattern id="nxpRej" width="1" height="1" patternUnits="userSpaceOnUse" x="-.5" y="-.5"><circle cx=".5" cy=".5" r=".055" fill="#B9C4CD"/></pattern>${CAD.defs}</defs><rect x="-200" y="-200" width="500" height="500" fill="url(#nxpRej)"/>` + CAPAS.map((c) => `<g data-capa="${c}"></g>`).join("");
     lienzo.parentNode.insertBefore(svg, lienzo); lienzo.style.position = "relative"; lienzo.style.background = "transparent";
     const capa = Object.fromEntries(CAPAS.map((c) => [c, svg.querySelector(`[data-capa=${c}]`)]));
     let senal = [], estado = { piezas: [], tubos: [] }, rev = null, rutas = {}, marcha = false, sel = null, resalta = new Set(), guia = null, asasL = [], camb = null, gotas = [], alPintar = null, vb = [0, -ALTO, ANCHO, ALTO], oculto = false;
-    const ctl = { enabled: true }, nodos = { uniones: new Map(), arriba: new Map(), piezas: new Map() };
+    const ctl = { enabled: true, abajo: 0 }, nodos = { uniones: new Map(), arriba: new Map(), piezas: new Map() };
 
     // ---- pintar: solo se cambia el grupo cuyo dibujo cambia
     function poner(capaN, id, texto, atributos) {
@@ -1874,9 +1936,9 @@ if (typeof NexellDatos === "undefined") {
       dejar("uniones", U.uniones); dejar("arriba", U.arriba);
       const P = [...estado.piezas].sort((a, b) => orden(a) - orden(b)), bocas = [];
       dejar("piezas", P.map((p) => {
-        const rot = (p.rot || 0) & 3, dib = p.tipo === "te" ? `<circle r=".14" fill="${TINTA}"/>` : D.pieza[p.tipo] ? D.pieza[p.tipo](p, ctx) : `<text class="recto" font-size=".8" text-anchor="middle">${esc(p.tipo)}</text>`;
+        const rot = (p.rot || 0) & 3, dib = p.tipo === "te" ? `<circle r=".13" fill="${TINTA}"/>` : D.pieza[p.tipo] ? D.pieza[p.tipo](p, ctx) : `<text class="recto" font-size=".8" text-anchor="middle">${esc(p.tipo)}</text>`;
         if (p.tipo !== "te" && D.bocas !== false) for (const [k, q] of Object.entries(M.puertos(p))) { const u = uso.get(p.id + "." + k);
-          bocas.push(u ? `<circle cx="${q.x}" cy="${-q.y}" r=".09" fill="${TINTA}"/>` : q.opcional ? `<rect x="${q.x - 0.2}" y="${-q.y - 0.2}" width=".4" height=".4" fill="#fff" stroke="${TINTA}" stroke-width=".05"/>` : `<circle cx="${q.x}" cy="${-q.y}" r=".2" fill="#fff" stroke="#0070BB" stroke-width=".07"/>`); }
+          bocas.push(u ? `<circle cx="${q.x}" cy="${-q.y}" r=".07" fill="${TINTA}"/>` : q.opcional ? `<rect x="${q.x - 0.2}" y="${-q.y - 0.2}" width=".4" height=".4" fill="#fff" stroke="${TINTA}" stroke-width=".05"/>` : `<circle cx="${q.x}" cy="${-q.y}" r=".2" fill="#fff" stroke="#0070BB" stroke-width=".07"/>`); }
         return [p.id, poner("piezas", p.id, dib, { "data-id": p.id, "data-tipo": p.tipo, transform: `translate(${p.x} ${-p.y}) rotate(${-90 * rot})`, style: `--r:${-90 * rot}deg` })];
       }));
       texto(capa.bocas, bocas.join("")); texto(capa.fondo, D.fondo ? D.fondo(ctx) : ""); texto(capa.encima, D.encima ? D.encima(ctx) : "");
@@ -1938,7 +2000,7 @@ if (typeof NexellDatos === "undefined") {
       const mc = D.marco && D.marco(estado); if (mc) mete(...mc);
       if (a[0] === Infinity) a = [8, 3, 38, 22];
       const r = tam(); if (!r.width || !r.height) return;                  // sitio para los botones: arriba y a la derecha
-      const w = Math.max(a[2] - a[0], 14), h = Math.max(a[3] - a[1], 8), px = Math.max(80, r.width - 90), q = doc.getElementById("clases"), arr = q && !q.hidden ? q.offsetTop + q.offsetHeight + 6 : 66, py = Math.max(80, r.height - arr - 14), k = Math.max(w / px, h / py);
+      const w = Math.max(a[2] - a[0], 14), h = Math.max(a[3] - a[1], 8), px = Math.max(80, r.width - 90), abajo = ctl.abajo || 0, q = doc.getElementById("clases"), arr = q && !q.hidden ? q.offsetTop + q.offsetHeight + 6 : Math.max(66, ((z) => (z ? z.offsetTop + z.offsetHeight + 10 : 0))(doc.querySelector(".barra"))), py = Math.max(80, r.height - arr - 14 - abajo), k = Math.max(w / px, h / py);
       const cx = (a[0] + a[2]) / 2, cy = (a[1] + a[3]) / 2; vb = [cx - k * (10 + px / 2), -cy - k * (arr + py / 2), k * r.width, k * r.height]; ver();
     }
     /** k < 1 acerca. (px, py): el punto de la pantalla que no se mueve; sin él, el centro. */
@@ -1964,8 +2026,8 @@ if (typeof NexellDatos === "undefined") {
       for (const [tipo, cv] of lista) {
         if (!D.pieza[tipo]) continue; const t = D.pieza[tipo]({ id: "?", tipo, x: 0, y: 0, rot: 0 }, NADA); g.innerHTML = t;
         const b = g.getBBox(), m = 0.3, k = Math.min(w * 2 / (b.width + 2 * m), h * 2 / (b.height + 2 * m), 44), W = w * 2 / k, H = h * 2 / k; cv.width = w * 2; cv.height = h * 2;
-        const im = new Image(); im.onload = () => cv.getContext("2d").drawImage(im, 0, 0);
-        im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="${NS}" width="${w * 2}" height="${h * 2}" viewBox="${r3(b.x + b.width / 2 - W / 2)} ${r3(b.y + b.height / 2 - H / 2)} ${r3(W)} ${r3(H)}" color="${TINTA}" font-family="Helvetica,Arial,sans-serif">${t}</svg>`);
+        const im = new Image(); im.onload = () => cv.getContext("2d").drawImage(im, 0, 0, w * 2, h * 2);   // los grosores fijos se dibujan al tamaño de la ficha
+        im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="${NS}" width="${w}" height="${h}" viewBox="${r3(b.x + b.width / 2 - W / 2)} ${r3(b.y + b.height / 2 - H / 2)} ${r3(W)} ${r3(H)}" color="${TINTA}" font-family="Helvetica,Arial,sans-serif"><defs>${CAD.defs}</defs>${t}</svg>`);
       }
       g.remove();
     }
@@ -1977,6 +2039,105 @@ if (typeof NexellDatos === "undefined") {
       vista: () => {}, prof: () => 0, zDe: () => 0, planta: () => false, canto: () => null, enPlanta: () => null, enLado: () => null };
   }
   return { crear, union, flechas };
+}));
+
+/* NEXELLdox — bancos de pruebas (base común): instrumentos de medida que el alumno conecta a un punto (manómetro, analizador, multímetro,
+ * pinza…). La base pone el botón, el aparato (se mueve por el lienzo), las mangueras o cables hasta cada punto, el arrastre de cada punta,
+ * la lista desplegable para hacerlo sin ratón y el aviso explicado. No se guarda con el montaje. Lo monta comun/pantalla.js.
+ *
+ *   cfg.instrumentos = [{
+ *     id, t, ayuda,                                  // nombre del botón y qué hacer, en una línea
+ *     ancho, alto,                                   // tamaño de la carátula, en píxeles
+ *     puntas: [{ k, t, color, sale: [x, y] }],       // una o varias; sale: de dónde sale la manguera, en píxeles de la carátula
+ *     puntos(estado, rev) → [{ id, x, y, rotulo }],  // dónde se puede medir, en celdas (y hacia arriba)
+ *     modos: [{ k, t }],                             // opcional: la ruleta del aparato (tensión, continuidad…); llega como `modo`
+ *     leer(puestas, { estado, rev, marcha, modo }) → { lecturas: [[rótulo, valor, nota]], aviso, … },   // puestas = { [k]: id del punto o null }
+ *                                                    //   aviso: null o { titulo, porque, arreglo, cita, literal, nivel }, como los de rev.avisos
+ *     caratula(lectura, estilo, modo) → texto SVG,   // el aparato, en ancho × alto; estilo = NxCad
+ *     fuera({ boca, pieza, tubo }, punta, estado) → aviso   // opcional: por qué ahí no se puede medir
+ *   }]
+ *
+ *   NxMedir.crear({ S, esc, botones, lista, el, tarjeta, dice, datos }) → { pintar(), releer(), colocar(), abrir(id), modo(k), poner(punta, punto), puestas, abierto }
+ *   releer(): vuelve a leer sin rehacer el dibujo ni las listas; para lo que cambia solo con el tiempo (NxBanco.releer()) */
+(function (root, api) {
+  if (typeof module === "object" && module.exports) module.exports = api; else root.NxMedir = api;
+})(typeof self !== "undefined" ? self : this, (() => {
+  "use strict";
+  const NS = "http://www.w3.org/2000/svg";
+  const CSS = `.med{position:absolute;background:#fff;border:1px solid var(--ink);width:max-content;max-width:calc(100% - 16px);z-index:3;pointer-events:auto;font-size:13px;line-height:1.35}
+.med .cab{display:flex;align-items:center;gap:8px;padding:4px 4px 4px 10px;border-bottom:1px solid var(--line);cursor:move;touch-action:none;user-select:none}.med .cab b{flex:1}.med .cab button{width:32px;height:32px;border:0;background:none;font-size:20px}
+.med .cuerpo{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start}.med .cara{display:block;margin:4px 6px}.med .col{width:290px;max-height:232px;overflow-y:auto;border-left:1px solid var(--line)}
+.med .pun{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 8px;padding:6px 10px;align-items:center;grid-auto-rows:30px}.med .pun label{display:contents}.med .pun span{white-space:nowrap}.med .pun i{display:inline-block;width:14px;height:4px;margin-right:6px;vertical-align:middle}.med .pun select{height:30px;margin:0;min-height:0;padding:0 4px;border:1px solid #C9D1D8;background:#fff;width:100%;font-size:13px}
+.med .mods{display:flex;flex-wrap:wrap;gap:4px;padding:6px 10px 0}.med .mods button{min-height:30px;padding:0 8px;border:1px solid #C9D1D8;background:#fff;font-size:13px;font-weight:600}.med .mods button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.med .lee{padding:5px 10px;border-top:1px solid var(--line)}.med .lee p{color:var(--mut)}.med .av{margin:0;padding:8px 10px;border-width:1px 0 0}.med dl{margin:0}.med dl dd small{display:block}[data-med][aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.medc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;overflow:visible}.medc .pta{pointer-events:auto;cursor:grab;touch-action:none}.medc .pta:active{cursor:grabbing}@media (max-width:900px){.med .cuerpo{grid-template-columns:minmax(0,1fr)}.med .col{width:300px;max-width:100%;max-height:112px;border-left:0;border-top:1px solid var(--line)}.med .cara{margin:2px auto;width:62%;height:auto}.med .cab button{height:28px}.med .pun{padding:4px 8px;gap:2px 8px}}`;
+  const IMAN = 30;                                                            // píxeles a los que una punta coge un punto
+  function crear({ S, esc, botones, lista, el, tarjeta, lecturas, dice, datos, estilo }) {
+    esc.append(el("style", {}, CSS)); const doc = esc.ownerDocument, svg = doc.createElementNS(NS, "svg"); svg.setAttribute("class", "medc"); svg.setAttribute("aria-hidden", "true");
+    let I = null, caja = null, puestas = {}, xy = null, tira = null, aviso = null, clave = null, modo = null, visto = null; const bs = new Map();
+    for (const x of lista) { const b = el("button", { type: "button", class: "b txt", "data-med": x.id, "aria-pressed": "false", title: x.ayuda, on: () => abrir(I === x ? null : x) }, x.t); bs.set(x, b); botones.append(b); }
+    const puntos = () => { const { estado, rev } = datos(); return I ? I.puntos(estado, rev) : []; };
+    function abrir(x) {
+      if (caja) { caja.remove(); svg.remove(); caja = null; } I = x; puestas = {}; aviso = null; tira = null; clave = null; modo = x && x.modos ? x.modos[0].k : null; for (const [y, b] of bs) b.setAttribute("aria-pressed", y === x); if (!x) { S.ctl.abajo = 0; S.encuadrar(); return; }
+      for (const p of x.puntas) puestas[p.k] = null;
+      const cab = el("div", { class: "cab" }, el("b", {}, x.t), el("button", { type: "button", "aria-label": "Guardar el aparato", on: () => abrir(null) }, "×"));
+      caja = el("section", { class: "med", "aria-label": x.t }, cab, el("div", { class: "cuerpo" })); esc.append(caja, svg);
+      cab.addEventListener("pointerdown", (ev) => { if (ev.target.closest("button")) return; const a = [ev.clientX - caja.offsetLeft, ev.clientY - caja.offsetTop]; cab.setPointerCapture(ev.pointerId);
+        const m = (e) => { xy = [e.clientX - a[0], e.clientY - a[1]]; colocar(); }, f = () => { cab.removeEventListener("pointermove", m); cab.removeEventListener("pointerup", f); cab.removeEventListener("pointercancel", f); }; cab.addEventListener("pointermove", m); cab.addEventListener("pointerup", f); cab.addEventListener("pointercancel", f); });
+      xy = null; pintar(); S.ctl.abajo = Math.min(caja.offsetHeight + 16, esc.clientHeight * 0.5); S.encuadrar();   // el dibujo se recoge por encima del aparato
+    }
+    /** Conecta una punta a un punto (o la suelta, con null). Dos puntas no caben en la misma toma. */
+    function poner(k, id) {
+      const otra = id && I.puntas.find((p) => p.k !== k && puestas[p.k] === id); aviso = null;
+      if (otra) { aviso = { nivel: "aviso", titulo: "Esa toma ya está ocupada", porque: `Tiene puesta la ${otra.t.toLowerCase()}.`, arreglo: "Lleva esta punta a otra toma." }; id = null; }
+      puestas[k] = id; pintar();
+    }
+    const lee = () => { const { estado, rev, marcha } = datos(); return I.leer({ ...puestas }, { estado, rev, marcha, modo }) || {}; };
+    const caratula = (n, l) => { n.setAttribute("aria-label", (l.lecturas || []).map((x) => x[0] + ": " + x[1]).join(". ") || I.t); const t = I.caratula(l, estilo, modo); if (n.nxT !== t) { n.innerHTML = t; n.nxT = t; } };
+    const lineas = (l) => ((l.lecturas || []).length ? lecturas(l.lecturas) : el("p", { class: "ay" }, I.ayuda)), titulo = (l) => ((aviso || l.aviso || {}).titulo || "");
+    /** Solo la aguja y los números. Si aparece o se va un aviso, se rehace entero. */
+    function releer() { if (!I || !caja) return; const l = lee(); if (titulo(l) !== visto) return pintar(); caratula(caja.querySelector(".cara"), l); const n = caja.querySelector(".lee"), k = JSON.stringify(l.lecturas || []); if (n.nxT !== k) { n.nxT = k; n.replaceChildren(lineas(l)); } }
+    function pintar() {
+      if (!I) return; const P = puntos(); for (const k of Object.keys(puestas)) if (puestas[k] && !P.some((p) => p.id === puestas[k])) puestas[k] = null;
+      const l = lee(), av = aviso || l.aviso, c = el("div", { class: "cuerpo" }), act = doc.activeElement, foco = act && act.closest && act.closest(".med [data-k]"), fk = foco && foco.dataset.k; visto = titulo(l);
+      const cara = doc.createElementNS(NS, "svg"); for (const [a, b] of [["class", "cara"], ["width", I.ancho], ["height", I.alto], ["viewBox", `0 0 ${I.ancho} ${I.alto}`], ["role", "img"]]) cara.setAttribute(a, b); caratula(cara, l);
+      const col = el("div", { class: "col", tabindex: "0", "aria-label": "Conexiones y lecturas" }); if (av) col.append(tarjeta({ nivel: "aviso", piezas: [], ...av }));
+      if (I.modos) col.append(el("div", { class: "mods", role: "group", "aria-label": "Qué mide" }, I.modos.map((m) => el("button", { type: "button", "data-k": "modo-" + m.k, "aria-pressed": String(m.k === modo), on: () => ponerModo(m.k) }, m.t))));
+      col.append(el("div", { class: "pun" }, I.puntas.map((p) => { const s = el("select", { "data-k": p.k }, el("option", { value: "" }, P.length ? "Sin conectar" : "No hay ninguna toma"), P.map((q) => el("option", { value: q.id, selected: puestas[p.k] === q.id }, q.rotulo))); s.onchange = () => poner(p.k, s.value || null); return el("label", {}, el("span", {}, el("i", { style: "background:" + p.color }), p.t), s); })));
+      col.append(el("div", { class: "lee", "aria-live": "polite" }, lineas(l))); c.append(cara, col);
+      caja.replaceChild(c, caja.lastElementChild); if (fk) { const n = c.querySelector(`[data-k="${fk}"]`); if (n) n.focus(); } clave = null; colocar();
+    }
+    const ponerModo = (k) => { modo = k; aviso = null; pintar(); };
+    /** El aparato, dentro del lienzo; cada manguera, hasta su punto o recogida junto al aparato. */
+    function colocar() {
+      if (!I || !caja) return; const r = esc.getBoundingClientRect(); if (!r.width) return; const w = caja.offsetWidth, h = caja.offsetHeight, a = xy || [12, r.height - h - 12];
+      const x = Math.max(4, Math.min(r.width - w - 4, a[0])), y = Math.max(4, Math.min(r.height - Math.min(h, r.height) - 4, a[1])); caja.style.left = x + "px"; caja.style.top = y + "px";
+      const cara = caja.querySelector(".cara"), q = cara.getBoundingClientRect(), P = puntos(), derecha = x + w / 2 < r.width / 2, esca = q.width / I.ancho || 1; let t = "";
+      const enc = P.map((z) => { const [m, n] = S.pantalla(z.x, z.y, 1); return [m - r.left, n - r.top]; });
+      const radio = (i) => Math.max(4, Math.min(15, enc.reduce((d, q, j) => (j === i ? d : Math.min(d, Math.hypot(q[0] - enc[i][0], q[1] - enc[i][1]))), Infinity) / 2));     // con los puntos juntos, los círculos no se pisan
+      I.puntas.forEach((p, i) => {
+        const o = [q.left - r.left + p.sale[0] * esca, q.top - r.top + p.sale[1] * esca], j = puestas[p.k] ? P.findIndex((z) => z.id === puestas[p.k]) : -1; let f, ra = 8.5;
+        if (tira && tira.k === p.k) f = tira.xy; else if (j >= 0) { f = enc[j]; ra = Math.min(8.5, radio(j)); } else f = [derecha ? x + w + 26 : x - 26, y + 26 + i * 34];
+        const cae = Math.min(90, 24 + Math.hypot(f[0] - o[0], f[1] - o[1]) * 0.25), via = `M${o[0]},${o[1]}C${o[0]},${o[1] + cae} ${f[0]},${f[1] + cae} ${f[0]},${f[1]}`;
+        t += `<path d="${via}" fill="none" stroke="#fff" stroke-width="7.5"/><path d="${via}" fill="none" stroke="#1b2631" stroke-width="5"/><path d="${via}" fill="none" stroke="${p.color}" stroke-width="3.6"/><g class="pta" data-k="${p.k}" transform="translate(${f[0]},${f[1]})"><circle r="17" fill="#fff" fill-opacity=".01"/><circle r="${ra.toFixed(1)}" fill="#fff" stroke="${p.color}" stroke-width="2.2"/><circle r="${(ra * 0.35).toFixed(1)}" fill="${p.color}"/></g>`;
+      });
+      if (tira) t = enc.map(([m, n], i) => { const ra = radio(i); return `<circle cx="${m}" cy="${n}" r="${ra.toFixed(1)}" fill="#0070BB" fill-opacity="${ra < 8 ? 0 : 0.14}" stroke="#0070BB" stroke-width="1.5"/>`; }).join("") + t;
+      if (t !== clave) { clave = t; svg.innerHTML = t; }
+    }
+    svg.addEventListener("pointerdown", (ev) => { const g = ev.target.closest(".pta"); if (!g || ev.button) return; ev.preventDefault(); ev.stopPropagation(); const r = esc.getBoundingClientRect(); aviso = null; tira = { k: g.getAttribute("data-k"), pid: ev.pointerId, xy: [ev.clientX - r.left, ev.clientY - r.top] }; svg.setPointerCapture(ev.pointerId); colocar(); });
+    svg.addEventListener("pointermove", (ev) => { if (!tira || ev.pointerId !== tira.pid) return; const r = esc.getBoundingClientRect(); tira.xy = [ev.clientX - r.left, ev.clientY - r.top]; colocar(); });
+    svg.addEventListener("pointercancel", () => { if (tira) { tira = null; colocar(); } });
+    svg.addEventListener("pointerup", (ev) => {
+      if (!tira || ev.pointerId !== tira.pid) return; const k = tira.k; tira = null;
+      const d = puntos().map((z) => { const [m, n] = S.pantalla(z.x, z.y, 1); return { z, d: Math.hypot(m - ev.clientX, n - ev.clientY) }; }).filter((z) => z.d <= IMAN).sort((a, b) => a.d - b.d)[0]; if (d) return poner(k, d.z.id);
+      const b = S.boca(ev.clientX, ev.clientY, 17), pieza = S.piezaEn(ev.clientX, ev.clientY), tubo = S.tuboEn(ev.clientX, ev.clientY, 12); poner(k, null);
+      const m = caja.getBoundingClientRect(), dentro = ev.clientX > m.left && ev.clientX < m.right && ev.clientY > m.top && ev.clientY < m.bottom;
+      if (dentro || !(b || pieza || tubo)) return;
+      aviso = (I.fuera && I.fuera({ boca: b && b.id, pieza, tubo: tubo && tubo.id }, k, datos().estado)) || { titulo: "Ahí no se puede medir", porque: "Este aparato se conecta solo en los puntos que se iluminan al arrastrar la punta.", arreglo: "Suéltala sobre uno de ellos." }; dice(aviso.titulo + ".", true); pintar();
+    });
+    return { pintar, releer, colocar, modo: ponerModo, abrir: (id) => abrir(lista.find((x) => x.id === id) || null), poner: (k, id) => poner(k, id), get puestas() { return { ...puestas }; }, get abierto() { return I && I.id; } };
+  }
+  return { crear };
 })());
 
 /* NEXELLdox — bancos de pruebas (base común): pantalla (paleta, arrastre, conexiones, lecciones, averías y comprobación).
@@ -1998,6 +2159,7 @@ if (typeof NexellDatos === "undefined") {
  *     leyenda: [[color CSS, texto]] y guia(rev, e) → { texto, pasos: [[nombre, hecho (true/false/null: recomendable), tipo de pieza]] }: franja de abajo,
  *     marcador(rev, e) → [[rótulo, bien (true/false/null: sin color), "texto si", "texto no"]]: indicadores de la cabecera, goteo(rev, e) → [[x, y, dx]], alMarcha(rev, e, {averia, tapada}) → [texto, mal],
  *     seccion(rev, estado, {el, controles, lecturas, norma, poner, ver}) → nodo o null    // sección propia en el panel lateral
+ *     instrumentos: [ … ],            // aparatos de medida que el alumno conecta a un punto: comun/medir.js
  *     propio: { alto: "clamp(290px,41dvh,430px)" (en %, deja hueco), pintar(nodo, { rev, estado, marcha, sel }) },    // panel propio bajo la escena (p. ej. un diagrama)
  *     escena,                        // opcional: otra escena con la interfaz de comun/escena.js (p. ej. la vista 2D del esquema hidráulico,
  *                                    //   web/sitio_fuentes/hidraulico/lienzo2d.js). Por defecto, NxEscena. Con escena.separa === false no se separa
@@ -2055,7 +2217,7 @@ if (typeof NexellDatos === "undefined") {
   function poner(e, sinHistoria) { if (!sinHistoria) { atras.push(E); if (atras.length > 80) atras.shift(); delante = []; } const antes = marcha && cfg.cambio ? { rev, e: E } : null; E = e; choque = null; if (sel && !E.piezas.some((p) => p.id === sel) && !E.tubos.some((t) => t.id === sel)) sel = null; refrescar(); guardar(); iluminar(antes && cfg.cambio(antes, { rev, e: E })); }
   /** Lo que empieza y lo que deja de funcionar al accionar algo: se ilumina unos segundos y se dice. */
   let tCambio; function iluminar(c) { clearTimeout(tCambio); const hay = c && (c.entra.length || c.sale.length); S.cambio(hay ? c : null); $("cambio").hidden = !hay; if (hay) { if (c.texto) dice(c.texto); tCambio = setTimeout(() => iluminar(null), 7000); } }
-  function refrescar() { rutas = Z.trazar(E); rev = revisar(E, rutas); S.seleccionar(sel); S.asas(asas()); S.resaltar(resalta); S.marcha(marcha); S.pintar(E, rev, rutas); goteo(); indicadores(); panel(); clases(); globo(); rotulos(); propio(); $("bDes").disabled = !atras.length; $("bReh").disabled = !delante.length; }
+  function refrescar() { rutas = Z.trazar(E); rev = revisar(E, rutas); S.seleccionar(sel); S.asas(asas()); S.resaltar(resalta); S.marcha(marcha); S.pintar(E, rev, rutas); goteo(); indicadores(); panel(); clases(); globo(); rotulos(); propio(); if (MED) MED.pintar(); $("bDes").disabled = !atras.length; $("bReh").disabled = !delante.length; }
   function indicadores() { $("kpis").textContent = ""; for (const [n, ok, si, no] of cfg.marcador ? cfg.marcador(rev, E) : []) $("kpis").append(el("div", { class: "kpi " + (ok === null ? "" : ok ? "ok" : "ko") }, el("b", {}, ok ? si : no), el("span", {}, n))); }
   function pintarSel() { S.seleccionar(sel); S.asas(asas()); S.resaltar(resalta); S.pintar(E, rev, rutas); clases(); globo(); rotulos(); }
   /** Asas de la tubería elegida: sus dos extremos y sus puntos de paso. */
@@ -2090,12 +2252,22 @@ if (typeof NexellDatos === "undefined") {
   for (const [t, c] of Object.entries(M.CAT)) if (c.g) { if (!grupos.has(c.g)) grupos.set(c.g, []); grupos.get(c.g).push(t); }
   for (const [g, ts] of grupos) $("cat").append(el("div", { class: "g", "data-g": g }, el("h2", {}, el("button", { type: "button", class: "fam", "aria-expanded": "false", on: (ev) => abrirFam(g, ev.currentTarget.getAttribute("aria-expanded") !== "true") }, g, el("small", {}, String(ts.length)))), el("div", { class: "fichas", hidden: true }, ts.map((t) => { const cv = el("canvas", { width: 200, height: 150 }), b = el("button", { type: "button", class: "fi", "data-t": t, title: M.CAT[t].q }, cv, el("span", {}, M.CAT[t].n)); fichas.set(t, [b, cv]); return b; }))));
 
+  // buscar una pieza por su nombre, por lo que hace o por cómo la llama el oficio (CAT[t].busca)
+  const llano = (t) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""), indice = new Map([...fichas.keys()].map((t) => [t, llano([M.CAT[t].n, M.CAT[t].busca || "", M.CAT[t].g, M.CAT[t].q].join(" "))]));
+  const nada = el("p", { class: "nota", hidden: true }, "No hay ninguna pieza con ese nombre."), busca = el("input", { type: "search", id: "busca", placeholder: "Buscar pieza", "aria-label": "Buscar pieza", autocomplete: "off" });
+  function filtrar() {
+    const ps = llano(busca.value).split(/\s+/).filter(Boolean); let hay = 0;
+    for (const d of $("cat").children) if (d.dataset.g) { let n = 0; for (const b of d.querySelectorAll(".fi")) { const si = ps.every((x) => indice.get(b.dataset.t).includes(x)); b.hidden = !si; n += si; } d.hidden = !n; hay += n; if (ps.length) { d.querySelector(".fam").setAttribute("aria-expanded", true); d.querySelector(".fichas").hidden = false; } }
+    nada.hidden = hay > 0; if (!ps.length) familias();
+  }
+  busca.addEventListener("input", filtrar); $("cat").prepend(el("div", { class: "busca" }, busca, nada));
+
   const estrecho = () => matchMedia("(max-width:900px)").matches;          // en el móvil la paleta es una tira: solo una familia abierta (en una lección, las que hacen falta), para llegar pronto a las demás
   function abrirFam(g, si, varias) { if (si && !varias && estrecho()) for (const o of grupos.keys()) if (o !== g) abrirFam(o, false); for (const d of $("cat").children) if (d.dataset.g === g) { d.querySelector(".fam").setAttribute("aria-expanded", si); d.querySelector(".fichas").hidden = !si; } }
   /** Material de la lección: qué piezas lleva su solución y cuántas. */
   const material = new Map(); function lleva(i) { if (!material.has(i)) { const m = new Map(); for (const p of R.LECCIONES[i].solucion().piezas) if (M.CAT[p.tipo].g) m.set(p.tipo, (m.get(p.tipo) || 0) + 1); material.set(i, m); } return material.get(i); }
   const pedidas = () => (PRAC && !R.LECCIONES[cual].montada ? [...lleva(cual).keys()] : R.LECCIONES[cual].piezas);
-  function familias() { const pide = modo === "leccion" ? new Set(pedidas().map((t) => M.CAT[t].g)) : new Set(cfg.abiertas || [...grupos.keys()].slice(0, 2)); for (const g of [...grupos.keys()].reverse()) abrirFam(g, pide.has(g), modo === "leccion"); $("cat").scrollTop = $("cat").scrollLeft = 0; }
+  function familias() { if (busca.value) { busca.value = ""; return filtrar(); } const pide = modo === "leccion" ? new Set(pedidas().map((t) => M.CAT[t].g)) : new Set(cfg.abiertas || [...grupos.keys()].slice(0, 2)); for (const g of [...grupos.keys()].reverse()) abrirFam(g, pide.has(g), modo === "leccion"); $("cat").scrollTop = $("cat").scrollLeft = 0; }
 
   // ---- arrastrar una pieza: enseña el resultado antes de soltar
   let arr = null;
@@ -2245,12 +2417,13 @@ if (typeof NexellDatos === "undefined") {
   // ---- rótulos y ficha de la pieza elegida, encima del dibujo
   let sobreXY = [0, 0], sobreK = null, vivos = [], globoXY = [0, 0];
   const capaLibre = () => { vivos.forEach((v) => v.n.remove()); vivos = []; };
-  function etiqueta(x, y, t, tipo, p) { const n = el("div", { class: "rot" + (tipo ? [" ", " boca", " dato"][tipo] : " nom") }, t); $("capa").append(n); vivos.push({ n, x, y, z: p ? S.prof(p) : 0, tipo: tipo || 0, id: p && p.id, caja: p && !tipo ? M.caja(p) : null }); colocar(); }
+  function etiqueta(x, y, t, tipo, p) { const n = el("div", { class: "rot" + (tipo ? [" ", " boca", " dato"][tipo] : " nom") }, t); $("capa").append(n); vivos.push({ n, x, y, z: p ? S.prof(p) : 0, tipo: tipo || 0, id: p && p.id, caja: p && !tipo ? ocupa(p) : null }); colocar(); }
+  const ocupa = (p) => (cfg.dibujos && cfg.dibujos.ocupa && cfg.dibujos.ocupa(p)) || M.caja(p);     // lo que tapa de verdad el dibujo, si sobresale de su caja
   const conRotulo = cfg.rotuladas || new Set(), alta = cfg.altas || new Set();
   function rotulos() {
     if (arr || (ges && ges.t === "tubo")) return; capaLibre();
     if (S.senalar) S.senalar([origen, sobreK && !sobreK.startsWith("tubo:") && sobreK.includes(".") && sobreK]);
-    for (const p of E.piezas) if (conRotulo.has(p.tipo) || p.id === sobreK) if (p.tipo !== "te") { const c = M.caja(p); etiqueta((c[0] + c[2]) / 2, alta.has(p.tipo) ? c[3] + 1.7 : c[1] - 0.6, nombre(p), 0, p); }
+    for (const p of E.piezas) if (conRotulo.has(p.tipo) || p.id === sobreK) if (p.tipo !== "te") { const c = ocupa(p); etiqueta((c[0] + c[2]) / 2, alta.has(p.tipo) ? c[3] + 1.7 : c[1] - 0.6, nombre(p), 0, p); }
     if (cfg.etiquetas && verDatos) for (const [x, y, t] of cfg.etiquetas(rev, E, rutas)) etiqueta(x, y, t, 2);
     visibles().filter((a) => a.codigo !== "SUELTA").forEach((a, i) => {
       const p = E.piezas.find((x) => a.piezas.includes(x.id)); if (!p) return; const c = M.caja(p), n = el("button", { type: "button", class: "pin " + a.nivel, title: a.titulo, "aria-label": a.titulo, on: () => { resalta = a.piezas; sel = null; pintarSel(); const t = $("av" + (i + 1)); if (t) { t.scrollIntoView({ block: "center", behavior: "smooth" }); t.classList.add("foco"); setTimeout(() => t.classList.remove("foco"), 1600); } } }, String(i + 1));
@@ -2278,7 +2451,7 @@ if (typeof NexellDatos === "undefined") {
   }
   function huecos() {
     const k = S.escala(); if (!(k > 0)) return; const l = vivos.filter((v) => v.tipo !== 1 && v.n.offsetWidth); if (!l.some((v) => v.k !== k)) return;
-    const o = E.piezas.map((p) => { const [a, b, c, d] = M.caja(p); return [a - 0.5, b - 0.5, c + 0.5, d + 0.5]; });
+    const o = E.piezas.map((p) => { const [a, b, c, d] = ocupa(p); return [a - 0.5, b - 0.5, c + 0.5, d + 0.5]; });
     for (const r of Object.values(rutas)) for (let i = 0; i + 1 < r.length; i++) o.push([Math.min(r[i][0], r[i + 1][0]) - 0.2, Math.min(r[i][1], r[i + 1][1]) - 0.2, Math.max(r[i][0], r[i + 1][0]) + 0.2, Math.max(r[i][1], r[i + 1][1]) + 0.2]);
     const r = $("esc").getBoundingClientRect(), cl = $("clases"), y0 = cl && !cl.hidden && cl.offsetHeight ? cl.offsetTop + cl.offsetHeight : 60, a = S.celda(r.left + 4, r.bottom - 4), b = S.celda(r.right - 4, r.top + y0); if (!a || !b) return;   // lienzo plegado o sin medida
     for (const v of l) hueco(v, k, o, E.piezas.length, [a[0], a[1], b[0], b[1]]);
@@ -2294,7 +2467,7 @@ if (typeof NexellDatos === "undefined") {
     if (!p && r.width > 700) x = a - r.left > r.width / 2 ? 8 : r.width - w - 80;      // la de una tubería, en el otro lado: se ve lo que se mueve
     g.style.left = Math.max(8, Math.min(x, r.width - w - 8)) + "px"; g.style.top = Math.max(y0, Math.min(b - r.top, r.height - h - 8)) + "px";
   }
-  S.alPintar(colocar);
+  S.alPintar(() => { colocar(); if (MED) MED.colocar(); });
   /** Casillas de `campos`: al cambiar una, pon({clave: valor}). */
   function controles(campos, pon) {
     return el("div", { class: "campos" }, campos.map((c) => {
@@ -2306,7 +2479,7 @@ if (typeof NexellDatos === "undefined") {
       return el("label", {}, el("span", {}, c.t, c.nota && el("small", {}, c.nota)), el("span", { class: "val" }, f, c.u && el("i", {}, c.u)));
     }));
   }
-  const lecturas = (l) => el("dl", { class: "lect" }, l.flatMap(([t, v, n]) => [el("dt", {}, t), el("dd", {}, v, n && el("small", {}, n))]));
+  let MED = null; const lecturas = (l) => el("dl", { class: "lect" }, l.flatMap(([t, v, n]) => [el("dt", {}, t), el("dd", {}, v, n && el("small", {}, n))]));
   function globo() {
     const v = $("globo"); if (v) v.remove(); if (!sel || arr) return;
     const p = E.piezas.find((x) => x.id === sel), cambia = (c) => () => poner(Z.conPieza(E, p.id, c)), acc = [];
@@ -2339,6 +2512,8 @@ if (typeof NexellDatos === "undefined") {
     if (cfg.leyenda) G.append(el("ul", { class: "colores" }, cfg.leyenda.map(([c, t]) => el("li", {}, el("i", { style: "background:" + c }), t))));
   }
   function propio() { if (cfg.propio) cfg.propio.pintar($("propio"), { rev, estado: E, marcha, sel }); }
+
+  if (cfg.instrumentos && cfg.instrumentos.length) MED = NxMedir.crear({ S, esc: $("esc"), botones: $("bDat").parentNode, lista: cfg.instrumentos, el, lecturas, dice, estilo: NxCad, tarjeta: (a) => tarjetaAviso(a), datos: () => ({ estado: E, rev, marcha }) });
 
   // ---- panel: lección, avería o libre, y comprobación
   const literal = (c) => c && NX_LITERALES && NX_LITERALES[c];
@@ -2392,7 +2567,7 @@ if (typeof NexellDatos === "undefined") {
       else if (modo === "leccion") {
         const metas = cfg.clases ? [...x.objetivos, { t: cfg.clases.meta, ok: () => E.tubos.length > 0 && !rev.avisos.some((a) => a.codigo === "CLASE") }] : x.objetivos, ok = metas.map((o) => !!o.ok(rev, E)); k.append(el("p", {}, x.d), el("ul", { class: "obj" }, metas.map((o, i) => el("li", { class: ok[i] ? "ok" : "" }, o.t))));
         if (PRAC && !x.montada) {
-          k.append(el("h3", { class: "tmat" }, "Material"), el("ul", { class: "mat" }, [...lleva(cual)].map(([t, n]) => { const h = E.piezas.filter((p) => p.tipo === t).length; return el("li", { class: h >= n ? "ok" : "" }, `${M.CAT[t].n} ${h}/${n}`); })));
+          k.append(el("h3", { class: "tmat" }, "Material"), el("ul", { class: "mat" }, [...lleva(cual)].map(([t, n]) => { const h = E.piezas.filter((p) => (M.vale ? M.vale(p, t) : p.tipo === t)).length; return el("li", { class: h >= n ? "ok" : "" }, `${M.CAT[t].n} ${h}/${n}`); })));
           if (!E.piezas.length && x.inicio().tubos.length) k.append(el("div", { class: "acc" }, boton("Empezar con la base ya montada", () => { poner(x.inicio()); S.encuadrar(); })));
         }
         if (ok.every(Boolean)) { k.append(el("div", { class: "logro" }, "Lección superada.", el("div", { class: "acc" }, sig()))); if (x.pregunta) k.append(pregunta(x.pregunta)); if (!logrado) { logrado = true; hechas.add(x.id); s.options[cual].textContent = `${cual + 1}. ${x.t} ✓`; if (!marcha) setTimeout(() => ponerMarcha(true), 0); } }
@@ -2431,7 +2606,7 @@ if (typeof NexellDatos === "undefined") {
   }
   /** Con qué se une: el alumno elige el tipo antes de conectar. Con un tramo elegido, cambia el de ese tramo. */
   function clases() {
-    const q = $("clases"); if (!cfg.clases || !q) return; q.hidden = sol; q.textContent = "";
+    const q = $("clases"); if (!cfg.clases || !q) return; q.hidden = sol; q.textContent = ""; const br = document.querySelector(".barra"); q.style.top = Math.max(64, br.offsetTop + br.offsetHeight + 8) + "px";
     const t = sel && E.tubos.find((x) => x.id === sel), v = t ? t.clase : clase;
     q.append(el("span", {}, cfg.clases.t), ...cfg.clases.lista.map(([id, n, color]) => el("button", { type: "button", class: "b", "aria-pressed": String(v === id), on: () => { clase = id; if (t) poner(Z.conTubo(E, t.id, { clase: id })); else clases(); } }, el("i", { style: "background:" + color }), n)));
   }
@@ -2447,7 +2622,7 @@ if (typeof NexellDatos === "undefined") {
   else if (cfg.vacio) { E = libre = { piezas: [], tubos: [] }; modo = "libre"; familias(); refrescar(); }
   else { E = libre = R.ejemplo(); marcha = true; modo = "libre"; rotMarcha(); familias(); refrescar(); $("hola").hidden = false; }
   S.encuadrar(true); S.arrancar();
-  window.NxBanco = { get estado() { return E; }, get revision() { return rev; }, poner, Z, escena: S, ir, cambio: iluminar };       // para las pruebas de navegador
+  window.NxBanco = { get estado() { return E; }, get revision() { return rev; }, poner, Z, escena: S, medir: MED, releer: () => { if (MED) MED.releer(); }, ir, cambio: iluminar };       // para las pruebas de navegador
   }
   root.NxPantalla = { montar };
 })(self);
@@ -5199,31 +5374,39 @@ if (typeof NexellDatos === "undefined") {
       q: "Batería de agua con ventilador. Sirve para calor y para frío.", d: "En paralelo con los demás emisores." },
     circuladora: { n: "Circuladora", g: "Mover y repartir", linea: 1, sentido: 1, caja: [0, 0, 0, 0], p: linea,
       q: "Mueve el agua por el circuito. La flecha marca hacia dónde empuja.", d: "Suéltala encima de la tubería y se intercala sola." },
-    v3: { n: "Válvula de 3 vías", g: "Mover y repartir", caja: [0, 0, 0, 0], p: { com: [-1, 0, L, "común"], cal: [1, 0, R, "a calefacción"], acs: [0, -1, D, "a agua caliente"] },
+    v3: { n: "Válvula de 3 vías en la ida", busca: "tres vias desviadora diversora", g: "Mover y repartir", caja: [0, 0, 0, 0], p: { com: [-1, 0, L, "común"], cal: [1, 0, R, "a calefacción"], acs: [0, -1, D, "a agua caliente"] },
       q: "Manda el agua a la calefacción o al depósito de agua caliente, nunca a los dos.", d: "Va en la ida, detrás de la circuladora." },
+    v3r: { n: "Válvula de 3 vías en el retorno", busca: "tres vias desviadora diversora inercia interacumulador", g: "Mover y repartir", caja: [0, 0, 0, 0], p: { com: [-1, 0, L, "común, al generador"], cal: [1, 0, R, "de calefacción o inercia"], acs: [0, -1, D, "del depósito de agua caliente"] },
+      q: "Elige de dónde vuelve el agua al generador: de la calefacción, con o sin inercia, o del depósito de agua caliente.", d: "Va donde se juntan los dos retornos. Con ella, en la ida basta una derivación." },
     mezcla: { n: "Mezcladora", g: "Mover y repartir", caja: [0, 0, 0, 0], p: { cal: [-1, 0, L, "caliente"], fria: [0, -1, D, "del retorno"], mez: [1, 0, R, "mezclada"] },
       q: "Mezcla agua caliente con agua del retorno para bajar la temperatura.", d: "La boca de abajo se une al retorno del suelo radiante." },
     colector: { n: "Colector", g: "Mover y repartir", caja: [-3, 0, 3, 0], p: { e: [-4, 0, L, "general"], z1: [-2, 1, U, "zona 1", , 1], z2: [0, 1, U, "zona 2", , 1], z3: [2, 1, U, "zona 3", , 1] },
       q: "Reparte el agua entre zonas o la recoge. Las bocas sin usar llevan tapón.", d: "Usa uno para la ida y otro para el retorno." },
-    corte: { n: "Llave de corte", g: "Llaves y filtros", linea: 1, caja: [0, 0, 0, 0], p: { e: [-1, 0, L, "lado 1"], s: [1, 0, R, "lado 2"] },
+    corte: { n: "Llave de corte", g: "Filtros, purgadores y llaves", linea: 1, caja: [0, 0, 0, 0], p: { e: [-1, 0, L, "lado 1"], s: [1, 0, R, "lado 2"] },
       q: "Abre o cierra el paso.", d: "Una por zona, para poder cerrarla sin parar el resto." },
-    retencion: { n: "Válvula antirretorno", g: "Llaves y filtros", linea: 1, sentido: 1, caja: [0, 0, 0, 0], p: linea,
+    retencion: { n: "Válvula antirretorno", g: "Filtros, purgadores y llaves", linea: 1, sentido: 1, caja: [0, 0, 0, 0], p: linea,
       q: "Deja pasar el agua en un solo sentido.", d: "La flecha, en el sentido del agua." },
-    filtro: { n: "Filtro", g: "Llaves y filtros", linea: 1, sentido: 1, caja: [0, 0, 0, 0], p: linea,
+    filtro: { n: "Filtro en Y", busca: "malla", g: "Filtros, purgadores y llaves", linea: 1, sentido: 1, caja: [0, 0, 0, 0], p: linea,
       q: "Retiene la suciedad antes de que llegue al generador.", d: "En el retorno, a la entrada del generador." },
+    filtrom: { n: "Filtro magnético con malla", busca: "iman lodos magnetita desfangador", g: "Filtros, purgadores y llaves", linea: 1, sentido: 1, caja: [0, 0, 0, 0], p: linea,
+      q: "Un imán atrapa el óxido de hierro y una malla, el resto de la suciedad.", d: "En el retorno, a la entrada del generador." },
     seguridad: { n: "Válvula de seguridad", g: "Protección", toma: 1, caja: [0, 0, 0, 0], p: { t: [0, -1, D, "toma"] },
       q: "Si sube demasiado la presión, abre y suelta agua.", d: "En la ida, junto al generador y sin llaves en medio." },
-    vaso: { n: "Vaso de expansión", g: "Protección", toma: 1, caja: [-1, -1, 1, 1], p: { t: [0, 2, U, "toma"] },
+    vaso: { n: "Vaso de calefacción", busca: "vaso de expansion", g: "Protección", toma: 1, caja: [-1, -1, 1, 1], p: { t: [0, 2, U, "toma"] },
       q: "Absorbe lo que crece el agua al calentarse.", d: "En el retorno y sin llaves que lo puedan aislar." },
-    purga: { n: "Purgador", g: "Protección", toma: 1, caja: [0, 0, 0, 0], p: { t: [0, -1, D, "toma"] },
+    purga: { n: "Purgador automático", busca: "purga aire", g: "Filtros, purgadores y llaves", toma: 1, caja: [0, 0, 0, 0], p: { t: [0, -1, D, "toma"] },
       q: "Saca el aire que se acumula arriba.", d: "En el punto más alto del circuito." },
+    purgam: { n: "Purgador manual", busca: "purga aire llave de radiador", g: "Filtros, purgadores y llaves", toma: 1, caja: [0, 0, 0, 0], p: { t: [0, -1, D, "toma"] },
+      q: "Saca el aire cuando tú abres el tornillo.", d: "En un punto alto donde se llegue con la mano." },
     vaciado: { n: "Vaciado", g: "Protección", toma: 1, caja: [0, 0, 0, 0], p: { t: [0, 1, U, "toma"] },
       q: "Grifo para vaciar el circuito.", d: "En el punto más bajo." },
     llenado: { n: "Grupo de llenado", g: "Protección", toma: 1, caja: [-1, 0, 1, 0], p: { t: [0, 1, U, "toma"] },
       q: "Mete agua de la red en el circuito sin que pueda volver atrás.", d: "En el retorno. Incluye llave, filtro, contador, desconector y alivio." },
-    manometro: { n: "Manómetro", g: "Protección", toma: 1, caja: [0, 0, 0, 0], p: { t: [0, -1, D, "toma"] },
-      q: "Enseña la presión del circuito.", d: "Donde se pueda leer al llenar." },
-    inter: { n: "Depósito de agua caliente", g: "Agua caliente", caja: [-1, -3, 1, 3], p: { se: [-2, 1, L, "serpentín, ida", "cal"], ss: [-2, -1, L, "serpentín, retorno", "cal"], af: [2, -2, R, "agua fría", "acs"], ac: [2, 2, R, "agua caliente", "acs"] },
+    manometro: { n: "Manómetro", g: "Medir", toma: 1, caja: [-1, -1, 1, 1], p: { t: [0, -2, D, "toma"] },
+      q: "Enseña siempre la presión del punto donde va unido.", d: "Junto al llenado, donde se pueda leer al llenar." },
+    tpres: { n: "Toma de presión", g: "Medir", toma: 1, caja: [0, 0, 0, 0], p: { t: [0, -1, D, "toma"] },
+      q: "Boca con obús y tapón. Aquí se conecta la manguera del manómetro portátil.", d: "Una antes y otra después de la circuladora o del filtro: la diferencia dice cómo trabajan." },
+    inter: { n: "Depósito de agua caliente", busca: "interacumulador acumulador acs serpentin", g: "Agua caliente", caja: [-1, -3, 1, 3], p: { se: [-2, 1, L, "serpentín, ida", "cal"], ss: [-2, -1, L, "serpentín, retorno", "cal"], af: [2, -2, R, "agua fría", "acs"], ac: [2, 2, R, "agua caliente", "acs"] },
       q: "Guarda el agua caliente de los grifos. La calienta un serpentín por dentro, sin mezclar las aguas.", d: "El agua fría entra por abajo y la caliente sale por arriba." },
     acometida: { n: "Agua de la red", g: "Agua caliente", caja: [0, 0, 0, 0], p: { t: [-1, 0, L, "agua fría", "acs"] },
       q: "Entrada de agua fría de la calle.", d: "Se une a la boca de agua fría del depósito." },
@@ -5235,20 +5418,28 @@ if (typeof NexellDatos === "undefined") {
       q: "Grifo con agua caliente y fría.", d: "La fría, de la red; la caliente, de la caldera o del depósito." },
     gseg: { n: "Grupo de seguridad", g: "Agua caliente", toma: 1, caja: [0, 0, 0, 0], p: { t: [0, 1, U, "toma"] },
       q: "Protege el depósito de agua caliente si sube la presión.", d: "En la entrada de agua fría del depósito." },
+    vasoacs: { n: "Vaso de agua caliente", busca: "vaso de expansion acs sanitaria", g: "Agua caliente", toma: 1, caja: [-1, -1, 1, 1], p: { t: [0, 2, U, "toma"] },
+      q: "Recoge lo que crece el agua del depósito al calentarse. Es apto para agua de consumo.", d: "En la entrada de agua fría, entre el grupo de seguridad y el depósito y sin llaves que lo aíslen." },
     inercia: { n: "Depósito de inercia", g: "Separar y acumular", caja: [-1, -2, 1, 2], p: { e: [2, 1, R, "entrada", "cal"], s: [-2, -1, L, "salida", "cal"] },
       q: "Añade agua al circuito para que el generador no arranque y pare continuamente.", d: "Aquí va en serie en el retorno." },
     aguja: { n: "Separador hidráulico", g: "Separar y acumular", caja: [0, -2, 0, 2], p: { pi: [-1, 2, L, "ida del generador", "cal"], pr: [-1, -2, L, "retorno al generador", "cal"], si: [1, 2, R, "ida a emisores", "cal"], sr: [1, -2, R, "retorno de emisores", "cal"] },
       q: "Deja que el generador y los emisores muevan caudales distintos.", d: "Cada lado necesita su circuladora." },
-    placas: { n: "Intercambiador de placas", g: "Separar y acumular", caja: [-1, -1, 1, 1], p: { pe: [-2, 1, L, "primario, ida", "cal"], ps: [-2, -1, L, "primario, retorno", "cal"], ss: [2, 1, R, "secundario, ida", "cal"], se: [2, -1, R, "secundario, retorno", "cal"] },
+    placas: { n: "Intercambiador de placas", busca: "cambiador calor", g: "Separar y acumular", caja: [-1, -1, 1, 1], p: { pe: [-2, 1, L, "primario, ida", "cal"], ps: [-2, -1, L, "primario, retorno", "cal"], ss: [2, 1, R, "secundario, ida", "cal"], se: [2, -1, R, "secundario, retorno", "cal"] },
       q: "Pasa el calor de un circuito a otro sin que se junten las aguas.", d: "Cada lado lleva su circuladora, su vaso y su válvula de seguridad." } };
+  /** Variantes que hacen el mismo papel que otra pieza: cuentan como ella en todas las comprobaciones. */
+  const PAPEL = { v3r: "v3", filtrom: "filtro", purgam: "purga" }, base = (t) => PAPEL[t] || t, esV3 = (p) => base(p.tipo) === "v3";
+  /** ¿La pieza p cubre el material «t» de una lección? El filtro magnético vale por el filtro; la válvula del retorno no vale por la de la ida. */
+  const vale = (p, t) => p.tipo === t || (base(p.tipo) === t && !esV3(p));
+  /** Paso de una válvula de 3 vías por una de sus bocas: en la ida sale por ella; en el retorno, entra. */
+  const viaV3 = (p, b) => (p.tipo === "v3r" ? b + ">com" : "com>" + b);
   const EMISOR = new Set(["radiador", "suelo", "fancoil"]), GENERA = new Set(["aerotermia", "caldera"]);
   /** Qué agua va en cada boca. Las que no están (circuladora, llaves, vaso…) sirven para cualquiera. */
   const SERVICIO = { aerotermia: { ida: "ida", ret: "ret" }, caldera: { ida: "ida", ret: "ret", ac: "acs", af: "fria" }, radiador: { e: "ida", s: "ret" }, suelo: { e: "ida", s: "ret" }, fancoil: { e: "ida", s: "ret" },
-    v3: { com: "ida", cal: "ida", acs: "ida" }, mezcla: { cal: "ida", fria: "ret", mez: "ida" }, inter: { se: "ida", ss: "ret", af: "fria", ac: "acs" }, acometida: { t: "fria" }, grifo: { t: "acs" }, ducha: { ac: "acs", af: "fria" }, lavabo: { ac: "acs", af: "fria" }, gseg: { t: "fria" },
+    v3: { com: "ida", cal: "ida", acs: "ida" }, v3r: { com: "ret", cal: "ret", acs: "ret" }, mezcla: { cal: "ida", fria: "ret", mez: "ida" }, inter: { se: "ida", ss: "ret", af: "fria", ac: "acs" }, acometida: { t: "fria" }, grifo: { t: "acs" }, ducha: { ac: "acs", af: "fria" }, lavabo: { ac: "acs", af: "fria" }, gseg: { t: "fria" },
     aguja: { pi: "ida", pr: "ret", si: "ida", sr: "ret" }, placas: { pe: "ida", ps: "ret", ss: "ida", se: "ret" } };
   const ELIGE = { ida: "Ida", ret: "Retorno", fria: "Agua fría", acs: "Agua caliente" };
   const AGUA = { ida: "ida de calefacción", ret: "retorno de calefacción", fria: "agua fría", acs: "agua caliente de grifos" };
-  const MANIOBRA = new Set(["corte", "retencion", "v3", "mezcla"]);
+  const MANIOBRA = new Set(["corte", "retencion", "v3", "v3r", "mezcla"]);
   /** Piezas que pueden cortar el paso: llaves, y emisores (llevan las suyas). La protección no puede depender de ellas. */
   const aisla = (p) => MANIOBRA.has(p.tipo) || EMISOR.has(p.tipo);
   const PROT = ["seguridad", "vaso", "filtro", "llenado", "purga", "vaciado"];
@@ -5262,10 +5453,11 @@ if (typeof NexellDatos === "undefined") {
       case "caldera": return [["ret", "ida", 0.2, p.bomba ? 1 : 0, "gen"], ["af", "ac", 0.05, 0, "acs"]];
       case "radiador": case "suelo": case "fancoil": return [["e", "s", 1, 0, "emisor"]];
       case "circuladora": return [["e", "s", 0.1, 1, "bomba"]];
-      case "filtro": return [["e", "s", 0.02, 0, "filtro"]];
+      case "filtro": case "filtrom": return [["e", "s", 0.02, 0, "filtro"]];
       case "retencion": return [["e", "s", 0.02, 0, "retencion"]];
       case "corte": return p.abierta === false && !abiertas ? [] : [["e", "s", 0.02, 0, "paso"]];
       case "v3": return [["com", pos, 0.02, 0, "paso"]];
+      case "v3r": return [[pos, "com", 0.02, 0, "paso"]];
       case "mezcla": return [["cal", "mez", 0.02, 0, "paso"], ["fria", "mez", 0.02, 0, "paso"]];
       case "colector": return ["z1", "z2", "z3"].map((z) => ["e", z, 0.005, 0, "paso"]);
       case "inter": return [["se", "ss", 1, 0, "serpentin"], ["af", "ac", 0.05, 0, "acs"]];
@@ -5278,6 +5470,7 @@ if (typeof NexellDatos === "undefined") {
   // todos los pasos posibles, sin mirar cómo están las llaves: definen qué es «un mismo circuito»
   function comunica(p) {
     if (p.tipo === "v3") return [["com", "cal"], ["com", "acs"]];
+    if (p.tipo === "v3r") return [["cal", "com"], ["acs", "com"]];
     return canales(p, { abiertas: true });
   }
 
@@ -5383,17 +5576,17 @@ if (typeof NexellDatos === "undefined") {
   function usos(estado) {
     const vec = new Map(), de = new Map(), une = (a, b) => { for (const [x, y] of [[a, b], [b, a]]) { if (!vec.has(x)) vec.set(x, []); vec.get(x).push(y); } }, PARA = new Set(["gen", "emisor", "serpentin", "primario", "secundario", "acs", "aguja"]);
     for (const t of estado.tubos) une(t.a, t.b);
-    for (const p of estado.piezas) { if (p.tipo === "mezcla") { une(clave(p, "cal"), clave(p, "mez")); continue; } if (p.tipo === "v3") { une(clave(p, "com"), clave(p, "cal")); une(clave(p, "com"), clave(p, "acs")); continue; } for (const [a, b, , , cl] of canales(p, { abiertas: true })) if (!PARA.has(cl)) une(clave(p, a), clave(p, b)); }
+    for (const p of estado.piezas) { if (p.tipo === "mezcla") { une(clave(p, "cal"), clave(p, "mez")); continue; } if (esV3(p)) { une(clave(p, "com"), clave(p, "cal")); une(clave(p, "com"), clave(p, "acs")); continue; } for (const [a, b, , , cl] of canales(p, { abiertas: true })) if (!PARA.has(cl)) une(clave(p, a), clave(p, b)); }
     const tinta = (uso, bocas) => { for (const p of estado.piezas) for (const k of bocas[p.tipo] || []) { const pila = [clave(p, k)]; while (pila.length) { const x = pila.pop(); if (de.has(x)) continue; de.set(x, uso); pila.push(...(vec.get(x) || [])); } } };
     tinta("ida", { aerotermia: ["ida"], caldera: ["ida"], placas: ["ss"], aguja: ["si"] }); tinta("ret", { aerotermia: ["ret"], caldera: ["ret"], placas: ["ps", "se"], radiador: ["s"], suelo: ["s"], fancoil: ["s"], inter: ["ss"], aguja: ["pr"], mezcla: ["fria"] });
     tinta("ida", { radiador: ["e"], suelo: ["e"], fancoil: ["e"], inter: ["se"], placas: ["pe"] });
-    tinta("fria", { acometida: ["t"], inter: ["af"], caldera: ["af"], gseg: ["t"] }); tinta("acs", { inter: ["ac"], caldera: ["ac"], grifo: ["t"], ducha: ["ac"], lavabo: ["ac"] }); tinta("fria", { ducha: ["af"], lavabo: ["af"] });
+    tinta("fria", { acometida: ["t"], inter: ["af"], caldera: ["af"] }); tinta("acs", { inter: ["ac"], caldera: ["ac"], grifo: ["t"], ducha: ["ac"], lavabo: ["ac"] }); tinta("fria", { ducha: ["af"], lavabo: ["af"], gseg: ["t"] });   // el vaso y el grupo de seguridad no deciden: toman el agua de donde están conectados
     return Object.fromEntries(estado.tubos.map((t) => [t.id, de.get(t.a) || de.get(t.b) || null]));
   }
   /** Con más válvulas de 3 vías no se prueban todas las posiciones: se avisa y no se dan fallos que dependan de ello. */
   const MAX_V3 = 6;
   function posiciones(estado) {
-    const vs = estado.piezas.filter((p) => p.tipo === "v3").slice(0, MAX_V3);
+    const vs = estado.piezas.filter(esV3).slice(0, MAX_V3);
     let r = [{}];
     for (const v of vs) r = r.flatMap((o) => ["cal", "acs"].map((x) => ({ ...o, [v.id]: x })));
     return r;
@@ -5408,7 +5601,7 @@ if (typeof NexellDatos === "undefined") {
     const c = circular(estado), T = calor(estado, c), f = componentes(estado);
     const poss = posiciones(estado), modos = poss.map((pos) => circular(estado, { abiertas: true, pos }));
     const naturales = poss.map((pos) => circular(estado, { abiertas: true, natural: true, pos })), calores = modos.map((m) => calor(estado, m));
-    const sinExplorar = estado.piezas.filter((p) => p.tipo === "v3").length > MAX_V3;
+    const sinExplorar = estado.piezas.filter(esV3).length > MAX_V3;
     const actualAbierto = circular(estado, { abiertas: true });
     const pasa = (cc, id, can) => cc.canal[id + ":" + can] || 0;
     const puede = (id, can) => modos.some((m) => Math.abs(pasa(m, id, can)) > 0);
@@ -5425,8 +5618,8 @@ if (typeof NexellDatos === "undefined") {
       if (d[4]) G.aguas.add(d[4]);
       if (!uso.get(clave(p, k)) && !d[5]) G.libres.push(clave(p, k));
     }
-    const de = (G, tipos) => [...G.piezas].map((i) => pz.get(i)).filter((p) => (tipos instanceof Set ? tipos.has(p.tipo) : p.tipo === tipos));
-    if (sinExplorar) decir("aviso", "circuito", "MUCHAS_V3", estado.piezas.filter((p) => p.tipo === "v3").map((p) => p.id), `Hay más de ${MAX_V3} válvulas de 3 vías`,
+    const de = (G, tipos) => [...G.piezas].map((i) => pz.get(i)).filter((p) => (tipos instanceof Set ? tipos.has(p.tipo) : base(p.tipo) === tipos));
+    if (sinExplorar) decir("aviso", "circuito", "MUCHAS_V3", estado.piezas.filter(esV3).map((p) => p.id), `Hay más de ${MAX_V3} válvulas de 3 vías`,
       "No se prueban todas sus posiciones, así que puede haber fallos sin señalar.", "Divide el montaje en dos para comprobarlo entero.");
     // ---- piezas sin conectar y bocas abiertas
     for (const p of estado.piezas) {
@@ -5443,6 +5636,9 @@ if (typeof NexellDatos === "undefined") {
       const ids = [...G.piezas];
       if (G.aguas.size > 1) decir("error", "circuito", "MEZCLA", ids.filter((i) => ["inter", "acometida", "grifo", "ducha", "lavabo"].includes(pz.get(i).tipo)), "Has juntado el agua de los grifos con la de calefacción",
         "El agua de calefacción no es apta para beber ni para la ducha.", "Quita la tubería que une los dos circuitos. El depósito ya pasa el calor sin mezclarlas.");
+      if (G.aguas.size === 1) for (const v of de(G, G.aguas.has("acs") ? "vaso" : "vasoacs")) G.aguas.has("acs")
+        ? decir("error", "circuito", "VASO_NO_APTO", [v.id], "Ese vaso es de calefacción y está en el agua de los grifos", "Su membrana y su chapa no están hechas para agua de consumo.", "Quítalo y pon el «Vaso de agua caliente», de la familia «Agua caliente».")
+        : decir("error", "circuito", "VASO_ACS_FUERA", [v.id], "Ese vaso es de agua caliente y está en la calefacción", "No cuenta como vaso de la calefacción: cada circuito lleva el suyo, con su presión de gas.", "Llévalo a la entrada de agua fría del depósito y pon aquí el «Vaso de calefacción», de la familia «Protección».");
       const gens = de(G, GENERA), xs = de(G, "placas").filter((x) => f(clave(x, "ss")) === G.id && f(clave(x, "pe")) !== G.id);
       if ((!gens.length && !xs.length) || G.aguas.has("acs")) continue;
       const bombas = de(G, "circuladora"), conBomba = bombas.length || gens.some((g) => g.bomba);
@@ -5490,7 +5686,7 @@ if (typeof NexellDatos === "undefined") {
       const [bajo, alto] = cotas(estado, f, G.id, rutas);
       // filtro: ¿queda algún recorrido que sale de un generador y vuelve a él sin pasar por ninguno?
       const focos = [...gens.map((g) => [g.id, "ida", "ret"]), ...xs.map((x) => [x.id, "ss", "se"])], enFoco = new Set(focos.map((x) => x[0]));
-      const sf = componentes(estado, (p) => p.tipo === "filtro" || enFoco.has(p.id));
+      const sf = componentes(estado, (p) => base(p.tipo) === "filtro" || enFoco.has(p.id));
       const sinFiltro = focos.filter((x) => { const vis = new Set(), pila = [x];
         while (pila.length) { const y = pila.pop(); for (const z of focos) if (sf(y[0] + "." + y[1]) === sf(z[0] + "." + z[2])) { if (z === x) return true; if (!vis.has(z)) { vis.add(z); pila.push(z); } } }
         return false; });
@@ -5597,6 +5793,13 @@ if (typeof NexellDatos === "undefined") {
         if (uso.get(clave(x, "af")) && !de(G, "gseg").length) decir("aviso", "proteccion", "FALTA_GSEG", [x.id], "Falta el grupo de seguridad del depósito", "El agua del depósito también crece al calentarse.", CAT.gseg.d, null, { op: "toma", tipo: "gseg", circuito: G.id, junto: clave(x, "af") });
       }
     }
+    // ---- vaso de agua caliente: ni en la salida caliente ni separado de todos los depósitos (son dos fallos distintos y pueden darse a la vez)
+    const sinDep = componentes(estado, (p) => p.tipo === "inter"), sinLlave = componentes(estado, aisla);
+    for (const G of grupos.values()) if (G.aguas.size === 1) for (const v of de(G, "vasoacs")) {
+      const deps = de(G, "inter"), t = clave(v, "t");
+      if (deps.some((x) => sinDep(t) === sinDep(clave(x, "ac")) && sinDep(clave(x, "ac")) !== sinDep(clave(x, "af")))) decir("aviso", "proteccion", "VASOACS_CALIENTE", [v.id], "El vaso está en la salida de agua caliente", "La membrana trabaja siempre caliente y se estropea antes.", CAT.vasoacs.d);
+      if (deps.length && !deps.some((x) => sinLlave(t) === sinLlave(clave(x, "af")))) decir("error", "proteccion", "AISLA_VASOACS", [v.id], "El vaso de agua caliente puede quedar separado del depósito", "Si hay una llave o una antirretorno en medio, el agua que crece no llega al vaso.", "Únelo directamente a la tubería que entra en el depósito.");
+    }
     // ---- bocas cambiadas entre sí: el agua pasa, pero por donde no toca
     const sano = (p, b) => { const G = grupos.get(f(clave(p, b))); return !conFallo.has(G.id) && !G.libres.length; }, al = (p, can) => { const v = modos.map((m) => pasa(m, p.id, can)); return v.some((q) => q < 0) && !v.some((q) => q > 0) ? -1 : v.some((q) => q > 0) ? 1 : 0; };
     for (const x of estado.piezas) if (x.tipo === "placas" && sano(x, "ss") && al(x, "se>ss") < 0) {   // secundario entero al contrario: la culpa es de su circuladora
@@ -5615,15 +5818,26 @@ if (typeof NexellDatos === "undefined") {
     for (const p of estado.piezas) {
       if (EMISOR.has(p.tipo) && sano(p, "e") && al(p, "e>s") < 0) decir("aviso", "circuito", "EMISOR_REVES", [p.id], `${nom(p)}: ida y retorno cambiados`, "El agua caliente entra por la boca del retorno. La llave o el caudalímetro de la ida trabajan al revés de como están hechos.", "Cambia entre sí sus dos tuberías: la ida del generador, a la boca «ida».");
       if (p.tipo === "inter" && sano(p, "se") && al(p, "se>ss") < 0) decir("aviso", "circuito", "SERPENTIN_REVES", [p.id], `${nom(p)}: serpentín al revés`, "El agua caliente entra por abajo, donde está el agua más fría, y sale por arriba.", "Cambia entre sí las dos tuberías del serpentín: la ida, arriba.");
+      if (p.tipo === "inercia" && sano(p, "e") && al(p, "e>s") < 0) decir("aviso", "circuito", "INERCIA_REVES", [p.id], "El depósito de inercia está al revés", "El agua entra por abajo y, como llega más caliente que la de dentro, sube y remueve todo el depósito.", "Cambia entre sí sus dos tuberías: entra por arriba y sale por abajo, hacia el generador.");
       if (p.tipo === "placas" && sano(p, "pe") && sano(p, "ss") && al(p, "pe>ps") * al(p, "se>ss") < 0) decir("aviso", "circuito", "PLACAS_PARALELO", [p.id], "El intercambiador no trabaja a contracorriente", "Los dos lados llevan el agua en el mismo sentido y pasa menos calor.", "Cambia entre sí las dos tuberías de un lado: cada agua, en sentido contrario a la otra.");
       if (p.tipo === "mezcla" && sano(p, "cal")) {
         if (mezclaCambiada(estado, p)) decir("error", "circuito", "MEZCLA_REVES", [p.id], "La mezcladora tiene las bocas cambiadas", "Mezcla el agua de la ida con la del retorno: si cada una no entra por su boca, no regula la temperatura.", "A la boca de la izquierda, la ida; a la de abajo, el retorno; la mezclada sale hacia el emisor.");
       }
-      if (p.tipo === "v3" && sano(p, "com")) {                               // ¿manda a los emisores cuando pide agua caliente, y al depósito cuando pide calefacción?
+      if (esV3(p) && sano(p, "com")) {
+        const s = ["cal", "acs"].map((b) => al(p, viaV3(p, b)));
+        if (s.includes(-1) && !s.includes(1)) decir("aviso", "circuito", "V3_SITIO", [p.id], p.tipo === "v3r" ? "La válvula de 3 vías del retorno está puesta en la ida" : "La válvula de 3 vías de la ida está puesta en el retorno",
+          p.tipo === "v3r" ? "El agua le entra por la común y sale por las otras dos. Muchas válvulas están hechas para trabajar en un solo sentido." : "El agua le entra por las salidas y se va por la común. Muchas válvulas están hechas para trabajar en un solo sentido.",
+          p.tipo === "v3r" ? "Cámbiala por la «Válvula de 3 vías en la ida», o llévala donde se juntan los retornos." : "Cámbiala por la «Válvula de 3 vías en el retorno», o llévala a la ida.");                               // ¿manda a los emisores cuando pide agua caliente, y al depósito cuando pide calefacción?
         const con = (pos) => new Set(estado.piezas.filter((y) => (EMISOR.has(y.tipo) || y.tipo === "inter") && modos.some((m, i) => poss[i][p.id] === pos && pasa(m, y.id, y.tipo === "inter" ? "se>ss" : "e>s"))).map((y) => y.tipo + "|" + y.id)), A = con("cal"), B = con("acs");
         const solo = (x, y) => [...x].filter((k) => !y.has(k)), hay = (l, si) => l.some((k) => k.startsWith("inter|") === si), a = solo(A, B), b = solo(B, A);
-        if (hay(a, true) && !hay(a, false) && hay(b, false) && !hay(b, true)) decir("error", "circuito", "V3_CAMBIADA", [p.id], "La válvula de 3 vías tiene las salidas cambiadas", "Al pedir calefacción manda el agua al depósito, y al pedir agua caliente, a los emisores.", "Cambia entre sí sus dos salidas.");
+        if (hay(a, true) && !hay(a, false) && hay(b, false) && !hay(b, true)) decir("error", "circuito", "V3_CAMBIADA", [p.id], p.tipo === "v3r" ? "La válvula de 3 vías tiene los retornos cambiados" : "La válvula de 3 vías tiene las salidas cambiadas", "Al pedir calefacción el agua va al depósito, y al pedir agua caliente, a los emisores.", p.tipo === "v3r" ? "Cambia entre sí las tuberías de sus dos entradas." : "Cambia entre sí sus dos salidas.");
       }
+    }
+    // dos válvulas en el mismo camino, cada una en una posición: ahora no pasa agua por ninguna, y poniéndolas a la vez sí
+    for (const r of estado.piezas) if (r.tipo === "v3r" && sano(r, "com") && !["cal", "acs"].some((b) => pasa(actualAbierto, r.id, viaV3(r, b)))) for (const i of de(grupos.get(f(clave(r, "com"))), "v3")) {
+      if (i.tipo !== "v3" || (i.pos || "cal") === (r.pos || "cal")) continue;
+      const pos = i.pos || "cal", junta = circular({ ...estado, piezas: estado.piezas.map((x) => (x.id === r.id ? { ...x, pos } : x)) }, { abiertas: true });
+      if (pasa(junta, r.id, viaV3(r, pos))) { decir("aviso", "circuito", "V3_DISTINTAS", [i.id, r.id], "Las dos válvulas de 3 vías no están en la misma posición", "Una manda el agua por un camino y la otra tiene cerrada la vuelta: no circula.", "Las dos tienen que moverse a la vez. Con una sola, en la ida o en el retorno, también basta.", null, { op: "posicion", id: r.id, pos }); break; }
     }
     const fSep = componentes(estado, (p) => p.tipo === "aguja");
     const calientes = estado.piezas.filter((p) => EMISOR.has(p.tipo) && pasa(c, p.id, "e>s") && Math.max(T[clave(p, "e")], T[clave(p, "s")]) > 0.4 && !sinImpulso.has(fSep(clave(p, "e")))).map((p) => p.id);
@@ -5634,7 +5848,7 @@ if (typeof NexellDatos === "undefined") {
       libres: [...grupos.values()].flatMap((G) => G.libres),
       circula: Object.entries(c.canal).some(([k, v]) => v && k.endsWith("ret>ida")), aguas: (k) => { const G = grupos.get(f(k)); return G ? G.aguas : new Set(); } };
   }
-  return { CAT, PROT, SERVICIO, AGUA, aisla, EMISOR, GENERA, OFICIO, RITE, puertos, caja, circular, calor, componentes, cotas, revisar, usados, idDe };
+  return { base, vale, esV3, viaV3, CAT, PROT, SERVICIO, AGUA, aisla, EMISOR, GENERA, OFICIO, RITE, puertos, caja, circular, calor, componentes, cotas, revisar, usados, idDe };
 });
 
 /* NEXELLdox — banco hidráulico: aplica los arreglos que proponen los avisos de motor.js (dónde va cada pieza y en qué sentido). */
@@ -5661,6 +5875,7 @@ if (typeof NexellDatos === "undefined") {
   /** Aplica el arreglo que propone un aviso (motor.js). Devuelve {estado} o {error}. */
   function arreglar(e, auto) {
     if (auto.op === "abrir") return { estado: conPieza(e, auto.id, { abierta: true }) };
+    if (auto.op === "posicion") return { estado: conPieza(e, auto.id, { pos: auto.pos }) };
     if (auto.op === "invertir") return { estado: invertir(e, auto.id) };
     const f = M.componentes(e), rutas = trazar(e), G = auto.circuito;
     const cand = RECORRIDO(e, f, G);
@@ -5688,7 +5903,7 @@ if (typeof NexellDatos === "undefined") {
       return prueba(lista, (t) => intercalar(e, t.id, [c[0] + dir[0] * 4, c[1] + dir[1] * 4], auto.tipo, null, rutas));
     }
     if (auto.op === "toma") {
-      const previas = e.piezas.filter((p) => p.tipo === auto.tipo && f(p.id + ".t") === G);
+      const previas = e.piezas.filter((p) => M.base(p.tipo) === auto.tipo && f(p.id + ".t") === G);
       let base = e;                                                    // si ya hay una mal puesta, se cambia de sitio
       if (previas.length) { base = borrar(e, previas[0].id); return arreglar(base, { ...auto, circuito: M.componentes(base)(ida) }); }
       if (auto.tipo === "purga" || auto.tipo === "vaciado") {
@@ -5736,7 +5951,7 @@ if (typeof NexellDatos === "undefined") {
     for (const [id, [tipo, x, y, rot, mas]] of Object.entries(piezas)) {
       const p = { id, tipo, x, y, rot: rot || 0, ...(mas || {}) };
       if (tipo === "corte" && p.abierta === undefined) p.abierta = true;
-      if (tipo === "v3" && !p.pos) p.pos = "cal";
+      if (M.base(tipo) === "v3" && !p.pos) p.pos = "cal";
       e.piezas.push(p);
     }
     for (const u of uniones) { const [a, b] = u.split(">"), r = Z.unir(e, a, b); if (!r.estado) throw new Error(u + ": " + r.error); e = r.estado; }
@@ -5753,6 +5968,12 @@ if (typeof NexellDatos === "undefined") {
     ["G.ida>B.e", "B.s>K1.e", "K1.s>R1.e", "R1.s>G.ret", "B.s>K2.e", "K2.s>R2.e", "R2.s>G.ret"]);
   const conAcs = () => monta({ G: ["aerotermia", 6, 12], B: ["circuladora", 13, 13], V: ["v3", 18, 13], R: ["radiador", 35, 12], A: ["inter", 30, 5], W: ["acometida", 39, 3], C: ["grifo", 39, 7] },
     ["G.ida>B.e", "B.s>V.com", "V.cal>R.e", "R.s>G.ret", "V.acs>A.se", "A.ss>G.ret", "W.t>A.af", "A.ac>C.t"]);
+  // la ida se reparte con una derivación y es la válvula del retorno la que elige: del depósito de agua caliente o de los radiadores con su inercia
+  const conRetorno = () => monta({ G: ["aerotermia", 6, 12], B: ["circuladora", 13, 13], V: ["v3r", 15, 9], I: ["inercia", 22, 13], R: ["radiador", 36, 17], A: ["inter", 28, 9], W: ["acometida", 43, 7], C: ["grifo", 43, 11] },
+    ["G.ida>B.e", "B.s>R.e", "B.s>A.se", "R.s>I.e", "I.s>V.cal", "A.ss>V.acs", "V.com>G.ret", "W.t>A.af", "A.ac>C.t"]);
+  /** El vaso de agua caliente, en la entrada de agua fría y lo más cerca del depósito. */
+  const conVasoAcs = (e) => { const k = el(e, "inter") + ".af", f = M.componentes(e, () => true), b = Z.boca(e, k), rt = Z.trazar(e); let r = null;
+    for (const t of e.tubos) if (f(t.a) === f(k)) for (const c of rt[t.id]) { const x = Z.colgar(e, t.id, c, "vasoacs", null, rt), n = x.estado && x.coste + Math.hypot(c[0] - b.x, c[1] - b.y); if (x.estado && (!r || n < r.n)) r = { ...x, n }; } const v = r.estado.piezas.find((p) => p.tipo === "vasoacs"); return Z.conPieza(r.estado, v.id, { y: v.y - 1 }); };   // una celda más abajo: libra el desagüe del grupo de seguridad
   const mezcla = () => monta({ G: ["caldera", 10, 17], M: ["mezcla", 17, 14], B: ["circuladora", 22, 14], S: ["suelo", 31, 13] },
     ["G.ida>M.cal", "M.mez>B.e", "B.s>S.e", "S.s>G.ret", "S.s>M.fria"]);
   const mixta = () => monta({ G: ["caldera", 9, 16], B: ["circuladora", 21, 21], R: ["radiador", 36, 21], W: ["acometida", 40, 4], C: ["ducha", 36, 11] },
@@ -5771,6 +5992,11 @@ if (typeof NexellDatos === "undefined") {
   /** El radiador 2, lejos: la tubería de su ida mide lo que diga m. */
   const lejos = (e, m) => { const R2 = e.tubos.find((t) => t.a === "R2.e" || t.b === "R2.e"); return Z.conTubo(e, R2.id, { m }); };
   const calculado = (r) => r.calc && r.calc.vasos.length > 0 && r.calc.vasos.every((v) => v.total_l !== null);
+
+  // tomas de presión a un lado y a otro de la circuladora: solo cuentan si entre la toma y su boca no hay ninguna otra pieza
+  const tomaEn = (e, b) => { const f = M.componentes(e, () => true), B = e.piezas.find((p) => p.tipo === "circuladora"); return !!B && e.piezas.some((p) => p.tipo === "tpres" && f(p.id + ".t") === f(B.id + "." + b)); };
+  const conTomas = (e) => { for (const b of ["e", "s"]) { const k = el(e, "circuladora") + "." + b, f = M.componentes(e, () => true), rt = Z.trazar(e); let r = null;
+    for (const t of e.tubos) if (f(t.a) === f(k)) for (const c of rt[t.id]) { const x = Z.colgar(e, t.id, c, "tpres", null, rt); if (x.estado && (!r || x.coste < r.coste)) r = x; } e = r.estado; } return e; };
 
   const LECCIONES = [
     { id: "circuito", t: "Tu primer circuito", d: "Lleva el calor de la bomba de calor al radiador. Hace falta algo que mueva el agua.", piezas: ["aerotermia", "circuladora", "radiador"],
@@ -5798,11 +6024,22 @@ if (typeof NexellDatos === "undefined") {
       inicio: () => lejos(Z.completar(zonas()), 25), solucion: () => datos(lejos(Z.completar(zonas()), 25), "R1", { freno_kPa: 7 }),
       pistas: ["En «Comprobación», «Ver dónde» señala el radiador que tiene ventaja.", "Toca ese radiador: «A frenar en su válvula» dice cuánta presión le sobra.", "Escribe ese valor en «Freno de su válvula de equilibrado»."],
       objetivos: [calienta("radiador", 2, "Dos radiadores calientan"), { t: "Los dos recorridos frenan parecido", ok: (r, e) => r.calientes.length > 1 && !!r.calc && r.calc.bombas.length > 0 && !r.calc.bombas.some((b) => b.falta) && !r.avisos.some((a) => a.codigo === "EQUILIBRAR") }] },
+    { id: "medir", montada: true, t: "Mide la presión", d: "Averigua cuánto empuja la circuladora. Pon una toma de presión antes y otra después, y conecta el manómetro portátil.", piezas: ["tpres"],
+      pregunta: { t: "En marcha, ¿dónde marca más el manómetro?", opciones: ["Justo antes de la circuladora", "Justo después de la circuladora", "Igual en los dos sitios"], buena: 1, porque: "La circuladora empuja: a su salida está la presión más alta y a su entrada la más baja. La diferencia es lo que pierde el agua en todo el recorrido.", pista: "¿Hacia dónde empuja la circuladora?" },
+      inicio: () => vasoDe(Z.completar(basico()), 8), solucion: () => conTomas(vasoDe(Z.completar(basico()), 8)),   // 8 L: dato del ejercicio, como la placa del vaso montado
+      pistas: ["En la familia «Medir» tienes la toma de presión. Pon una y únela al tubo que entra en la circuladora.", "La otra, en el tubo que sale, antes de cualquier otra pieza.", "Pulsa «Manómetro», arrastra cada manguera a una toma y ponla en marcha: la diferencia es lo que empuja."],
+      objetivos: [{ t: "Una toma a la entrada de la circuladora", ok: (r, e) => tomaEn(e, "e") }, { t: "Otra toma a la salida", ok: (r, e) => tomaEn(e, "s") }, sinErrores] },
     { id: "acs", t: "Calefacción y agua caliente", d: "La misma bomba de calor calienta la casa y el depósito de los grifos.", piezas: ["v3", "inter", "acometida", "grifo", "gseg"],
       pregunta: { t: "¿Por qué el agua fría entra por abajo del depósito?", opciones: ["Porque pesa más y no se mezcla con la caliente de arriba", "Porque así tiene más presión", "Porque el serpentín está arriba"], buena: 0, porque: "La caliente se queda arriba, lista para el grifo, y la fría la empuja desde abajo sin enfriarla.", pista: "¿Dónde se queda el agua más caliente?" },
       inicio: basico, solucion: () => Z.completar(conAcs()),
       pistas: ["La válvula de 3 vías va en la ida, detrás de la circuladora.", "Su boca de abajo va al serpentín del depósito. El serpentín vuelve al retorno.", "Agua de la red abajo del depósito y grifo arriba."],
       objetivos: [calienta("radiador", 1, "El radiador calienta"), { t: "El depósito se calienta con la válvula en agua caliente", ok: (r) => r.acsLista.length > 0 }, { t: "El depósito tiene su grupo de seguridad", ok: (r, e) => n(e, "inter") > 0 && n(e, "gseg") > 0 && !r.avisos.some((a) => a.codigo === "FALTA_GSEG") }, sinErrores] },
+    { id: "retorno", t: "Elige por el retorno", d: "Otra forma de dar calefacción y agua caliente: la ida va a los dos sitios y la válvula de 3 vías elige de cuál vuelve el agua, del depósito o de la inercia.", piezas: ["v3r", "inter", "inercia", "gseg", "vasoacs"],
+      pregunta: { t: "La ida llega a los dos sitios. ¿Por qué solo circula por uno?", opciones: ["Porque el agua busca siempre lo más caliente", "Porque el otro tiene cerrada la vuelta", "Porque la circuladora solo tiene una salida"], buena: 1, porque: "Sin camino de vuelta el agua no se mueve. Por eso basta una válvula, en la ida o en el retorno.", pista: "¿Puede entrar agua en un tubo lleno que no tiene salida?" },
+      inicio: basico, solucion: () => conVasoAcs(Z.completar(conRetorno())),
+      pistas: ["Saca de la ida una derivación para el radiador y otra para el serpentín del depósito.", "La válvula va donde se juntan los retornos: el de la inercia, a la derecha; el del depósito, abajo; la común, hacia el generador.", "El vaso de agua caliente es otro distinto del de calefacción: va en la entrada de agua fría del depósito."],
+      objetivos: [calienta("radiador", 1, "El radiador calienta"), { t: "El depósito se calienta con la válvula en agua caliente", ok: (r) => r.acsLista.length > 0 }, { t: "La válvula de 3 vías elige el retorno", ok: (r, e) => e.piezas.some((p) => p.tipo === "v3r" && (r.canal[p.id + ":cal>com"] > 0 || r.canal[p.id + ":acs>com"] > 0)) }, { t: "La inercia está en el retorno de calefacción", ok: (r, e) => e.piezas.some((p) => p.tipo === "inercia" && r.canal[p.id + ":e>s"]) },
+        { t: "El depósito tiene su propio vaso", ok: (r, e) => n(e, "vasoacs") > 0 && !r.avisos.some((a) => ["VASO_ACS_FUERA", "VASOACS_CALIENTE", "AISLA_VASOACS"].includes(a.codigo)) }, sinErrores] },
     { id: "suelo", t: "Suelo radiante con caldera", d: "La caldera da agua demasiado caliente para el suelo. Bájala antes de que llegue.", piezas: ["caldera", "mezcla", "suelo", "circuladora"],
       pregunta: { t: "¿De dónde toma la mezcladora el agua para bajar la temperatura?", opciones: ["De la red", "Del retorno del suelo", "Del depósito de agua caliente"], buena: 1, porque: "El retorno ya viene templado. Mezclándolo con la ida se consigue la temperatura del suelo sin tirar calor.", pista: "Tiene que ser agua del mismo circuito." },
       inicio: () => monta({ G: ["caldera", 10, 17], S: ["suelo", 31, 13] }, []), solucion: () => Z.completar(mezcla()),
@@ -5901,6 +6138,7 @@ if (typeof NexellDatos === "undefined") {
     suelo: { s: "H-04", b: { e: "ida", s: "retorno" } },
     fancoil: { s: "H-05", b: { e: "entrada", s: "salida" } },
     vaso: { s: "H-06", b: { t: "toma" } },
+    vasoacs: { s: "H-06", b: { t: "toma" } },
     inter: { s: "H-07", b: { se: "serpentin_ida", ss: "serpentin_retorno", af: "agua_fria", ac: "acs" } },
     inercia: { s: "H-08", b: { e: "primario_ida", s: "secundario_retorno" }, tapon: ["primario_retorno", "secundario_ida"] },
     aguja: { s: "H-09", b: { pi: "primario_ida", pr: "primario_retorno", si: "secundario_ida", sr: "secundario_retorno" }, dibujo: ["purga", "vaciado"] },
@@ -5910,13 +6148,17 @@ if (typeof NexellDatos === "undefined") {
     gseg: { s: "H-13", b: { t: "entrada" }, dibujo: ["salida", "descarga"] },
     circuladora: { s: "I-03", b: { e: "a", s: "b" } },
     v3: { s: "D-18", b: { com: "a", cal: "b", acs: "c" } },
+    v3r: { s: "D-18", b: { com: "a", cal: "b", acs: "c" } },
     corte: { s: "D-03", b: { e: "a", s: "b" } },
     retencion: { s: "D-16", b: { e: "a", s: "b" } },
     filtro: { s: "I-16", b: { e: "a", s: "b" } },
+    filtrom: { s: "I-16", b: { e: "a", s: "b" } },
     seguridad: { s: "D-13", b: { t: "entrada" }, dibujo: ["descarga"] },
     purga: { s: "I-24", b: { t: "toma" } },
+    purgam: { s: "I-24", b: { t: "toma" } },
     vaciado: { s: "D-04", b: { t: "vaciado" }, dibujo: ["a", "b"] },
     manometro: { s: "D-08", b: { t: "toma" } },
+    tpres: { s: "I-23", b: { t: "a" }, dibujo: ["b"] },
     colector: { s: "I-06/3", b: { e: "entrada", z1: "salida_1", z2: "salida_2", z3: "salida_3" } },
     acometida: { s: "I-09", b: { t: "b" }, dibujo: ["a"], rotulos: { a: "red" } },
     grifo: { s: "I-18", b: { t: "a" } },
