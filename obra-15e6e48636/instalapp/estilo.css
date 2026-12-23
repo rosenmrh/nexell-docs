@@ -1,0 +1,110 @@
+/* NexellApp: apariencia de la portada de nexell.es (web/sitio_fuentes/portada/portada.html y su LEEME), para el
+   lanzador y la lista de espera (Rosen, 23/12/2026). Paleta: Midnight #0F2436, azul #0070BB (lo pulsable), lima #86C61E
+   (solo acento), gris #545454, fondos #FFF/#F5F7F9, línea #E3E7EB; rojo suizo #FF0000 solo como placa con símbolo blanco. */
+:root { --mid:#0F2436; --azul:#0070BB; --lima:#86C61E; --gris:#545454; --linea:#E3E7EB; --fondo:#F5F7F9; --rojo:#FF0000; }
+* { box-sizing:border-box; }
+html, body { margin:0; background:#FFFFFF; color:var(--mid);
+  font-family:"Helvetica Neue", Helvetica, Arial, system-ui, sans-serif; -webkit-text-size-adjust:100%; }
+a { color:var(--azul); } a:hover { color:var(--mid); }
+a:focus-visible, button:focus-visible { outline:3px solid var(--azul); outline-offset:2px; }
+.pagina { max-width:1440px; margin:0 auto; }
+
+/* cabecera blanca con el logotipo, como la portada */
+.cab { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;
+  padding:calc(10px + env(safe-area-inset-top)) 72px 10px; border-bottom:1px solid var(--linea); background:#FFFFFF; }
+.cab img { height:64px; width:auto; display:block; }
+.etiqueta { font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; background:var(--lima);
+  color:var(--mid); padding:4px 9px; border-radius:3px; white-space:nowrap; }
+
+/* cabecera de sección en cristal Midnight, con luces azules difuminadas, brillo y grano (portada, versión F) */
+.nx-cristal { position:relative; isolation:isolate; overflow:hidden; background:#0B1C2B; color:#FFFFFF; }
+.nx-cristal::after { content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+  background:linear-gradient(155deg,rgba(255,255,255,.10),rgba(255,255,255,.02) 40%,rgba(15,36,54,.25)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.09'/%3E%3C/svg%3E");
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18); }
+.nx-luz { position:absolute; z-index:-2; border-radius:50%; filter:blur(70px); pointer-events:none;
+  animation:nx-flota 24s ease-in-out infinite alternate; }
+.nx-luz.a { width:520px; height:520px; left:-140px; top:-160px; background:radial-gradient(circle,#1E8FE0,#0070BB 55%,transparent 72%); opacity:.75; }
+.nx-luz.b { width:420px; height:420px; right:-80px; bottom:-220px; background:radial-gradient(circle,#4FB3F0,#1E8FE0 50%,transparent 72%);
+  opacity:.35; animation-duration:30s; animation-direction:alternate-reverse; }
+@keyframes nx-flota { to { transform:translate(90px,40px) scale(1.08); } }
+@media (prefers-reduced-motion:reduce) { .nx-luz { animation:none; } }
+
+.heroe { padding:36px 72px 48px; display:flex; flex-wrap:wrap; gap:40px; align-items:center; }
+.heroe .texto { flex:1 1 420px; display:flex; flex-direction:column; gap:16px; }
+.heroe .dibujo { flex:1 1 420px; max-width:620px; }
+.heroe .dibujo img { display:block; width:100%; height:auto; aspect-ratio:16/9; object-fit:cover; border-radius:8px;
+  box-shadow:0 24px 48px -20px rgba(0,0,0,.6); }
+.antetitulo { display:flex; align-items:center; gap:10px; font-size:12px; font-weight:600; letter-spacing:.12em;
+  text-transform:uppercase; color:#B8C4CE; }
+.antetitulo::before { content:""; width:28px; height:3px; background:var(--lima); }
+.heroe h1 { margin:0; font-size:56px; line-height:1.02; letter-spacing:-.03em; font-weight:700; }
+.heroe p { margin:0; font-size:19px; line-height:1.5; color:#B8C4CE; max-width:540px; }
+
+.cuerpo { padding:32px 72px calc(48px + env(safe-area-inset-bottom)); display:flex; flex-direction:column; gap:28px; }
+.seccion { display:flex; flex-direction:column; gap:14px; }
+.seccion > h2 { margin:0; display:flex; align-items:center; gap:10px; font-size:13px; font-weight:700; letter-spacing:.12em;
+  text-transform:uppercase; color:var(--gris); }
+.seccion > h2::before { content:""; width:28px; height:3px; background:var(--lima); }
+
+/* tarjetas como las de «Herramientas del instalador» de la portada */
+.rejilla { display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:16px; }
+.tarjeta { display:flex; flex-direction:column; gap:12px; padding:24px; border:1px solid var(--linea); background:#FFFFFF;
+  border-radius:6px; color:var(--mid); text-decoration:none; }
+a.tarjeta:hover, a.tarjeta:focus-visible { border-color:var(--azul); outline:none; box-shadow:0 0 0 3px rgba(0,112,187,.15); color:var(--mid); }
+.tarjeta b { font-size:18px; line-height:1.3; }
+.tarjeta > span.texto { font-size:14px; line-height:1.5; color:var(--gris); }
+.tarjeta .abrir { margin-top:auto; color:var(--azul); font-weight:600; font-size:14px; }
+.placa { width:52px; height:52px; flex:none; background:var(--rojo); border-radius:8px; display:flex; align-items:center;
+  justify-content:center; }
+.placa svg { width:32px; height:32px; }
+
+/* estado de la conexión y botones */
+.estado { display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; background:var(--fondo); border:1px solid var(--linea);
+  border-left:4px solid var(--lima); border-radius:6px; padding:14px 18px; font-size:15px; color:var(--gris); }
+.estado.sin-red { border-left-color:#B3261E; }
+.punto { width:10px; height:10px; border-radius:50%; background:var(--lima); display:inline-block; margin-right:6px; }
+.estado.sin-red .punto { background:#B3261E; }
+.estado b { color:var(--mid); }
+.acciones { display:flex; gap:10px; flex-wrap:wrap; margin-left:auto; }
+.boton { font:inherit; font-size:15px; font-weight:600; border-radius:4px; padding:12px 18px; cursor:pointer;
+  border:1px solid var(--mid); background:var(--mid); color:#FFFFFF; }
+.boton.claro { background:#FFFFFF; color:var(--mid); }
+.boton[hidden] { display:none; }
+.ayuda { margin:0; font-size:14px; line-height:1.5; color:var(--gris); background:var(--fondo); border:1px solid var(--linea);
+  border-radius:6px; padding:14px 18px; }
+.ayuda[hidden] { display:none; }
+
+/* formulario de la lista de espera, como el de contacto de la portada */
+.formulario { background:#FFFFFF; border:1px solid var(--linea); border-radius:6px; padding:24px; display:grid; gap:16px;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr); max-width:880px; }
+.formulario label { font-size:14px; font-weight:600; display:flex; flex-direction:column; gap:6px; }
+.formulario .ancha { grid-column:1 / -1; }
+.formulario input, .formulario select { font:inherit; font-size:16px; padding:11px 12px; border:1px solid #C9D1D8;
+  border-radius:4px; background:#FFFFFF; color:var(--mid); width:100%; min-width:0; }
+.formulario label.casilla { flex-direction:row; align-items:flex-start; gap:10px; font-weight:400; color:var(--gris); }
+.formulario label.casilla input { width:auto; margin-top:3px; }
+.formulario .boton { justify-self:start; font-size:16px; padding:14px 22px; }
+.aviso { font-size:14px; line-height:1.5; color:var(--gris); margin:0; }
+#resultado { font-size:15px; font-weight:600; margin:0; }
+
+.pie { font-size:13px; color:var(--gris); text-align:center; padding:18px 20px 28px; border-top:1px solid var(--linea); }
+.pie a { color:inherit; }
+
+@media (max-width:1100px) {
+  .cab { padding-left:32px; padding-right:32px; }
+  .heroe { padding:28px 32px 40px; } .cuerpo { padding-left:32px; padding-right:32px; }
+}
+@media (max-width:640px) {
+  .cab { padding-left:18px; padding-right:18px; } .cab img { height:48px; }
+  .heroe { padding:24px 18px 32px; gap:24px; } .heroe h1 { font-size:40px; } .heroe p { font-size:17px; }
+  .cuerpo { padding:24px 18px calc(36px + env(safe-area-inset-bottom)); }
+  .rejilla { grid-template-columns:minmax(0,1fr); gap:10px; }
+  /* en el móvil, tarjeta en horizontal como los bancos de la portada: placa a la izquierda, texto a la derecha */
+  .tarjeta { display:grid; grid-template-columns:44px minmax(0,1fr); column-gap:14px; row-gap:4px; padding:16px; align-items:start; }
+  .tarjeta > * { grid-column:2; }
+  .tarjeta > .placa { grid-column:1; grid-row:1 / span 3; width:44px; height:44px; }
+  .placa svg { width:28px; height:28px; }
+  .tarjeta b { font-size:17px; } .tarjeta .abrir { margin-top:4px; }
+  .formulario { grid-template-columns:minmax(0,1fr); padding:18px; }
+  .acciones { margin-left:0; }
+}
