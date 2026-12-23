@@ -183,7 +183,7 @@ html body .app{display:grid;grid-template:minmax(0,1fr) auto auto/236px minmax(0
 .b.marcha{background:var(--acc);border-color:var(--acc);color:#fff;min-width:168px;min-height:36px;display:inline-flex;align-items:center;justify-content:center;gap:9px}
 .b.marcha i{width:0;height:0;border:7px solid transparent;border-left:12px solid #fff;border-right:0}.b.marcha.on{background:var(--rojo);border-color:var(--rojo)}.b.marcha.on i{border:0;width:12px;height:12px;background:#fff}
 .cat,aside{grid-row:1/4;border:1px solid var(--line)}.cat{grid-column:1;background:#fff;overflow-y:auto;padding:10px 12px 20px;user-select:none;-webkit-user-select:none}
-.cat h2{font-size:14px}.cat .g{border-bottom:1px solid var(--line);padding-bottom:2px}.fam{width:100%;min-height:44px;border:0;background:none;display:flex;align-items:center;gap:8px;text-align:left;font-weight:600;padding:0 2px}.fam small{font-weight:400;font-size:13px;color:var(--mut);margin-left:auto}
+.busca{padding-bottom:6px}.busca input{width:100%;min-height:40px;border:1px solid #C9D1D8;background:#fff;padding:0 10px;font:inherit;font-size:14px}.fi[hidden],.cat .g[hidden]{display:none!important}.cat h2{font-size:14px}.cat .g{border-bottom:1px solid var(--line);padding-bottom:2px}.fam{width:100%;min-height:44px;border:0;background:none;display:flex;align-items:center;gap:8px;text-align:left;font-weight:600;padding:0 2px}.fam small{font-weight:400;font-size:13px;color:var(--mut);margin-left:auto}
 .fam::before{content:"";width:8px;height:8px;border:solid var(--acc);border-width:0 2px 2px 0;transform:rotate(-45deg);flex:none}.fam[aria-expanded=true]::before{transform:rotate(45deg) translate(-1px,-1px)}
 .cat .fichas{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-bottom:10px}
 .fi{display:flex;flex-direction:column;border:1px solid var(--line);background:#F5F7F9;padding:0 0 6px;text-align:center;font-size:13px;line-height:1.2;touch-action:pan-y;cursor:grab;position:relative}
@@ -244,7 +244,7 @@ details summary{cursor:pointer;font-size:13px;color:var(--acc);padding:4px 0}det
 @media (max-width:900px){
   html body .app{display:block}body{display:block}.propio{height:46dvh!important}
   .b.marcha{flex:none;min-width:0}.esc{height:58dvh;min-height:340px}
-  .cat{border:0;border-bottom:1px solid var(--line);display:flex;gap:14px;overflow-x:auto;overflow-y:hidden;padding:8px 12px}.cat .g{flex:none}.cat .g{border:0;display:flex;align-items:center;gap:8px}.fam{width:auto;white-space:nowrap;padding:0 12px 0 10px;border:1px solid #C9D1D8;background:#fff}.fam small{display:none}.cat .fichas{display:flex;padding:0}.fi{width:92px;touch-action:pan-x}
+  .cat{border:0;border-bottom:1px solid var(--line);display:flex;gap:14px;overflow-x:auto;overflow-y:hidden;padding:8px 12px}.busca{flex:none;width:150px;padding:0;align-self:center}.busca input{font-size:16px;min-height:44px}.cat .g{flex:none}.cat .g{border:0;display:flex;align-items:center;gap:8px}.fam{width:auto;white-space:nowrap;padding:0 12px 0 10px;border:1px solid #C9D1D8;background:#fff}.fam small{display:none}.cat .fichas{display:flex;padding:0}.fi{width:92px;touch-action:pan-x}
   aside{border:0;overflow:visible}.modos{position:static}.globo{width:240px}.hola{padding:14px 16px;left:12px;bottom:12px;width:calc(100% - 24px)}.hola h2{font-size:20px}.barra .b.txt{padding:0 9px;font-size:13px}.barra{left:8px;top:8px;right:72px;gap:4px}#bDes,#bReh{font-size:0;width:44px;padding:0;justify-content:center}#bDes::before,#bReh::before{font-size:20px;line-height:1}#bDes::before{content:"↶"}#bReh::before{content:"↷"}.vista{right:8px;top:8px;gap:4px}.vista .b{font-size:13px;padding:0 9px}#bMas,#bMen,.hola p{display:none}.dice{width:calc(100% - 24px);bottom:10px}
 }
 </style></head><body>
@@ -1617,7 +1617,7 @@ if (typeof NexellDatos === "undefined") {
   function poner(e, tipo, x, y, rot) {
     const n = copia(e), p = { id: nuevoId(n, "P"), tipo, x, y, rot: rot || 0 };
     if (tipo === "corte") p.abierta = true;
-    if (tipo === "v3") p.pos = "cal";
+    if (tipo === "v3" || tipo === "v3r") p.pos = "cal";
     n.piezas.push(p);
     return { estado: n, id: p.id };
   }
@@ -1836,7 +1836,17 @@ if (typeof NexellDatos === "undefined") {
     const v = o.valor === null || o.valor === undefined ? min : Math.max(min, Math.min(max, o.valor));
     return g(ci(x, y, r), W) + (o.zonas || []).map(arco).join("") + p(cortas, 0.45) + p(largas, 0.9) + num + (o.unidad ? tx(x, y - r * 0.2, o.unidad, n(r * 0.17), { c: GR }) : "") + g(`M${n(x - 0.16 * r * Math.sin(an(v)))},${n(y + 0.16 * r * Math.cos(an(v)))}L${pt(v, 0.76)}`, { c: "#c8281e" }) + f(ci(x, y, n(r * 0.06)), { f: INK }) + (o.texto ? tx(x, y + r * 0.8, o.texto, n(r * 0.24), { b: 1 }) : "");
   }
-  return { INK, GR, LETRA, G, F, X, W, R, R2, defs, n, p, g, f, eje, rc, ci, th, tv, br, bv, tq, tx, flecha, aletas, vent, esfera };
+  // ---- aparato reconocible (Nexell, 23/12/2026): tintas planas de material, [luz, base, sombra]; sin degradados, brillos ni sombras proyectadas
+  const MAT = { chapa: ["#f1f4f5", "#dde3e6", "#bcc6cb"], blanco: ["#ffffff", "#f1f4f6", "#d3dade"], pintura: ["#c3ced4", "#a3b2ba", "#7f909a"], fundicion: ["#aebac1", "#8d9ca5", "#6c7c86"], inox: ["#eef2f4", "#cfd7db", "#9fabb2"],
+    cobre: ["#dcb79b", "#c49573", "#9c7152"], laton: ["#dccf9f", "#c6b072", "#9c8850"], negro: ["#5a666f", "#38444d", "#222c34"], carril: ["#f0f1ef", "#dcdfdc", "#b9bfbb"], naranja: ["#eda766", "#dc8238", "#ad6122"], rojo: ["#cf5a50", "#b8382f", "#8f2a23"] };
+  const tinta = (d, c) => `<path d="${d}" fill="${c}" stroke="none"/>`;
+  /** Cuerpo cilíndrico tumbado o de pie, con una banda clara y otra oscura; r = radio de las esquinas. */
+  const cilH = (x, y, w, h, m, r = 0) => tinta(rc(x, y, w, h, r), m[1]) + tinta(rc(n(x + r * 0.5), n(y + h * 0.1), n(w - r), n(h * 0.16)), m[0]) + tinta(rc(n(x + r * 0.6), n(y + h * 0.8), n(w - r * 1.2), n(h * 0.17)), m[2]) + g(rc(x, y, w, h, r));
+  const cilV = (x, y, w, h, m, r = 0) => tinta(rc(x, y, w, h, r), m[1]) + tinta(rc(n(x + w * 0.14), n(y + r * 0.5), n(w * 0.16), n(h - r)), m[0]) + tinta(rc(n(x + w * 0.8), n(y + r * 0.6), n(w * 0.17), n(h - r * 1.2)), m[2]) + g(rc(x, y, w, h, r));
+  /** Tubo de semiancho e, abierto por los extremos. */
+  const tuboH = (x0, x1, y, e, m) => tinta(rc(x0, n(y - e), n(x1 - x0), n(2 * e)), m[1]) + tinta(rc(x0, n(y - e * 0.7), n(x1 - x0), n(e * 0.4)), m[0]) + tinta(rc(x0, n(y + e * 0.55), n(x1 - x0), n(e * 0.45)), m[2]) + f(`M${x0},${n(y - e)}H${x1}M${x0},${n(y + e)}H${x1}`);
+  const tuboV = (x, y0, y1, e, m) => tinta(rc(n(x - e), y0, n(2 * e), n(y1 - y0)), m[1]) + tinta(rc(n(x - e * 0.7), y0, n(e * 0.4), n(y1 - y0)), m[0]) + tinta(rc(n(x + e * 0.55), y0, n(e * 0.45), n(y1 - y0)), m[2]) + f(`M${n(x - e)},${y0}V${y1}M${n(x + e)},${y0}V${y1}`);
+  return { MAT, tinta, cilH, cilV, tuboH, tuboV, INK, GR, LETRA, G, F, X, W, R, R2, defs, n, p, g, f, eje, rc, ci, th, tv, br, bv, tq, tx, flecha, aletas, vent, esfera };
 })());
 
 /* NEXELLdox — bancos de pruebas (base común): la pared en plano, en SVG. Sustituye a escena.js (3D) con su misma interfaz.
@@ -2242,12 +2252,22 @@ if (typeof NexellDatos === "undefined") {
   for (const [t, c] of Object.entries(M.CAT)) if (c.g) { if (!grupos.has(c.g)) grupos.set(c.g, []); grupos.get(c.g).push(t); }
   for (const [g, ts] of grupos) $("cat").append(el("div", { class: "g", "data-g": g }, el("h2", {}, el("button", { type: "button", class: "fam", "aria-expanded": "false", on: (ev) => abrirFam(g, ev.currentTarget.getAttribute("aria-expanded") !== "true") }, g, el("small", {}, String(ts.length)))), el("div", { class: "fichas", hidden: true }, ts.map((t) => { const cv = el("canvas", { width: 200, height: 150 }), b = el("button", { type: "button", class: "fi", "data-t": t, title: M.CAT[t].q }, cv, el("span", {}, M.CAT[t].n)); fichas.set(t, [b, cv]); return b; }))));
 
+  // buscar una pieza por su nombre, por lo que hace o por cómo la llama el oficio (CAT[t].busca)
+  const llano = (t) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""), indice = new Map([...fichas.keys()].map((t) => [t, llano([M.CAT[t].n, M.CAT[t].busca || "", M.CAT[t].g, M.CAT[t].q].join(" "))]));
+  const nada = el("p", { class: "nota", hidden: true }, "No hay ninguna pieza con ese nombre."), busca = el("input", { type: "search", id: "busca", placeholder: "Buscar pieza", "aria-label": "Buscar pieza", autocomplete: "off" });
+  function filtrar() {
+    const ps = llano(busca.value).split(/\s+/).filter(Boolean); let hay = 0;
+    for (const d of $("cat").children) if (d.dataset.g) { let n = 0; for (const b of d.querySelectorAll(".fi")) { const si = ps.every((x) => indice.get(b.dataset.t).includes(x)); b.hidden = !si; n += si; } d.hidden = !n; hay += n; if (ps.length) { d.querySelector(".fam").setAttribute("aria-expanded", true); d.querySelector(".fichas").hidden = false; } }
+    nada.hidden = hay > 0; if (!ps.length) familias();
+  }
+  busca.addEventListener("input", filtrar); $("cat").prepend(el("div", { class: "busca" }, busca, nada));
+
   const estrecho = () => matchMedia("(max-width:900px)").matches;          // en el móvil la paleta es una tira: solo una familia abierta (en una lección, las que hacen falta), para llegar pronto a las demás
   function abrirFam(g, si, varias) { if (si && !varias && estrecho()) for (const o of grupos.keys()) if (o !== g) abrirFam(o, false); for (const d of $("cat").children) if (d.dataset.g === g) { d.querySelector(".fam").setAttribute("aria-expanded", si); d.querySelector(".fichas").hidden = !si; } }
   /** Material de la lección: qué piezas lleva su solución y cuántas. */
   const material = new Map(); function lleva(i) { if (!material.has(i)) { const m = new Map(); for (const p of R.LECCIONES[i].solucion().piezas) if (M.CAT[p.tipo].g) m.set(p.tipo, (m.get(p.tipo) || 0) + 1); material.set(i, m); } return material.get(i); }
   const pedidas = () => (PRAC && !R.LECCIONES[cual].montada ? [...lleva(cual).keys()] : R.LECCIONES[cual].piezas);
-  function familias() { const pide = modo === "leccion" ? new Set(pedidas().map((t) => M.CAT[t].g)) : new Set(cfg.abiertas || [...grupos.keys()].slice(0, 2)); for (const g of [...grupos.keys()].reverse()) abrirFam(g, pide.has(g), modo === "leccion"); $("cat").scrollTop = $("cat").scrollLeft = 0; }
+  function familias() { if (busca.value) { busca.value = ""; return filtrar(); } const pide = modo === "leccion" ? new Set(pedidas().map((t) => M.CAT[t].g)) : new Set(cfg.abiertas || [...grupos.keys()].slice(0, 2)); for (const g of [...grupos.keys()].reverse()) abrirFam(g, pide.has(g), modo === "leccion"); $("cat").scrollTop = $("cat").scrollLeft = 0; }
 
   // ---- arrastrar una pieza: enseña el resultado antes de soltar
   let arr = null;
@@ -2547,7 +2567,7 @@ if (typeof NexellDatos === "undefined") {
       else if (modo === "leccion") {
         const metas = cfg.clases ? [...x.objetivos, { t: cfg.clases.meta, ok: () => E.tubos.length > 0 && !rev.avisos.some((a) => a.codigo === "CLASE") }] : x.objetivos, ok = metas.map((o) => !!o.ok(rev, E)); k.append(el("p", {}, x.d), el("ul", { class: "obj" }, metas.map((o, i) => el("li", { class: ok[i] ? "ok" : "" }, o.t))));
         if (PRAC && !x.montada) {
-          k.append(el("h3", { class: "tmat" }, "Material"), el("ul", { class: "mat" }, [...lleva(cual)].map(([t, n]) => { const h = E.piezas.filter((p) => p.tipo === t).length; return el("li", { class: h >= n ? "ok" : "" }, `${M.CAT[t].n} ${h}/${n}`); })));
+          k.append(el("h3", { class: "tmat" }, "Material"), el("ul", { class: "mat" }, [...lleva(cual)].map(([t, n]) => { const h = E.piezas.filter((p) => (M.vale ? M.vale(p, t) : p.tipo === t)).length; return el("li", { class: h >= n ? "ok" : "" }, `${M.CAT[t].n} ${h}/${n}`); })));
           if (!E.piezas.length && x.inicio().tubos.length) k.append(el("div", { class: "acc" }, boton("Empezar con la base ya montada", () => { poner(x.inicio()); S.encuadrar(); })));
         }
         if (ok.every(Boolean)) { k.append(el("div", { class: "logro" }, "Lección superada.", el("div", { class: "acc" }, sig()))); if (x.pregunta) k.append(pregunta(x.pregunta)); if (!logrado) { logrado = true; hechas.add(x.id); s.options[cual].textContent = `${cual + 1}. ${x.t} ✓`; if (!marcha) setTimeout(() => ponerMarcha(true), 0); } }
@@ -4628,24 +4648,30 @@ if (typeof NexellDatos === "undefined") {
       q: "Batería de agua con ventilador. Sirve para calor y para frío.", d: "En paralelo con los demás emisores." },
     circuladora: { n: "Circuladora", g: "Mover y repartir", linea: 1, sentido: 1, caja: [0, 0, 0, 0], p: linea,
       q: "Mueve el agua por el circuito. La flecha marca hacia dónde empuja.", d: "Suéltala encima de la tubería y se intercala sola." },
-    v3: { n: "Válvula de 3 vías", g: "Mover y repartir", caja: [0, 0, 0, 0], p: { com: [-1, 0, L, "común"], cal: [1, 0, R, "a calefacción"], acs: [0, -1, D, "a agua caliente"] },
+    v3: { n: "Válvula de 3 vías en la ida", busca: "tres vias desviadora diversora", g: "Mover y repartir", caja: [0, 0, 0, 0], p: { com: [-1, 0, L, "común"], cal: [1, 0, R, "a calefacción"], acs: [0, -1, D, "a agua caliente"] },
       q: "Manda el agua a la calefacción o al depósito de agua caliente, nunca a los dos.", d: "Va en la ida, detrás de la circuladora." },
+    v3r: { n: "Válvula de 3 vías en el retorno", busca: "tres vias desviadora diversora inercia interacumulador", g: "Mover y repartir", caja: [0, 0, 0, 0], p: { com: [-1, 0, L, "común, al generador"], cal: [1, 0, R, "de calefacción o inercia"], acs: [0, -1, D, "del depósito de agua caliente"] },
+      q: "Elige de dónde vuelve el agua al generador: de la calefacción, con o sin inercia, o del depósito de agua caliente.", d: "Va donde se juntan los dos retornos. Con ella, en la ida basta una derivación." },
     mezcla: { n: "Mezcladora", g: "Mover y repartir", caja: [0, 0, 0, 0], p: { cal: [-1, 0, L, "caliente"], fria: [0, -1, D, "del retorno"], mez: [1, 0, R, "mezclada"] },
       q: "Mezcla agua caliente con agua del retorno para bajar la temperatura.", d: "La boca de abajo se une al retorno del suelo radiante." },
     colector: { n: "Colector", g: "Mover y repartir", caja: [-3, 0, 3, 0], p: { e: [-4, 0, L, "general"], z1: [-2, 1, U, "zona 1", , 1], z2: [0, 1, U, "zona 2", , 1], z3: [2, 1, U, "zona 3", , 1] },
       q: "Reparte el agua entre zonas o la recoge. Las bocas sin usar llevan tapón.", d: "Usa uno para la ida y otro para el retorno." },
-    corte: { n: "Llave de corte", g: "Llaves y filtros", linea: 1, caja: [0, 0, 0, 0], p: { e: [-1, 0, L, "lado 1"], s: [1, 0, R, "lado 2"] },
+    corte: { n: "Llave de corte", g: "Filtros, purgadores y llaves", linea: 1, caja: [0, 0, 0, 0], p: { e: [-1, 0, L, "lado 1"], s: [1, 0, R, "lado 2"] },
       q: "Abre o cierra el paso.", d: "Una por zona, para poder cerrarla sin parar el resto." },
-    retencion: { n: "Válvula antirretorno", g: "Llaves y filtros", linea: 1, sentido: 1, caja: [0, 0, 0, 0], p: linea,
+    retencion: { n: "Válvula antirretorno", g: "Filtros, purgadores y llaves", linea: 1, sentido: 1, caja: [0, 0, 0, 0], p: linea,
       q: "Deja pasar el agua en un solo sentido.", d: "La flecha, en el sentido del agua." },
-    filtro: { n: "Filtro", g: "Llaves y filtros", linea: 1, sentido: 1, caja: [0, 0, 0, 0], p: linea,
+    filtro: { n: "Filtro en Y", busca: "malla", g: "Filtros, purgadores y llaves", linea: 1, sentido: 1, caja: [0, 0, 0, 0], p: linea,
       q: "Retiene la suciedad antes de que llegue al generador.", d: "En el retorno, a la entrada del generador." },
+    filtrom: { n: "Filtro magnético con malla", busca: "iman lodos magnetita desfangador", g: "Filtros, purgadores y llaves", linea: 1, sentido: 1, caja: [0, 0, 0, 0], p: linea,
+      q: "Un imán atrapa el óxido de hierro y una malla, el resto de la suciedad.", d: "En el retorno, a la entrada del generador." },
     seguridad: { n: "Válvula de seguridad", g: "Protección", toma: 1, caja: [0, 0, 0, 0], p: { t: [0, -1, D, "toma"] },
       q: "Si sube demasiado la presión, abre y suelta agua.", d: "En la ida, junto al generador y sin llaves en medio." },
-    vaso: { n: "Vaso de expansión", g: "Protección", toma: 1, caja: [-1, -1, 1, 1], p: { t: [0, 2, U, "toma"] },
+    vaso: { n: "Vaso de calefacción", busca: "vaso de expansion", g: "Protección", toma: 1, caja: [-1, -1, 1, 1], p: { t: [0, 2, U, "toma"] },
       q: "Absorbe lo que crece el agua al calentarse.", d: "En el retorno y sin llaves que lo puedan aislar." },
-    purga: { n: "Purgador", g: "Protección", toma: 1, caja: [0, 0, 0, 0], p: { t: [0, -1, D, "toma"] },
+    purga: { n: "Purgador automático", busca: "purga aire", g: "Filtros, purgadores y llaves", toma: 1, caja: [0, 0, 0, 0], p: { t: [0, -1, D, "toma"] },
       q: "Saca el aire que se acumula arriba.", d: "En el punto más alto del circuito." },
+    purgam: { n: "Purgador manual", busca: "purga aire llave de radiador", g: "Filtros, purgadores y llaves", toma: 1, caja: [0, 0, 0, 0], p: { t: [0, -1, D, "toma"] },
+      q: "Saca el aire cuando tú abres el tornillo.", d: "En un punto alto donde se llegue con la mano." },
     vaciado: { n: "Vaciado", g: "Protección", toma: 1, caja: [0, 0, 0, 0], p: { t: [0, 1, U, "toma"] },
       q: "Grifo para vaciar el circuito.", d: "En el punto más bajo." },
     llenado: { n: "Grupo de llenado", g: "Protección", toma: 1, caja: [-1, 0, 1, 0], p: { t: [0, 1, U, "toma"] },
@@ -4654,7 +4680,7 @@ if (typeof NexellDatos === "undefined") {
       q: "Enseña siempre la presión del punto donde va unido.", d: "Junto al llenado, donde se pueda leer al llenar." },
     tpres: { n: "Toma de presión", g: "Medir", toma: 1, caja: [0, 0, 0, 0], p: { t: [0, -1, D, "toma"] },
       q: "Boca con obús y tapón. Aquí se conecta la manguera del manómetro portátil.", d: "Una antes y otra después de la circuladora o del filtro: la diferencia dice cómo trabajan." },
-    inter: { n: "Depósito de agua caliente", g: "Agua caliente", caja: [-1, -3, 1, 3], p: { se: [-2, 1, L, "serpentín, ida", "cal"], ss: [-2, -1, L, "serpentín, retorno", "cal"], af: [2, -2, R, "agua fría", "acs"], ac: [2, 2, R, "agua caliente", "acs"] },
+    inter: { n: "Depósito de agua caliente", busca: "interacumulador acumulador acs serpentin", g: "Agua caliente", caja: [-1, -3, 1, 3], p: { se: [-2, 1, L, "serpentín, ida", "cal"], ss: [-2, -1, L, "serpentín, retorno", "cal"], af: [2, -2, R, "agua fría", "acs"], ac: [2, 2, R, "agua caliente", "acs"] },
       q: "Guarda el agua caliente de los grifos. La calienta un serpentín por dentro, sin mezclar las aguas.", d: "El agua fría entra por abajo y la caliente sale por arriba." },
     acometida: { n: "Agua de la red", g: "Agua caliente", caja: [0, 0, 0, 0], p: { t: [-1, 0, L, "agua fría", "acs"] },
       q: "Entrada de agua fría de la calle.", d: "Se une a la boca de agua fría del depósito." },
@@ -4666,20 +4692,28 @@ if (typeof NexellDatos === "undefined") {
       q: "Grifo con agua caliente y fría.", d: "La fría, de la red; la caliente, de la caldera o del depósito." },
     gseg: { n: "Grupo de seguridad", g: "Agua caliente", toma: 1, caja: [0, 0, 0, 0], p: { t: [0, 1, U, "toma"] },
       q: "Protege el depósito de agua caliente si sube la presión.", d: "En la entrada de agua fría del depósito." },
+    vasoacs: { n: "Vaso de agua caliente", busca: "vaso de expansion acs sanitaria", g: "Agua caliente", toma: 1, caja: [-1, -1, 1, 1], p: { t: [0, 2, U, "toma"] },
+      q: "Recoge lo que crece el agua del depósito al calentarse. Es apto para agua de consumo.", d: "En la entrada de agua fría, entre el grupo de seguridad y el depósito y sin llaves que lo aíslen." },
     inercia: { n: "Depósito de inercia", g: "Separar y acumular", caja: [-1, -2, 1, 2], p: { e: [2, 1, R, "entrada", "cal"], s: [-2, -1, L, "salida", "cal"] },
       q: "Añade agua al circuito para que el generador no arranque y pare continuamente.", d: "Aquí va en serie en el retorno." },
     aguja: { n: "Separador hidráulico", g: "Separar y acumular", caja: [0, -2, 0, 2], p: { pi: [-1, 2, L, "ida del generador", "cal"], pr: [-1, -2, L, "retorno al generador", "cal"], si: [1, 2, R, "ida a emisores", "cal"], sr: [1, -2, R, "retorno de emisores", "cal"] },
       q: "Deja que el generador y los emisores muevan caudales distintos.", d: "Cada lado necesita su circuladora." },
-    placas: { n: "Intercambiador de placas", g: "Separar y acumular", caja: [-1, -1, 1, 1], p: { pe: [-2, 1, L, "primario, ida", "cal"], ps: [-2, -1, L, "primario, retorno", "cal"], ss: [2, 1, R, "secundario, ida", "cal"], se: [2, -1, R, "secundario, retorno", "cal"] },
+    placas: { n: "Intercambiador de placas", busca: "cambiador calor", g: "Separar y acumular", caja: [-1, -1, 1, 1], p: { pe: [-2, 1, L, "primario, ida", "cal"], ps: [-2, -1, L, "primario, retorno", "cal"], ss: [2, 1, R, "secundario, ida", "cal"], se: [2, -1, R, "secundario, retorno", "cal"] },
       q: "Pasa el calor de un circuito a otro sin que se junten las aguas.", d: "Cada lado lleva su circuladora, su vaso y su válvula de seguridad." } };
+  /** Variantes que hacen el mismo papel que otra pieza: cuentan como ella en todas las comprobaciones. */
+  const PAPEL = { v3r: "v3", filtrom: "filtro", purgam: "purga" }, base = (t) => PAPEL[t] || t, esV3 = (p) => base(p.tipo) === "v3";
+  /** ¿La pieza p cubre el material «t» de una lección? El filtro magnético vale por el filtro; la válvula del retorno no vale por la de la ida. */
+  const vale = (p, t) => p.tipo === t || (base(p.tipo) === t && !esV3(p));
+  /** Paso de una válvula de 3 vías por una de sus bocas: en la ida sale por ella; en el retorno, entra. */
+  const viaV3 = (p, b) => (p.tipo === "v3r" ? b + ">com" : "com>" + b);
   const EMISOR = new Set(["radiador", "suelo", "fancoil"]), GENERA = new Set(["aerotermia", "caldera"]);
   /** Qué agua va en cada boca. Las que no están (circuladora, llaves, vaso…) sirven para cualquiera. */
   const SERVICIO = { aerotermia: { ida: "ida", ret: "ret" }, caldera: { ida: "ida", ret: "ret", ac: "acs", af: "fria" }, radiador: { e: "ida", s: "ret" }, suelo: { e: "ida", s: "ret" }, fancoil: { e: "ida", s: "ret" },
-    v3: { com: "ida", cal: "ida", acs: "ida" }, mezcla: { cal: "ida", fria: "ret", mez: "ida" }, inter: { se: "ida", ss: "ret", af: "fria", ac: "acs" }, acometida: { t: "fria" }, grifo: { t: "acs" }, ducha: { ac: "acs", af: "fria" }, lavabo: { ac: "acs", af: "fria" }, gseg: { t: "fria" },
+    v3: { com: "ida", cal: "ida", acs: "ida" }, v3r: { com: "ret", cal: "ret", acs: "ret" }, mezcla: { cal: "ida", fria: "ret", mez: "ida" }, inter: { se: "ida", ss: "ret", af: "fria", ac: "acs" }, acometida: { t: "fria" }, grifo: { t: "acs" }, ducha: { ac: "acs", af: "fria" }, lavabo: { ac: "acs", af: "fria" }, gseg: { t: "fria" },
     aguja: { pi: "ida", pr: "ret", si: "ida", sr: "ret" }, placas: { pe: "ida", ps: "ret", ss: "ida", se: "ret" } };
   const ELIGE = { ida: "Ida", ret: "Retorno", fria: "Agua fría", acs: "Agua caliente" };
   const AGUA = { ida: "ida de calefacción", ret: "retorno de calefacción", fria: "agua fría", acs: "agua caliente de grifos" };
-  const MANIOBRA = new Set(["corte", "retencion", "v3", "mezcla"]);
+  const MANIOBRA = new Set(["corte", "retencion", "v3", "v3r", "mezcla"]);
   /** Piezas que pueden cortar el paso: llaves, y emisores (llevan las suyas). La protección no puede depender de ellas. */
   const aisla = (p) => MANIOBRA.has(p.tipo) || EMISOR.has(p.tipo);
   const PROT = ["seguridad", "vaso", "filtro", "llenado", "purga", "vaciado"];
@@ -4693,10 +4727,11 @@ if (typeof NexellDatos === "undefined") {
       case "caldera": return [["ret", "ida", 0.2, p.bomba ? 1 : 0, "gen"], ["af", "ac", 0.05, 0, "acs"]];
       case "radiador": case "suelo": case "fancoil": return [["e", "s", 1, 0, "emisor"]];
       case "circuladora": return [["e", "s", 0.1, 1, "bomba"]];
-      case "filtro": return [["e", "s", 0.02, 0, "filtro"]];
+      case "filtro": case "filtrom": return [["e", "s", 0.02, 0, "filtro"]];
       case "retencion": return [["e", "s", 0.02, 0, "retencion"]];
       case "corte": return p.abierta === false && !abiertas ? [] : [["e", "s", 0.02, 0, "paso"]];
       case "v3": return [["com", pos, 0.02, 0, "paso"]];
+      case "v3r": return [[pos, "com", 0.02, 0, "paso"]];
       case "mezcla": return [["cal", "mez", 0.02, 0, "paso"], ["fria", "mez", 0.02, 0, "paso"]];
       case "colector": return ["z1", "z2", "z3"].map((z) => ["e", z, 0.005, 0, "paso"]);
       case "inter": return [["se", "ss", 1, 0, "serpentin"], ["af", "ac", 0.05, 0, "acs"]];
@@ -4709,6 +4744,7 @@ if (typeof NexellDatos === "undefined") {
   // todos los pasos posibles, sin mirar cómo están las llaves: definen qué es «un mismo circuito»
   function comunica(p) {
     if (p.tipo === "v3") return [["com", "cal"], ["com", "acs"]];
+    if (p.tipo === "v3r") return [["cal", "com"], ["acs", "com"]];
     return canales(p, { abiertas: true });
   }
 
@@ -4814,17 +4850,17 @@ if (typeof NexellDatos === "undefined") {
   function usos(estado) {
     const vec = new Map(), de = new Map(), une = (a, b) => { for (const [x, y] of [[a, b], [b, a]]) { if (!vec.has(x)) vec.set(x, []); vec.get(x).push(y); } }, PARA = new Set(["gen", "emisor", "serpentin", "primario", "secundario", "acs", "aguja"]);
     for (const t of estado.tubos) une(t.a, t.b);
-    for (const p of estado.piezas) { if (p.tipo === "mezcla") { une(clave(p, "cal"), clave(p, "mez")); continue; } if (p.tipo === "v3") { une(clave(p, "com"), clave(p, "cal")); une(clave(p, "com"), clave(p, "acs")); continue; } for (const [a, b, , , cl] of canales(p, { abiertas: true })) if (!PARA.has(cl)) une(clave(p, a), clave(p, b)); }
+    for (const p of estado.piezas) { if (p.tipo === "mezcla") { une(clave(p, "cal"), clave(p, "mez")); continue; } if (esV3(p)) { une(clave(p, "com"), clave(p, "cal")); une(clave(p, "com"), clave(p, "acs")); continue; } for (const [a, b, , , cl] of canales(p, { abiertas: true })) if (!PARA.has(cl)) une(clave(p, a), clave(p, b)); }
     const tinta = (uso, bocas) => { for (const p of estado.piezas) for (const k of bocas[p.tipo] || []) { const pila = [clave(p, k)]; while (pila.length) { const x = pila.pop(); if (de.has(x)) continue; de.set(x, uso); pila.push(...(vec.get(x) || [])); } } };
     tinta("ida", { aerotermia: ["ida"], caldera: ["ida"], placas: ["ss"], aguja: ["si"] }); tinta("ret", { aerotermia: ["ret"], caldera: ["ret"], placas: ["ps", "se"], radiador: ["s"], suelo: ["s"], fancoil: ["s"], inter: ["ss"], aguja: ["pr"], mezcla: ["fria"] });
     tinta("ida", { radiador: ["e"], suelo: ["e"], fancoil: ["e"], inter: ["se"], placas: ["pe"] });
-    tinta("fria", { acometida: ["t"], inter: ["af"], caldera: ["af"], gseg: ["t"] }); tinta("acs", { inter: ["ac"], caldera: ["ac"], grifo: ["t"], ducha: ["ac"], lavabo: ["ac"] }); tinta("fria", { ducha: ["af"], lavabo: ["af"] });
+    tinta("fria", { acometida: ["t"], inter: ["af"], caldera: ["af"] }); tinta("acs", { inter: ["ac"], caldera: ["ac"], grifo: ["t"], ducha: ["ac"], lavabo: ["ac"] }); tinta("fria", { ducha: ["af"], lavabo: ["af"], gseg: ["t"] });   // el vaso y el grupo de seguridad no deciden: toman el agua de donde están conectados
     return Object.fromEntries(estado.tubos.map((t) => [t.id, de.get(t.a) || de.get(t.b) || null]));
   }
   /** Con más válvulas de 3 vías no se prueban todas las posiciones: se avisa y no se dan fallos que dependan de ello. */
   const MAX_V3 = 6;
   function posiciones(estado) {
-    const vs = estado.piezas.filter((p) => p.tipo === "v3").slice(0, MAX_V3);
+    const vs = estado.piezas.filter(esV3).slice(0, MAX_V3);
     let r = [{}];
     for (const v of vs) r = r.flatMap((o) => ["cal", "acs"].map((x) => ({ ...o, [v.id]: x })));
     return r;
@@ -4839,7 +4875,7 @@ if (typeof NexellDatos === "undefined") {
     const c = circular(estado), T = calor(estado, c), f = componentes(estado);
     const poss = posiciones(estado), modos = poss.map((pos) => circular(estado, { abiertas: true, pos }));
     const naturales = poss.map((pos) => circular(estado, { abiertas: true, natural: true, pos })), calores = modos.map((m) => calor(estado, m));
-    const sinExplorar = estado.piezas.filter((p) => p.tipo === "v3").length > MAX_V3;
+    const sinExplorar = estado.piezas.filter(esV3).length > MAX_V3;
     const actualAbierto = circular(estado, { abiertas: true });
     const pasa = (cc, id, can) => cc.canal[id + ":" + can] || 0;
     const puede = (id, can) => modos.some((m) => Math.abs(pasa(m, id, can)) > 0);
@@ -4856,8 +4892,8 @@ if (typeof NexellDatos === "undefined") {
       if (d[4]) G.aguas.add(d[4]);
       if (!uso.get(clave(p, k)) && !d[5]) G.libres.push(clave(p, k));
     }
-    const de = (G, tipos) => [...G.piezas].map((i) => pz.get(i)).filter((p) => (tipos instanceof Set ? tipos.has(p.tipo) : p.tipo === tipos));
-    if (sinExplorar) decir("aviso", "circuito", "MUCHAS_V3", estado.piezas.filter((p) => p.tipo === "v3").map((p) => p.id), `Hay más de ${MAX_V3} válvulas de 3 vías`,
+    const de = (G, tipos) => [...G.piezas].map((i) => pz.get(i)).filter((p) => (tipos instanceof Set ? tipos.has(p.tipo) : base(p.tipo) === tipos));
+    if (sinExplorar) decir("aviso", "circuito", "MUCHAS_V3", estado.piezas.filter(esV3).map((p) => p.id), `Hay más de ${MAX_V3} válvulas de 3 vías`,
       "No se prueban todas sus posiciones, así que puede haber fallos sin señalar.", "Divide el montaje en dos para comprobarlo entero.");
     // ---- piezas sin conectar y bocas abiertas
     for (const p of estado.piezas) {
@@ -4874,6 +4910,9 @@ if (typeof NexellDatos === "undefined") {
       const ids = [...G.piezas];
       if (G.aguas.size > 1) decir("error", "circuito", "MEZCLA", ids.filter((i) => ["inter", "acometida", "grifo", "ducha", "lavabo"].includes(pz.get(i).tipo)), "Has juntado el agua de los grifos con la de calefacción",
         "El agua de calefacción no es apta para beber ni para la ducha.", "Quita la tubería que une los dos circuitos. El depósito ya pasa el calor sin mezclarlas.");
+      if (G.aguas.size === 1) for (const v of de(G, G.aguas.has("acs") ? "vaso" : "vasoacs")) G.aguas.has("acs")
+        ? decir("error", "circuito", "VASO_NO_APTO", [v.id], "Ese vaso es de calefacción y está en el agua de los grifos", "Su membrana y su chapa no están hechas para agua de consumo.", "Quítalo y pon el «Vaso de agua caliente», de la familia «Agua caliente».")
+        : decir("error", "circuito", "VASO_ACS_FUERA", [v.id], "Ese vaso es de agua caliente y está en la calefacción", "No cuenta como vaso de la calefacción: cada circuito lleva el suyo, con su presión de gas.", "Llévalo a la entrada de agua fría del depósito y pon aquí el «Vaso de calefacción», de la familia «Protección».");
       const gens = de(G, GENERA), xs = de(G, "placas").filter((x) => f(clave(x, "ss")) === G.id && f(clave(x, "pe")) !== G.id);
       if ((!gens.length && !xs.length) || G.aguas.has("acs")) continue;
       const bombas = de(G, "circuladora"), conBomba = bombas.length || gens.some((g) => g.bomba);
@@ -4921,7 +4960,7 @@ if (typeof NexellDatos === "undefined") {
       const [bajo, alto] = cotas(estado, f, G.id, rutas);
       // filtro: ¿queda algún recorrido que sale de un generador y vuelve a él sin pasar por ninguno?
       const focos = [...gens.map((g) => [g.id, "ida", "ret"]), ...xs.map((x) => [x.id, "ss", "se"])], enFoco = new Set(focos.map((x) => x[0]));
-      const sf = componentes(estado, (p) => p.tipo === "filtro" || enFoco.has(p.id));
+      const sf = componentes(estado, (p) => base(p.tipo) === "filtro" || enFoco.has(p.id));
       const sinFiltro = focos.filter((x) => { const vis = new Set(), pila = [x];
         while (pila.length) { const y = pila.pop(); for (const z of focos) if (sf(y[0] + "." + y[1]) === sf(z[0] + "." + z[2])) { if (z === x) return true; if (!vis.has(z)) { vis.add(z); pila.push(z); } } }
         return false; });
@@ -5028,6 +5067,13 @@ if (typeof NexellDatos === "undefined") {
         if (uso.get(clave(x, "af")) && !de(G, "gseg").length) decir("aviso", "proteccion", "FALTA_GSEG", [x.id], "Falta el grupo de seguridad del depósito", "El agua del depósito también crece al calentarse.", CAT.gseg.d, null, { op: "toma", tipo: "gseg", circuito: G.id, junto: clave(x, "af") });
       }
     }
+    // ---- vaso de agua caliente: ni en la salida caliente ni separado de todos los depósitos (son dos fallos distintos y pueden darse a la vez)
+    const sinDep = componentes(estado, (p) => p.tipo === "inter"), sinLlave = componentes(estado, aisla);
+    for (const G of grupos.values()) if (G.aguas.size === 1) for (const v of de(G, "vasoacs")) {
+      const deps = de(G, "inter"), t = clave(v, "t");
+      if (deps.some((x) => sinDep(t) === sinDep(clave(x, "ac")) && sinDep(clave(x, "ac")) !== sinDep(clave(x, "af")))) decir("aviso", "proteccion", "VASOACS_CALIENTE", [v.id], "El vaso está en la salida de agua caliente", "La membrana trabaja siempre caliente y se estropea antes.", CAT.vasoacs.d);
+      if (deps.length && !deps.some((x) => sinLlave(t) === sinLlave(clave(x, "af")))) decir("error", "proteccion", "AISLA_VASOACS", [v.id], "El vaso de agua caliente puede quedar separado del depósito", "Si hay una llave o una antirretorno en medio, el agua que crece no llega al vaso.", "Únelo directamente a la tubería que entra en el depósito.");
+    }
     // ---- bocas cambiadas entre sí: el agua pasa, pero por donde no toca
     const sano = (p, b) => { const G = grupos.get(f(clave(p, b))); return !conFallo.has(G.id) && !G.libres.length; }, al = (p, can) => { const v = modos.map((m) => pasa(m, p.id, can)); return v.some((q) => q < 0) && !v.some((q) => q > 0) ? -1 : v.some((q) => q > 0) ? 1 : 0; };
     for (const x of estado.piezas) if (x.tipo === "placas" && sano(x, "ss") && al(x, "se>ss") < 0) {   // secundario entero al contrario: la culpa es de su circuladora
@@ -5046,15 +5092,26 @@ if (typeof NexellDatos === "undefined") {
     for (const p of estado.piezas) {
       if (EMISOR.has(p.tipo) && sano(p, "e") && al(p, "e>s") < 0) decir("aviso", "circuito", "EMISOR_REVES", [p.id], `${nom(p)}: ida y retorno cambiados`, "El agua caliente entra por la boca del retorno. La llave o el caudalímetro de la ida trabajan al revés de como están hechos.", "Cambia entre sí sus dos tuberías: la ida del generador, a la boca «ida».");
       if (p.tipo === "inter" && sano(p, "se") && al(p, "se>ss") < 0) decir("aviso", "circuito", "SERPENTIN_REVES", [p.id], `${nom(p)}: serpentín al revés`, "El agua caliente entra por abajo, donde está el agua más fría, y sale por arriba.", "Cambia entre sí las dos tuberías del serpentín: la ida, arriba.");
+      if (p.tipo === "inercia" && sano(p, "e") && al(p, "e>s") < 0) decir("aviso", "circuito", "INERCIA_REVES", [p.id], "El depósito de inercia está al revés", "El agua entra por abajo y, como llega más caliente que la de dentro, sube y remueve todo el depósito.", "Cambia entre sí sus dos tuberías: entra por arriba y sale por abajo, hacia el generador.");
       if (p.tipo === "placas" && sano(p, "pe") && sano(p, "ss") && al(p, "pe>ps") * al(p, "se>ss") < 0) decir("aviso", "circuito", "PLACAS_PARALELO", [p.id], "El intercambiador no trabaja a contracorriente", "Los dos lados llevan el agua en el mismo sentido y pasa menos calor.", "Cambia entre sí las dos tuberías de un lado: cada agua, en sentido contrario a la otra.");
       if (p.tipo === "mezcla" && sano(p, "cal")) {
         if (mezclaCambiada(estado, p)) decir("error", "circuito", "MEZCLA_REVES", [p.id], "La mezcladora tiene las bocas cambiadas", "Mezcla el agua de la ida con la del retorno: si cada una no entra por su boca, no regula la temperatura.", "A la boca de la izquierda, la ida; a la de abajo, el retorno; la mezclada sale hacia el emisor.");
       }
-      if (p.tipo === "v3" && sano(p, "com")) {                               // ¿manda a los emisores cuando pide agua caliente, y al depósito cuando pide calefacción?
+      if (esV3(p) && sano(p, "com")) {
+        const s = ["cal", "acs"].map((b) => al(p, viaV3(p, b)));
+        if (s.includes(-1) && !s.includes(1)) decir("aviso", "circuito", "V3_SITIO", [p.id], p.tipo === "v3r" ? "La válvula de 3 vías del retorno está puesta en la ida" : "La válvula de 3 vías de la ida está puesta en el retorno",
+          p.tipo === "v3r" ? "El agua le entra por la común y sale por las otras dos. Muchas válvulas están hechas para trabajar en un solo sentido." : "El agua le entra por las salidas y se va por la común. Muchas válvulas están hechas para trabajar en un solo sentido.",
+          p.tipo === "v3r" ? "Cámbiala por la «Válvula de 3 vías en la ida», o llévala donde se juntan los retornos." : "Cámbiala por la «Válvula de 3 vías en el retorno», o llévala a la ida.");                               // ¿manda a los emisores cuando pide agua caliente, y al depósito cuando pide calefacción?
         const con = (pos) => new Set(estado.piezas.filter((y) => (EMISOR.has(y.tipo) || y.tipo === "inter") && modos.some((m, i) => poss[i][p.id] === pos && pasa(m, y.id, y.tipo === "inter" ? "se>ss" : "e>s"))).map((y) => y.tipo + "|" + y.id)), A = con("cal"), B = con("acs");
         const solo = (x, y) => [...x].filter((k) => !y.has(k)), hay = (l, si) => l.some((k) => k.startsWith("inter|") === si), a = solo(A, B), b = solo(B, A);
-        if (hay(a, true) && !hay(a, false) && hay(b, false) && !hay(b, true)) decir("error", "circuito", "V3_CAMBIADA", [p.id], "La válvula de 3 vías tiene las salidas cambiadas", "Al pedir calefacción manda el agua al depósito, y al pedir agua caliente, a los emisores.", "Cambia entre sí sus dos salidas.");
+        if (hay(a, true) && !hay(a, false) && hay(b, false) && !hay(b, true)) decir("error", "circuito", "V3_CAMBIADA", [p.id], p.tipo === "v3r" ? "La válvula de 3 vías tiene los retornos cambiados" : "La válvula de 3 vías tiene las salidas cambiadas", "Al pedir calefacción el agua va al depósito, y al pedir agua caliente, a los emisores.", p.tipo === "v3r" ? "Cambia entre sí las tuberías de sus dos entradas." : "Cambia entre sí sus dos salidas.");
       }
+    }
+    // dos válvulas en el mismo camino, cada una en una posición: ahora no pasa agua por ninguna, y poniéndolas a la vez sí
+    for (const r of estado.piezas) if (r.tipo === "v3r" && sano(r, "com") && !["cal", "acs"].some((b) => pasa(actualAbierto, r.id, viaV3(r, b)))) for (const i of de(grupos.get(f(clave(r, "com"))), "v3")) {
+      if (i.tipo !== "v3" || (i.pos || "cal") === (r.pos || "cal")) continue;
+      const pos = i.pos || "cal", junta = circular({ ...estado, piezas: estado.piezas.map((x) => (x.id === r.id ? { ...x, pos } : x)) }, { abiertas: true });
+      if (pasa(junta, r.id, viaV3(r, pos))) { decir("aviso", "circuito", "V3_DISTINTAS", [i.id, r.id], "Las dos válvulas de 3 vías no están en la misma posición", "Una manda el agua por un camino y la otra tiene cerrada la vuelta: no circula.", "Las dos tienen que moverse a la vez. Con una sola, en la ida o en el retorno, también basta.", null, { op: "posicion", id: r.id, pos }); break; }
     }
     const fSep = componentes(estado, (p) => p.tipo === "aguja");
     const calientes = estado.piezas.filter((p) => EMISOR.has(p.tipo) && pasa(c, p.id, "e>s") && Math.max(T[clave(p, "e")], T[clave(p, "s")]) > 0.4 && !sinImpulso.has(fSep(clave(p, "e")))).map((p) => p.id);
@@ -5065,7 +5122,7 @@ if (typeof NexellDatos === "undefined") {
       libres: [...grupos.values()].flatMap((G) => G.libres),
       circula: Object.entries(c.canal).some(([k, v]) => v && k.endsWith("ret>ida")), aguas: (k) => { const G = grupos.get(f(k)); return G ? G.aguas : new Set(); } };
   }
-  return { CAT, PROT, SERVICIO, AGUA, aisla, EMISOR, GENERA, OFICIO, RITE, puertos, caja, circular, calor, componentes, cotas, revisar, usados, idDe };
+  return { base, vale, esV3, viaV3, CAT, PROT, SERVICIO, AGUA, aisla, EMISOR, GENERA, OFICIO, RITE, puertos, caja, circular, calor, componentes, cotas, revisar, usados, idDe };
 });
 
 /* NEXELLdox — banco hidráulico: lo que se enseña de cada pieza y de cada fallo (formato: comun/FORMATO.md).
@@ -5103,6 +5160,9 @@ if (typeof NexellDatos === "undefined") {
       obra: ["El eje, siempre horizontal.", "Llaves a los dos lados para poder cambiarla sin vaciar."], norma: [N.bomba] },
     v3: { como: "Un motor mueve una compuerta interior que abre una salida y cierra la otra. La mueve la regulación cuando el depósito pide calor.",
       mal: [["Si intercambias las salidas:", "calienta el depósito cuando pides calefacción."], ["Si se atasca a medias:", "reparte el agua y nada calienta bien."]], obra: ["Mira la marca de las bocas en el cuerpo: cada fabricante las pone distinto."], norma: [N.filtroAutomaticas] },
+    v3r: { como: "Un motor abre una de las dos entradas y cierra la otra. El camino que se queda sin vuelta no mueve agua, aunque le llegue la ida.",
+      mal: [["Si intercambias las entradas:", "calienta el depósito cuando pides calefacción."], ["Si pones otra en la ida y no se mueven a la vez:", "una abre un camino y la otra lo cierra: el agua se para."], ["Si no cierra del todo:", "se cuela agua caliente en los radiadores mientras se calienta el depósito."]],
+      obra: ["Comprueba en su ficha que admite trabajar con dos entradas y una salida.", "Con una basta: en la ida o en el retorno."], norma: [N.filtroAutomaticas] },
     mezcla: { como: "Deja entrar poca agua caliente y mucha del retorno hasta que la mezcla sale a la temperatura pedida.",
       mal: [["Si falta la unión con el retorno:", "solo pasa agua caliente o no pasa nada."], ["Si la circuladora está antes de la válvula:", "no aspira del retorno y no mezcla."]], obra: ["La circuladora va detrás, del lado del suelo radiante."], norma: [N.filtroAutomaticas] },
     colector: { como: "Un tubo ancho con varias salidas. Como dentro apenas se pierde presión, todas las zonas parten de lo mismo y se regulan por separado.",
@@ -5113,6 +5173,8 @@ if (typeof NexellDatos === "undefined") {
       mal: [["Si la pones al revés:", "no pasa nada de agua."], ["Si falta con dos circuladoras en paralelo:", "la que trabaja empuja el agua hacia atrás por la que está parada."]], obra: ["Respeta la posición que marque la ficha: algunas solo cierran en vertical."], norma: [N.clapeta, N.disco] },
     filtro: { como: "El agua atraviesa una malla y la suciedad se queda en el bolsillo inclinado, que se abre para limpiarla.",
       mal: [["Si lo pones en la ida:", "la suciedad de la instalación llega antes al generador."], ["Si no se limpia:", "baja el caudal y el generador se protege."]], obra: ["El bolsillo, hacia abajo.", "Llaves a los dos lados para limpiarlo."], norma: [N.filtro, N.filtroFijo] },
+    filtrom: { como: "El agua pierde velocidad en el cuerpo: el imán retiene las partículas de hierro y la malla, el resto. Se abre la purga de abajo para limpiarlo.",
+      mal: [["Si no lleva malla:", "retiene el óxido, pero no hace el papel del filtro que pide el RITE."], ["Si no se limpia:", "baja el caudal y el generador se protege."]], obra: ["Mira en su ficha la luz de la malla.", "Útil cuando quedan radiadores o tubos de hierro.", "Quita el imán antes de abrir la purga."], norma: [N.filtro, N.filtroFijo] },
     seguridad: { como: "Un muelle mantiene cerrada la salida. Si la presión supera la marcada en el tapón, se levanta y suelta agua hasta que baja.",
       mal: [["Si queda una llave en medio:", "puede quedarse aislada justo cuando hace falta."], ["Si su descarga no se ve:", "nadie se entera de que está perdiendo agua."]], obra: ["Lleva la descarga a un desagüe visible.", "Si gotea a menudo, sospecha primero del vaso de expansión."], norma: [N.seguridad, N.seguridadPrueba] },
     vaso: { como: "Una membrana separa el agua de una cámara de gas. Al calentarse, el agua crece y comprime el gas en lugar de disparar la presión.",
@@ -5120,6 +5182,8 @@ if (typeof NexellDatos === "undefined") {
       obra: ["Comprueba la presión del gas con el vaso vacío de agua, antes de llenar.", "Mejor colgado, con la conexión arriba."], norma: [N.expansion, N.expansionCalculo] },
     purga: { como: "Un flotador baja cuando se junta aire y abre una salida pequeña; cuando llega el agua, sube y cierra.",
       mal: [["Si está en un punto bajo:", "el aire se queda arriba y corta la circulación."]], obra: ["Uno en cada punto alto, no solo en el generador."], norma: [N.purga] },
+    purgam: { como: "Un tornillo cierra una salida pequeña. Al aflojarlo sale el aire; cuando sale agua, se cierra.",
+      mal: [["Si nadie lo abre:", "el aire se queda: no trabaja solo."], ["Si está en un punto bajo:", "sale agua y el aire sigue arriba."]], obra: ["Púrgalo con la circuladora parada.", "En puntos altos sin acceso, mejor uno automático."], norma: [N.purga] },
     vaciado: { como: "Una llave con salida para manguera en el punto más bajo.",
       mal: [["Si no está en el punto bajo:", "siempre queda agua por debajo y no puedes reparar en seco."]], obra: ["Ponle tapón: evita aperturas por descuido."], norma: [N.vaciado, N.vaciadoVisible] },
     llenado: { como: "Lleva llave, filtro, contador y desconector. El desconector abre un hueco de aire si la red pierde presión, y así el agua de calefacción nunca vuelve a la red.",
@@ -5133,6 +5197,9 @@ if (typeof NexellDatos === "undefined") {
     lavabo: { como: "El monomando abre más de un lado o del otro. Mezcla el agua en el propio grifo.", mal: [["Si cambias caliente y fría:", "sale fría cuando giras hacia caliente."]], obra: ["Lo habitual es la caliente a la izquierda.", "Una llave de escuadra en cada toma."] },
     grifo: { como: "Al abrirlo, la red empuja: entra agua fría por abajo del depósito y sale la caliente por arriba.", mal: [["Si lo unes al circuito de calefacción:", "saldría agua no apta para beber."]] },
     gseg: { como: "Reúne una válvula antirretorno, una de seguridad y una llave. Cuando el agua del depósito crece, suelta un poco por el desagüe.", mal: [["Si falta:", "la presión del depósito sube al calentarlo, porque el agua no puede volver a la red."]], obra: ["Que gotee al calentar es normal: necesita desagüe."] },
+    vasoacs: { como: "Una membrana apta para agua de consumo separa el agua de una cámara de gas. Al calentar el depósito, el agua crece y entra en el vaso en vez de salir por el grupo de seguridad.",
+      mal: [["Si pones uno de calefacción:", "su membrana y su chapa no están hechas para agua de consumo."], ["Si queda antes de la antirretorno del grupo de seguridad:", "el agua que crece no puede llegar a él."], ["Si pones el vaso y quitas el grupo de seguridad:", "si el vaso pierde el gas, nada alivia la presión."]],
+      obra: ["Aquí no se calcula su tamaño: elígelo con la tabla del fabricante, según los litros del depósito y la presión de la red.", "Ajusta la presión del gas a la de la red, con el vaso vacío de agua."] },
     inercia: { como: "Añade litros de agua al circuito. Así el generador trabaja ratos largos aunque estén cerradas casi todas las zonas.", mal: [["Si falta y las zonas se cierran:", "el equipo arranca y para sin descanso."], ["Si se pone en la ida de un suelo radiante:", "tarda más en responder."]], obra: ["El volumen mínimo lo da la ficha del generador."] },
     aguja: { como: "Un cuerpo ancho donde la ida y el retorno se comunican casi sin perder presión. Lo que el generador mueve de más vuelve por dentro.",
       mal: [["Si falta la circuladora de un lado:", "ese lado se queda parado."], ["Si los emisores mueven más agua que el generador:", "parte del retorno se cuela en la ida y baja la temperatura."]], obra: ["En vertical, con purgador arriba y vaciado abajo."] },
@@ -5153,6 +5220,8 @@ if (typeof NexellDatos === "undefined") {
     VACIADO_ALTO: "Vacías y aún sale agua al abrir por debajo.", CRUZADOS: "Giras hacia caliente y sale fría.", SIN_ACS: "Por mucho que esperes, el agua sale fría.", EMISOR_REVES: "Calienta menos de lo que debe o hace ruido, aunque le llegue el agua.",
     SERPENTIN_REVES: "El depósito tarda más en calentarse y el generador trabaja más rato.", PLACAS_PARALELO: "El secundario no llega a su temperatura aunque el primario esté caliente.",
     MEZCLA_REVES: "Mueves el mando y la temperatura no cambia, o cambia al revés.", V3_CAMBIADA: "Abres la calefacción y se calienta el depósito, no la casa.",
+    INERCIA_REVES: "El depósito está templado por igual y el generador arranca más a menudo.", V3_SITIO: "La válvula hace ruido o no llega a cerrar.", V3_DISTINTAS: "La circuladora suena, pero no se mueve el agua.", VASO_NO_APTO: "El agua caliente sabe o huele a goma.", VASO_ACS_FUERA: "El manómetro de la calefacción se dispara al calentar.",
+    VASOACS_CALIENTE: "A los pocos años el vaso está lleno de agua y el grupo de seguridad gotea.", AISLA_VASOACS: "El grupo de seguridad sigue goteando aunque haya vaso.",
     FALTA_GSEG: "Los grifos gotean mientras se calienta el depósito." };
   return { SINTOMA, NORMAS: N };
 });
@@ -5181,6 +5250,7 @@ if (typeof NexellDatos === "undefined") {
   /** Aplica el arreglo que propone un aviso (motor.js). Devuelve {estado} o {error}. */
   function arreglar(e, auto) {
     if (auto.op === "abrir") return { estado: conPieza(e, auto.id, { abierta: true }) };
+    if (auto.op === "posicion") return { estado: conPieza(e, auto.id, { pos: auto.pos }) };
     if (auto.op === "invertir") return { estado: invertir(e, auto.id) };
     const f = M.componentes(e), rutas = trazar(e), G = auto.circuito;
     const cand = RECORRIDO(e, f, G);
@@ -5208,7 +5278,7 @@ if (typeof NexellDatos === "undefined") {
       return prueba(lista, (t) => intercalar(e, t.id, [c[0] + dir[0] * 4, c[1] + dir[1] * 4], auto.tipo, null, rutas));
     }
     if (auto.op === "toma") {
-      const previas = e.piezas.filter((p) => p.tipo === auto.tipo && f(p.id + ".t") === G);
+      const previas = e.piezas.filter((p) => M.base(p.tipo) === auto.tipo && f(p.id + ".t") === G);
       let base = e;                                                    // si ya hay una mal puesta, se cambia de sitio
       if (previas.length) { base = borrar(e, previas[0].id); return arreglar(base, { ...auto, circuito: M.componentes(base)(ida) }); }
       if (auto.tipo === "purga" || auto.tipo === "vaciado") {
@@ -5256,7 +5326,7 @@ if (typeof NexellDatos === "undefined") {
     for (const [id, [tipo, x, y, rot, mas]] of Object.entries(piezas)) {
       const p = { id, tipo, x, y, rot: rot || 0, ...(mas || {}) };
       if (tipo === "corte" && p.abierta === undefined) p.abierta = true;
-      if (tipo === "v3" && !p.pos) p.pos = "cal";
+      if (M.base(tipo) === "v3" && !p.pos) p.pos = "cal";
       e.piezas.push(p);
     }
     for (const u of uniones) { const [a, b] = u.split(">"), r = Z.unir(e, a, b); if (!r.estado) throw new Error(u + ": " + r.error); e = r.estado; }
@@ -5273,6 +5343,12 @@ if (typeof NexellDatos === "undefined") {
     ["G.ida>B.e", "B.s>K1.e", "K1.s>R1.e", "R1.s>G.ret", "B.s>K2.e", "K2.s>R2.e", "R2.s>G.ret"]);
   const conAcs = () => monta({ G: ["aerotermia", 6, 12], B: ["circuladora", 13, 13], V: ["v3", 18, 13], R: ["radiador", 35, 12], A: ["inter", 30, 5], W: ["acometida", 39, 3], C: ["grifo", 39, 7] },
     ["G.ida>B.e", "B.s>V.com", "V.cal>R.e", "R.s>G.ret", "V.acs>A.se", "A.ss>G.ret", "W.t>A.af", "A.ac>C.t"]);
+  // la ida se reparte con una derivación y es la válvula del retorno la que elige: del depósito de agua caliente o de los radiadores con su inercia
+  const conRetorno = () => monta({ G: ["aerotermia", 6, 12], B: ["circuladora", 13, 13], V: ["v3r", 15, 9], I: ["inercia", 22, 13], R: ["radiador", 36, 17], A: ["inter", 28, 9], W: ["acometida", 43, 7], C: ["grifo", 43, 11] },
+    ["G.ida>B.e", "B.s>R.e", "B.s>A.se", "R.s>I.e", "I.s>V.cal", "A.ss>V.acs", "V.com>G.ret", "W.t>A.af", "A.ac>C.t"]);
+  /** El vaso de agua caliente, en la entrada de agua fría y lo más cerca del depósito. */
+  const conVasoAcs = (e) => { const k = el(e, "inter") + ".af", f = M.componentes(e, () => true), b = Z.boca(e, k), rt = Z.trazar(e); let r = null;
+    for (const t of e.tubos) if (f(t.a) === f(k)) for (const c of rt[t.id]) { const x = Z.colgar(e, t.id, c, "vasoacs", null, rt), n = x.estado && x.coste + Math.hypot(c[0] - b.x, c[1] - b.y); if (x.estado && (!r || n < r.n)) r = { ...x, n }; } const v = r.estado.piezas.find((p) => p.tipo === "vasoacs"); return Z.conPieza(r.estado, v.id, { y: v.y - 1 }); };   // una celda más abajo: libra el desagüe del grupo de seguridad
   const mezcla = () => monta({ G: ["caldera", 10, 17], M: ["mezcla", 17, 14], B: ["circuladora", 22, 14], S: ["suelo", 31, 13] },
     ["G.ida>M.cal", "M.mez>B.e", "B.s>S.e", "S.s>G.ret", "S.s>M.fria"]);
   const mixta = () => monta({ G: ["caldera", 9, 16], B: ["circuladora", 21, 21], R: ["radiador", 36, 21], W: ["acometida", 40, 4], C: ["ducha", 36, 11] },
@@ -5333,6 +5409,12 @@ if (typeof NexellDatos === "undefined") {
       inicio: basico, solucion: () => Z.completar(conAcs()),
       pistas: ["La válvula de 3 vías va en la ida, detrás de la circuladora.", "Su boca de abajo va al serpentín del depósito. El serpentín vuelve al retorno.", "Agua de la red abajo del depósito y grifo arriba."],
       objetivos: [calienta("radiador", 1, "El radiador calienta"), { t: "El depósito se calienta con la válvula en agua caliente", ok: (r) => r.acsLista.length > 0 }, { t: "El depósito tiene su grupo de seguridad", ok: (r, e) => n(e, "inter") > 0 && n(e, "gseg") > 0 && !r.avisos.some((a) => a.codigo === "FALTA_GSEG") }, sinErrores] },
+    { id: "retorno", t: "Elige por el retorno", d: "Otra forma de dar calefacción y agua caliente: la ida va a los dos sitios y la válvula de 3 vías elige de cuál vuelve el agua, del depósito o de la inercia.", piezas: ["v3r", "inter", "inercia", "gseg", "vasoacs"],
+      pregunta: { t: "La ida llega a los dos sitios. ¿Por qué solo circula por uno?", opciones: ["Porque el agua busca siempre lo más caliente", "Porque el otro tiene cerrada la vuelta", "Porque la circuladora solo tiene una salida"], buena: 1, porque: "Sin camino de vuelta el agua no se mueve. Por eso basta una válvula, en la ida o en el retorno.", pista: "¿Puede entrar agua en un tubo lleno que no tiene salida?" },
+      inicio: basico, solucion: () => conVasoAcs(Z.completar(conRetorno())),
+      pistas: ["Saca de la ida una derivación para el radiador y otra para el serpentín del depósito.", "La válvula va donde se juntan los retornos: el de la inercia, a la derecha; el del depósito, abajo; la común, hacia el generador.", "El vaso de agua caliente es otro distinto del de calefacción: va en la entrada de agua fría del depósito."],
+      objetivos: [calienta("radiador", 1, "El radiador calienta"), { t: "El depósito se calienta con la válvula en agua caliente", ok: (r) => r.acsLista.length > 0 }, { t: "La válvula de 3 vías elige el retorno", ok: (r, e) => e.piezas.some((p) => p.tipo === "v3r" && (r.canal[p.id + ":cal>com"] > 0 || r.canal[p.id + ":acs>com"] > 0)) }, { t: "La inercia está en el retorno de calefacción", ok: (r, e) => e.piezas.some((p) => p.tipo === "inercia" && r.canal[p.id + ":e>s"]) },
+        { t: "El depósito tiene su propio vaso", ok: (r, e) => n(e, "vasoacs") > 0 && !r.avisos.some((a) => ["VASO_ACS_FUERA", "VASOACS_CALIENTE", "AISLA_VASOACS"].includes(a.codigo)) }, sinErrores] },
     { id: "suelo", t: "Suelo radiante con caldera", d: "La caldera da agua demasiado caliente para el suelo. Bájala antes de que llegue.", piezas: ["caldera", "mezcla", "suelo", "circuladora"],
       pregunta: { t: "¿De dónde toma la mezcladora el agua para bajar la temperatura?", opciones: ["De la red", "Del retorno del suelo", "Del depósito de agua caliente"], buena: 1, porque: "El retorno ya viene templado. Mezclándolo con la ida se consigue la temperatura del suelo sin tirar calor.", pista: "Tiene que ser agua del mismo circuito." },
       inicio: () => monta({ G: ["caldera", 10, 17], S: ["suelo", 31, 13] }, []), solucion: () => Z.completar(mezcla()),
@@ -5431,7 +5513,7 @@ if (typeof NexellDatos === "undefined") {
     aerotermia: [D.P(8), D.T(45), D.tmax(60), D.dp(15), D.L(3), D.dT(5)], caldera: [D.P(24), D.T(55), D.tmax(80), D.dp(10), D.L(4), D.dT(15)],
     radiador: [D.P(1.5), D.dT(10), D.dp(2), D.F, D.L(6)], suelo: [D.P(3), D.dT(5), D.dp(15), D.F, D.L(14), ["tmax_ida_C", "Máxima de entrada que admite (su ficha)", "°C", 50, 30, 90]], fancoil: [D.P(2.5), D.dT(5), D.dp(12), D.F, D.L(1)],
     inter: [D.P(8), D.dT(5), D.dp(10), D.L(6)], placas: [["t_C", "Ida del secundario", "°C", 40, 20, 90], D.dT(5), D.dp(15), ["dps_kPa", "Pérdida del secundario", "kPa", 15, 0, 100], D.L(1), ["aguas_l", "Agua del secundario", "L", 1, 0, 100]],
-    inercia: [D.L(50)], aguja: [D.L(3)], mezcla: [D.T(35, "Temperatura de mezcla"), D.dp(4)], v3: [D.dp(4)], filtro: [D.dp(3)], retencion: [D.dp(2)],
+    inercia: [D.L(50)], aguja: [D.L(3)], mezcla: [D.T(35, "Temperatura de mezcla"), D.dp(4)], v3: [D.dp(4)], v3r: [D.dp(4)], filtro: [D.dp(3)], filtrom: [D.dp(3)], retencion: [D.dp(2)],
     seguridad: [["tarado_bar", "Presión a la que abre", "bar", 3, 1, 10]], vaso: [["vol_l", "Capacidad del vaso", "L", null, 1, 500]] };
   DATOS.inter[3] = ["agua_l", "Agua del serpentín", "L", 6, 0, 200];
   const dato = (p, k) => { if (p[k] !== undefined && (p[k] !== null || k === "vol_l")) return p[k]; const f = (DATOS[p.tipo] || []).find((x) => x[0] === k); return f ? f[3] : null; };
@@ -5631,7 +5713,7 @@ if (typeof NexellDatos === "undefined") {
     const ap = tb.apendice_b, cp = ap.valores.cp_kJ_kgK, ob = { escala: ESCALA, material: "cobre", ...(estado.obra || {}) };
     const pz = new Map(estado.piezas.map((p) => [p.id, p])), f = M.componentes(estado), out = { obra: ob, tramos: {}, piezas: {}, bombas: [], vasos: [], avisos: [], temp: {}, presion: {}, pendientes: [], citas: [], demanda_kW: 0 };
     const decir = (nivel, codigo, piezas, titulo, porque, arreglo, cita, literal, mas) => out.avisos.push({ nivel, grupo: "proteccion", codigo, piezas, titulo, porque, arreglo, cita: cita || M.OFICIO, literal: literal || null, auto: null, ...mas });
-    const vs = estado.piezas.filter((p) => p.tipo === "v3");
+    const vs = estado.piezas.filter(M.esV3);
     if (vs.length > MAX_V3) { out.pendientes.push("Hay demasiadas válvulas de 3 vías para calcular todas sus posiciones."); return out; }
     let poss = [{}]; for (const v of vs) poss = poss.flatMap((o) => ["cal", "acs"].map((x) => ({ ...o, [v.id]: x })));
     const ests = poss.map((pos) => estadoDe(M, estado, pz, cp, { abiertas: true, pos })), ahora = estadoDe(M, estado, pz, cp, {});
@@ -5837,6 +5919,9 @@ if (typeof NexellDatos === "undefined") {
     let olas = ""; for (let i = 0, q = -k + 0.55; q < k - 0.35; q += 0.42, i++) olas += `M${i % 2 ? -0.95 : -0.75},${n(q)}H${i % 2 ? 0.75 : 0.95}`;
     return g(rc(-a, -h, 2 * a, 2 * h, 0.75), R2) + f(rc(-b, -k, 2 * b, 2 * k, 0.6), W) + (cal ? `<path d="M${-b},${y}V${n(-k + 0.6)}a.6,.6 0 0 1 .6,-.6H.6a.6,.6 0 0 1 .6,.6V${y}Z" fill="${USO.ida}" fill-opacity=".12"/><path d="M${-b},${y}V${n(k - 0.6)}a.6,.6 0 0 0 .6,.6H.6a.6,.6 0 0 0 .6,-.6V${y}Z" fill="${USO.ret}" fill-opacity=".1"/>` : "")
       + p(olas, X, { c: "#8fb4d2", d: "6 4" }) + g(`M-.95,${n(h - 0.12)}V${n(h + 0.32)}M.95,${n(h - 0.12)}V${n(h + 0.32)}`) + f(`M-1.1,${n(h + 0.32)}h.3M.8,${n(h + 0.32)}h.3`); };
+  /** Vaso de membrana en sección: agua arriba, del color de la que lleva, y gas abajo. */
+  const vasoDe = (color, rotulo) => tv(0, -2, -1.35, 0.11) + tq(0, -1.62, 0.3) + g("M-1.4,-.3C-1.4,-1.2 -.8,-1.4 0,-1.4S1.4,-1.2 1.4,-.3V.3C1.4,1.2 .8,1.4 0,1.4S-1.4,1.2 -1.4,.3Z", W) + `<path d="M-1.4,-.02V-.3C-1.4,-1.2 -.8,-1.4 0,-1.4S1.4,-1.2 1.4,-.3V-.02C.9,.42 -.9,.42 -1.4,-.02Z" fill="${color}" fill-opacity=".12"/>` + p("M-.9,-.75H.3M-.6,-.5H.95M-1,-.25H.5", X, { c: "#8fb4d2", d: "6 4" }) + p("M-1.4,-.02C-.9,.42 .9,.42 1.4,-.02", 1.8)
+      + g(rc(-1.47, -0.1, 2.94, 0.16), W) + p("M-1.4,-.02H1.4", X) + tx(0, 0.88, rotulo, 0.4, { c: GR }) + f(rc(-0.08, 1.4, 0.16, 0.18), W) + f(rc(-0.12, 1.55, 0.24, 0.12), { f: INK });
 
   const pieza = {
     aerotermia(q, c) {
@@ -5876,6 +5961,7 @@ if (typeof NexellDatos === "undefined") {
       return th(-1, -0.7, 0, 0.13) + th(0.7, 1, 0, 0.13) + tq(-0.74, 0, 0.5) + tq(0.74, 0, 0.5) + g(ci(0, 0, 0.62), W) + f(ci(0, 0, 0.52)) + `<g${on ? ' class="gira" style="--t:.9s"' : ""}><circle r=".5" fill="none"/>` + [0, 60, 120, 180, 240, 300].map((a) => `<g transform="rotate(${a})">${f("M.12,0Q.32,.02 .4,.24")}</g>`).join("") + "</g>" + f(ci(0, 0, 0.13), { f: on ? VERDE : "#fff" }) + flecha(0, -0.84, 0.7);
     },
     filtro: (q) => ((q.rot & 3) === 2 ? '<g transform="scale(1 -1)">' : "<g>") + th(-1, -0.55, 0, 0.12) + th(0.55, 1, 0, 0.12) + tq(-0.6, 0, 0.46) + tq(0.6, 0, 0.46) + g("M-.51,-.22H.51V.22H.42L.82,.7L.5,.96L-.12,.22H-.51Z", R) + f("M-.51,-.12H.51V.12H.24L.68,.68L.52,.81L-.04,.12H-.51Z", W) + p("M.08,.02L.6,.68", 1.6, { d: "2 1.5" }) + f("M.94,.66L.46,1.05L.38,.95L.86,.56Z", W) + flecha(0, -0.5, 0.6) + "</g>",
+    filtrom: (q) => ((q.rot & 3) === 2 ? '<g transform="scale(1 -1)">' : "<g>") + th(-1, -0.55, 0, 0.12) + th(0.55, 1, 0, 0.12) + tq(-0.62, 0, 0.46) + tq(0.62, 0, 0.46) + g("M-.53,-.26H.53V.2H.4V.96H-.4V.2H-.53Z", R) + f("M-.53,-.12H.53V.12H.28V.84H-.28V.12H-.53Z", W) + p("M-.2,.06V.62H.2V.06", 1.4, { d: "2 1.5" }) + g(rc(-0.07, 0.12, 0.14, 0.62), { f: "#b3261e", c: "#7d1a15" }) + f(rc(-0.16, 0.96, 0.32, 0.12), W) + f("M.16,1.02H.34") + flecha(0, -0.5, 0.6) + "</g>",
     corte(q) {
       const no = q.abierta === false;
       return th(-1, -0.6, 0, 0.12) + th(0.6, 1, 0, 0.12) + tq(-0.62, 0, 0.46) + tq(0.62, 0, 0.46) + g("M-.53,-.2H-.36A.4,.4 0 0 1 .36,-.2H.53V.2H.36A.4,.4 0 0 1 -.36,.2H-.53Z", R) + g(ci(0, 0, 0.27), W) + (no ? f(rc(-0.1, -0.255, 0.2, 0.51), { f: "#f3d6d3", c: "#b3261e" }) : f("M-.53,-.1H.53V.1H-.53Z", W))
@@ -5883,16 +5969,18 @@ if (typeof NexellDatos === "undefined") {
     },
     retencion: () => th(-1, -0.6, 0, 0.13) + th(0.6, 1, 0, 0.13) + tq(-0.64, 0, 0.48) + tq(0.64, 0, 0.48) + g(rc(-0.55, -0.3, 1.1, 0.6), W) + g("M-.32,-.21L.18,0L-.32,.21Z", { f: INK }) + g("M.22,-.22V.22") + p("M.22,0L.28,-.1L.34,.1L.4,-.1L.46,.1L.52,0", X) + flecha(0, -0.52, 0.6),
     v3(q, c) {
-      const a = q.pos === "acs", pasa = c.on && c.rev && c.rev.canal[q.id + ":com>" + (a ? "acs" : "cal")] ? "#f6cfca" : "#fff";
+      const a = q.pos === "acs", r = q.tipo === "v3r", pasa = c.on && c.rev && c.rev.canal[q.id + ":" + (r ? (a ? "acs" : "cal") + ">com" : "com>" + (a ? "acs" : "cal"))] ? (r ? "#cfe0f2" : "#f6cfca") : "#fff";
       return tres() + f("M-.53,-.12H.53V.12H.12V.53H-.12V.12H-.53Z", W) + g(ci(0, 0, 0.29), W) + f(a ? "M-.27,-.1H-.02A.12,.12 0 0 1 .1,.02V.27H-.1V.1H-.27Z" : "M-.27,-.1H.27V.1H-.27Z", { f: pasa }) + g(a ? "M.32,-.12V.12" : "M-.12,.32H.12", { c: "#b3261e" })
-        + f(rc(-0.06, -0.62, 0.12, 0.24), W) + g(rc(-0.42, -1.24, 0.84, 0.64, 0.04), W) + tx(0, -0.77, "M", 0.42, { b: 1 }) + luz(0.3, -1.12, !!c.on);
+        + f(rc(-0.06, -0.62, 0.12, 0.24), W) + g(rc(-0.42, -1.24, 0.84, 0.64, 0.04), W) + tx(0, -0.77, "M", 0.42, { b: 1 }) + luz(0.3, -1.12, !!c.on) + (r ? `<g transform="translate(-.95 -.45) scale(-1 1)">${flecha(0, 0, 0.6)}</g>` : flecha(-0.95, -0.45, 0.6));
     },
+    v3r: (q, c) => pieza.v3(q, c),
     mezcla: () => tres() + f("M-.53,-.12H.53V.12H.12V.53H-.12V.12H-.53Z", W) + p("M-1,0H-.14", 1.8, { c: USO.ida }) + p("M0,1V.14", 1.8, { c: USO.ret }) + p("M.14,0H1", 1.8, { c: mezcla(USO.ida, USO.ret, 0.4) }) + f(rc(-0.12, -0.14, 0.24, 0.28), R2) + f("M0,-.14V-.5") + g(rc(-0.3, -1.08, 0.6, 0.62, 0.08), W) + p("M-.18,-1.08v.62M-.06,-1.08v.62M.06,-1.08v.62M.18,-1.08v.62", X) + f(rc(-0.2, -1.2, 0.4, 0.12), W),
     colector: () => th(-4, -3.4, 0, 0.16) + tq(-3.5, 0, 0.62) + [-2, 0, 2].map((x) => tv(x, -1, -0.28, 0.1) + f(rc(x - 0.19, -0.62, 0.38, 0.3), W) + p(`M${n(x - 0.06)},-.62v.3M${n(x + 0.06)},-.62v.3`, X) + g(`M${n(x - 0.3)},.62h.6M${x},.62V.28`) + f(rc(x - 0.22, 0.62, 0.44, 0.14, 0.04), W)).join("") + g(rc(-3.4, -0.28, 6.8, 0.56, 0.06), W) + f("M-3.4,-.17H3.4M-3.4,.17H3.4") + g(rc(3.4, -0.2, 0.14, 0.4), W) + f("M-1.1,-.28V-.5H-.9V-.28M.9,-.28V-.5H1.1V-.28M-1.1,.28V.5H-.9V.28M.9,.28V.5H1.1V.28") + eje("M-3.9,0H3.75"),
     seguridad: () => tv(0, 0.55, 1, 0.12) + f(rc(-0.24, 0.42, 0.48, 0.2), W) + p("M-.08,.42v.2M.08,.42v.2", X) + g("M-.26,.42V-.08H.26V.02H.62V.28H.26V.42Z", R) + f("M-.13,.42V.18H.13V.42M.13,.08H.62V.22H.13Z", W) + g("M-.16,.17H.16L.09,.06H-.09Z", { f: INK }) + g(rc(-0.19, -0.74, 0.38, 0.66), W) + f("M-.13,-.02L.13,-.1L-.13,-.2L.13,-.3L-.13,-.4L.13,-.5L-.13,-.6L0,-.68") + g(rc(-0.3, -0.98, 0.6, 0.24, 0.05), { f: "#c8281e" }) + p("M-.15,-.98v.24M0,-.98v.24M.15,-.98v.24", X, { c: "#fff" }) + br(0.66, 0.15, 0.4),
-    vaso: () => tv(0, -2, -1.35, 0.11) + tq(0, -1.62, 0.3) + g("M-1.4,-.3C-1.4,-1.2 -.8,-1.4 0,-1.4S1.4,-1.2 1.4,-.3V.3C1.4,1.2 .8,1.4 0,1.4S-1.4,1.2 -1.4,.3Z", W) + `<path d="M-1.4,-.02V-.3C-1.4,-1.2 -.8,-1.4 0,-1.4S1.4,-1.2 1.4,-.3V-.02C.9,.42 -.9,.42 -1.4,-.02Z" fill="${USO.ret}" fill-opacity=".12"/>` + p("M-.9,-.75H.3M-.6,-.5H.95M-1,-.25H.5", X, { c: "#8fb4d2", d: "6 4" }) + p("M-1.4,-.02C-.9,.42 .9,.42 1.4,-.02", 1.8)
-      + g(rc(-1.47, -0.1, 2.94, 0.16), W) + p("M-1.4,-.02H1.4", X) + tx(0, 0.88, "gas", 0.4, { c: GR }) + f(rc(-0.08, 1.4, 0.16, 0.18), W) + f(rc(-0.12, 1.55, 0.24, 0.12), { f: INK }),
+    vaso: () => vasoDe(USO.ret, "gas"),
+    vasoacs: () => vasoDe(USO.fria, "ACS"),
     purga: () => tv(0, 0.5, 1, 0.1) + f(rc(-0.2, 0.42, 0.4, 0.18), W) + g(rc(-0.45, -0.56, 0.9, 1, 0.1), R) + f(rc(-0.33, -0.44, 0.66, 0.78, 0.06), W) + `<path d="M-.33,.02H.33V.34H-.33Z" fill="${USO.ret}" fill-opacity=".16"/>` + f(ci(0, 0.02, 0.2), W) + f("M0,-.18V-.3L.22,-.36") + g(rc(-0.1, -0.72, 0.2, 0.16), W) + f("M.1,-.64H.36V-.84") + f(rc(0.28, -0.96, 0.16, 0.12), W),
+    purgam: () => tv(0, 0.4, 1, 0.1) + f(rc(-0.2, 0.32, 0.4, 0.18), W) + p("M-.07,.32v.18M.07,.32v.18", X) + g(rc(-0.17, -0.2, 0.34, 0.52), R) + f("M-.05,.32V0H.17M.05,.32V.1H.17", W) + g("M.17,-.02H.46V.3H.36V.12H.17Z", W) + g(rc(-0.1, -0.42, 0.2, 0.22), W) + g(rc(-0.3, -0.62, 0.6, 0.2, 0.05), W) + p("M-.16,-.62v.2M0,-.62v.2M.16,-.62v.2", X),
     vaciado: () => tv(0, -1, -0.5, 0.11) + tq(0, -0.55, 0.3) + g("M-.2,-.46V-.32A.36,.36 0 0 0 -.2,.32V.46H.2V.32A.36,.36 0 0 0 .2,-.32V-.46Z", R) + g(ci(0, 0, 0.24), W) + f(rc(-0.235, -0.09, 0.47, 0.18), { f: "#dfe4e8" }) + f(rc(0.36, -0.07, 0.2, 0.14), W) + g(rc(0.52, -0.1, 0.14, 0.72, 0.05), W) + f("M-.14,.46V.86H.14V.46M-.19,.56H.19M-.19,.68H.19M-.19,.8H.19") + f(rc(-0.22, 0.86, 0.44, 0.14, 0.03), W),
     llenado: () => tv(0, -1, -0.12, 0.09) + p(rc(-1.5, -0.68, 3, 1.3), X, { c: GR, d: "6 3" }) + th(-2.3, 1.35, 0, 0.09) + tx(-2.3, -0.3, "red", 0.42, { c: GR })
       + g(ci(-1.2, 0, 0.2), W) + f("M-1.2,-.2V-.38M-1.36,-.38h.32") + f(rc(-0.86, -0.18, 0.34, 0.36), W) + f(rc(-0.79, -0.18, 0.2, 0.52), R2) + g(ci(-0.24, 0, 0.24), W) + p("M-.38,-.05h.28M-.38,.06h.28", X) + g(rc(0.36, -0.22, 0.72, 0.44), W) + g("M.46,-.12L.64,0L.46,.12ZM.78,-.12L.96,0L.78,.12Z", { f: INK }) + f("M.72,.22V.4M.58,.4H.86L.72,.56Z", W) + p("M1.35,0V-.42H0", X, { c: GR }),
@@ -5937,7 +6025,7 @@ if (typeof NexellDatos === "undefined") {
   const g = (x) => formato()(Math.round(x * 100) / 100), ROJA = "#c8281e", AZUL = "#1f6fc0", BAR_KPA = 100;
   const tomas = (e) => e.piezas.filter((p) => p.tipo === "tpres"), nom = (e, id) => { const l = tomas(e); return l.length > 1 ? "Toma " + (l.findIndex((p) => p.id === id) + 1) : "Toma de presión"; };
   /** Entre qué bocas está la toma, para reconocerla: las que se alcanzan sin pasar por ninguna otra pieza; primero la circuladora y el filtro. */
-  const junto = (e, p) => { const f = M.componentes(e, () => true), l = []; for (const q of e.piezas) if (q.tipo !== "te" && !M.CAT[q.tipo].toma) for (const [b, d] of Object.entries(M.CAT[q.tipo].p)) if (f(q.id + "." + b) === f(p.id + ".t")) l.push([["circuladora", "filtro"].indexOf(q.tipo) + 1 || 9, `${M.CAT[q.tipo].n.toLowerCase()} · ${d[3]}`]); l.sort((a, b) => a[0] - b[0]); return l.length ? ": " + l[0][1] : ""; };
+  const junto = (e, p) => { const f = M.componentes(e, () => true), l = []; for (const q of e.piezas) if (q.tipo !== "te" && !M.CAT[q.tipo].toma) for (const [b, d] of Object.entries(M.CAT[q.tipo].p)) if (f(q.id + "." + b) === f(p.id + ".t")) l.push([["circuladora", "filtro"].indexOf(M.base(q.tipo)) + 1 || 9, `${M.CAT[q.tipo].n.toLowerCase()} · ${d[3]}`]); l.sort((a, b) => a[0] - b[0]); return l.length ? ": " + l[0][1] : ""; };
   const manometro = {
     id: "manometro", t: "Manómetro", ayuda: "Lleva cada manguera a una toma de presión. Con las dos, lees también la diferencia.", ancho: 300, alto: 172,
     puntas: [{ k: "a", t: "Manguera roja", color: ROJA, sale: [78, 166] }, { k: "b", t: "Manguera azul", color: AZUL, sale: [222, 166] }],
@@ -6007,7 +6095,7 @@ if (typeof NexellDatos === "undefined") {
         const m = k.presion[x.id + ".t"]; l.push(m ? ["En frío y parado", u(m.frio_bar, "bar"), "llenado, corregido con la altura del punto"] : ["Presión", "Pendiente", "Falta: unirlo a un circuito con generador"]);
         if (m) l.push(["En marcha", m.marcha_bar === null ? "Pendiente" : u(m.marcha_bar, "bar"), m.marcha_bar === null ? "Falta: " + m.falta : "con el agua caliente y la circuladora empujando"]);
       }
-      const m = k.minimos, dn = m && { llenado: ["Diámetro mínimo", "DN " + m.llenado_DN], vaciado: ["Diámetro mínimo", "DN " + m.vaciado_DN], purga: ["Diámetro mínimo", "DN " + m.purgador_DN], filtro: ["Luz de la malla", `${m.filtro_luz_mm} mm como máximo`] }[x.tipo];
+      const m = k.minimos, dn = m && { llenado: ["Diámetro mínimo", "DN " + m.llenado_DN], vaciado: ["Diámetro mínimo", "DN " + m.vaciado_DN], purga: ["Diámetro mínimo", "DN " + m.purgador_DN], filtro: ["Luz de la malla", `${m.filtro_luz_mm} mm como máximo`] }[M.base(x.tipo)];
       if (dn) l.push([...dn, "RITE"]);
       return l;
     },
@@ -6040,16 +6128,16 @@ if (typeof NexellDatos === "undefined") {
         ["Grupo de llenado", prot("llenado"), "llenado", "Pon el grupo de llenado para meter agua de la red sin que vuelva atrás."], ["Purgador", prot("purga"), "purga", "Pon un purgador en el punto más alto."], ["Vaciado", prot("vaciado"), "vaciado", "Pon el vaciado en el punto más bajo."]];
       if (grifos) l.push(["Agua de la red", hay("acometida"), "acometida", "Para el agua de grifos falta la entrada de agua fría de la calle."], ["Agua caliente lista", rev.acsLista.length > 0, null, "Lleva el agua fría a la caldera o al depósito, y de su salida caliente a la ducha y los grifos."]);
       if (hay("inter")) l.push(["Grupo de seguridad del depósito", hay("gseg"), "gseg", "Pon el grupo de seguridad en la entrada de agua fría del depósito."]);
-      const falta = l.find((x) => !x[1]), rec = hay("aerotermia") && !hay("inercia") ? [["Depósito de inercia", null, "inercia"]] : [];
+      const falta = l.find((x) => !x[1]), rec = [...(hay("aerotermia") && !hay("inercia") ? [["Depósito de inercia", null, "inercia"]] : []), ...(hay("inter") && !hay("vasoacs") ? [["Vaso de agua caliente", null, "vasoacs"]] : [])];
       const mal = rev.avisos.find((a) => a.nivel === "error" && a.grupo === "circuito");
-      return { texto: !e.piezas.length || (falta && falta[0] === "Generador") ? l[0][3] : mal ? "Corrige primero: " + mal.titulo + ". " + mal.arreglo : falta ? "Siguiente: " + falta[3] : rec.length ? "Está completo. Mira en la ficha de la bomba de calor si pide depósito de inercia." : "Está completo: tiene todo lo que hace falta.", pasos: [...l.map((x) => x.slice(0, 3)), ...rec] };
+      return { texto: !e.piezas.length || (falta && falta[0] === "Generador") ? l[0][3] : mal ? "Corrige primero: " + mal.titulo + ". " + mal.arreglo : falta ? "Siguiente: " + falta[3] : rec.length ? "Está completo. " + (rec[0][2] === "inercia" ? "Mira en la ficha de la bomba de calor si pide depósito de inercia." : "Un vaso de agua caliente evita que el grupo de seguridad gotee cada vez que se calienta el depósito.") : "Está completo: tiene todo lo que hace falta.", pasos: [...l.map((x) => x.slice(0, 3)), ...rec] };
     },
     abiertas: ["Generadores", "Emisores", "Agua caliente", "Separar y acumular"], fijas: M.GENERA,
     rotuladas: new Set(["aerotermia", "caldera", "radiador", "suelo", "fancoil", "inter", "inercia", "aguja", "placas", "colector", "ducha", "lavabo", "acometida"]),
     altas: new Set(["caldera", "inter", "inercia", "aguja", "placas"]),
     acciones(p, { cambia }) {
       if (p.tipo === "corte") return [[p.abierta === false ? "Abrir" : "Cerrar", cambia({ abierta: p.abierta === false }), true]];
-      if (p.tipo === "v3") return [[p.pos === "acs" ? "Mandar a calefacción" : "Mandar a agua caliente", cambia({ pos: p.pos === "acs" ? "cal" : "acs" }), true]];
+      if (M.esV3(p)) return [[(p.tipo === "v3r" ? ["Volver de calefacción", "Volver del depósito"] : ["Mandar a calefacción", "Mandar a agua caliente"])[p.pos === "acs" ? 0 : 1], cambia({ pos: p.pos === "acs" ? "cal" : "acs" }), true]];
       if (M.GENERA.has(p.tipo)) return [[p.bomba ? "Quitar circuladora incorporada" : "Circuladora incorporada", cambia({ bomba: !p.bomba })]];
       return [];
     },
