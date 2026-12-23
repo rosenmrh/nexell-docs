@@ -585,7 +585,10 @@ details summary{cursor:pointer;font-size:13px;color:var(--acc);padding:4px 0}det
     pintar();
     if (op.obra) montarObras(el, () => !sucio || guardar());
     else { const b = document.getElementById("bObras"); if (b) b.hidden = true; }   // la calculadora no es una obra
-    return { cambio, guardar, recuperar, pedirSalida, get sucio() { return sucio; }, get guardadoEn() { return guardadoEn; } };
+    // la obra de «Mis obras» que tiene esta pestaña (null: aún ninguna, o la herramienta no es de obra). Lo que una
+    // herramienta pasa a otra lleva este id, para que una pestaña antigua no escriba en la obra que hay abierta ahora.
+    const obraDeEstaPestana = () => { if (!op.obra) return null; otraObra(); return obraId; };
+    return { cambio, guardar, recuperar, pedirSalida, get sucio() { return sucio; }, get guardadoEn() { return guardadoEn; }, get obra() { return obraDeEstaPestana(); } };
   }
 
   // ---------- ventana «Mis obras» (botón #bObras de la cabecera) ----------
@@ -1798,6 +1801,8 @@ if (typeof NexellDatos === "undefined") {
  *     escena,                        // opcional: otra escena con la interfaz de comun/escena.js (p. ej. la vista 2D del esquema hidráulico,
  *                                    //   web/sitio_fuentes/hidraulico/lienzo2d.js). Por defecto, NxEscena. Con escena.separa === false no se separa
  *                                    //   nada de la pared, ni con botones ni con Av Pág / Re Pág (en un esquema plano no hay profundidad)
+ *     sesion: { clave, obra: true }, // opcional: la pared se guarda como parte de la obra («Mis obras», autoguardado; comun nexell_sesion.js)
+ *                                    //   en esa clave; por defecto CLAVE + ".obra", sin autoguardado (el banco es de aprendizaje)
  *     vacio: true,                   // opcional: la primera vez se empieza con la pared vacía, sin el ejemplo ni la bienvenida
  *     textos: { ... }                // ver TEXTOS
  *   })
@@ -1832,7 +1837,7 @@ if (typeof NexellDatos === "undefined") {
      lo que se lleva superado de lecciones y averías se apunta solo. */
   let SESION = null;
   function abrirSesion() {
-    SESION = NexellSesion.crear({ clave: CLAVE + ".obra", leer: () => libre || { piezas: [], tubos: [] }, restaurar: (d) => { if (!valido(d)) throw new Error("montaje guardado no válido"); libre = d; },
+    SESION = NexellSesion.crear({ clave: (cfg.sesion && cfg.sesion.clave) || CLAVE + ".obra", obra: !!(cfg.sesion && cfg.sesion.obra), leer: () => libre || { piezas: [], tubos: [] }, restaurar: (d) => { if (!valido(d)) throw new Error("montaje guardado no válido"); libre = d; },
       alGuardar: () => { viejo = null; apuntar(); }, alNueva: () => { viejo = null; apuntar(); },
       inicio: $("bInicio").getAttribute("href"), el: { inicio: $("bInicio"), guardar: $("bGuardar"), guardarSalir: $("bGuardarSalir"), nueva: $("bNueva"), indicador: $("estadoGuardado"), dialogo: $("dlgSalir") } });
     if (SESION.recuperar()) viejo = null;
@@ -5899,10 +5904,158 @@ if (typeof NexellDatos === "undefined") {
       const a = { nivel: "aviso", grupo: "proteccion", codigo: "OBRA_" + t.toUpperCase(), piezas: hay, titulo: x.titulo, porque: x.porque, arreglo: x.arreglo, cita, literal, auto: null, pendiente: true };
       rev.avisos.push(a); rev.pendientes_obra.push(a);
     }
+    // lo que el paso del esquema propuesto al lienzo no ha podido saber o dejó pendiente (desde_esquema.js)
+    for (const p of e.piezas) if (typeof p.revisar === "string" && p.revisar) {
+      const a = { nivel: "aviso", grupo: "circuito", codigo: "OBRA_REVISAR", piezas: [p.id], titulo: "Pendiente: comprueba " + p.id, porque: p.revisar,
+        arreglo: "Cámbialo por el equipo que lleve la obra o, si es el correcto, pulsa «Es correcto» en su ficha.", cita: p.revisarCita || M.OFICIO, literal: null, auto: null, pendiente: true };
+      rev.avisos.push(a); rev.pendientes_obra.push(a);
+    }
     rev.errores = rev.avisos.filter((a) => a.nivel === "error").length;
     return rev;
   }
   return { revisar, POSICION };
+});
+
+/* NEXELLdox — G2b: el esquema propuesto por el motor (web/esquema_hidraulico.js, generar()) pasa al lienzo para editarlo a
+ * mano (documentación interna de NEXELL, G2 punto 4). Mismas uniones, piezas del catálogo del banco y una colocación de
+ * partida; las protecciones (seguridad, vaso, purga, vaciado, llenado) las pone el propio banco donde hacen falta
+ * (arreglos.js, completar). Lo que no tiene pieza en el banco se dice en `faltan`, nunca se inventa. */
+(function (root, f) {
+  if (typeof module === "object" && module.exports) module.exports = f(require("../banco/hidraulica/arreglos.js"), require("../banco/hidraulica/motor.js"));
+  else root.NxLienzoDesde = f(root.NxBancoTrazado, root.NxBancoMotor);
+})(typeof self !== "undefined" ? self : this, function (Z, M) {
+  "use strict";
+  // familia del esquema → [pieza del banco, {boca del esquema: boca del banco}]
+  const LINEA = { e: "e", s: "s" };
+  const PIEZA = {
+    circuladora: ["circuladora", LINEA], filtro: ["filtro", LINEA], corte_zona: ["corte", LINEA], inercia_serie: ["inercia", LINEA],
+    desviadora: ["v3", { com: "com", cal: "cal", acs: "acs" }],
+    interacumulador: ["inter", { serp_e: "se", serp_s: "ss", af: "af", acs: "ac" }],
+    intercambiador_placas: ["placas", { p_e: "pe", p_s: "ps", s_e: "se", s_s: "ss" }],
+    acometida: ["acometida", { s: "t" }], consumo: ["grifo", { e: "t" }],
+  };
+  // el tipo de emisor, por el nombre de la zona: la misma lectura que el esquema propuesto (EMISOR_SIMB de
+  // web/esquema_hidraulico.js: radiador H-03, suelo H-04, fancoil H-05); si el nombre no lo dice, se avisa
+  const EMISOR = [[/radiador/, "radiador"], [/suelo/, "suelo"], [/fan.?coil/, "fancoil"]];
+  const GENERADOR = { caldera: "caldera", bomba_calor: "aerotermia" };
+  // uniones del esquema que en el banco son derivaciones de la tubería: colectores y unión de retornos
+  const NUDO = new Set(["colector_ida", "colector_retorno", "union_retorno"]);
+  /** esquema: salida de generar() (con equipos[].integrador); op.generador: el de simboloGenerador() del esquema
+   *  propuesto (caldera, bomba_calor = aire-agua; otro o ninguno: undefined); op.pendientes: revisar(esquema).avisos. Devuelve { estado, faltan: [textos] }. */
+  function aLienzo(esquema, op) {
+    const faltan = [], eq = new Map(esquema.equipos.map((q) => [q.id, q]));
+    const tipoGen = GENERADOR[op && op.generador];
+    const NOTA_GEN = "El tipo del generador no consta en el asistente térmico o no es caldera ni bomba de calor aire-agua: se dibuja como bomba de calor aire-agua; cámbialo si es otro.";
+    if (!tipoGen) faltan.push(NOTA_GEN);
+    // la duda viaja con la pieza (se guarda con la obra y la revisión de obra la enseña hasta que se cambia o se da por buena)
+    const nota = new Map(), anotar = (k, texto, cita) => (nota.get(k) || nota.set(k, []).get(k)).push({ texto, cita: cita || M.OFICIO });
+    if (!tipoGen) anotar("G", NOTA_GEN);
+    const integrada = (id) => eq.get(id) && eq.get(id).integrador;   // circuladora dentro del generador: no es una pieza
+    const banco = (id) => {
+      const q = eq.get(id);
+      if (q.familia === "generador") return [tipoGen || "aerotermia", { ida: "ida", ret: "ret" }];
+      if (q.familia === "emisor") { const m = EMISOR.find((x) => x[0].test(id.replace(/^z-/, ""))); return [m ? m[1] : "radiador", LINEA]; }
+      return PIEZA[q.familia] || null;
+    };
+    // nudos y circuladoras integradas se recorren hasta la pieza real: arista = [boca real, boca real]
+    const sale = new Map(), entra = new Map();
+    for (const t of esquema.tramos) { (sale.get(t.desde) || sale.set(t.desde, []).get(t.desde)).push(t); (entra.get(t.hasta) || entra.set(t.hasta, []).get(t.hasta)).push(t); }
+    const idDe = (k) => k.slice(0, k.indexOf(".")), boca = (k) => k.slice(k.indexOf(".") + 1);
+    const pasa = (id) => NUDO.has(eq.get(id).familia) || integrada(id);
+    function adelante(k) {                                              // bocas reales a las que llega el agua que sale por k
+      const fuera = [];
+      for (const t of sale.get(k) || []) {
+        const id = idDe(t.hasta), q = eq.get(id);
+        if (!pasa(id)) { fuera.push(t.hasta); continue; }
+        const salidas = q.familia === "colector_ida" ? q.canales.map((c) => id + "." + c[1]) : integrada(id) ? [id + ".s"] : [id + ".s"];
+        for (const s of salidas) fuera.push(...adelante(s));
+      }
+      return fuera;
+    }
+    const aristas = [];
+    for (const t of esquema.tramos) {
+      const a = idDe(t.desde);
+      if (pasa(a)) continue;                                            // sale de un nudo: ya la recorre quien entra
+      if (!pasa(idDe(t.hasta))) aristas.push([t.desde, t.hasta, t.servicio]);
+      else for (const b of adelante(t.desde)) aristas.push([t.desde, b, t.servicio]);
+    }
+    // colocación de partida: ida arriba, retorno abajo, emisores a la derecha; el instalador lo mueve a su gusto
+    const reales = esquema.equipos.filter((q) => !pasa(q.id));
+    for (const q of reales) if (q.familia === "emisor" && !EMISOR.some((x) => x[0].test(q.id.replace(/^z-/, "")))) {
+      const t = `Zona «${q.id.replace(/^z-/, "").replace(/-/g, " ")}»: el nombre no dice el tipo de emisor; se dibuja como radiador, cámbialo si es otro.`;
+      faltan.push(t); anotar(q.id, t);
+    }
+    for (const q of reales) if (!banco(q.id)) faltan.push(`${q.id}: no hay pieza para «${q.familia}» en el lienzo; añádela a mano.`);
+    // los pendientes del esquema propuesto (revisar() de web/esquema_hidraulico.js) sobre un equipo pasan a su pieza; el de una
+    // circuladora integrada, al generador que la lleva. Los de tomas (purga, vaciado, vaso, seguridad) los revisa el lienzo.
+    for (const a of (op && op.pendientes) || []) {
+      if (!a || a.nivel !== "pendiente" || !eq.has(a.elemento)) continue;
+      const k = integrada(a.elemento) ? eq.get(a.elemento).integrador : a.elemento;
+      if (eq.has(k) && !pasa(k)) anotar(k, `${a.elemento}: ${a.motivo}`, a.fuente);
+    }
+    const lado = new Map(), paso = new Map([["G", 0]]), cola = ["G"];
+    for (const [a, b, s] of aristas) { const ib = idDe(b); if (!lado.has(ib)) lado.set(ib, s); }
+    while (cola.length) { const x = cola.shift(); for (const [a, b] of aristas) if (idDe(a) === x && !paso.has(idDe(b))) { paso.set(idDe(b), paso.get(x) + 1); cola.push(idDe(b)); } }
+    const hondo = Math.max(1, ...paso.values());
+    // la colocación se prueba subiendo todo un poco cada vez: el vaciado cuelga del punto más bajo y el vaso junto al
+    // generador; si en una no caben, en la siguiente hay más hueco. Se queda la primera en la que el banco lo pone todo.
+    let mejor = null;
+    for (const dy of [0, 2, 4, 1, 3]) {
+      const r = colocar(dy);
+      if (!mejor || r.faltaProt.length < mejor.faltaProt.length) mejor = r;
+      if (!r.faltaProt.length) break;
+    }
+    faltan.push(...mejor.avisos);
+    // lo que el banco no ha conseguido poner se dice: el instalador lo pone a mano (nunca una conversión «completa» que no lo es)
+    for (const a of mejor.faltaProt) faltan.push(`${a.titulo}: no hay sitio para ponerla sola; añádela a mano.`);
+    let e = mejor.e; const id = mejor.id;
+    function colocar(dy) {
+    const fila = new Map(), avisos = [];
+    let e = { piezas: [], tubos: [] };
+    const id = new Map();                                               // id del esquema → id de la pieza en el lienzo
+    const sitio = (q) => {
+      const n = paso.get(q.id) || 0, f = q.familia === "emisor" ? "emisor" : ["interacumulador", "intercambiador_placas"].includes(q.familia) ? "medio" : lado.get(q.id) === "retorno" ? "retorno" : ["acometida", "consumo"].includes(q.familia) ? "potable" : "ida";
+      const i = fila.get(f) || 0; fila.set(f, i + 1);
+      if (q.id === "G") return [5, 12 + dy];
+      if (f === "emisor") return [40, 21 + dy - i * 6];
+      if (f === "retorno") return [6 + Math.round(34 * (hondo - n) / hondo), 5 + dy];
+      if (f === "potable") return [30 + i * 6, 3 + dy];
+      if (f === "medio") return [6 + Math.round(34 * n / hondo), 11 + dy];
+      return [6 + Math.round(34 * n / hondo), 18 + dy];
+    };
+    // lo del retorno va al final, al lado de la pieza a la que vuelve el agua (el filtro del secundario, junto a las placas)
+    const esRet = (q) => lado.get(q.id) === "retorno" && !["generador", "emisor", "interacumulador", "intercambiador_placas"].includes(q.familia);
+    const destino = (q) => { let k = 0, x = q.id; for (;;) { const t = aristas.find(([a]) => idDe(a) === x); if (!t) return [x, k]; x = idDe(t[1]); k++; if (!esRet(eq.get(x)) || k > 20) return [x, k]; } };
+    const orden = [...reales.filter((q) => !esRet(q)), ...reales.filter(esRet)];
+    for (const q of orden) {
+      const b = banco(q.id); if (!b) continue;
+      let [x, y] = sitio(q);
+      if (esRet(q)) { const [t, k] = destino(q), p = id.has(t) && e.piezas.find((z) => z.id === id.get(t)); if (p) { x = p.x + 3 + 5 * k; y = Math.max(3 + dy, p.y - 7); } }
+      const h = Z.hueco(e, b[0], x, y);
+      if (!h) { avisos.push(`${q.id}: no cabe en el lienzo; añádelo a mano.`); continue; }
+      const r = Z.poner(e, b[0], h.x, h.y); e = r.estado; id.set(q.id, r.id);
+      if (q.familia === "generador" && esquema.equipos.some((x) => x.integrador === "G" && x.familia === "circuladora")) e = Z.conPieza(e, r.id, { bomba: true });
+    }
+    const real = (k) => { const q = idDe(k), b = id.get(q) && banco(q); return b && b[1][boca(k)] ? id.get(q) + "." + b[1][boca(k)] : null; };
+    for (const [a, b] of aristas) {
+      const ra = real(a), rb = real(b);
+      if (!ra || !rb) { avisos.push(`Unión ${a} → ${b}: sin pieza en el lienzo; únela a mano.`); continue; }
+      const r = Z.unir(e, ra, rb);
+      if (r.estado) e = r.estado; else avisos.push(`Unión ${a} → ${b}: ${r.error}`);
+    }
+    e = Z.completar(e);                                                  // las protecciones, donde las pide el RITE
+    const faltaProt = M.revisar(e, Z.trazar(e)).avisos.filter((a) => a.grupo === "proteccion" && /^FALTA_/.test(a.codigo));
+    return { e, id, avisos, faltaProt };
+    }
+    // cada pieza lleva el nombre del esquema propuesto (G, B1, V3…): el instalador las reconoce y la ficha de equipos casa
+    const corto = (k) => { const z = k.match(/^(z|corte)-(.+)$/); if (!z) return k; const n = esquema.config.zonas.indexOf(z[2]) + 1; return (z[1] === "z" ? "Z" : "K") + n; };
+    const nombre = new Map([...id].map(([k, v]) => [v, corto(k)]));
+    const ren = (k) => { const i = k.indexOf("."), n = nombre.get(k.slice(0, i)); return n ? n + k.slice(i) : k; };
+    const desde = new Map([...id].map(([k, v]) => [v, k]));
+    e = { ...e, piezas: e.piezas.map((p) => { if (!nombre.has(p.id)) return p; const n = { ...p, id: nombre.get(p.id) }, t = nota.get(desde.get(p.id)); if (t) { n.revisar = t.map((x) => x.texto).join(" "); n.revisarCita = [...new Set(t.map((x) => x.cita))].join(" · "); } return n; }), tubos: e.tubos.map((t) => ({ ...t, a: ren(t.a), b: ren(t.b) })) };
+    return { estado: e, faltan };
+  }
+  return { aLienzo };
 });
 
 /* NEXELLdox — página del lienzo del esquema hidráulico (G2): la pantalla común de los bancos (banco/comun/pantalla.js) con la
@@ -5925,22 +6078,54 @@ if (typeof NexellDatos === "undefined") {
     return { texto: !e.piezas.length ? l[0][3] : mal ? "Corrige primero: " + mal.titulo + ". " + mal.arreglo : falta ? "Siguiente: " + falta[3] : rev.pendientes_obra.length ? "Esquema completo. Queda comprobar en obra lo marcado como pendiente." : "Esquema completo.",
       pasos: l.map((x) => x.slice(0, 3)) };
   }
+  // G2b: «Editarlo a mano» en la herramienta del esquema deja aquí el esquema propuesto; se pasa a piezas del lienzo y queda
+  // como el esquema de la obra (sustituye al que hubiera: la herramienta del esquema lo avisa antes de mandarlo)
+  const OBRA = "nexell.hidraulico.obra", PROPUESTO = "nexell.hidraulico.propuesto", ACTUAL = "nexell.obras.actual";
+  const VIEJO = "nexell.esquema.lienzo.v1.obra";                     // donde guardaba el lienzo de G2 (sin obra)
+  const VIGENTE = 5 * 60 * 1000;                                     // un esquema propuesto sin recoger en 5 min no se usa
+  let faltan = [];
+  try {
+    // G2 guardaba el lienzo aparte de la obra: si esta obra aún no tiene esquema dibujado, se queda con él (y solo una vez)
+    const viejo = localStorage.getItem(VIEJO);
+    if (viejo !== null && localStorage.getItem(OBRA) === null) { localStorage.setItem(OBRA, viejo); localStorage.removeItem(VIEJO); }
+    const x = JSON.parse(localStorage.getItem(PROPUESTO) || "null");
+    localStorage.removeItem(PROPUESTO);
+    if (x && x.esquema) {
+      const act = localStorage.getItem(ACTUAL);
+      if (x.obra && x.obra !== act) faltan = ["El esquema propuesto es de otra obra (en otra pestaña se ha abierto otra): no se ha pasado al lienzo. Abre el esquema de esta obra y pulsa «Editarlo a mano»."];
+      else if (!(Date.now() - x.en < VIGENTE)) faltan = ["El esquema propuesto se mandó hace demasiado: no se ha pasado al lienzo. Vuelve a pulsar «Editarlo a mano» en el esquema."];
+      else {
+        const r = NxLienzoDesde.aLienzo(x.esquema, { generador: x.generador, pendientes: x.pendientes });
+        localStorage.setItem(OBRA, JSON.stringify({ formato: 1, guardado: new Date().toISOString(), datos: r.estado }));
+        faltan = r.faltan;
+      }
+    }
+  } catch (e) { faltan = ["No se ha podido pasar el esquema propuesto al lienzo: " + e.message]; }
   NxPantalla.montar({
-    M, Z: NxBancoTrazado, escena: L, vacio: true, clave: "nexell.esquema.lienzo.v1",
+    M, Z: NxBancoTrazado, escena: L, vacio: true, clave: "nexell.esquema.lienzo.v1", sesion: { clave: OBRA, obra: true },
     retos: { LECCIONES: [], AVERIAS: [], ejemplo: NxBancoRetos.ejemplo },
     revisar: NxLienzoObra.revisar, guia,
     leyenda: [[C.ida, "Ida"], [C.retorno, "Retorno"], [C.acs, "Agua caliente sanitaria"], [C.af, "Agua fría"]],
     abiertas: ["Generadores", "Emisores"], fijas: M.GENERA,
     rotuladas: new Set(), altas: new Set(),
     acciones(p, { cambia }) {
-      if (p.tipo === "corte") return [[p.abierta === false ? "Dibujar abierta" : "Dibujar cerrada", cambia({ abierta: p.abierta === false }), true]];
-      if (M.GENERA.has(p.tipo)) return [[p.bomba ? "Quitar circuladora incorporada" : "Circuladora incorporada", cambia({ bomba: !p.bomba })]];
-      return [];
+      // «Es correcto» quita el pendiente que dejó el paso del esquema propuesto (generador o emisor sin tipo)
+      const visto = p.revisar ? [["Es correcto", cambia({ revisar: undefined, revisarCita: undefined })]] : [];
+      if (p.tipo === "corte") return [...visto, [p.abierta === false ? "Dibujar abierta" : "Dibujar cerrada", cambia({ abierta: p.abierta === false }), true]];
+      if (M.GENERA.has(p.tipo)) return [...visto, [p.bomba ? "Quitar circuladora incorporada" : "Circuladora incorporada", cambia({ bomba: !p.bomba })]];
+      return visto;
     },
     textos: { sinSitio: "No queda sitio en el lienzo.", libre: "Esquema de principio", libreP: "Arrastra los equipos de la izquierda y une sus bocas. Se guarda en este navegador con «Guardar».",
       ejemplo: "Cargar un esquema de ejemplo", vaciar: "Vaciar el lienzo", vacia: "Lienzo vacío. «Deshacer» lo recupera.",
       luego: "Cuando el circuito cierre, verás qué protección le falta." },
   });
+  if (faltan.length) {                                                // lo que no se ha podido pasar, a la vista hasta que se cierre
+    const d = document.createElement("div"); d.className = "dice"; d.id = "faltanDesde"; d.setAttribute("role", "status");
+    d.style.cssText = "position:absolute;left:12px;right:70px;bottom:12px;background:#fff;border:1px solid #D06A00;padding:10px 12px;z-index:3";
+    d.innerHTML = "<strong>Revisa a mano:</strong><ul></ul><button type='button' class='b'>Entendido</button>";
+    for (const t of faltan) { const li = document.createElement("li"); li.textContent = t; d.querySelector("ul").append(li); }
+    d.querySelector("button").onclick = () => d.remove(); document.getElementById("esc").append(d);
+  }
 })();
 </script>
 </body></html>
