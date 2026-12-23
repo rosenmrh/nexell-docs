@@ -2408,7 +2408,10 @@ if (typeof NexellDatos === "undefined") {
     } else if (g.t === "pieza") { if (g.mueve) soltarArr(); else { sel = sel === g.id ? null : g.id; origen = null; resalta = []; pintarSel(); } }
     else if (!g.mueve) { if (origen && g.tubo) return conectar(origen, { tubo: g.tubo.id, celda: g.tubo.celda }); origen = null; resalta = []; sel = g.tubo && sel !== g.tubo.id ? g.tubo.id : null; if (sel) globoXY = [ev.clientX, ev.clientY]; pintarSel(); }
   });
-  L.addEventListener("pointercancel", () => { ges = null; S.ctl.enabled = true; S.guiar(null); if (arr) soltarArr(true); else refrescar(); });
+  const cancelarGesto = () => { ges = null; S.ctl.enabled = true; S.guiar(null); if (arr) soltarArr(true); else refrescar(); };
+  L.addEventListener("pointercancel", cancelarGesto);
+  // la escena avisa al empezar un pellizco con dos dedos (lienzo 2D, Codex PR 261): lo empezado con el primero no vale
+  L.addEventListener("nx-pellizco", () => { if (ges || arr) cancelarGesto(); });
   function sobre(ev) {
     const b = S.boca(ev.clientX, ev.clientY, 17), p = !b && S.piezaEn(ev.clientX, ev.clientY), t = !b && !p && S.tuboEn(ev.clientX, ev.clientY, 9), k = b ? b.id : p || (t ? "tubo:" + t.id : null); if (t) sobreXY = t.celda;
     L.style.cursor = b ? "crosshair" : t && t.id === sel ? "move" : k ? "pointer" : "grab"; if (k === sobreK || origen) return; sobreK = k; rotulos();
@@ -4484,16 +4487,18 @@ if (typeof NexellDatos === "undefined") {
   const presostato = (t, c) => (q, x) => rabo(x) + pl(rc(-0.72, -0.68, 1.44, 1.2, 0.07), A.chapa) + tinta(rc(-0.7, 0.36, 1.4, 0.14), A.chapa[2]) + tinta(rc(-0.7, -0.66, 1.4, 0.1), c) + tornillo(-0.58, 0.38, 0.05) + tornillo(0.58, 0.38, 0.05) + pl(rc(-0.12, -0.84, 0.24, 0.16, 0.03), A.negro) + f(rc(-0.58, -0.46, 0.34, 0.76, 0.03), W) + p([-0.36, -0.22, -0.08, 0.06, 0.2].map((y) => `M-.58,${y}h.12`).join(""), 0.6) + p("M-.5,-.15H-.26", 1.8, { c: COL.D }) + tx(0.2, -0.12, t, 0.36) + testigo(0.44, 0.2, x.alarma, COL.mal);
   const armario = (d) => pl(rc(-0.76, -0.7, 1.52, 1.24, 0.07), A.chapa) + tinta(rc(-0.72, 0.4, 1.44, 0.11), A.chapa[2]) + d, aparato = (d) => pl(rc(-0.8, -0.8, 1.6, 1.6, 0.12), A.blanco) + tinta(rc(-0.7, 0.68, 1.4, 0.09), A.blanco[2]) + d;
   const pantalla = (y, h, on) => f(rc(-0.6, y, 1.2, h, 0.03), { f: on ? "#d6e6b4" : "#b9c3bd" }), teclas = (y) => f([-0.4, 0, 0.4].map((v) => rc(v - 0.12, y, 0.24, 0.17, 0.04)).join(""), { f: A.negro[0] });
-  /** Carátula de manómetro con sus números. tope: fondo de escala (bar); v: fracción que marca la aguja. */
-  const caratula = (r, tope, v, c) => {
+  /** Carátula de manómetro con sus números. tope: fondo de escala (bar); v: fracción que marca la aguja, de min a tope.
+   *  El de baja empieza en −1 bar, el vacío: por debajo de la presión atmosférica también se lee. */
+  const caratula = (r, tope, v, c, min = 0) => {
     let t = "", s = ""; const pt = (a, k) => `${n(r * k * Math.sin(rad(a)))},${n(-r * k * Math.cos(rad(a)))}`;
-    for (let i = 0; i <= 25; i++) { const a = -135 + 270 * i / 25; s += `M${pt(a, i % 5 ? 0.8 : 0.73)}L${pt(a, 0.86)}`; }
-    for (let i = 0; i <= 5; i++) { const a = rad(-135 + 54 * i); t += tx(r * 0.55 * Math.sin(a), -r * 0.55 * Math.cos(a), n(tope * i / 5), n(r * 0.24)); }
+    const G = (x) => -135 + 270 * (x - min) / (tope - min), paso = tope / 25; for (let i = Math.round(min / paso); i <= 25; i++) { const a = G(i * paso); s += `M${pt(a, i % 5 ? 0.8 : 0.73)}L${pt(a, 0.86)}`; }
+    const num = (x) => { const a = rad(G(x)); t += tx(r * 0.55 * Math.sin(a), -r * 0.55 * Math.cos(a), String(n(x)).replace("-", "−"), n(r * (min ? 0.2 : 0.24))); }; for (let i = 0; i <= 5; i++) num(tope * i / 5);
+    if (min) { num(min); s += `M${pt(G(min), 0.73)}L${pt(G(min), 0.86)}`; }
     const a = -135 + 270 * Math.max(0, Math.min(1, v || 0));
     return g(ci(0, 0, r), { f: A.inox[1] }) + f(ci(0, 0, n(r * 0.93)), W) + p(ci(0, 0, n(r * 0.895)), 1.6, { c: c || GRIS }) + f(s) + t + tx(0, r * 0.36, "bar", n(r * 0.2), GRIS) + p(`M${pt(a + 180, 0.2)}L${pt(a, 0.76)}`, 1.6, { c: COL.D }) + f(ci(0, 0, n(r * 0.07)), { f: TINTA });
   };
   Object.assign(S, {
-    manometro: (q, x) => tuboV(0, 0.62, 1, 0.06, cu(x)) + cilV(-0.13, 0.58, 0.26, 0.2, la(x)) + en(0, -0.36, caratula(0.98, x.tope || 10, x.aguja, x.lado === "alta" ? COL.D : x.lado === "baja" ? COL.S : null)) + (typeof x.lectura === "number" ? f(rc(-1.15, -2.22, 2.3, 0.72), W) + tx(0, -1.85, x.lectura.toFixed(Math.abs(x.lectura) < 10 ? 2 : 1).replace(".", ",").replace("-", "−"), 0.62) : ""),
+    manometro: (q, x) => tuboV(0, 0.62, 1, 0.06, cu(x)) + cilV(-0.13, 0.58, 0.26, 0.2, la(x)) + en(0, -0.36, caratula(0.98, x.tope || 10, x.aguja, x.lado === "alta" ? COL.D : x.lado === "baja" ? COL.S : null, x.min)) + (typeof x.lectura === "number" ? f(rc(-1.15, -2.22, 2.3, 0.72), W) + tx(0, -1.85, x.lectura.toFixed(Math.abs(x.lectura) < 10 ? 2 : 1).replace(".", ",").replace("-", "−"), 0.62) : ""),
     obus: (q, x) => tuboV(0, 0.5, 1, 0.07, cu(x)) + cilV(-0.2, 0.36, 0.4, 0.2, la(x)) + cilV(-0.12, -0.12, 0.24, 0.5, la(x)) + x5("M-.12,-.02H.12M-.12,.08H.12M-.12,.18H.12") + cilV(-0.2, -0.46, 0.4, 0.36, A.negro, 0.05) + p("M-.08,-.44V-.13M.06,-.44V-.13", 0.5, { c: A.negro[0] }),
     seguridad: (q, x) => tuboV(0, 0.6, 1, 0.1, cu(x)) + cilV(-0.24, 0.42, 0.48, 0.2, la(x)) + cilH(0.2, 0, 0.46, 0.26, la(x)) + cilH(0.6, -0.06, 0.18, 0.38, la(x)) + cilV(-0.22, -0.2, 0.44, 0.64, la(x)) + cilV(-0.18, -0.78, 0.36, 0.6, la(x), 0.04) + p("M-.18,-.32H.18M-.18,-.4H.18", 0.5) + cilV(-0.14, -0.96, 0.28, 0.2, la(x), 0.05) + p("M-.12,-.88Q-.42,-.82 -.4,-.52", 0.8) + f(ci(-0.4, -0.46, 0.09), { f: A.inox[2] }) + p("M.86,.13H1.1M1.02,.06L1.1,.13L1.02,.2", 1),
     conmutadora: (q, x) => tuboV(0, 0.5, 1, 0.12, cu(x)) + tuboH(-1, -0.5, 0, 0.1, cu(x)) + tuboH(0.5, 1, 0, 0.1, cu(x)) + h2(0.48, 0.4, la(x)) + cilV(-0.2, 0.2, 0.4, 0.34, la(x)) + pl(rc(-0.44, -0.26, 0.88, 0.5, 0.06), la(x)) + tinta(rc(-0.4, -0.23, 0.8, 0.09), la(x)[0]) + cilV(-0.13, -0.42, 0.26, 0.18, la(x)) + volante(-0.76) + p("M-.26,.04H.26M-.17,-.03L-.26,.04L-.17,.11M.17,-.03L.26,.04L.17,.11", 0.9),
@@ -4512,13 +4517,15 @@ if (typeof NexellDatos === "undefined") {
 
   // ---- lo que cambia en pantalla, a partir de la revisión del motor. Aquí no se calcula nada: solo se lee
   const tb = (t) => (CAT[t] && CAT[t].es) || t;
+  /** Principio de la escala: solo el manómetro de baja corriente llega al vacío. */
+  const MIN = (tope) => (tope === 10 ? -1 : 0);
   /** Qué marca un manómetro puesto en una boca: presión relativa (bar) y fondo de escala. Parado, no marca. */
   function escala(rev, k, anda) {
     const e = rev && rev.nodos[k], f = ((rev && (rev.fases[k] || (rev.tomas || {})[k])) || "")[0], r = rev && rev.res, co2 = !!rev && rev.datos.ref === "R-744";
     // una toma no lleva caudal: su lado es el de la tubería a la que va; si no se sabe, el de la presión que tiene más cerca
     const baja = f ? f === "S" || f === "M" : !!(e && r && e.p * e.p < r.pAlta * r.pBaja), sabe = !!f || !!(e && r), v = anda && e ? e.p - 1.01325 : null;
-    const corta = co2 ? 60 : 10, tope = baja && !(v > corta) ? corta : co2 ? 160 : 40;
-    return { tope, lado: sabe ? (baja ? "baja" : "alta") : null, lectura: v, aguja: v === null ? 0 : v / tope };
+    const corta = co2 ? 60 : 10, tope = baja && !(v > corta) ? corta : co2 ? 160 : 40, min = MIN(tope);
+    return { tope, min, lado: sabe ? (baja ? "baja" : "alta") : null, lectura: v, aguja: ((v === null ? 0 : v) - min) / (tope - min) };
   }
   function estado(p, { rev, marcha, datos } = {}) {
     const id = p.id, tp = p.tipo, t = tb(tp), on = !!marcha, corta = !!rev && !!rev.corte && rev.corte.includes(id), hoy = (datos || {}).hoy || {}, anda = on && !!rev && !!rev.res && !rev.para;
@@ -4555,7 +4562,7 @@ if (typeof NexellDatos === "undefined") {
     for (let i = 0; i < k; i++) r = [-r[3], r[0], -r[1], r[2]]; return [p.x + r[0], p.y + r[1], p.x + r[2], p.y + r[3]];
   }
   const faltas = () => Object.keys(CAT).filter((t) => !S[t]);
-  return { pieza, tramo, estado, faltas, COL, CLASES, caratula, escala, ocupa, OBUS };
+  return { pieza, tramo, estado, faltas, COL, CLASES, caratula, escala, MIN, ocupa, OBUS };
 });
 
 /* NEXELLdox — banco de frío: el puente de manómetros. Dos mangueras, azul (baja) y roja (alta), que se conectan en los obuses.
@@ -4573,11 +4580,14 @@ if (typeof NexellDatos === "undefined") {
   const gira = (p, [x, y]) => { for (let i = 0; i < ((p.rot || 0) & 3); i++) [x, y] = [-y, x]; return { x: p.x + x, y: p.y + y }; };
 
   let datosProp = null;
-  function puntos(estado) {
-    const o = [];
+  const LINEA = { D: "descarga", L: "líquido", M: "líquido y vapor", S: "aspiración" };
+  /** Cada obús con su pieza, y con su número si hay varias iguales: el mismo que sale en el dibujo. */
+  function puntos(estado, rev) {
+    const o = [], etapa = (rev && rev.etapa) || {}, quien = (p) => { if (p.nombre) return p.nombre; const l = estado.piezas.filter((x) => x.tipo === p.tipo && !x.nombre); return CAT[p.tipo].n + (l.length > 1 ? " " + (l.indexOf(p) + 1) : ""); };
+    const de = (p) => (etapa[p.id] === "baja" || etapa[p.id] === "alta" ? ", etapa " + etapa[p.id] : "") + " · " + quien(p), linea = (p) => { const f = LINEA[((rev && ((rev.tomas || {})[p.id + ".t"] || rev.fases[p.id + ".t"])) || "")[0]]; return f ? ", en " + f : ""; };
     for (const p of estado.piezas) {
-      if (esCompresor(p)) o.push({ id: p.id + ".asp", ...gira(p, S.OBUS.asp), rotulo: "Obús de aspiración" }, { id: p.id + ".desc", ...gira(p, S.OBUS.desc), rotulo: "Obús de descarga" });
-      else if (p.tipo === "obus") o.push({ id: p.id + ".t", ...gira(p, S.OBUS.t), rotulo: "Obús de la tubería" });
+      if (esCompresor(p)) o.push({ id: p.id + ".asp", ...gira(p, S.OBUS.asp), rotulo: "Aspiración" + de(p) }, { id: p.id + ".desc", ...gira(p, S.OBUS.desc), rotulo: "Descarga" + de(p) });
+      else if (p.tipo === "obus") o.push({ id: p.id + ".t", ...gira(p, S.OBUS.t), rotulo: quien(p) + linea(p) });
     }
     return o;
   }
@@ -4608,7 +4618,7 @@ if (typeof NexellDatos === "undefined") {
   /** El aparato, en píxeles: dos carátulas con sus números y, debajo, lo que marca cada una. */
   function caratula(l) {
     const T = "#1b2631", mono = "Consolas,'DejaVu Sans Mono',Menlo,monospace", t = (x, y, s, z, c, w) => `<text x="${x}" y="${y}" font-size="${z}" text-anchor="middle" fill="${c || T}" font-family="${mono}"${w ? ` font-weight="${w}"` : ""}>${s}</text>`;
-    const lad = (x, cx, tit, c) => { const v = x && x.p !== null && x.p !== undefined ? x.p : null; return `<g transform="translate(${cx},76)">${S.caratula(60, (x && x.tope) || (c === COL.S ? 10 : 40), v === null ? 0 : v / x.tope, c)}</g>` + t(cx, 12, tit, 11, c, 700) + `<rect x="${cx - 62}" y="142" width="124" height="38" fill="#fff" stroke="${T}" stroke-width=".7"/>` + t(cx, 159, v === null ? "— bar" : bar(v) + " bar", 16, T, 700) + t(cx, 174, x && x.p !== null && x.t !== null ? f1(x.t) + " °C" : (x && x.nota && x.nota.length < 21 ? x.nota : "—"), 10.5, "#5A6874"); };
+    const lad = (x, cx, tit, c) => { const v = x && x.p !== null && x.p !== undefined ? x.p : null; const tope = (x && x.tope) || (c === COL.S ? 10 : 40), min = S.MIN(tope); return `<g transform="translate(${cx},76)">${S.caratula(60, tope, ((v || 0) - min) / (tope - min), c, min)}</g>` + t(cx, 12, tit, 11, c, 700) + `<rect x="${cx - 62}" y="142" width="124" height="38" fill="#fff" stroke="${T}" stroke-width=".7"/>` + t(cx, 159, v === null ? "— bar" : bar(v) + " bar", 16, T, 700) + t(cx, 174, x && x.p !== null && x.t !== null ? f1(x.t) + " °C" : (x && x.nota && x.nota.length < 21 ? x.nota : "—"), 10.5, "#5A6874"); };
     return `<path d="M20,188H280V204H20Z" fill="#fff" stroke="${T}" stroke-width="1.25"/><path d="M150,188V204M75,180V188M225,180V188" fill="none" stroke="${T}" stroke-width=".7"/><circle cx="116" cy="196" r="5" fill="#fff" stroke="${COL.S}" stroke-width="1.6"/><circle cx="184" cy="196" r="5" fill="#fff" stroke="${COL.D}" stroke-width="1.6"/><path d="M70,204h10v10h-10ZM220,204h10v10h-10Z" fill="#fff" stroke="${T}" stroke-width="1"/>`
       + lad(l && l.baja, 75, "BAJA", COL.S) + lad(l && l.alta, 225, "ALTA", COL.D) + t(150, 24, (l && l.ref) || "", 10.5, "#5A6874");
   }
