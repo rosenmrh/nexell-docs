@@ -2408,7 +2408,10 @@ if (typeof NexellDatos === "undefined") {
     } else if (g.t === "pieza") { if (g.mueve) soltarArr(); else { sel = sel === g.id ? null : g.id; origen = null; resalta = []; pintarSel(); } }
     else if (!g.mueve) { if (origen && g.tubo) return conectar(origen, { tubo: g.tubo.id, celda: g.tubo.celda }); origen = null; resalta = []; sel = g.tubo && sel !== g.tubo.id ? g.tubo.id : null; if (sel) globoXY = [ev.clientX, ev.clientY]; pintarSel(); }
   });
-  L.addEventListener("pointercancel", () => { ges = null; S.ctl.enabled = true; S.guiar(null); if (arr) soltarArr(true); else refrescar(); });
+  const cancelarGesto = () => { ges = null; S.ctl.enabled = true; S.guiar(null); if (arr) soltarArr(true); else refrescar(); };
+  L.addEventListener("pointercancel", cancelarGesto);
+  // la escena avisa al empezar un pellizco con dos dedos (lienzo 2D, Codex PR 261): lo empezado con el primero no vale
+  L.addEventListener("nx-pellizco", () => { if (ges || arr) cancelarGesto(); });
   function sobre(ev) {
     const b = S.boca(ev.clientX, ev.clientY, 17), p = !b && S.piezaEn(ev.clientX, ev.clientY), t = !b && !p && S.tuboEn(ev.clientX, ev.clientY, 9), k = b ? b.id : p || (t ? "tubo:" + t.id : null); if (t) sobreXY = t.celda;
     L.style.cursor = b ? "crosshair" : t && t.id === sel ? "move" : k ? "pointer" : "grab"; if (k === sobreK || origen) return; sobreK = k; rotulos();
@@ -6497,6 +6500,9 @@ if (typeof NexellDatos === "undefined") {
     lienzo.addEventListener("pointerdown", (ev) => {
       dedos.set(ev.pointerId, [ev.clientX, ev.clientY]);
       pan = dedos.size === 2 ? { dos: pellizco(), vb: vb.slice() } : dedos.size === 1 ? { x: ev.clientX, y: ev.clientY, vb: vb.slice() } : null;
+      // Codex PR 261 (a posteriori): el segundo dedo es navegar, no editar: se cancela lo que empezó el primero (arrastrar una
+      // pieza, tirar de una tubería) y la pantalla deja de seguir a ese dedo hasta levantarlo
+      if (dedos.size === 2) lienzo.dispatchEvent(new CustomEvent("nx-pellizco"));
     });
     lienzo.addEventListener("pointermove", (ev) => {
       if (dedos.has(ev.pointerId)) dedos.set(ev.pointerId, [ev.clientX, ev.clientY]);

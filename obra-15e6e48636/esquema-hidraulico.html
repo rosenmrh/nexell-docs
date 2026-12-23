@@ -77,7 +77,8 @@ input:disabled,select:disabled{background:#F1F3F5;color:#9AA5AF}
 #fichaCab h3{margin:8px 0 2px}#fichaTablas{overflow-x:auto}
 #esqHid [data-ficha]{cursor:pointer}#esqHid rect.toque{fill:transparent;stroke:none;pointer-events:all}#esqHid g[data-circ]>path{pointer-events:visibleStroke}#esqHid g[data-ficha]:focus{outline:2px solid var(--acc);outline-offset:2px}
 #esqHid g.sel{filter:drop-shadow(0 0 2.5px #E8A33D) drop-shadow(0 0 1px #E8A33D)}#esqHid path.sel{stroke-width:3.2}
-@media screen{#fichaTablas .fx-fuera{display:none!important}#fichaEq.plegada #fichaTablas{display:none}}
+@media screen{#fichaTablas .fx-fuera{display:none!important}}
+@media screen and (max-width:1100px){#fichaEq.plegada #fichaTablas{display:none}}
 @media (max-width:1100px){#esqZona{grid-template-columns:minmax(0,1fr)}#fichaEq{position:static;max-height:none}#bFichaPleg{display:inline-block}}
 @media print{#esqZona{display:block}#fichaEq{border:none;padding:0;max-height:none;overflow:visible;position:static}#fichaBar,#fichaCab,#fichaPend{display:none!important}#fichaEq.plegada #fichaTablas{display:block}#fichaTablas{overflow:visible}}
 #cEsquema .zonaH{display:grid;grid-template-columns:minmax(0,1fr) 24px;gap:4px;margin-top:4px}
@@ -15594,7 +15595,7 @@ function pintarEsquema() {
         + resTub(r).map(res).join("") + `</tr>`;
     }).join("");
   $("#tubNotas").innerHTML = tub.filas.filter((r) => r.estado !== "PENDIENTE" || r.avisos.length).map((r) =>
-    `<li class="${r.estado === "AVISO" ? "w" : "i"}">${r.circuito === "primario" ? "Primario" : "Secundario"}: ${esc(r.avisos.join(" ") || (r.salto_propuesto ? "salto de " + HN.g(r.salto_K) + " K propuesto por la guía." : "caudal y diámetro de la tabla."))}<span class="cita">${esc(r.citas.join(" · "))}</span></li>`).join("");
+    `<li data-ficha="circ:${r.circuito}" class="${r.estado === "AVISO" ? "w" : "i"}">${r.circuito === "primario" ? "Primario" : "Secundario"}: ${esc(r.avisos.join(" ") || (r.salto_propuesto ? "salto de " + HN.g(r.salto_K) + " K propuesto por la guía." : "caudal y diámetro de la tabla."))}<span class="cita">${esc(r.citas.join(" · "))}</span></li>`).join("");
   const tubPend = (tub.fallo ? [`<li class="e">${esc(tub.fallo)}<span class="cita">${esc(CITA_DATO)}</span></li>`] : [])
     .concat(tub.malos.map((k) => `<li data-ficha="circ:${k}" class="e">Tuberías del ${k}: escribe el salto y los metros con un número mayor que cero.<span class="cita">${esc(CITA_DATO)}</span></li>`))
     .concat(tub.filas.filter((r) => r.faltan.length || r.estado === "AVISO").map((r) => `<li data-ficha="circ:${r.circuito}" class="w">Tuberías del ${r.circuito}: `
@@ -15626,7 +15627,7 @@ function pintarEsquema() {
         + `<tr class="tot"><td>${r.bomba}</td><td>Altura necesaria${r.caudal_l_h !== null ? " con " + HN.g(r.caudal_l_h) + " l/h" : ""}</td><td class="res" data-alt="${r.bomba}:tot">${totAlt(r)}</td></tr>`;
     }).join("");
   const emOtros = haySuelo && !emSuelo && SU && SU.r && !SU.malos.length && SU.r.diferencial_kpa !== null;   // suelo con otros emisores
-  $("#altNotas").innerHTML = alt.filas.filter((r) => r.propuestas && r.propuestas.emi !== undefined).map((r) => `<li class="i">${r.bomba}: el emisor`
+  $("#altNotas").innerHTML = alt.filas.filter((r) => r.propuestas && r.propuestas.emi !== undefined).map((r) => `<li data-ficha="${esc(fichaAlias(r.bomba))}" class="i">${r.bomba}: el emisor`
     + ` es el suelo radiante; se cuenta el lazo que más pierde (${esc(emSuelo.origen)}), ${esc(HN.g(r.propuestas.emi))} kPa. Si escribes otra pérdida, manda la tuya.`
     + `<span class="cita">${esc(r.citas.join(" · "))}</span></li>`)
     .concat(emOtros ? [`<li class="w">El suelo radiante pierde ${esc(HN.g(SU.r.diferencial_kpa))} kPa en su lazo más desfavorable (colector ${esc(SU.r.determinante)}, lazo ${SU.r.lazo}); `
@@ -15677,8 +15678,8 @@ function pintarEsquema() {
         + `<tr class="tot"><td>${cn}</td><td>Vaso de expansión mínimo</td><td class="res" data-vr="${r.circuito}:tot">${totVas(r)}</td></tr>`;
     }).join("");
   $("#vasNotas").innerHTML = (vfV && !String((HID.vasos.primario || {}).integrado || "").trim() && vas.filas.some((r) => r.circuito === "primario")
-    ? `<li class="i">Vaso que ya trae el generador: ${esc(HN.g(vfV.v))} L, de su ficha.<span class="cita">FABRICANTE: ${esc(vfV.cita)}</span></li>` : "")
-    + vas.filas.filter((r) => r.estado === "PROPUESTO").map((r) => `<li class="i">${nomC(r.circuito)}: ${esc([r.requisito].concat(r.avisos).join(" "))}`
+    ? `<li data-ficha="${esc(fichaVaso("primario"))}" class="i">Vaso que ya trae el generador: ${esc(HN.g(vfV.v))} L, de su ficha.<span class="cita">FABRICANTE: ${esc(vfV.cita)}</span></li>` : "")
+    + vas.filas.filter((r) => r.estado === "PROPUESTO").map((r) => `<li data-ficha="${esc(fichaVaso(r.circuito))}" class="i">${nomC(r.circuito)}: ${esc([r.requisito].concat(r.avisos).join(" "))}`
     + `<span class="cita">${esc(r.citas.join(" · "))}</span></li>`).join("");
   const vasPend = (vas.fallo ? [`<li class="e">${esc(vas.fallo)}<span class="cita">${esc(CITA_DATO)}</span></li>`] : [])
     .concat(vas.malos.map((k) => `<li data-ficha="${esc(fichaVaso(k))}" class="e">Vaso del ${k}: escribe los litros, las presiones (bar) y los metros con un número (0 si no hay).<span class="cita">${esc(CITA_DATO)}</span></li>`))
@@ -15697,7 +15698,7 @@ function pintarEsquema() {
       + `<tr><td>Agua que no se puede cerrar</td><td class="res" data-ir="act">${actIne()}</td></tr>`
       + `<tr class="tot"><td>Depósito de inercia mínimo</td><td class="res" data-ir="dep">${depIne()}</td></tr>`;
   }
-  $("#ineNotas").innerHTML = ir && (ir.estado === "PROPUESTO" || ir.estado === "CUMPLE") ? `<li class="i">${esc(ir.requisito)}<span class="cita">${esc(ir.citas.join(" · "))}</span></li>` : "";
+  $("#ineNotas").innerHTML = ir && (ir.estado === "PROPUESTO" || ir.estado === "CUMPLE") ? `<li data-ficha="${esc(fichaIne())}" class="i">${esc(ir.requisito)}<span class="cita">${esc(ir.citas.join(" · "))}</span></li>` : "";
   const inePend = (ine.fallo ? [`<li class="e">${esc(ine.fallo)}<span class="cita">${esc(CITA_DATO)}</span></li>`] : [])
     .concat(ine.malos.length ? [`<li class="e">Depósito de inercia: escribe los litros con un número (0 si no hay).<span class="cita">${esc(CITA_DATO)}</span></li>`] : [])
     .concat(ir && !ine.malos.length && (ir.estado === "ERROR" || ir.estado === "PENDIENTE") ? [`<li class="${ir.estado === "ERROR" ? "e" : "w"}">${esc(ir.requisito)}<span class="cita">${esc(ir.citas.join(" · "))}</span></li>`] : []);
@@ -15726,7 +15727,7 @@ function pintarEsquema() {
         + `<tr><td>Volumen del interacumulador</td><td class="res" data-ar="vol">${volAcs()}</td></tr>`
         + `<tr class="tot"><td>Volumen mínimo para la hora punta</td><td class="res" data-ar="min">${minAcs()}</td></tr>`;
     }
-    $("#acsNotas").innerHTML = ar && ar.estado === "CUMPLE" ? `<li class="i">${esc(ar.requisito)}<span class="cita">${esc(ar.citas.join(" · "))}</span></li>` : "";
+    $("#acsNotas").innerHTML = ar && ar.estado === "CUMPLE" ? `<li data-ficha="A" class="i">${esc(ar.requisito)}<span class="cita">${esc(ar.citas.join(" · "))}</span></li>` : "";
     acsPend = (ac.fallo ? [`<li class="e">${esc(ac.fallo)}<span class="cita">${esc(CITA_DATO)}</span></li>`] : [])
       .concat(ac.malos.length ? [`<li class="e">Interacumulador de ACS: escribe los litros, horas, grados, %, W y mm con un número.<span class="cita">${esc(CITA_DATO)}</span></li>`] : [])
       .concat(ar && !ac.malos.length && (ar.estado === "ERROR" || ar.estado === "PENDIENTE") ? [`<li class="${ar.estado === "ERROR" ? "e" : "w"}">${esc(ar.requisito)}<span class="cita">${esc(ar.citas.join(" · "))}</span></li>`] : []);
@@ -15909,6 +15910,8 @@ function fichaPintar() {
     });
   });
   $("#esqPend").querySelectorAll("li").forEach((li) => { if (!li.dataset.ficha || !validos.has(li.dataset.ficha)) li.dataset.ficha = "instalacion"; });
+  // una nota de cálculo de un destino que no se puede abrir va, como sus filas, a «Toda la instalación»
+  $("#fichaTablas").querySelectorAll("ul.finds li[data-ficha]").forEach((li) => { if (!validos.has(li.dataset.ficha)) li.dataset.ficha = "instalacion"; });
   if (FICHA_IR && validos.has(FICHA_IR)) { FICHA.sel = FICHA_IR; FICHA.todas = false; FICHA_IR = null; }
   if (!validos.has(FICHA.sel)) FICHA.sel = validos.has("G") ? "G" : "instalacion";
   fichaFiltrar();
@@ -15984,6 +15987,9 @@ function fichaFiltrar() {
   $("#fichaEq").classList.toggle("todas", todas);
   if (svg) svg.querySelectorAll("[data-ficha]").forEach((e) => e.classList.toggle("sel", !todas && e.dataset.ficha === f));
   $("#fichaTablas").querySelectorAll("tr[data-ficha]").forEach((tr) => tr.classList.toggle("fx-fuera", !todas && tr.dataset.ficha !== f));
+  // Codex PR 274 (a posteriori): las notas de cálculo de otro equipo o circuito tampoco se enseñan en esta ficha; las que no
+  // dicen de quién son se quedan con la tabla (en «Ver todas» y al imprimir, todas)
+  $("#fichaTablas").querySelectorAll("ul.finds li[data-ficha]").forEach((li) => li.classList.toggle("fx-fuera", !todas && li.dataset.ficha !== f));
   $("#fichaTablas").querySelectorAll("section.fsec").forEach((sc) => {
     const filas = [...sc.querySelectorAll("tbody tr")];
     sc.classList.toggle("fx-fuera", !todas && !filas.some((tr) => !tr.classList.contains("fx-fuera")));
