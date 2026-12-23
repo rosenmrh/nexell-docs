@@ -85,7 +85,8 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
 .nx-inicio{display:inline-flex;align-items:center;flex:none;background:#fff;border:1.5px solid var(--nx-marco);padding:3px 7px;text-decoration:none;cursor:pointer}
 .nx-inicio:hover,.nx-inicio:focus-visible{border-color:var(--nx-marco-activo);box-shadow:0 0 0 1px var(--nx-marco-activo)}
 .nx-cab .nx-inicio .logo{height:32px;width:auto;display:block;background:none;border-radius:0;padding:0}
-.nx-cab .guardado{font-size:10.5px;color:var(--nx-guardado);opacity:1;white-space:nowrap}
+/* ancho fijo: al pasar de «Sin cambios» a «Guardado…» los botones no se mueven bajo el ratón (se perdía el primer clic) */
+.nx-cab .guardado{font-size:10.5px;color:var(--nx-guardado);opacity:1;white-space:nowrap;min-width:150px;text-align:right}
 .nx-cab .guardado.sucio{color:var(--nx-sucio);font-weight:600}.nx-cab .guardado.fallo{color:var(--nx-fallo);font-weight:600}
 dialog.salir{border:1px solid var(--line);border-radius:0;padding:16px;max-width:380px;color:var(--ink)}
 dialog.salir::backdrop{background:var(--nx-dlg-fondo)}
@@ -100,7 +101,7 @@ dialog.salir button.pri{background:var(--nx-dlg-pri);border-color:var(--nx-dlg-p
   .nx-cab .kpis .kpi{display:block!important;flex:1 1 30%;min-width:0;max-width:none}
   .nx-cab .kpi b{white-space:normal;font-size:12.5px}
   .nx-cab .kpi span{white-space:normal}
-  .nx-cab .guardado{flex:1 0 100%;order:8;white-space:normal}
+  .nx-cab .guardado{flex:1 0 100%;order:8;white-space:normal;text-align:left}
 }
 @media print{.nx-cab,dialog.salir{display:none!important}}
 
@@ -176,7 +177,7 @@ body{font:15px/1.45 var(--nx-font);color:var(--ink);background:var(--bg);overflo
 button,select{font:inherit;color:inherit}button{cursor:pointer}[hidden]{display:none!important}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
-.app{display:grid;grid-template:minmax(0,1fr) auto auto/236px minmax(0,1fr) 348px;gap:8px;padding:8px;flex:1;height:auto!important;min-height:0}
+html body .app{display:grid;grid-template:minmax(0,1fr) auto auto/236px minmax(0,1fr) 348px;gap:8px;padding:8px;flex:1;height:auto!important;min-height:0}
 .b{min-height:40px;padding:0 13px;border:1px solid #C9D1D8;background:#fff;font-weight:600;font-size:14px;white-space:nowrap}aside .b{white-space:normal;line-height:1.2;padding-block:6px;text-align:center}
 .b:hover{border-color:var(--ink)}.b:disabled{opacity:.4;cursor:default}.b.pri{background:var(--ink);border-color:var(--ink);color:#fff}
 .b.marcha{background:var(--acc);border-color:var(--acc);color:#fff;min-width:168px;min-height:36px;display:inline-flex;align-items:center;justify-content:center;gap:9px}
@@ -195,9 +196,9 @@ h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
 .esc{grid-column:2;grid-row:1;border:1px solid var(--line);position:relative;overflow:hidden;background:#dfe6eb}
 #lienzo{width:100%;height:100%;display:block;touch-action:none;outline-offset:-3px}
 .capa{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.rot{position:absolute;transform:translate(-50%,0);font-size:13px;font-weight:600;background:rgba(255,255,255,.86);padding:1px 6px;white-space:nowrap}
-.rot.boca{background:var(--acc);color:#fff;transform:translate(-50%,-170%)}
-.rot.dato{background:#fff;border-left:3px solid var(--acc);font-weight:500;font-size:12px;line-height:1.25;white-space:pre;transform:translate(-50%,-50%)}
+.rot{position:absolute;transform:translate(-50%,0);font-size:11.5px;font-weight:500;background:rgba(255,255,255,.86);padding:0 4px;white-space:nowrap}
+.lejos .rot.nom{display:none}.rot.boca{background:var(--acc);color:#fff;transform:translate(-50%,-170%)}
+.rot.dato{background:#fff;border-left:1px solid var(--acc);font-weight:400;font-size:11px;line-height:1.25;white-space:pre;transform:translate(-50%,-50%)}
 .campos label{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;margin-top:6px}.campos small,.lect small{display:block;font-size:12px;line-height:1.25;color:var(--mut);font-weight:400}
 .campos .val{display:flex;align-items:center;gap:5px;flex:none}.campos i{font-style:normal;font-size:13px;color:var(--mut)}.campos input{width:74px;height:36px;border:1px solid #B8C2CA;padding:0 7px;font:inherit;text-align:right}.campos select{width:132px;min-height:36px;font-size:14px;margin:0;padding:0 4px}
 .lect{display:grid;grid-template-columns:auto auto;gap:3px 12px;margin:6px 0 8px;font-size:14px}.lect dt{color:var(--mut)}.lect dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
@@ -211,6 +212,10 @@ h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
 .globo .acc{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.globo .x{position:absolute;right:4px;top:4px;width:36px;height:36px;border:0;background:none;font-size:20px}
 .dice{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);max-width:min(560px,calc(100% - 24px));background:var(--ink);color:#fff;padding:11px 16px;font-size:15px;text-align:center}
 .cambio{position:absolute;left:12px;top:68px;display:flex;gap:14px;background:#fff;border:1px solid var(--line,#d5dce1);padding:7px 11px;font-size:14px}.cambio[hidden]{display:none}.cambio span::before{content:"";display:inline-block;width:12px;height:12px;margin-right:6px;background:#5fae00}.cambio span+span::before{background:#d3261c}
+.clases{position:absolute;left:12px;top:64px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;max-width:calc(100% - 90px);font-size:13px}.clases>span{font-weight:600;background:rgba(255,255,255,.9);padding:2px 6px}.clases .b{flex:none;min-height:34px;padding:0 9px;font-size:13px;display:inline-flex;align-items:center;gap:6px}.clases i,.conex i{width:16px;height:6px;flex:none;border-radius:3px}.clases .b[aria-pressed=true]{border:2px solid var(--ink);background:#EEF3F7}.clases:not([hidden])+.cambio{top:108px}
+.dos{display:grid;grid-template-columns:1fr 1fr;margin:0 0 12px}.dos .b[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.tmat{font-size:14px;margin:12px 0 6px}.mat{display:flex;flex-wrap:wrap;gap:4px 6px;font-size:13px}.mat li{border:1px solid #B8C2CA;padding:2px 8px}.mat li.ok{color:var(--ok);border-color:var(--ok)}
+.conex{list-style:none;padding:0;margin:0}.conex button{display:flex;gap:9px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:8px 0;min-height:40px;font-size:14px;line-height:1.3}.conex button:hover{background:#F1F5F8}
 .dice.mal{background:var(--rojo)}
 .hola{position:absolute;left:16px;bottom:18px;width:min(396px,calc(100% - 32px));background:#fff;padding:18px 20px;box-shadow:0 10px 36px rgba(15,36,54,.25)}
 .hola h2{font-size:24px;line-height:1.12;margin-bottom:6px}.hola .acc{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
@@ -235,9 +240,9 @@ ul.mal{padding-left:16px;list-style:disc;font-size:13px;color:var(--mut)}ul.mal 
 details summary{cursor:pointer;font-size:13px;color:var(--acc);padding:4px 0}details p{font-size:13px!important;color:var(--mut)}
 .sec p+.nota{margin-top:8px}.nota{font-size:13px;color:var(--mut)}
 @media (hover:none){.fi{cursor:default}}
-@media (max-width:1180px) and (min-width:901px){.app{grid-template-columns:196px minmax(0,1fr) 300px}.b.marcha{min-width:0}}
+@media (max-width:1180px) and (min-width:901px){html body .app{grid-template-columns:196px minmax(0,1fr) 300px}.b.marcha{min-width:0}}
 @media (max-width:900px){
-  .app{display:block}body{display:block}.propio{height:46dvh!important}
+  html body .app{display:block}body{display:block}.propio{height:46dvh!important}
   .b.marcha{flex:none;min-width:0}.esc{height:58dvh;min-height:340px}
   .cat{border:0;border-bottom:1px solid var(--line);display:flex;gap:14px;overflow-x:auto;overflow-y:hidden;padding:8px 12px}.cat .g{flex:none}.cat .g{border:0;display:flex;align-items:center;gap:8px}.fam{width:auto;white-space:nowrap;padding:0 12px 0 10px;border:1px solid #C9D1D8;background:#fff}.fam small{display:none}.cat .fichas{display:flex;padding:0}.fi{width:92px;touch-action:pan-x}
   aside{border:0;overflow:visible}.modos{position:static}.globo{width:240px}.hola{padding:14px 16px;left:12px;bottom:12px;width:calc(100% - 24px)}.hola h2{font-size:20px}.barra .b.txt{padding:0 9px;font-size:13px}.barra{left:8px;top:8px;gap:4px}.vista{right:8px;top:8px;gap:4px}.vista .b{font-size:13px;padding:0 9px}#bMas,#bMen,.hola p{display:none}.dice{width:calc(100% - 24px);bottom:10px}
@@ -270,6 +275,7 @@ details summary{cursor:pointer;font-size:13px;color:var(--acc);padding:4px 0}det
     <div class="barra"><button class="b txt" id="bDes" type="button">Deshacer</button><button class="b txt" id="bReh" type="button">Rehacer</button><button class="b txt" id="bDat" type="button" aria-pressed="true" hidden>Datos</button></div>
     <div class="vista"><button class="b" data-v="3d" id="b3d" type="button" aria-pressed="true" title="Arrastra el fondo para girar alrededor; botón derecho o dos dedos para desplazarte">3D</button><button class="b" data-v="plano" id="bFre" type="button" aria-pressed="false" title="De frente, como un esquema">Plano</button><button class="b" data-v="arriba" type="button" aria-pressed="false" title="Desde arriba: arrastra un equipo para separarlo de la pared">Arriba</button><button class="b" data-v="lado" type="button" aria-pressed="false">Lado</button><button class="b" data-v="detras" type="button" aria-pressed="false">Detrás</button><button class="b" id="bMas" type="button" aria-label="Acercar">+</button><button class="b" id="bMen" type="button" aria-label="Alejar">−</button><button class="b" id="bEnc" type="button" title="Ver todo el montaje">Todo</button></div>
     <div class="hola" id="hola" hidden><h2>Esquema de principio</h2><p></p><div class="acc"><button class="b pri" id="hLec" type="button">Empezar la primera lección</button><button class="b" id="hLib" type="button">Montar a mi aire</button></div></div>
+    <div class="clases" id="clases" role="group" aria-label="Con qué se une" hidden></div>
     <div class="cambio" id="cambio" hidden><span>Empieza</span><span>Se para</span></div>
     <div class="dice" id="dice" role="status" aria-live="polite" hidden></div>
   </main>
@@ -507,6 +513,15 @@ details summary{cursor:pointer;font-size:13px;color:var(--acc);padding:4px 0}det
       sucio = false; guardadoEn = o.guardado; pintar();
       return true;
     }
+    /** La obra de ahora queda archivada en «Mis obras» y esta página sigue con otra: la que se ponga después se guarda como
+     *  obra nueva (abrir una ficha de otra obra). Sin nada guardado ni escrito no hay nada que archivar. false = no cabe. */
+    function apartar() {
+      if (!sucio && !guardadoEn) return true;
+      if (sucio && !guardar()) return false;
+      if (otraObra() || !nuevaObra()) return false;
+      obraId = null; guardadoEn = null; sucio = false; otra = false; pintar();
+      return true;
+    }
     function ir(url) { saliendo = true; window.location.href = url; }
     // Salir: sin cambios pendientes, directamente; con cambios, «Guardar y salir», «Salir sin guardar» o «Cancelar».
     // Obra nueva: sustituye a la guardada (un solo hueco por herramienta hasta las cuentas): «Empezar otra» o «Cancelar».
@@ -588,7 +603,7 @@ details summary{cursor:pointer;font-size:13px;color:var(--acc);padding:4px 0}det
     // la obra de «Mis obras» que tiene esta pestaña (null: aún ninguna, o la herramienta no es de obra). Lo que una
     // herramienta pasa a otra lleva este id, para que una pestaña antigua no escriba en la obra que hay abierta ahora.
     const obraDeEstaPestana = () => { if (!op.obra) return null; otraObra(); return obraId; };
-    return { cambio, guardar, recuperar, pedirSalida, get sucio() { return sucio; }, get guardadoEn() { return guardadoEn; }, get obra() { return obraDeEstaPestana(); } };
+    return { cambio, guardar, recuperar, pedirSalida, apartar, get sucio() { return sucio; }, get guardadoEn() { return guardadoEn; }, get obra() { return obraDeEstaPestana(); } };
   }
 
   // ---------- ventana «Mis obras» (botón #bObras de la cabecera) ----------
@@ -1778,6 +1793,192 @@ if (typeof NexellDatos === "undefined") {
   return { conTubo, moverExtremo, pasarPor, ANCHO, ALTO, trazar, camino, ocupacion, cabe, hueco, poner, conPieza, derivar, unir, unirATubo, borrar, borrarTubo, invertir, intercalar, colgar, boca, copia, ocupada };
 } });
 
+/* NEXELLdox — bancos de pruebas (base común): la pared en plano, en SVG. Sustituye a escena.js (3D) con su misma interfaz.
+ *
+ *   NxPlano.crear(lienzo, { M, Z, dibujos })      // una unidad del SVG = una celda; en pantalla la y va hacia abajo (y = -celda)
+ *
+ * dibujos (cfg.dibujos de cada banco) = {
+ *   pieza: { tipo: (p, ctx) → texto SVG }   función pura, centrada en (0,0), y hacia abajo; ctx = { on, rev, estado } (en la miniatura, on
+ *                                           es false y rev y estado, null). Los trazos llegan justo a las bocas del catálogo.
+ *   tramo(t, ctx) → { color, grosor, funda, sentido: -1|0|1, vel, apagado, resalte, borde, encima }
+ *      sentido: flechas fijas hacia donde va; vel (celdas por segundo): además se ve correr lo que lleva (agua, refrigerante); sin vel, nada
+ *      se mueve; apagado: atenuado, no pasa nada por él; resalte: luz suave alrededor (cable con tensión);
+ *      borde: ancho que añade el borde blanco (0,2 celdas; menos, si van muchos juntos); encima: true, pasa por encima de las piezas
+ *   fondo(ctx), encima(ctx)                 opcionales, por debajo y por encima de todo, en las coordenadas de la vista
+ *   marco(estado) → [x0, y0, x1, y1]        opcional, en celdas (y hacia arriba): lo que «Todo» debe dejar siempre a la vista (un armario)
+ *   orden(p)                                opcional: lo mayor se dibuja y se elige por encima
+ *   Estilo: dibujo técnico de línea fina (Nexell, 23/12/2026): sin brillos, sombras ni degradados de adorno
+ *   bocas: false                            el banco dibuja sus bornes: la vista solo resalta el elegido o señalado
+ * }
+ * La vista gira la pieza con p.rot, pone bocas y tapones, lo elegido y lo que entra y sale. Clases para los dibujos: «gira» (da vueltas
+ * sobre su centro) y «late» (parpadea), con style="--t:.8s"; «recto» (texto que no gira con la pieza). Las tres se paran con «reducir movimiento». */
+(function (root, api) {
+  if (typeof module === "object" && module.exports) module.exports = api; else root.NxPlano = api;
+})(typeof self !== "undefined" ? self : this, (() => {
+  "use strict";
+  const TINTA = "#1B2631", r3 = (v) => Math.round(v * 1000) / 1000;
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const puntos = (r) => r.map((c) => r3(c[0]) + "," + r3(-c[1])).join(" ");
+  const NADA = { on: false, rev: null, estado: null };
+  const CSS = `.nxp{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;background:#fff;color:${TINTA};font-family:var(--nx-font,Helvetica Neue,Arial,sans-serif)}
+.nxp .recto{transform:rotate(calc(-1*var(--r,0deg)));transform-box:fill-box;transform-origin:center}
+.nxp .gira{animation:nxgira var(--t,1.2s) linear infinite;transform-box:fill-box;transform-origin:center}.nxp .late{animation:nxlate var(--t,1s) ease-in-out infinite}
+.nxp .corre{animation:nxcorre var(--t,1s) linear infinite}@keyframes nxcorre{to{stroke-dashoffset:var(--d,-1.6)}}@keyframes nxgira{to{transform:rotate(360deg)}}@keyframes nxlate{50%{opacity:.35}}@media (prefers-reduced-motion:reduce){.nxp .gira,.nxp .late,.nxp .corre{animation:none}}`;
+
+  /** Flechas fijas en el sentido del paso: una por tramo recto, en medio, y más si es largo. */
+  function flechas(r, sentido, color, g) {
+    const o = [], s = Math.max(0.36, g * 1.8), h = s * 0.5;
+    for (let a = 0, i = 1; i <= r.length; i++) {
+      if (i < r.length && (i - a < 2 || Math.abs((r[i][0] - r[a][0]) * (r[i - 1][1] - r[a][1]) - (r[i][1] - r[a][1]) * (r[i - 1][0] - r[a][0])) < 1e-6)) continue;
+      const p = r[a], q = r[i - 1], l = Math.hypot(q[0] - p[0], q[1] - p[1]); a = i - 1;
+      if (l < 2.5) continue; const n = Math.max(1, Math.round(l / 9)), dx = (q[0] - p[0]) / l * sentido, dy = -(q[1] - p[1]) / l * sentido;
+      for (let k = 0; k < n; k++) { const u = (k + 0.5) / n, x = p[0] + (q[0] - p[0]) * u, y = -(p[1] + (q[1] - p[1]) * u);
+        o.push(`<path d="M${r3(x + dx * s)} ${r3(y + dy * s)}L${r3(x - dx * s - dy * h)} ${r3(y - dy * s + dx * h)}L${r3(x - dx * s + dy * h)} ${r3(y - dy * s - dx * h)}Z" fill="${color}" stroke="#fff" stroke-width=".04"/>`); }
+    }
+    return o.join("");
+  }
+  /** Una unión: borde blanco (al cruzarse, la de arriba se ve pasar por encima), funda, tubo y flechas. */
+  function union(t, r, d, sel) {
+    const g = d.grosor || 0.13, pl = (c, w, mas) => `<polyline points="${puntos(r)}" fill="none" stroke="${c}" stroke-width="${r3(w)}" stroke-linejoin="round"${mas || ""}/>`;
+    const corre = d.sentido && d.vel > 0 ? pl("#fff", g * 0.5, ` stroke-dasharray=".4 1.2" class="corre" style="--t:${r3(1.6 / d.vel)}s;--d:${-1.6 * d.sentido}"`) : "";
+    return (d.resalte && !d.apagado && !sel ? pl(d.color, g + 0.36, ' stroke-opacity=".2"') : "") + pl(sel ? "#8CC4EA" : "#fff", g + (sel ? 0.34 : d.borde !== undefined ? d.borde : d.resalte ? 0.1 : 0.2) + (d.funda ? 0.16 : 0)) + (d.funda ? pl(d.funda, g + 0.16) + pl("#fff", g + 0.1) : "")
+      + (d.apagado ? `<g opacity=".35">${pl(d.color, g)}</g>` : pl(d.color, g) + corre + (d.sentido ? flechas(r, d.sentido, d.color, g) : ""));
+  }
+
+  function crear(lienzo, { M, Z, dibujos: D }) {
+    const doc = lienzo.ownerDocument, NS = "http://www.w3.org/2000/svg", ANCHO = Z.ANCHO, ALTO = Z.ALTO, orden = (p) => (p.tipo === "te" ? -1 : D.orden ? D.orden(p) : 0);
+    const svg = doc.createElementNS(NS, "svg"); svg.setAttribute("class", "nxp"); svg.setAttribute("aria-hidden", "true");
+    const CAPAS = ["fondo", "uniones", "piezas", "arriba", "bocas", "encima", "marcas"];
+    svg.innerHTML = `<style>${CSS}</style><defs><pattern id="nxpRej" width="1" height="1" patternUnits="userSpaceOnUse" x="-.5" y="-.5"><circle cx=".5" cy=".5" r=".055" fill="#B9C4CD"/></pattern></defs><rect x="-200" y="-200" width="500" height="500" fill="url(#nxpRej)"/>` + CAPAS.map((c) => `<g data-capa="${c}"></g>`).join("");
+    lienzo.parentNode.insertBefore(svg, lienzo); lienzo.style.position = "relative"; lienzo.style.background = "transparent";
+    const capa = Object.fromEntries(CAPAS.map((c) => [c, svg.querySelector(`[data-capa=${c}]`)]));
+    let senal = [], estado = { piezas: [], tubos: [] }, rev = null, rutas = {}, marcha = false, sel = null, resalta = new Set(), guia = null, asasL = [], camb = null, gotas = [], alPintar = null, vb = [0, -ALTO, ANCHO, ALTO], oculto = false;
+    const ctl = { enabled: true }, nodos = { uniones: new Map(), arriba: new Map(), piezas: new Map() };
+
+    // ---- pintar: solo se cambia el grupo cuyo dibujo cambia
+    function poner(capaN, id, texto, atributos) {
+      const m = nodos[capaN]; let n = m.get(id);
+      if (!n) { n = { g: doc.createElementNS(NS, "g") }; m.set(id, n); }
+      if (n.texto !== texto) { n.g.innerHTML = texto; n.texto = texto; }
+      for (const [k, v] of Object.entries(atributos)) if (n.g.getAttribute(k) !== v) n.g.setAttribute(k, v);
+      return n.g;
+    }
+    function dejar(capaN, vivos) { const m = nodos[capaN], ids = new Set(vivos.map((v) => v[0])); for (const [id, n] of m) if (!ids.has(id)) { n.g.remove(); m.delete(id); } vivos.forEach(([, g], i) => { if (capa[capaN].children[i] !== g) capa[capaN].insertBefore(g, capa[capaN].children[i] || null); }); }
+    const texto = (g, t) => { if (g.nxTexto !== t) { g.innerHTML = t; g.nxTexto = t; } };
+    function pintar(e, r, rt, opc) {
+      if (e) estado = e; if (r !== undefined) rev = r; rutas = rt || Z.trazar(estado); oculto = !!(opc && opc.oculto);
+      const ctx = { on: marcha && !oculto, rev, estado }, uso = M.usados(estado);
+      const T = estado.tubos.filter((t) => rutas[t.id] && rutas[t.id].length > 1).sort((a, b) => (a.id === sel) - (b.id === sel));
+      const U = { uniones: [], arriba: [] };
+      for (const t of T) { const d = D.tramo(t, ctx), c = d.encima ? "arriba" : "uniones"; U[c].push([t.id, poner(c, t.id, union(t, rutas[t.id], d, t.id === sel), { "data-tubo": t.id })]); }
+      dejar("uniones", U.uniones); dejar("arriba", U.arriba);
+      const P = [...estado.piezas].sort((a, b) => orden(a) - orden(b)), bocas = [];
+      dejar("piezas", P.map((p) => {
+        const rot = (p.rot || 0) & 3, dib = p.tipo === "te" ? `<circle r=".14" fill="${TINTA}"/>` : D.pieza[p.tipo] ? D.pieza[p.tipo](p, ctx) : `<text class="recto" font-size=".8" text-anchor="middle">${esc(p.tipo)}</text>`;
+        if (p.tipo !== "te" && D.bocas !== false) for (const [k, q] of Object.entries(M.puertos(p))) { const u = uso.get(p.id + "." + k);
+          bocas.push(u ? `<circle cx="${q.x}" cy="${-q.y}" r=".09" fill="${TINTA}"/>` : q.opcional ? `<rect x="${q.x - 0.2}" y="${-q.y - 0.2}" width=".4" height=".4" fill="#fff" stroke="${TINTA}" stroke-width=".05"/>` : `<circle cx="${q.x}" cy="${-q.y}" r=".2" fill="#fff" stroke="#0070BB" stroke-width=".07"/>`); }
+        return [p.id, poner("piezas", p.id, dib, { "data-id": p.id, "data-tipo": p.tipo, transform: `translate(${p.x} ${-p.y}) rotate(${-90 * rot})`, style: `--r:${-90 * rot}deg` })];
+      }));
+      texto(capa.bocas, bocas.join("")); texto(capa.fondo, D.fondo ? D.fondo(ctx) : ""); texto(capa.encima, D.encima ? D.encima(ctx) : "");
+      marcas(); if (alPintar) alPintar();
+    }
+    const caja = (p, m) => { const [a, b, c, d] = M.caja(p); return `x="${r3(a - m)}" y="${r3(-d - m)}" width="${r3(c - a + 2 * m)}" height="${r3(d - b + 2 * m)}"`; };
+    /** Lo elegido, lo señalado, lo que entra y lo que sale, las asas, la guía y las fugas. */
+    function marcas() {
+      const o = [], marca = (id, color, w, fondo) => {
+        const p = estado.piezas.find((x) => x.id === id), t = !p && rutas[id];
+        if (p) o.push(`<rect ${caja(p, p.tipo === "te" ? 0.4 : 0.72)} fill="${color}" fill-opacity="${fondo}" stroke="${color}" stroke-width="${w}"/>`);
+        else if (t && t.length > 1) o.push(`<polyline points="${puntos(t)}" fill="none" stroke="${color}" stroke-width=".75" stroke-opacity=".4" stroke-linejoin="round"/>`);
+      };
+      for (const id of resalta) marca(id, "#D06A00", 0.07, 0.07);
+      if (sel && estado.piezas.some((p) => p.id === sel)) marca(sel, "#0070BB", 0.07, 0.05);
+      if (camb) { for (const id of camb.entra || []) marca(id, "#4F9A00", 0.09, 0.16); for (const id of camb.sale || []) marca(id, "#D3261C", 0.09, 0.14); }
+      for (const k of senal) { const q = Z.boca(estado, k); if (q) o.push(`<circle cx="${r3(q.x)}" cy="${r3(-q.y)}" r=".42" fill="#0070BB" fill-opacity=".25" stroke="#0070BB" stroke-width=".12"/>`); }
+      if (guia) o.push(`<polyline points="${puntos(guia)}" fill="none" stroke="#0070BB" stroke-width=".14" stroke-dasharray=".5 .3"/>`);
+      for (const a of asasL) o.push(`<circle cx="${r3(a.x)}" cy="${r3(-a.y)}" r="${a.lado ? 0.36 : 0.28}" fill="#0070BB" stroke="#fff" stroke-width=".1"/>`);
+      for (const [x, y] of gotas) o.push(`<path d="M${r3(x)} ${r3(-y + 0.25)}c.42 .55 .42 1.05 0 1.05s-.42 -.5 0 -1.05Z" fill="#1f78d1" stroke="#fff" stroke-width=".07"/>`);
+      texto(capa.marcas, o.join(""));
+    }
+    const repintar = () => pintar(null, undefined, rutas, { oculto });
+
+    // ---- de la pantalla a la pared y al revés
+    const tam = () => lienzo.getBoundingClientRect();
+    function ver() { svg.setAttribute("viewBox", vb.map(r3).join(" ")); svg.setAttribute("preserveAspectRatio", "none"); if (alPintar) alPintar(); }
+    const pantalla = (x, y) => { const r = tam(); return [r.left + (x - vb[0]) * r.width / vb[2], r.top + (-y - vb[1]) * r.height / vb[3]]; };
+    const celda = (px, py) => { const r = tam(); return r.width && r.height ? [vb[0] + (px - r.left) * vb[2] / r.width, -(vb[1] + (py - r.top) * vb[3] / r.height)] : null; };
+    function boca(px, py, tol, no) {
+      let m = null; const uso = M.usados(estado);
+      for (const p of estado.piezas) for (const [k, q] of Object.entries(M.puertos(p))) {
+        const id = p.id + "." + k; if (id === no) continue;
+        const [a, b] = pantalla(q.x, q.y), libre = !uso.get(id), d = Math.hypot(a - px, b - py) + (libre ? 0 : tol * 0.45);
+        if (d <= tol && (!m || d < m.d)) m = { id, d, libre, q };
+      }
+      return m;
+    }
+    function piezaEn(px, py) {
+      const c = celda(px, py); if (!c) return null; let m = null;
+      for (const p of estado.piezas) { const [x0, y0, x1, y1] = M.caja(p), e = p.tipo === "te" ? 0.3 : 0.575; if (c[0] < x0 - e || c[0] > x1 + e || c[1] < y0 - e || c[1] > y1 + e) continue;
+        const d = Math.hypot(c[0] - (x0 + x1) / 2, c[1] - (y0 + y1) / 2), o = orden(p); if (!m || o > m.o || (o === m.o && d < m.d)) m = { id: p.id, d, o }; }
+      return m && m.id;
+    }
+    function tuboEn(px, py, tol) {
+      let m = null;
+      for (const t of estado.tubos) { const r = rutas[t.id]; if (!r) continue;
+        for (let i = 0; i + 1 < r.length; i++) {
+          const a = pantalla(r[i][0], r[i][1]), b = pantalla(r[i + 1][0], r[i + 1][1]), l = (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2 || 1, u = Math.max(0, Math.min(1, ((px - a[0]) * (b[0] - a[0]) + (py - a[1]) * (b[1] - a[1])) / l));
+          const d = Math.hypot(a[0] + u * (b[0] - a[0]) - px, a[1] + u * (b[1] - a[1]) - py);
+          if (d <= tol && (!m || d < m.d)) m = { id: t.id, d, celda: [Math.round(r[i][0] + u * (r[i + 1][0] - r[i][0])), Math.round(r[i][1] + u * (r[i + 1][1] - r[i][1]))] };
+        } }
+      return m;
+    }
+    function encuadrar() {
+      let a = [Infinity, Infinity, -Infinity, -Infinity]; const mete = (x0, y0, x1, y1) => { a = [Math.min(a[0], x0), Math.min(a[1], y0), Math.max(a[2], x1), Math.max(a[3], y1)]; };
+      for (const p of estado.piezas) { const [b, c, d, e] = M.caja(p); mete(b - 1, c - 1.6, d + 1, e + 2.2); }
+      for (const r of Object.values(rutas)) for (const c of r) mete(c[0], c[1], c[0], c[1]);
+      const mc = D.marco && D.marco(estado); if (mc) mete(...mc);
+      if (a[0] === Infinity) a = [8, 3, 38, 22];
+      const r = tam(); if (!r.width || !r.height) return;                  // sitio para los botones: arriba y a la derecha
+      const w = Math.max(a[2] - a[0], 14), h = Math.max(a[3] - a[1], 8), px = Math.max(80, r.width - 90), q = doc.getElementById("clases"), arr = q && !q.hidden ? q.offsetTop + q.offsetHeight + 6 : 66, py = Math.max(80, r.height - arr - 14), k = Math.max(w / px, h / py);
+      const cx = (a[0] + a[2]) / 2, cy = (a[1] + a[3]) / 2; vb = [cx - k * (10 + px / 2), -cy - k * (arr + py / 2), k * r.width, k * r.height]; ver();
+    }
+    /** k < 1 acerca. (px, py): el punto de la pantalla que no se mueve; sin él, el centro. */
+    function acercar(k, px, py) {
+      const r = tam(), w = Math.max(9, Math.min(ANCHO * 2.2, vb[2] * k)), f = w / vb[2], u = px === undefined ? 0.5 : (px - r.left) / r.width, v = py === undefined ? 0.5 : (py - r.top) / r.height;
+      vb = [vb[0] + vb[2] * u * (1 - f), vb[1] + vb[3] * v * (1 - f), w, vb[3] * f]; ver();
+    }
+    const mover = (dx, dy) => { const r = tam(); vb[0] = Math.max(-vb[2] * 0.7, Math.min(ANCHO - vb[2] * 0.3, vb[0] - dx * vb[2] / r.width)); vb[1] = Math.max(-ALTO - vb[3] * 0.7, Math.min(-vb[3] * 0.3, vb[1] - dy * vb[3] / r.height)); ver(); };
+    // arrastrar el fondo desplaza; la rueda y el pellizco acercan
+    const dedos = new Map(), dos = () => { const [a, b] = [...dedos.values()]; return [Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; };
+    lienzo.addEventListener("pointerdown", (ev) => { dedos.set(ev.pointerId, [ev.clientX, ev.clientY]); try { lienzo.setPointerCapture(ev.pointerId); } catch (e) { /* puntero simulado */ } });   // si suelta fuera del lienzo, también se entera
+    lienzo.addEventListener("pointermove", (ev) => {
+      const d = dedos.get(ev.pointerId); if (!d) return;
+      if (dedos.size === 2) { const a = dos(); dedos.set(ev.pointerId, [ev.clientX, ev.clientY]); const b = dos(); acercar(a[0] / b[0], b[1], b[2]); mover(b[1] - a[1], b[2] - a[2]); return; }
+      dedos.set(ev.pointerId, [ev.clientX, ev.clientY]); if (ctl.enabled) mover(ev.clientX - d[0], ev.clientY - d[1]);
+    });
+    for (const n of ["pointerup", "pointercancel", "lostpointercapture"]) lienzo.addEventListener(n, (ev) => dedos.delete(ev.pointerId));
+    lienzo.addEventListener("wheel", (ev) => { ev.preventDefault(); acercar(Math.exp(Math.max(-60, Math.min(60, ev.deltaY)) * 0.0022), ev.clientX, ev.clientY); }, { passive: false });
+
+    /** Miniaturas de la paleta: el mismo dibujo que en la pared, medido de verdad para que quepa. */
+    function miniaturas(lista, w, h) {
+      const g = doc.createElementNS(NS, "g"); svg.append(g);
+      for (const [tipo, cv] of lista) {
+        if (!D.pieza[tipo]) continue; const t = D.pieza[tipo]({ id: "?", tipo, x: 0, y: 0, rot: 0 }, NADA); g.innerHTML = t;
+        const b = g.getBBox(), m = 0.3, k = Math.min(w * 2 / (b.width + 2 * m), h * 2 / (b.height + 2 * m), 44), W = w * 2 / k, H = h * 2 / k; cv.width = w * 2; cv.height = h * 2;
+        const im = new Image(); im.onload = () => cv.getContext("2d").drawImage(im, 0, 0);
+        im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="${NS}" width="${w * 2}" height="${h * 2}" viewBox="${r3(b.x + b.width / 2 - W / 2)} ${r3(b.y + b.height / 2 - H / 2)} ${r3(W)} ${r3(H)}" color="${TINTA}" font-family="Helvetica,Arial,sans-serif">${t}</svg>`);
+      }
+      g.remove();
+    }
+    ver();
+    return { plano: true, separa: false, calidad: 0, ctl, pintar, pantalla, celda, boca, piezaEn, tuboEn, encuadrar, acercar, miniaturas, svg, escala: () => tam().width / vb[2],
+      asas: (l) => { asasL = l || []; marcas(); }, cambio: (c) => { camb = c; marcas(); }, get iluminado() { return camb ? (camb.entra || []).length + (camb.sale || []).length : 0; },
+      guiar: (r) => { guia = r && r.length > 1 ? r : null; marcas(); }, gotear: (l) => { gotas = l || []; marcas(); }, marcha: (m) => { marcha = !!m; },
+      senalar: (l) => { senal = l.filter(Boolean); marcas(); }, seleccionar: (id) => { sel = id; }, resaltar: (ids) => { resalta = new Set(ids || []); }, alPintar: (f) => { alPintar = f; }, medir: () => {}, arrancar: repintar,
+      vista: () => {}, prof: () => 0, zDe: () => 0, planta: () => false, canto: () => null, enPlanta: () => null, enLado: () => null };
+  }
+  return { crear, union, flechas };
+})());
+
 /* NEXELLdox — bancos de pruebas (base común): pantalla (paleta, arrastre, conexiones, lecciones, averías y comprobación).
  *
  *   NxPantalla.montar({
@@ -1817,9 +2018,13 @@ if (typeof NexellDatos === "undefined") {
     sueltas: "Tira de sus bocas hasta otra pieza. Las llaves, filtros y vasos se sueltan encima de una tubería.",
     luego: "Cuando el agua circule, verás qué protección le falta.", averia: "Ponla en marcha, mira por dónde va el agua, toca las piezas y arréglala.",
     marcha: "Poner en marcha", parar: "Parar", sinSitio: "No queda sitio en la pared.",
-    libre: "Monta lo que quieras", libreP: "Lo que montes se guarda en este navegador con «Guardar».", ejemplo: "Cargar un ejemplo", vaciar: "Vaciar la pared", vacia: "Pared vacía. «Deshacer» la recupera." };
+    libre: "Monta lo que quieras", libreP: "Lo que montes se guarda en este navegador con «Guardar».", ejemplo: "Cargar un ejemplo", vaciar: "Vaciar la pared", vacia: "Pared vacía. «Deshacer» la recupera.",
+    solucion: "Así queda montada y conectada. Mira a qué boca va cada tubería y luego hazla tú en «Práctica»." };
   function montar(cfg) {
   const { M, Z, retos: R, clave: CLAVE } = cfg, X = { ...TEXTOS, ...cfg.textos }, $ = (i) => document.getElementById(i);
+  const PRAC = !!cfg.practica;                                             // práctica y solución: el alumno lo coloca y lo conecta todo; nada se une solo
+  if (PRAC && !(cfg.textos || {}).encima) X.encima = "Ahora une sus bocas.";
+  if (PRAC && !(cfg.textos || {}).sueltas) X.sueltas = "Tira de cada una de sus bocas hasta otra pieza o hasta una tubería, donde sale una derivación.";
   const revisar = cfg.revisar, rotMarcha = () => { $("bMarcha").classList.toggle("on", marcha); $("bMarcha").lastElementChild.textContent = marcha ? X.parar : X.marcha; };
   const el = (t, a, ...h) => { const n = document.createElement(t); for (const [k, v] of Object.entries(a || {})) if (k === "on") n.addEventListener("click", v); else if (k === "class") n.className = v; else if (v !== false && v !== null && v !== undefined) n.setAttribute(k, v === true ? "" : v); for (const x of h.flat(Infinity)) if (x) n.append(x); return n; };
   const boton = (t, on, c) => el("button", { type: "button", class: "b " + (c || ""), on }, t);
@@ -1827,12 +2032,17 @@ if (typeof NexellDatos === "undefined") {
   const valido = (e) => { try { if (!e || !Array.isArray(e.piezas) || !Array.isArray(e.tubos) || e.piezas.some((p) => !M.CAT[p.tipo] || !Number.isInteger(p.x) || !Number.isInteger(p.y)) || e.tubos.some((t) => !Z.boca(e, t.a) || !Z.boca(e, t.b))) return false; revisar(e, Z.trazar(e)); return true; } catch (x) { return false; } };
   let E = { piezas: [], tubos: [] }, rev, rutas, modo = "libre", cual = 0, hechas = new Set(Array.isArray(guardado.hechas) ? guardado.hechas : []), libre = valido(guardado.libre) ? guardado.libre : null;
   let marcha = false, sel = null, origen = null, pista = 0, verCausa = false, logrado = false, atras = [], delante = [], resalta = [];
-  let S; try { S = (cfg.escena || NxEscena).crear($("lienzo"), { M, Z, modelos: cfg.modelos }); } catch (e) { console.error(e); $("esc").textContent = ""; $("esc").append(el("p", { class: "sec" }, cfg.escena ? "No se ha podido mostrar el lienzo. Recarga la página; si sigue igual, prueba con otro navegador." : "Este navegador no puede mostrar el 3D (WebGL desactivado). Prueba con otro navegador o actívalo en sus ajustes.")); return; }
+  let S; try { S = (cfg.escena || (cfg.dibujos ? NxPlano : NxEscena)).crear($("lienzo"), { M, Z, modelos: cfg.modelos, dibujos: cfg.dibujos }); } catch (e) { console.error(e); $("esc").textContent = ""; $("esc").append(el("p", { class: "sec" }, cfg.escena || cfg.dibujos ? "No se ha podido mostrar el lienzo. Recarga la página; si sigue igual, prueba con otro navegador." : "Este navegador no puede mostrar el 3D (WebGL desactivado). Prueba con otro navegador o actívalo en sus ajustes.")); return; }
+
+  if (S.plano) { for (const b of document.querySelectorAll(".vista [data-v]")) b.remove(); $("lienzo").setAttribute("aria-label", "Montaje en plano. Arrastra el fondo para desplazarte y usa la rueda para acercar. Con una pieza elegida: flechas para moverla, R para girarla, Supr para borrarla."); }
+  let sol = false, clase = cfg.clases ? cfg.clases.lista[0][0] : null;       // sol: se enseña la solución de la lección. clase: con qué se une ahora (ida, retorno, fase…)
+  const borrador = guardado.practica && typeof guardado.practica === "object" ? guardado.practica : {};   // lo que lleva hecho el alumno en cada lección
+  const solo = () => PRAC && !(modo === "averia" && verCausa);              // nada se conecta solo
 
   // un montaje de la versión anterior (iba dentro de CLAVE) no se borra hasta que se guarda como obra o se recupera una obra ya guardada
   let viejo = guardado.libre || null;
-  function apuntar() { try { localStorage.setItem(CLAVE, JSON.stringify({ hechas: [...hechas], modo, cual, ...(viejo ? { libre: viejo } : {}) })); } catch (e) { /* sin almacenamiento: se sigue igual */ } }
-  function guardar() { if (modo === "libre") { libre = E; if (SESION) SESION.cambio(); } apuntar(); }
+  function apuntar() { try { localStorage.setItem(CLAVE, JSON.stringify({ hechas: [...hechas], modo, cual, ...(PRAC ? { practica: borrador } : {}), ...(viejo ? { libre: viejo } : {}) })); } catch (e) { /* sin almacenamiento: se sigue igual */ } }
+  function guardar() { if (PRAC && modo === "leccion" && !sol) borrador[R.LECCIONES[cual].id] = E; if (modo === "libre") { libre = E; if (SESION) SESION.cambio(); } apuntar(); }
   /* La pared del modo «Libre» se guarda como la obra de cualquier herramienta (carcasa común: Guardar, Guardar y salir, Nueva obra);
      lo que se lleva superado de lecciones y averías se apunta solo. */
   let SESION = null;
@@ -1845,9 +2055,9 @@ if (typeof NexellDatos === "undefined") {
   function poner(e, sinHistoria) { if (!sinHistoria) { atras.push(E); if (atras.length > 80) atras.shift(); delante = []; } const antes = marcha && cfg.cambio ? { rev, e: E } : null; E = e; choque = null; if (sel && !E.piezas.some((p) => p.id === sel) && !E.tubos.some((t) => t.id === sel)) sel = null; refrescar(); guardar(); iluminar(antes && cfg.cambio(antes, { rev, e: E })); }
   /** Lo que empieza y lo que deja de funcionar al accionar algo: se ilumina unos segundos y se dice. */
   let tCambio; function iluminar(c) { clearTimeout(tCambio); const hay = c && (c.entra.length || c.sale.length); S.cambio(hay ? c : null); $("cambio").hidden = !hay; if (hay) { if (c.texto) dice(c.texto); tCambio = setTimeout(() => iluminar(null), 7000); } }
-  function refrescar() { rutas = Z.trazar(E); rev = revisar(E, rutas); S.seleccionar(sel); S.asas(asas()); S.resaltar(resalta); S.marcha(marcha); S.pintar(E, rev, rutas); goteo(); indicadores(); panel(); globo(); rotulos(); propio(); $("bDes").disabled = !atras.length; $("bReh").disabled = !delante.length; }
+  function refrescar() { rutas = Z.trazar(E); rev = revisar(E, rutas); S.seleccionar(sel); S.asas(asas()); S.resaltar(resalta); S.marcha(marcha); S.pintar(E, rev, rutas); goteo(); indicadores(); panel(); clases(); globo(); rotulos(); propio(); $("bDes").disabled = !atras.length; $("bReh").disabled = !delante.length; }
   function indicadores() { $("kpis").textContent = ""; for (const [n, ok, si, no] of cfg.marcador ? cfg.marcador(rev, E) : []) $("kpis").append(el("div", { class: "kpi " + (ok === null ? "" : ok ? "ok" : "ko") }, el("b", {}, ok ? si : no), el("span", {}, n))); }
-  function pintarSel() { S.seleccionar(sel); S.asas(asas()); S.resaltar(resalta); S.pintar(E, rev, rutas); globo(); rotulos(); }
+  function pintarSel() { S.seleccionar(sel); S.asas(asas()); S.resaltar(resalta); S.pintar(E, rev, rutas); clases(); globo(); rotulos(); }
   /** Asas de la tubería elegida: sus dos extremos y sus puntos de paso. */
   function asas(e) {
     const t = sel && (e || E).tubos.find((x) => x.id === sel), r = t && Z.trazar(e || E)[t.id]; if (!r) return []; const f = r[r.length - 1];
@@ -1873,7 +2083,7 @@ if (typeof NexellDatos === "undefined") {
   const vistas = [...document.querySelectorAll(".vista [data-v]")], vista = (n) => { for (const b of vistas) b.setAttribute("aria-pressed", b.dataset.v === n); S.vista(n); }; for (const b of vistas) b.onclick = () => vista(b.dataset.v);
   const Z_MAX = 14, pz = (id) => E.piezas.find((x) => x.id === id), zBoca = (k) => S.prof(pz(M.idDe(k)));   // hasta dónde se puede separar una pieza de la pared
 
-  const nombre = (p) => p.nombre || M.CAT[p.tipo].n;                        // una pieza puede llevar su propio nombre («KM1 línea»)
+  const nombre = (p) => { if (p.nombre || !PRAC) return p.nombre || M.CAT[p.tipo].n; const l = E.piezas.filter((x) => x.tipo === p.tipo && !x.nombre), i = l.findIndex((x) => x.id === p.id); return M.CAT[p.tipo].n + (l.length > 1 && i >= 0 ? " " + (i + 1) : ""); };                        // una pieza puede llevar su propio nombre («KM1 línea»)
 
   // ---- paleta
   const grupos = new Map(), fichas = new Map();
@@ -1882,7 +2092,10 @@ if (typeof NexellDatos === "undefined") {
 
   const estrecho = () => matchMedia("(max-width:900px)").matches;          // en el móvil la paleta es una tira: solo una familia abierta (en una lección, las que hacen falta), para llegar pronto a las demás
   function abrirFam(g, si, varias) { if (si && !varias && estrecho()) for (const o of grupos.keys()) if (o !== g) abrirFam(o, false); for (const d of $("cat").children) if (d.dataset.g === g) { d.querySelector(".fam").setAttribute("aria-expanded", si); d.querySelector(".fichas").hidden = !si; } }
-  function familias() { const pide = modo === "leccion" ? new Set(R.LECCIONES[cual].piezas.map((t) => M.CAT[t].g)) : new Set(cfg.abiertas || [...grupos.keys()].slice(0, 2)); for (const g of [...grupos.keys()].reverse()) abrirFam(g, pide.has(g), modo === "leccion"); $("cat").scrollTop = $("cat").scrollLeft = 0; }
+  /** Material de la lección: qué piezas lleva su solución y cuántas. */
+  const material = new Map(); function lleva(i) { if (!material.has(i)) { const m = new Map(); for (const p of R.LECCIONES[i].solucion().piezas) if (M.CAT[p.tipo].g) m.set(p.tipo, (m.get(p.tipo) || 0) + 1); material.set(i, m); } return material.get(i); }
+  const pedidas = () => (PRAC && !R.LECCIONES[cual].montada ? [...lleva(cual).keys()] : R.LECCIONES[cual].piezas);
+  function familias() { const pide = modo === "leccion" ? new Set(pedidas().map((t) => M.CAT[t].g)) : new Set(cfg.abiertas || [...grupos.keys()].slice(0, 2)); for (const g of [...grupos.keys()].reverse()) abrirFam(g, pide.has(g), modo === "leccion"); $("cat").scrollTop = $("cat").scrollLeft = 0; }
 
   // ---- arrastrar una pieza: enseña el resultado antes de soltar
   let arr = null;
@@ -1890,7 +2103,7 @@ if (typeof NexellDatos === "undefined") {
   function previo(base, tipo, px, py, id) {
     const c = S.celda(px, py, id ? S.prof(pz(id)) : 0); if (!c) return null;
     const cat = M.CAT[tipo], rt = arr.rutas;
-    if (cat.linea || cat.toma) {
+    if ((cat.linea || cat.toma) && !solo()) {
       let m = null;
       for (const [k, r] of Object.entries(rt)) for (const q of r) { const d = Math.hypot(q[0] - c[0], q[1] - c[1]); if (d < 1.6 && (!m || d < m.d)) m = { k, q, d }; }
       if (m) { const r = cat.linea ? Z.intercalar(base, m.k, m.q, tipo, id, rt) : Z.colgar(base, m.k, m.q, tipo, id, rt); if (r.estado) return { ...r, engancha: true }; return { error: r.error }; }
@@ -1941,10 +2154,10 @@ if (typeof NexellDatos === "undefined") {
   /** Pone una pieza sin arrastrarla: donde hace falta, si hay un aviso que la pide; si no, en un hueco. */
   function ponerTipo(t) {
     const falta = rev.avisos.find((a) => a.auto && a.auto.tipo === t && modo !== "averia");
-    if (falta && Z.arreglar) { const r = Z.arreglar(E, falta.auto); if (r.estado) { sel = null; poner(r.estado); return dice(`${M.CAT[t].n}: puesta en su sitio.`); } }
+    if (falta && Z.arreglar && !solo()) { const r = Z.arreglar(E, falta.auto); if (r.estado) { sel = null; poner(r.estado); return dice(`${M.CAT[t].n}: puesta en su sitio.`); } }
     const r = $("lienzo").getBoundingClientRect(), c = S.celda(r.left + r.width / 2, r.top + r.height / 2) || [23, 12], h = Z.hueco(E, t, c[0], c[1], rutas);
     if (!h) return dice(X.sinSitio, true);
-    const q = Z.poner(E, t, h.x, h.y); sel = q.id; poner(q.estado); dice(M.CAT[t].linea || M.CAT[t].toma ? X.encima : "Tira de sus bocas para conectarla.");
+    const q = Z.poner(E, t, h.x, h.y); sel = PRAC ? null : q.id; poner(q.estado); dice(M.CAT[t].linea || M.CAT[t].toma ? X.encima : "Tira de sus bocas para conectarla.");
   }
 
   // ---- lienzo
@@ -1986,7 +2199,7 @@ if (typeof NexellDatos === "undefined") {
     if (d && d.boca) { const q = E.piezas.find((p) => p.id === M.idDe(d.boca)); etiqueta(d.q.x, d.q.y, `${nombre(q)}: ${d.q.rotulo}`, 1, q); } else if (d) etiqueta(d.celda[0], d.celda[1], "Derivación aquí", 1);
     return d;
   }
-  function conectar(de, d) { const r = d.boca ? Z.unir(E, de, d.boca) : Z.unirATubo(E, de, d.tubo, d.celda, rutas); origen = null; S.guiar(null); if (!hacer(r)) refrescar(); }
+  function conectar(de, d) { const r = d.boca ? Z.unir(E, de, d.boca) : Z.unirATubo(E, de, d.tubo, d.celda, rutas); if (clase && r.estado) { const t = r.estado.tubos.at(-1); r.estado = Z.conTubo(r.estado, t.id, { clase }); } origen = null; S.guiar(null); if (!hacer(r)) refrescar(); }
   L.addEventListener("pointermove", (ev) => {
     if (!ges) { if (ev.pointerType === "mouse" && !arr && !pal) sobre(ev); return; }
     if (ev.pointerId !== ges.pid) return;
@@ -2029,18 +2242,19 @@ if (typeof NexellDatos === "undefined") {
   const quitar = (id) => { sel = null; poner(E.piezas.some((p) => p.id === id) ? Z.borrar(E, id) : Z.borrarTubo(E, id)); };
   function girar(p) { for (let i = 1; i < 4; i++) { const q = { ...p, rot: ((p.rot || 0) + i) & 3 }; if (Z.cabe(E, q, p.id)) return poner(Z.conPieza(E, p.id, { rot: q.rot })); } dice("No hay sitio para girarla.", true); }
 
-  // ---- rótulos y ficha de la pieza elegida, encima del 3D
+  // ---- rótulos y ficha de la pieza elegida, encima del dibujo
   let sobreXY = [0, 0], sobreK = null, vivos = [], globoXY = [0, 0];
   const capaLibre = () => { vivos.forEach((v) => v.n.remove()); vivos = []; };
-  function etiqueta(x, y, t, tipo, p) { const n = el("div", { class: "rot" + (tipo ? [" ", " boca", " dato"][tipo] : "") }, t); $("capa").append(n); vivos.push({ n, x, y, z: p ? S.prof(p) : 0 }); colocar(); }
+  function etiqueta(x, y, t, tipo, p) { const n = el("div", { class: "rot" + (tipo ? [" ", " boca", " dato"][tipo] : " nom") }, t); $("capa").append(n); vivos.push({ n, x, y, z: p ? S.prof(p) : 0, tipo: tipo || 0, id: p && p.id, caja: p && !tipo ? M.caja(p) : null }); colocar(); }
   const conRotulo = cfg.rotuladas || new Set(), alta = cfg.altas || new Set();
   function rotulos() {
     if (arr || (ges && ges.t === "tubo")) return; capaLibre();
+    if (S.senalar) S.senalar([origen, sobreK && !sobreK.startsWith("tubo:") && sobreK.includes(".") && sobreK]);
     for (const p of E.piezas) if (conRotulo.has(p.tipo) || p.id === sobreK) if (p.tipo !== "te") { const c = M.caja(p); etiqueta((c[0] + c[2]) / 2, alta.has(p.tipo) ? c[3] + 1.7 : c[1] - 0.6, nombre(p), 0, p); }
     if (cfg.etiquetas && verDatos) for (const [x, y, t] of cfg.etiquetas(rev, E, rutas)) etiqueta(x, y, t, 2);
     visibles().filter((a) => a.codigo !== "SUELTA").forEach((a, i) => {
       const p = E.piezas.find((x) => a.piezas.includes(x.id)); if (!p) return; const c = M.caja(p), n = el("button", { type: "button", class: "pin " + a.nivel, title: a.titulo, "aria-label": a.titulo, on: () => { resalta = a.piezas; sel = null; pintarSel(); const t = $("av" + (i + 1)); if (t) { t.scrollIntoView({ block: "center", behavior: "smooth" }); t.classList.add("foco"); setTimeout(() => t.classList.remove("foco"), 1600); } } }, String(i + 1));
-      $("capa").append(n); const q = vivos.filter((v) => v.p === p.id).length; vivos.push({ n, x: c[2] + 0.7 + q * 1.3, y: c[3] + 0.9, p: p.id, z: S.prof(p) });
+      $("capa").append(n); const q = vivos.filter((v) => v.p === p.id).length; vivos.push({ n, x: S.plano ? c[0] + q * 1.3 : c[2] + 0.7 + q * 1.3, y: c[3] + 0.9, p: p.id, z: S.prof(p) });
     });
     if (cfg.sonda && sobreK && sobreK.startsWith("tubo:")) { const t = E.tubos.find((x) => "tubo:" + x.id === sobreK), x = t && cfg.sonda(t, rev, marcha); if (x) etiqueta(sobreXY[0], sobreXY[1] + 1.2, x, 1); return colocar(); }
     const bocas = (id) => { const p = E.piezas.find((x) => x.id === id); if (p && p.tipo !== "te") for (const q of Object.values(M.puertos(p))) if (q.rotulo !== "toma") etiqueta(q.x, q.y, q.rotulo, 1, p); };
@@ -2048,14 +2262,37 @@ if (typeof NexellDatos === "undefined") {
     if (origen) { const q = Z.boca(E, origen); if (q) etiqueta(q.x, q.y, q.rotulo, 1, pz(M.idDe(origen))); else origen = null; }
     colocar();
   }
+  /** En plano, el nombre o el dato se corre al hueco más cercano que no tape piezas, tuberías ni otros rótulos. En celdas. */
+  function hueco(v, k, puestos, piezas, vista) {
+    const w = v.n.offsetWidth / k / 2, h = v.n.offsetHeight / k / 2, cy = v.tipo ? v.y : v.y - h; let m = null;
+    const pisa = (x, y, [a, b, c, d]) => { const i = Math.min(x + w, c) - Math.max(x - w, a), j = Math.min(y + h, d) - Math.max(y - h, b); return i > 0 && j > 0 ? 1 + i * j : 0; };
+    const c0 = v.caja, lados = c0 ? [c0[1] - 0.6 - h, c0[3] + 0.6 + h].map((q) => q - cy) : [];   // un nombre no se aleja de su pieza: debajo o encima, un poco corrido
+    for (const dy of c0 ? [0, 0.6, -0.6, ...lados, lados[0] - 0.7, lados[1] + 0.7] : [0, 1.1, -1.1, 1.8, -1.8, 2.8, -2.8]) for (const dx of c0 ? [0, 1, -1, 2, -2, 3, -3] : [0, 1.5, -1.5, 3, -3, 4.5, -4.5, 6, -6]) {
+      const x = v.x + dx, y = cy + dy; let c = Math.hypot(dx, dy) * 0.12 + (x - w < vista[0] || y - h < vista[1] || x + w > vista[2] || y + h > vista[3] ? 4 : 0);
+      for (const o of puestos) { c += pisa(x, y, o); if (m && c >= m.c) break; }
+      if (!m || c < m.c) m = { c, dx, dy, r: [x - w, y - h, x + w, y + h] };
+    }
+    v.k = k; v.dx = m.dx; v.dy = m.dy;
+    const tapa = !v.tipo && v.id !== sobreK && puestos.some((o, i) => (i < piezas || o.rot) && pisa(v.x + m.dx, cy + m.dy, o) > 1.5);   // sin sitio, mejor sin nombre: sale al pasar por encima
+    v.n.style.visibility = tapa ? "hidden" : ""; if (!tapa) { m.r.rot = true; puestos.push(m.r); }
+  }
+  function huecos() {
+    const k = S.escala(); if (!(k > 0)) return; const l = vivos.filter((v) => v.tipo !== 1 && v.n.offsetWidth); if (!l.some((v) => v.k !== k)) return;
+    const o = E.piezas.map((p) => { const [a, b, c, d] = M.caja(p); return [a - 0.5, b - 0.5, c + 0.5, d + 0.5]; });
+    for (const r of Object.values(rutas)) for (let i = 0; i + 1 < r.length; i++) o.push([Math.min(r[i][0], r[i + 1][0]) - 0.2, Math.min(r[i][1], r[i + 1][1]) - 0.2, Math.max(r[i][0], r[i + 1][0]) + 0.2, Math.max(r[i][1], r[i + 1][1]) + 0.2]);
+    const r = $("esc").getBoundingClientRect(), cl = $("clases"), y0 = cl && !cl.hidden && cl.offsetHeight ? cl.offsetTop + cl.offsetHeight : 60, a = S.celda(r.left + 4, r.bottom - 4), b = S.celda(r.right - 4, r.top + y0); if (!a || !b) return;   // lienzo plegado o sin medida
+    for (const v of l) hueco(v, k, o, E.piezas.length, [a[0], a[1], b[0], b[1]]);
+  }
   function colocar() {
-    const r = $("esc").getBoundingClientRect();
-    for (const v of vivos) { const [a, b] = S.pantalla(v.x, v.y, 1 + (v.z || 0)); v.n.style.left = a - r.left + "px"; v.n.style.top = b - r.top + "px"; }
+    const r = $("esc").getBoundingClientRect(); if (S.escala) $("esc").classList.toggle("lejos", S.escala() < 13);   // tan alejado, los nombres taparían el dibujo
+    if (S.plano) huecos();
+    for (const v of vivos) { const [a, b] = S.pantalla(v.x + (v.dx || 0), v.y + (v.dy || 0), 1 + (v.z || 0)); v.n.style.left = a - r.left + "px"; v.n.style.top = b - r.top + "px"; }
     const g = $("globo"); if (!g) return; const p = E.piezas.find((x) => x.id === sel); let a = globoXY[0], b = globoXY[1], izq = a;
     if (p) { const c = M.caja(p), z = 1 + S.prof(p), q = [S.pantalla(c[2] + 1.4, c[3] + 0.5, z), S.pantalla(c[0] - 1.4, c[3] + 0.5, z)].sort((m, n) => n[0] - m[0]); [a, b] = q[0]; izq = q[1][0]; }   // vista por detrás, izquierda y derecha se cambian
+    const cl = $("clases"), y0 = cl && !cl.hidden && cl.offsetHeight ? cl.offsetTop + cl.offsetHeight + 6 : 64; g.style.maxHeight = r.height - y0 - 8 + "px";   // sin tapar el selector de tubería
     const w = g.offsetWidth, h = g.offsetHeight; let x = a - r.left + 6; if (x + w > r.width - 70) x = Math.max(8, izq - r.left - w - 6);
     if (!p && r.width > 700) x = a - r.left > r.width / 2 ? 8 : r.width - w - 80;      // la de una tubería, en el otro lado: se ve lo que se mueve
-    g.style.left = Math.max(8, Math.min(x, r.width - w - 8)) + "px"; g.style.top = Math.max(64, Math.min(b - r.top, r.height - h - 8)) + "px";
+    g.style.left = Math.max(8, Math.min(x, r.width - w - 8)) + "px"; g.style.top = Math.max(y0, Math.min(b - r.top, r.height - h - 8)) + "px";
   }
   S.alPintar(colocar);
   /** Casillas de `campos`: al cambiar una, pon({clave: valor}). */
@@ -2110,7 +2347,7 @@ if (typeof NexellDatos === "undefined") {
   const linea = (t, x) => x && el("p", {}, t && el("b", {}, t + " "), x);
   function tarjetaAviso(a, n) {
     const foco = () => { sel = null; resalta = a.piezas; pintarSel(); };
-    const txt = Z.arreglar && a.auto && (a.auto.t || { toma: "Ponerlo por mí", intercalar: "Ponerlo por mí", abrir: "Abrirla", invertir: "Darle la vuelta" }[a.auto.op]);
+    const txt = Z.arreglar && a.auto && !solo() && (a.auto.t || { toma: "Ponerlo por mí", intercalar: "Ponerlo por mí", abrir: "Abrirla", invertir: "Darle la vuelta" }[a.auto.op]);
     return el("div", { class: "av " + a.nivel, id: n ? "av" + n : null }, el("h3", { "data-n": n || "" }, a.titulo), linea("Qué notarás:", a.sintoma), linea(a.sintoma ? "Por qué:" : "", a.porque), linea(a.porque ? "Solución:" : "", a.arreglo),
       a.pasos && el("ol", {}, a.pasos.map((p) => el("li", {}, p))), a.cita && norma(a.cita, a.literal),
       a.piezas && a.piezas.length > 0 && el("div", { class: "acc" }, txt && boton(txt, () => { const r = Z.arreglar(E, a.auto); if (r.id) sel = null; resalta = []; hacer(r, "Hecho."); }, "pri"), boton("Ver dónde", foco)));
@@ -2143,19 +2380,25 @@ if (typeof NexellDatos === "undefined") {
   function panel() {
     for (const b of $("modos").children) b.setAttribute("aria-pressed", b.dataset.m === modo);
     const P = $("panel"), y = P.parentElement.scrollTop; P.textContent = "";
-    for (const [t, [b]] of fichas) b.classList.toggle("pide", modo === "leccion" && R.LECCIONES[cual].piezas.includes(t));
+    for (const [t, [b]] of fichas) b.classList.toggle("pide", modo === "leccion" && !sol && pedidas().includes(t));
     if (modo === "libre") {
       P.append(el("section", { class: "sec" }, el("h2", {}, X.libre), el("p", {}, X.libreP), el("div", { class: "acc" }, boton(X.ejemplo, () => { poner(R.ejemplo()); S.encuadrar(); }), E.piezas.length > 0 && boton(X.vaciar, () => { poner({ piezas: [], tubos: [] }); dice(X.vacia); }))), comprobacion());
     } else {
       const lista = modo === "leccion" ? R.LECCIONES : R.AVERIAS, x = lista[cual], s = el("select", { "aria-label": modo === "leccion" ? "Lección" : "Avería" }, lista.map((l, i) => el("option", { value: i, selected: i === cual }, `${i + 1}. ${l.t}${hechas.has(l.id) ? " ✓" : ""}`)));
       s.onchange = () => ir(modo, +s.value);
       const k = el("section", { class: "sec" }, s, el("h2", {}, x.t)), sig = () => cual + 1 < lista.length ? boton(modo === "leccion" ? "Siguiente lección" : "Siguiente avería", () => ir(modo, cual + 1), "pri") : boton("Montar a mi aire", () => ir("libre"), "pri");
-      if (modo === "leccion") {
-        const ok = x.objetivos.map((o) => !!o.ok(rev, E)); k.append(el("p", {}, x.d), el("ul", { class: "obj" }, x.objetivos.map((o, i) => el("li", { class: ok[i] ? "ok" : "" }, o.t))));
+      if (PRAC && modo === "leccion") k.append(el("div", { class: "dos", role: "group", "aria-label": "Práctica o solución" }, [["Práctica", false], ["Solución", true]].map(([t, v]) => { const b = boton(t, () => { if (sol !== v) ir(modo, cual, false, v); }); b.setAttribute("aria-pressed", sol === v); return b; })));
+      if (modo === "leccion" && sol) { k.append(el("p", {}, X.solucion)); P.append(k, conexiones(), comprobacion()); }
+      else if (modo === "leccion") {
+        const metas = cfg.clases ? [...x.objetivos, { t: cfg.clases.meta, ok: () => E.tubos.length > 0 && !rev.avisos.some((a) => a.codigo === "CLASE") }] : x.objetivos, ok = metas.map((o) => !!o.ok(rev, E)); k.append(el("p", {}, x.d), el("ul", { class: "obj" }, metas.map((o, i) => el("li", { class: ok[i] ? "ok" : "" }, o.t))));
+        if (PRAC && !x.montada) {
+          k.append(el("h3", { class: "tmat" }, "Material"), el("ul", { class: "mat" }, [...lleva(cual)].map(([t, n]) => { const h = E.piezas.filter((p) => p.tipo === t).length; return el("li", { class: h >= n ? "ok" : "" }, `${M.CAT[t].n} ${h}/${n}`); })));
+          if (!E.piezas.length && x.inicio().tubos.length) k.append(el("div", { class: "acc" }, boton("Empezar con la base ya montada", () => { poner(x.inicio()); S.encuadrar(); })));
+        }
         if (ok.every(Boolean)) { k.append(el("div", { class: "logro" }, "Lección superada.", el("div", { class: "acc" }, sig()))); if (x.pregunta) k.append(pregunta(x.pregunta)); if (!logrado) { logrado = true; hechas.add(x.id); s.options[cual].textContent = `${cual + 1}. ${x.t} ✓`; if (!marcha) setTimeout(() => ponerMarcha(true), 0); } }
         else logrado = false;
         if (pista) k.append(el("div", { class: "pista" }, x.pistas.slice(0, pista).map((t) => el("p", {}, t))));
-        k.append(el("div", { class: "acc" }, pista < x.pistas.length && !ok.every(Boolean) && boton("Pista", () => { pista++; panel(); }), !ok.every(Boolean) && boton("Ver resuelto", () => { poner(x.solucion()); S.encuadrar(); }), boton("Empezar de nuevo", () => ir(modo, cual)))); P.append(k, comprobacion());
+        k.append(el("div", { class: "acc" }, pista < x.pistas.length && !ok.every(Boolean) && boton("Pista", () => { pista++; panel(); }), !PRAC && !ok.every(Boolean) && boton("Ver resuelto", () => { poner(x.solucion()); S.encuadrar(); }), boton("Empezar de nuevo", () => { delete borrador[x.id]; ir(modo, cual); }))); P.append(k, comprobacion());
       } else {
         const falla = rev.avisos.filter((a) => a.nivel === "error" || a.codigo === x.codigo), ok = !falla.length && rev.circula && !rev.avisos.some((a) => a.codigo.startsWith("FALTA_"));
         k.append(el("p", {}, x.sintoma)); if (ok) { k.append(el("div", { class: "logro" }, "Arreglado. Eso era.", el("div", { class: "acc" }, sig()))); const era = revisar(x.inicio(), {}).avisos.find((a) => a.codigo === x.codigo); if (era) k.append(tarjetaAviso({ ...era, piezas: [], auto: null })); hechas.add(x.id); }
@@ -2168,12 +2411,29 @@ if (typeof NexellDatos === "undefined") {
     P.parentElement.scrollTop = y;
     guia();
   }
-  function ir(m, i, sinMarcha) {
-    iluminar(null); modo = m; cual = i || 0; pista = 0; respuesta = null; choque = null; verCausa = false; logrado = false; sel = null; origen = null; sobreK = null; resalta = []; atras = []; delante = []; $("hola").hidden = true;
-    if (m === "averia") marcha = true; else if (!sinMarcha) marcha = false;
+  /** Cómo va conectada la solución: de qué boca a qué boca. Las derivaciones no cuentan: lo que se unen son bocas. */
+  function conexiones() {
+    const f = M.componentes(E, () => true), redes = new Map(), pos = new Map(E.piezas.map((p, i) => [p.id, i]));
+    const pz1 = (k) => pz(M.idDe(k)), voz = (k) => { const q = Z.boca(E, k); return nombre(pz1(k)) + (q.rotulo && q.rotulo !== "toma" ? " · " + q.rotulo : ""); };
+    for (const t of E.tubos) { const g = f(t.a); if (!redes.has(g)) redes.set(g, { bocas: new Set(), tubos: [], t }); const r = redes.get(g); r.tubos.push(t.id); for (const k of [t.a, t.b]) if (pz1(k).tipo !== "te") r.bocas.add(k); }
+    const l = [...redes.values()].map((r) => ({ ...r, bocas: [...r.bocas].sort((a, b) => pos.get(M.idDe(a)) - pos.get(M.idDe(b))) })).filter((r) => r.bocas.length > 1);
+    return el("section", { class: "sec" }, el("h2", {}, "Conexiones"), el("ol", { class: "conex" }, l.map((r) => el("li", {}, el("button", { type: "button", title: "Ver dónde", on: () => { sel = null; resalta = [...r.tubos, ...r.bocas.map(M.idDe)]; pintarSel(); } },
+      cfg.dibujos && el("i", { style: "background:" + cfg.dibujos.tramo(r.t, { on: false, rev, estado: E }).color }), el("span", {}, voz(r.bocas[0]) + " → " + r.bocas.slice(1).map(voz).join(" + ")))))));
+  }
+  function ir(m, i, sinMarcha, solucion) {
+    iluminar(null); sol = !!(PRAC && m === "leccion" && solucion); modo = m; cual = i || 0; pista = 0; respuesta = null; choque = null; verCausa = false; logrado = false; sel = null; origen = null; sobreK = null; resalta = []; atras = []; delante = []; $("hola").hidden = true;
+    if (m === "averia" || sol) marcha = true; else if (!sinMarcha) marcha = false;
     rotMarcha();
-    E = m === "libre" ? libre || { piezas: [], tubos: [] } : (m === "leccion" ? R.LECCIONES : R.AVERIAS)[cual].inicio();
+    const x = m === "leccion" ? R.LECCIONES[cual] : R.AVERIAS[cual], nada = { piezas: [], tubos: [] };
+    E = m === "libre" ? libre || nada : sol ? x.solucion() : PRAC && m === "leccion" ? (valido(borrador[x.id]) ? borrador[x.id] : x.montada ? x.inicio() : x.practica ? x.practica() : nada) : x.inicio();
+    clases();
     familias(); $("panel").parentElement.scrollTop = 0; refrescar(); guardar(); S.encuadrar();
+  }
+  /** Con qué se une: el alumno elige el tipo antes de conectar. Con un tramo elegido, cambia el de ese tramo. */
+  function clases() {
+    const q = $("clases"); if (!cfg.clases || !q) return; q.hidden = sol; q.textContent = "";
+    const t = sel && E.tubos.find((x) => x.id === sel), v = t ? t.clase : clase;
+    q.append(el("span", {}, cfg.clases.t), ...cfg.clases.lista.map(([id, n, color]) => el("button", { type: "button", class: "b", "aria-pressed": String(v === id), on: () => { clase = id; if (t) poner(Z.conTubo(E, t.id, { clase: id })); else clases(); } }, el("i", { style: "background:" + color }), n)));
   }
   $("modos").onclick = (ev) => { const m = ev.target.dataset.m; if (m && m !== modo) ir(m, 0); };
   function empezar() { $("hola").hidden = true; }
@@ -4982,8 +5242,12 @@ if (typeof NexellDatos === "undefined") {
     placas: { n: "Intercambiador de placas", g: "Separar y acumular", caja: [-1, -1, 1, 1], p: { pe: [-2, 1, L, "primario, ida", "cal"], ps: [-2, -1, L, "primario, retorno", "cal"], ss: [2, 1, R, "secundario, ida", "cal"], se: [2, -1, R, "secundario, retorno", "cal"] },
       q: "Pasa el calor de un circuito a otro sin que se junten las aguas.", d: "Cada lado lleva su circuladora, su vaso y su válvula de seguridad." } };
   const EMISOR = new Set(["radiador", "suelo", "fancoil"]), GENERA = new Set(["aerotermia", "caldera"]);
-  /** Celdas que un equipo se separa de la pared si p.z no lo dice: lo usan el dibujo y la medida de las tuberías. */
-  const FONDO = { aerotermia: 2, inter: 5, inercia: 5, caldera: 0 }, fondo = (p) => (Number.isFinite(p.z) ? p.z : FONDO[p.tipo] || 0);
+  /** Qué agua va en cada boca. Las que no están (circuladora, llaves, vaso…) sirven para cualquiera. */
+  const SERVICIO = { aerotermia: { ida: "ida", ret: "ret" }, caldera: { ida: "ida", ret: "ret", ac: "acs", af: "fria" }, radiador: { e: "ida", s: "ret" }, suelo: { e: "ida", s: "ret" }, fancoil: { e: "ida", s: "ret" },
+    v3: { com: "ida", cal: "ida", acs: "ida" }, mezcla: { cal: "ida", fria: "ret", mez: "ida" }, inter: { se: "ida", ss: "ret", af: "fria", ac: "acs" }, acometida: { t: "fria" }, grifo: { t: "acs" }, ducha: { ac: "acs", af: "fria" }, lavabo: { ac: "acs", af: "fria" }, gseg: { t: "fria" },
+    aguja: { pi: "ida", pr: "ret", si: "ida", sr: "ret" }, placas: { pe: "ida", ps: "ret", ss: "ida", se: "ret" } };
+  const ELIGE = { ida: "Ida", ret: "Retorno", fria: "Agua fría", acs: "Agua caliente" };
+  const AGUA = { ida: "ida de calefacción", ret: "retorno de calefacción", fria: "agua fría", acs: "agua caliente de grifos" };
   const MANIOBRA = new Set(["corte", "retencion", "v3", "mezcla"]);
   /** Piezas que pueden cortar el paso: llaves, y emisores (llevan las suyas). La protección no puede depender de ellas. */
   const aisla = (p) => MANIOBRA.has(p.tipo) || EMISOR.has(p.tipo);
@@ -5170,7 +5434,7 @@ if (typeof NexellDatos === "undefined") {
       if (p.tipo === "te") continue;
       if (p.tipo === "caldera" && !uso.get(clave(p, "af")) !== !uso.get(clave(p, "ac"))) { const k = uso.get(clave(p, "af")) ? "ac" : "af"; decir("error", "circuito", "BOCA", [p.id], `${nom(p)}: boca «${CAT.caldera.p[k][3]}» abierta`, "Para dar agua caliente a los grifos hacen falta las dos: la fría que entra y la caliente que sale.", "Tira de la boca y llévala a su sitio."); }
       if (!con.length) decir("aviso", "circuito", "SUELTA", [p.id], `${nom(p)}: sin conectar`, "Todavía no forma parte de ningún circuito.",
-        CAT[p.tipo].linea || CAT[p.tipo].toma ? "Arrástrala encima de una tubería y se conecta sola." : "Tira de sus bocas hasta otra pieza o hasta una tubería.");
+        "Tira de sus bocas hasta otra pieza o hasta una tubería.");
       else for (const k of claves) if (!uso.get(clave(p, k)) && !CAT[p.tipo].p[k][5]) decir("error", "circuito", "BOCA", [p.id], `${nom(p)}: boca «${CAT[p.tipo].p[k][3]}» abierta`,
         "Por una boca sin conectar se sale el agua.", "Tira de la boca y llévala a su sitio.");
     }
@@ -5341,6 +5605,13 @@ if (typeof NexellDatos === "undefined") {
       conFallo.add(G.id);
       for (const b of bs) decir("error", "circuito", "BOMBA_REVES", [b.id], "La circuladora empuja al revés", "El agua del secundario va al contrario: entra en los emisores por el retorno.", "Dale la vuelta: la flecha sale del intercambiador por la ida.", null, { op: "invertir", id: b.id });
     }
+    // ---- la tubería que el alumno ha elegido para cada unión (t.clase) tiene que ser la del agua que lleva
+    const US = usos(estado);
+    for (const t of estado.tubos) if (AGUA[t.clase]) {
+      const mal = [t.a, t.b].map((k) => { const p = pz.get(idDe(k)), b = k.slice(k.indexOf(".") + 1); return { p, b, s: (SERVICIO[p.tipo] || {})[b] }; }).find((x) => x.s && x.s !== t.clase);
+      if (mal) decir("error", "circuito", "CLASE", [mal.p.id], `${nom(mal.p)}: tubería equivocada en la boca «${CAT[mal.p.tipo].p[mal.b][3]}»`, `Has puesto tubería de ${AGUA[t.clase]} y por esa boca va ${mal.s === "ida" ? "la" : "el"} ${AGUA[mal.s]}.`, `Mira a qué boca querías ir. Si la boca es la buena, toca la tubería y cámbiala a «${ELIGE[mal.s]}».`);
+      else if (US[t.id] && US[t.id] !== t.clase) decir("error", "circuito", "CLASE", [...new Set([t.a, t.b].map(idDe))], "Tubería marcada con otra agua", `La has marcado como ${AGUA[t.clase]}, pero por donde está conectada lleva ${AGUA[US[t.id]]}.`, `Revisa sus dos extremos. Si están bien, toca la tubería y cámbiala a «${ELIGE[US[t.id]]}».`);
+    }
     for (const p of estado.piezas) {
       if (EMISOR.has(p.tipo) && sano(p, "e") && al(p, "e>s") < 0) decir("aviso", "circuito", "EMISOR_REVES", [p.id], `${nom(p)}: ida y retorno cambiados`, "El agua caliente entra por la boca del retorno. La llave o el caudalímetro de la ida trabajan al revés de como están hechos.", "Cambia entre sí sus dos tuberías: la ida del generador, a la boca «ida».");
       if (p.tipo === "inter" && sano(p, "se") && al(p, "se>ss") < 0) decir("aviso", "circuito", "SERPENTIN_REVES", [p.id], `${nom(p)}: serpentín al revés`, "El agua caliente entra por abajo, donde está el agua más fría, y sale por arriba.", "Cambia entre sí las dos tuberías del serpentín: la ida, arriba.");
@@ -5363,7 +5634,7 @@ if (typeof NexellDatos === "undefined") {
       libres: [...grupos.values()].flatMap((G) => G.libres),
       circula: Object.entries(c.canal).some(([k, v]) => v && k.endsWith("ret>ida")), aguas: (k) => { const G = grupos.get(f(k)); return G ? G.aguas : new Set(); } };
   }
-  return { CAT, PROT, FONDO, fondo, aisla, EMISOR, GENERA, OFICIO, RITE, puertos, caja, circular, calor, componentes, cotas, revisar, usados, idDe };
+  return { CAT, PROT, SERVICIO, AGUA, aisla, EMISOR, GENERA, OFICIO, RITE, puertos, caja, circular, calor, componentes, cotas, revisar, usados, idDe };
 });
 
 /* NEXELLdox — banco hidráulico: aplica los arreglos que proponen los avisos de motor.js (dónde va cada pieza y en qué sentido). */
@@ -5505,24 +5776,24 @@ if (typeof NexellDatos === "undefined") {
     { id: "circuito", t: "Tu primer circuito", d: "Lleva el calor de la bomba de calor al radiador. Hace falta algo que mueva el agua.", piezas: ["aerotermia", "circuladora", "radiador"],
       pregunta: { t: "¿Qué hace la circuladora en un circuito cerrado?", opciones: ["Sube el agua hasta la planta de arriba", "Vence lo que frenan los tubos y las piezas", "Calienta el agua"], buena: 1, porque: "El agua que sube por un lado baja por el otro y se compensa. La circuladora solo pone la presión que se pierde por el camino.", pista: "Piensa que lo que sube por la ida baja por el retorno." },
       inicio: () => monta({ G: ["aerotermia", 6, 12], R: ["radiador", 26, 12] }, []), solucion: basico,
-      pistas: ["Tira de la boca «ida» de la bomba de calor hasta la «ida» del radiador.", "Une el «retorno» del radiador con el «retorno» de la bomba de calor.", "Suelta una circuladora encima de la tubería de ida."],
+      pistas: ["Tira de la boca «ida» de la bomba de calor hasta la «ida» del radiador.", "Une el «retorno» del radiador con el «retorno» de la bomba de calor.", "La circuladora va en la ida: del generador a su «entrada» y de su «salida» al radiador."],
       objetivos: [{ t: "La ida llega al radiador", ok: (r, e) => une(e, "ida", "e") }, { t: "El agua vuelve al generador", ok: (r, e) => une(e, "ret", "s") }, { t: "Una circuladora mueve el agua", ok: (r) => r.circula }, calienta("radiador", 1, "El radiador calienta")] },
     { id: "proteger", t: "Protege el circuito", d: "El circuito ya calienta. Ahora ponle lo que pide el RITE para que sea seguro y se pueda mantener.", piezas: ["seguridad", "vaso", "filtro", "llenado", "purga", "vaciado"],
       pregunta: { t: "¿Dónde NO puede haber una llave?", opciones: ["Entre el generador y la válvula de seguridad", "Entre la circuladora y el filtro", "A la entrada de un radiador"], buena: 0, porque: "Si alguien la cierra, el generador se queda sin alivio de presión justo cuando le hace falta.", pista: "¿Qué pasa si alguien la cierra con el generador en marcha?" },
       inicio: basico, solucion: () => Z.completar(basico()),
-      pistas: ["Suelta cada pieza encima de la tubería: se conecta sola.", "La seguridad, junto al generador. El purgador, arriba. El vaciado, abajo.", "En «Comprobación», «Ponerlo por mí» coloca la pieza que falta."],
+      pistas: ["Cada pieza de protección se une al circuito con una derivación: tira de su boca y suéltala sobre la tubería.", "La seguridad, junto al generador. El purgador, arriba. El vaciado, abajo.", "El filtro va en línea, en el retorno: el agua entra por un lado y sale por el otro."],
       objetivos: [["seguridad", "Válvula de seguridad"], ["vaso", "Vaso de expansión"], ["filtro", "Filtro"], ["llenado", "Grupo de llenado"], ["purga", "Purgador arriba"], ["vaciado", "Vaciado abajo"]].map(([k, t]) => ({ t, ok: prot(k) })) },
-    { id: "vaso", t: "¿Qué tamaño de vaso?", d: "Una caldera, dos radiadores y un depósito de inercia: mucha agua. Averigua cuánto vaso hace falta y ponle uno que valga.", piezas: ["vaso", "seguridad", "manometro"],
+    { id: "vaso", montada: true, t: "¿Qué tamaño de vaso?", d: "Una caldera, dos radiadores y un depósito de inercia: mucha agua. Averigua cuánto vaso hace falta y ponle uno que valga.", piezas: ["vaso", "seguridad", "manometro"],
       pregunta: { t: "¿Qué hace que un vaso tenga que ser más grande?", opciones: ["Más agua en el circuito y más temperatura", "Un termostato más moderno", "Una circuladora más potente"], buena: 0, porque: "Cuanta más agua y más se calienta, más crece. El vaso tiene que recoger todo ese aumento sin pasar de la presión máxima.", pista: "¿Qué le pasa al agua al calentarse?", norma: ["RITE IT 1.3.4.2.4 apdo. 1", "IT 1.3.4.2.4.1"] },
       inicio: () => { const e = Z.completar(conInercia()); return Z.borrar(e, el(e, "vaso")); }, solucion: () => vasoDe(Z.completar(conInercia()), 8),
-      pistas: ["Suelta un vaso encima de la tubería de retorno.", "Toca el vaso: «Mínimo que hace falta» sale del agua del circuito, de la temperatura y de la válvula de seguridad.", "Escribe en «Capacidad del vaso» uno igual o mayor."],
+      pistas: ["Pon un vaso y une su toma a la tubería de retorno.", "Toca el vaso: «Mínimo que hace falta» sale del agua del circuito, de la temperatura y de la válvula de seguridad.", "Escribe en «Capacidad del vaso» uno igual o mayor."],
       objetivos: [{ t: "El circuito tiene vaso de expansión", ok: prot("vaso") }, { t: "El vaso puesto es igual o mayor que el que hace falta", ok: (r, e) => calculado(r) && e.piezas.some((p) => p.tipo === "vaso" && p.vol_l) && !r.avisos.some((a) => a.codigo === "VASO_CORTO") }, sinErrores] },
     { id: "zonas", t: "Dos zonas en paralelo", d: "Dos radiadores que se puedan parar por separado, sin que uno le robe el calor al otro.", piezas: ["radiador", "corte", "colector"],
       pregunta: { t: "Dos radiadores uno detrás del otro. ¿Qué le pasa al segundo?", opciones: ["Nada, calienta igual", "Recibe el agua ya enfriada", "Se queda sin presión"], buena: 1, porque: "El primero ya le ha quitado calor al agua. En paralelo, los dos la reciben recién calentada.", pista: "¿A qué temperatura sale el agua del primero?" },
       inicio: basico, solucion: () => Z.completar(zonas()),
       pistas: ["Tira de la boca del segundo radiador y suéltala sobre la tubería de ida: sale una derivación.", "Su retorno, a la tubería de retorno.", "Una llave en la ida de cada radiador."],
       objetivos: [calienta("radiador", 2, "Dos radiadores calientan"), paralelo, { t: "Una llave por zona", ok: (r, e) => llavePorZona(e) }] },
-    { id: "equilibrar", t: "Equilibra dos radiadores", d: "Uno está al lado y el otro a 25 metros. El agua se va por el camino fácil: frénala en el que le sobra.", piezas: ["radiador"],
+    { id: "equilibrar", montada: true, t: "Equilibra dos radiadores", d: "Uno está al lado y el otro a 25 metros. El agua se va por el camino fácil: frénala en el que le sobra.", piezas: ["radiador"],
       pregunta: { t: "¿En qué radiador se cierra más el detentor?", opciones: ["En el que está más cerca de la circuladora", "En el que está más lejos", "En los dos igual"], buena: 0, porque: "El cercano tiene menos tubería y le llega demasiada agua. Frenándolo, el lejano recibe la suya.", pista: "¿Por dónde prefiere irse el agua?" },
       inicio: () => lejos(Z.completar(zonas()), 25), solucion: () => datos(lejos(Z.completar(zonas()), 25), "R1", { freno_kPa: 7 }),
       pistas: ["En «Comprobación», «Ver dónde» señala el radiador que tiene ventaja.", "Toca ese radiador: «A frenar en su válvula» dice cuánta presión le sobra.", "Escribe ese valor en «Freno de su válvula de equilibrado»."],
@@ -5550,7 +5821,7 @@ if (typeof NexellDatos === "undefined") {
     { id: "mixta", t: "Caldera mixta con ducha", d: "La misma caldera calienta el radiador y da agua caliente al momento, sin depósito.", piezas: ["acometida", "ducha", "lavabo", "caldera", "circuladora"],
       pregunta: { t: "¿Por qué la ducha necesita también el agua fría de la red?", opciones: ["Para llenar la calefacción", "Para mezclar y dar la temperatura que pides", "Para enfriar la caldera"], buena: 1, porque: "La caldera da el agua más caliente de lo que se aguanta. El grifo la mezcla con fría.", pista: "¿Qué hace el mando de la ducha al girarlo?" },
       inicio: () => monta({ G: ["caldera", 9, 16], B: ["circuladora", 21, 21], R: ["radiador", 36, 21], W: ["acometida", 40, 4], C: ["ducha", 36, 11] }, ["G.ida>B.e", "B.s>R.e", "R.s>G.ret"]), solucion: () => Z.completar(mixta()),
-      pistas: ["Lleva el agua de la red a la entrada de agua fría de la caldera (FRÍA).", "De esa misma tubería saca una derivación a la boca de agua fría de la ducha.", "Une la salida ACS de la caldera con la boca de agua caliente de la ducha."],
+      pistas: ["Lleva el agua de la red a la entrada de agua fría de la caldera.", "De esa misma tubería saca una derivación a la boca de agua fría de la ducha.", "Une la salida de agua caliente de la caldera con la boca de agua caliente de la ducha."],
       objetivos: [calienta("radiador", 1, "El radiador calienta"), { t: "La caldera da agua caliente a los grifos", ok: (r) => r.acsLista.length > 0 }, { t: "A la ducha le llegan caliente y fría", ok: (r, e) => e.piezas.some((p) => p.tipo === "ducha" && r.canal[p.id + ":ac>red"] > 0 && r.canal[p.id + ":af>red"] > 0 && r.calor[p.id + ".ac"] > 0.4 && r.calor[p.id + ".af"] < 0.4) }, { t: "Sin bocas abiertas", ok: (r) => !r.avisos.some((a) => a.codigo === "BOCA") }] },
   ];
   function suelos(r, e) { return r.calientes.some((i) => e.piezas.find((p) => p.id === i).tipo === "suelo") || e.piezas.some((p) => p.tipo === "suelo" && r.canal[p.id + ":e>s"] && r.calor[p.id + ".e"] > 0.4); }
