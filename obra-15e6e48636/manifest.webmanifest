@@ -1,6 +1,6 @@
 {
-  "name": "InstalApp de NEXELL",
-  "short_name": "InstalApp",
+  "name": "NexellApp",
+  "short_name": "NexellApp",
   "lang": "es",
   "dir": "ltr",
   "description": "Las herramientas del instalador de electricidad y climatización en una sola aplicación.",
