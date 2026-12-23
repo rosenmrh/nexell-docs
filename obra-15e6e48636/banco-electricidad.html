@@ -183,7 +183,7 @@ html body .app{display:grid;grid-template:minmax(0,1fr) auto auto/236px minmax(0
 .b.marcha{background:var(--acc);border-color:var(--acc);color:#fff;min-width:168px;min-height:36px;display:inline-flex;align-items:center;justify-content:center;gap:9px}
 .b.marcha i{width:0;height:0;border:7px solid transparent;border-left:12px solid #fff;border-right:0}.b.marcha.on{background:var(--rojo);border-color:var(--rojo)}.b.marcha.on i{border:0;width:12px;height:12px;background:#fff}
 .cat,aside{grid-row:1/4;border:1px solid var(--line)}.cat{grid-column:1;background:#fff;overflow-y:auto;padding:10px 12px 20px;user-select:none;-webkit-user-select:none}
-.cat h2{font-size:14px}.cat .g{border-bottom:1px solid var(--line);padding-bottom:2px}.fam{width:100%;min-height:44px;border:0;background:none;display:flex;align-items:center;gap:8px;text-align:left;font-weight:600;padding:0 2px}.fam small{font-weight:400;font-size:13px;color:var(--mut);margin-left:auto}
+.busca{padding-bottom:6px}.busca input{width:100%;min-height:40px;border:1px solid #C9D1D8;background:#fff;padding:0 10px;font:inherit;font-size:14px}.fi[hidden],.cat .g[hidden]{display:none!important}.cat h2{font-size:14px}.cat .g{border-bottom:1px solid var(--line);padding-bottom:2px}.fam{width:100%;min-height:44px;border:0;background:none;display:flex;align-items:center;gap:8px;text-align:left;font-weight:600;padding:0 2px}.fam small{font-weight:400;font-size:13px;color:var(--mut);margin-left:auto}
 .fam::before{content:"";width:8px;height:8px;border:solid var(--acc);border-width:0 2px 2px 0;transform:rotate(-45deg);flex:none}.fam[aria-expanded=true]::before{transform:rotate(45deg) translate(-1px,-1px)}
 .cat .fichas{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-bottom:10px}
 .fi{display:flex;flex-direction:column;border:1px solid var(--line);background:#F5F7F9;padding:0 0 6px;text-align:center;font-size:13px;line-height:1.2;touch-action:pan-y;cursor:grab;position:relative}
@@ -244,7 +244,7 @@ details summary{cursor:pointer;font-size:13px;color:var(--acc);padding:4px 0}det
 @media (max-width:900px){
   html body .app{display:block}body{display:block}.propio{height:46dvh!important}
   .b.marcha{flex:none;min-width:0}.esc{height:58dvh;min-height:340px}
-  .cat{border:0;border-bottom:1px solid var(--line);display:flex;gap:14px;overflow-x:auto;overflow-y:hidden;padding:8px 12px}.cat .g{flex:none}.cat .g{border:0;display:flex;align-items:center;gap:8px}.fam{width:auto;white-space:nowrap;padding:0 12px 0 10px;border:1px solid #C9D1D8;background:#fff}.fam small{display:none}.cat .fichas{display:flex;padding:0}.fi{width:92px;touch-action:pan-x}
+  .cat{border:0;border-bottom:1px solid var(--line);display:flex;gap:14px;overflow-x:auto;overflow-y:hidden;padding:8px 12px}.busca{flex:none;width:150px;padding:0;align-self:center}.busca input{font-size:16px;min-height:44px}.cat .g{flex:none}.cat .g{border:0;display:flex;align-items:center;gap:8px}.fam{width:auto;white-space:nowrap;padding:0 12px 0 10px;border:1px solid #C9D1D8;background:#fff}.fam small{display:none}.cat .fichas{display:flex;padding:0}.fi{width:92px;touch-action:pan-x}
   aside{border:0;overflow:visible}.modos{position:static}.globo{width:240px}.hola{padding:14px 16px;left:12px;bottom:12px;width:calc(100% - 24px)}.hola h2{font-size:20px}.barra .b.txt{padding:0 9px;font-size:13px}.barra{left:8px;top:8px;right:72px;gap:4px}#bDes,#bReh{font-size:0;width:44px;padding:0;justify-content:center}#bDes::before,#bReh::before{font-size:20px;line-height:1}#bDes::before{content:"↶"}#bReh::before{content:"↷"}.vista{right:8px;top:8px;gap:4px}.vista .b{font-size:13px;padding:0 9px}#bMas,#bMen,.hola p{display:none}.dice{width:calc(100% - 24px);bottom:10px}
 }
 </style></head><body>
@@ -1617,7 +1617,7 @@ if (typeof NexellDatos === "undefined") {
   function poner(e, tipo, x, y, rot) {
     const n = copia(e), p = { id: nuevoId(n, "P"), tipo, x, y, rot: rot || 0 };
     if (tipo === "corte") p.abierta = true;
-    if (tipo === "v3") p.pos = "cal";
+    if (tipo === "v3" || tipo === "v3r") p.pos = "cal";
     n.piezas.push(p);
     return { estado: n, id: p.id };
   }
@@ -1836,7 +1836,17 @@ if (typeof NexellDatos === "undefined") {
     const v = o.valor === null || o.valor === undefined ? min : Math.max(min, Math.min(max, o.valor));
     return g(ci(x, y, r), W) + (o.zonas || []).map(arco).join("") + p(cortas, 0.45) + p(largas, 0.9) + num + (o.unidad ? tx(x, y - r * 0.2, o.unidad, n(r * 0.17), { c: GR }) : "") + g(`M${n(x - 0.16 * r * Math.sin(an(v)))},${n(y + 0.16 * r * Math.cos(an(v)))}L${pt(v, 0.76)}`, { c: "#c8281e" }) + f(ci(x, y, n(r * 0.06)), { f: INK }) + (o.texto ? tx(x, y + r * 0.8, o.texto, n(r * 0.24), { b: 1 }) : "");
   }
-  return { INK, GR, LETRA, G, F, X, W, R, R2, defs, n, p, g, f, eje, rc, ci, th, tv, br, bv, tq, tx, flecha, aletas, vent, esfera };
+  // ---- aparato reconocible (Nexell, 23/12/2026): tintas planas de material, [luz, base, sombra]; sin degradados, brillos ni sombras proyectadas
+  const MAT = { chapa: ["#f1f4f5", "#dde3e6", "#bcc6cb"], blanco: ["#ffffff", "#f1f4f6", "#d3dade"], pintura: ["#c3ced4", "#a3b2ba", "#7f909a"], fundicion: ["#aebac1", "#8d9ca5", "#6c7c86"], inox: ["#eef2f4", "#cfd7db", "#9fabb2"],
+    cobre: ["#dcb79b", "#c49573", "#9c7152"], laton: ["#dccf9f", "#c6b072", "#9c8850"], negro: ["#5a666f", "#38444d", "#222c34"], carril: ["#f0f1ef", "#dcdfdc", "#b9bfbb"], naranja: ["#eda766", "#dc8238", "#ad6122"], rojo: ["#cf5a50", "#b8382f", "#8f2a23"] };
+  const tinta = (d, c) => `<path d="${d}" fill="${c}" stroke="none"/>`;
+  /** Cuerpo cilíndrico tumbado o de pie, con una banda clara y otra oscura; r = radio de las esquinas. */
+  const cilH = (x, y, w, h, m, r = 0) => tinta(rc(x, y, w, h, r), m[1]) + tinta(rc(n(x + r * 0.5), n(y + h * 0.1), n(w - r), n(h * 0.16)), m[0]) + tinta(rc(n(x + r * 0.6), n(y + h * 0.8), n(w - r * 1.2), n(h * 0.17)), m[2]) + g(rc(x, y, w, h, r));
+  const cilV = (x, y, w, h, m, r = 0) => tinta(rc(x, y, w, h, r), m[1]) + tinta(rc(n(x + w * 0.14), n(y + r * 0.5), n(w * 0.16), n(h - r)), m[0]) + tinta(rc(n(x + w * 0.8), n(y + r * 0.6), n(w * 0.17), n(h - r * 1.2)), m[2]) + g(rc(x, y, w, h, r));
+  /** Tubo de semiancho e, abierto por los extremos. */
+  const tuboH = (x0, x1, y, e, m) => tinta(rc(x0, n(y - e), n(x1 - x0), n(2 * e)), m[1]) + tinta(rc(x0, n(y - e * 0.7), n(x1 - x0), n(e * 0.4)), m[0]) + tinta(rc(x0, n(y + e * 0.55), n(x1 - x0), n(e * 0.45)), m[2]) + f(`M${x0},${n(y - e)}H${x1}M${x0},${n(y + e)}H${x1}`);
+  const tuboV = (x, y0, y1, e, m) => tinta(rc(n(x - e), y0, n(2 * e), n(y1 - y0)), m[1]) + tinta(rc(n(x - e * 0.7), y0, n(e * 0.4), n(y1 - y0)), m[0]) + tinta(rc(n(x + e * 0.55), y0, n(e * 0.45), n(y1 - y0)), m[2]) + f(`M${n(x - e)},${y0}V${y1}M${n(x + e)},${y0}V${y1}`);
+  return { MAT, tinta, cilH, cilV, tuboH, tuboV, INK, GR, LETRA, G, F, X, W, R, R2, defs, n, p, g, f, eje, rc, ci, th, tv, br, bv, tq, tx, flecha, aletas, vent, esfera };
 })());
 
 /* NEXELLdox — bancos de pruebas (base común): la pared en plano, en SVG. Sustituye a escena.js (3D) con su misma interfaz.
@@ -2242,12 +2252,22 @@ if (typeof NexellDatos === "undefined") {
   for (const [t, c] of Object.entries(M.CAT)) if (c.g) { if (!grupos.has(c.g)) grupos.set(c.g, []); grupos.get(c.g).push(t); }
   for (const [g, ts] of grupos) $("cat").append(el("div", { class: "g", "data-g": g }, el("h2", {}, el("button", { type: "button", class: "fam", "aria-expanded": "false", on: (ev) => abrirFam(g, ev.currentTarget.getAttribute("aria-expanded") !== "true") }, g, el("small", {}, String(ts.length)))), el("div", { class: "fichas", hidden: true }, ts.map((t) => { const cv = el("canvas", { width: 200, height: 150 }), b = el("button", { type: "button", class: "fi", "data-t": t, title: M.CAT[t].q }, cv, el("span", {}, M.CAT[t].n)); fichas.set(t, [b, cv]); return b; }))));
 
+  // buscar una pieza por su nombre, por lo que hace o por cómo la llama el oficio (CAT[t].busca)
+  const llano = (t) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""), indice = new Map([...fichas.keys()].map((t) => [t, llano([M.CAT[t].n, M.CAT[t].busca || "", M.CAT[t].g, M.CAT[t].q].join(" "))]));
+  const nada = el("p", { class: "nota", hidden: true }, "No hay ninguna pieza con ese nombre."), busca = el("input", { type: "search", id: "busca", placeholder: "Buscar pieza", "aria-label": "Buscar pieza", autocomplete: "off" });
+  function filtrar() {
+    const ps = llano(busca.value).split(/\s+/).filter(Boolean); let hay = 0;
+    for (const d of $("cat").children) if (d.dataset.g) { let n = 0; for (const b of d.querySelectorAll(".fi")) { const si = ps.every((x) => indice.get(b.dataset.t).includes(x)); b.hidden = !si; n += si; } d.hidden = !n; hay += n; if (ps.length) { d.querySelector(".fam").setAttribute("aria-expanded", true); d.querySelector(".fichas").hidden = false; } }
+    nada.hidden = hay > 0; if (!ps.length) familias();
+  }
+  busca.addEventListener("input", filtrar); $("cat").prepend(el("div", { class: "busca" }, busca, nada));
+
   const estrecho = () => matchMedia("(max-width:900px)").matches;          // en el móvil la paleta es una tira: solo una familia abierta (en una lección, las que hacen falta), para llegar pronto a las demás
   function abrirFam(g, si, varias) { if (si && !varias && estrecho()) for (const o of grupos.keys()) if (o !== g) abrirFam(o, false); for (const d of $("cat").children) if (d.dataset.g === g) { d.querySelector(".fam").setAttribute("aria-expanded", si); d.querySelector(".fichas").hidden = !si; } }
   /** Material de la lección: qué piezas lleva su solución y cuántas. */
   const material = new Map(); function lleva(i) { if (!material.has(i)) { const m = new Map(); for (const p of R.LECCIONES[i].solucion().piezas) if (M.CAT[p.tipo].g) m.set(p.tipo, (m.get(p.tipo) || 0) + 1); material.set(i, m); } return material.get(i); }
   const pedidas = () => (PRAC && !R.LECCIONES[cual].montada ? [...lleva(cual).keys()] : R.LECCIONES[cual].piezas);
-  function familias() { const pide = modo === "leccion" ? new Set(pedidas().map((t) => M.CAT[t].g)) : new Set(cfg.abiertas || [...grupos.keys()].slice(0, 2)); for (const g of [...grupos.keys()].reverse()) abrirFam(g, pide.has(g), modo === "leccion"); $("cat").scrollTop = $("cat").scrollLeft = 0; }
+  function familias() { if (busca.value) { busca.value = ""; return filtrar(); } const pide = modo === "leccion" ? new Set(pedidas().map((t) => M.CAT[t].g)) : new Set(cfg.abiertas || [...grupos.keys()].slice(0, 2)); for (const g of [...grupos.keys()].reverse()) abrirFam(g, pide.has(g), modo === "leccion"); $("cat").scrollTop = $("cat").scrollLeft = 0; }
 
   // ---- arrastrar una pieza: enseña el resultado antes de soltar
   let arr = null;
@@ -2547,7 +2567,7 @@ if (typeof NexellDatos === "undefined") {
       else if (modo === "leccion") {
         const metas = cfg.clases ? [...x.objetivos, { t: cfg.clases.meta, ok: () => E.tubos.length > 0 && !rev.avisos.some((a) => a.codigo === "CLASE") }] : x.objetivos, ok = metas.map((o) => !!o.ok(rev, E)); k.append(el("p", {}, x.d), el("ul", { class: "obj" }, metas.map((o, i) => el("li", { class: ok[i] ? "ok" : "" }, o.t))));
         if (PRAC && !x.montada) {
-          k.append(el("h3", { class: "tmat" }, "Material"), el("ul", { class: "mat" }, [...lleva(cual)].map(([t, n]) => { const h = E.piezas.filter((p) => p.tipo === t).length; return el("li", { class: h >= n ? "ok" : "" }, `${M.CAT[t].n} ${h}/${n}`); })));
+          k.append(el("h3", { class: "tmat" }, "Material"), el("ul", { class: "mat" }, [...lleva(cual)].map(([t, n]) => { const h = E.piezas.filter((p) => (M.vale ? M.vale(p, t) : p.tipo === t)).length; return el("li", { class: h >= n ? "ok" : "" }, `${M.CAT[t].n} ${h}/${n}`); })));
           if (!E.piezas.length && x.inicio().tubos.length) k.append(el("div", { class: "acc" }, boton("Empezar con la base ya montada", () => { poner(x.inicio()); S.encuadrar(); })));
         }
         if (ok.every(Boolean)) { k.append(el("div", { class: "logro" }, "Lección superada.", el("div", { class: "acc" }, sig()))); if (x.pregunta) k.append(pregunta(x.pregunta)); if (!logrado) { logrado = true; hechas.add(x.id); s.options[cual].textContent = `${cual + 1}. ${x.t} ✓`; if (!marcha) setTimeout(() => ponerMarcha(true), 0); } }
@@ -2894,6 +2914,8 @@ if (typeof NexellDatos === "undefined") {
   const RL = (nodo ? require("./reles.js") : NxBtReles)({ CAT, F, U0, fila, LARGO });
   const { PLACAS } = MQ;                                                            // EJEMPLO: placas. En obra se lee la del motor
   for (const [t, c] of Object.entries(CAT)) if (c.motor) c.puntas = [...MQ.TIPOS[t].puntas, ...(MQ.TIPOS[t].rotor || [])];
+  // cómo los llama el oficio: lo usa el buscador de la paleta
+  for (const [t, x] of Object.entries({"iga2": "IGA PIA general", "iga4": "IGA PIA general tetrapolar", "id2": "diferencial ID RCD salto de luz", "id4": "diferencial ID RCD tetrapolar", "pia2": "PIA automático térmico", "pia3": "PIA automático tripolar", "pia4": "PIA automático tetrapolar", "gm": "disyuntor", "rep4": "peine borneros", "caja": "registro empalmes", "int1": "llave de luz", "conm": "conmutada escalera", "cruz": "cruzamiento llave de cruce", km: "KM relé de potencia", "rt": "térmico relevo", "kt": "temporizador retardo a la conexión", "ktd": "retardo a la desconexión", "kyd": "estrella triángulo", "tele": "telerruptor", "minu": "automático de escalera", "ka": "relé enchufable maniobra", "hor": "reloj interruptor horario", "crep": "fotocélula célula crepuscular", "seta": "parada de emergencia", "selec": "maneta llave", "piloto": "señalización lámpara led", "ss": "arrancador estático", "vf": "convertidor inversor de frecuencia", "pst": "protector de sobretensiones descargador", "ve": "wallbox cargador coche eléctrico", "base": "schuko toma de corriente", "tierra": "embarrado pletina masa", "termo": "calentador ACS", "ac": "split climatización", "cond": "capacitor arranque"})) CAT[t].busca = x;
   for (const c of Object.values(CAT)) { if (!c.campo) c.fijo = true; if (c.b.PE && c.clase1) c.b.PE[3] = "tierra"; c.def = c.def || {}; c.op = c.op || {}; }
   const idDe = (k) => k.slice(0, k.indexOf(".")), borneDe = (k) => k.slice(k.indexOf(".") + 1);
   const pieza = (E, id) => E.piezas.find((p) => p.id === id);
@@ -4342,7 +4364,7 @@ if (typeof NexellDatos === "undefined") {
     if (C.esMando(sol, x.a, x.b)) return null; const iz = B.T.iz[C.cargados(sol)(x.a, x.b)][String(t.s)] || 0, ll = C.llegada(sol, x);
     if (ll && t.s < B.T.di.min) return [B.T.di.tabla, `Es la derivación individual: ${num(B.T.di.min)} mm² como mínimo.`]; if (ll) return ll.i > iz ? ["22_sobrecarga", `Uno de ${T} mm² aguanta ${num(iz)} A y el interruptor general deja pasar ${num(ll.i)} A.`] : null;
     const i = Math.min(Math.max(C.aguasArriba(sol, x.a), C.aguasArriba(sol, x.b)), C.limiteDetras(sol)(x));
-    const im = Math.max(C.delRotor(sol, x.a, x.b), ...[x.a, x.b].map((k, j) => (B.esMotor(ps[j]) && C.marca(k) !== "PE" ? 1.25 * B.MQ.enBorne(ps[j], boK(k)) : 0))); if (im > iz) return ["47_conductores", `Tiene que aguantar el 125 % de la corriente del motor, ${num(Math.round(im * 10) / 10)} A, y uno de ${T} mm² aguanta ${num(iz)} A.`];
+    const im = Math.max(C.delRotor(sol, x.a, x.b), ...[x.a, x.b].map((k, j) => (B.esMotor(ps[j]) && C.marca(k) !== "PE" ? 1.25 * B.MQ.enBorne(ps[j], boK(k)) : 0))); if (im > iz) return ["47_conductores", `Tiene que aguantar el 125 % de la corriente del ${C.delRotor(sol, x.a, x.b) === im ? "rotor" : "motor"}, ${num(Math.round(im * 10) / 10)} A, y uno de ${T} mm² aguanta ${num(iz)} A.`];
     if (C.deCampo(sol, x.a, x.b) && !ps.some((p) => CAT[p.tipo].motor) && t.s < Math.min(x.s, C.seccionVivienda(sol, i))) return [B.T.viv.tabla, `${T} mm² no llega al mínimo de su circuito de vivienda.`];
     return Number.isFinite(i) && i > iz ? ["22_sobrecarga", `Uno de ${T} mm² aguanta ${num(iz)} A y su protección deja pasar ${num(i)} A: se calienta antes de que salte.`] : null;
   }
@@ -4546,7 +4568,7 @@ if (typeof NexellDatos === "undefined") {
 });
 
 /* NEXELLdox — banco de baja tensión: cómo se ve cada aparato en plano. Dibujo técnico, de frente, como en un plano de CAD
- * (estilo aprobado el 23/12/2026): línea fina de grosor fijo en pantalla, ejes a trazo y punto, secciones rayadas y relleno blanco.
+ * (estilo aprobado el 23/12/2026) y aspecto real: cada material con tres tintas planas (luz, base y sombra), sin degradados ni brillos ni marcas.
  * El color queda para el conductor y para el estado. Dentro de cada aparato va su contacto, que se abre y se cierra con el simulador.
  *
  * Una unidad = una celda de la rejilla = un módulo DIN (17,5 mm). El aparato se dibuja centrado en (0,0) y con la y hacia abajo.
@@ -4563,7 +4585,7 @@ if (typeof NexellDatos === "undefined") {
   const HILO = { marrón: "#7B4526", negro: "#23282D", gris: "#98A2AA", azul: "#2F86D6", "verde-amarillo": "#8DB600", rojo: "#C9302A" };
   const FASES = { L1: [HILO.marrón, "#fff"], L2: ["#14181C", "#fff"], L3: ["#B4BCC3", "#14181C"], N: ["#2B7FD0", "#fff"], corto: ["#E0231C", "#fff"] };
   const G = 1.25, F = 0.7, X = 0.5, H = 0.35, V = 1.6;                      // píxeles: contorno, detalle, ejes, rayado y contacto cerrado
-  const MONO = "ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace", FIJO = ' vector-effect="non-scaling-stroke"';
+  const LETRA = "Helvetica,Arial,sans-serif", FIJO = ' vector-effect="non-scaling-stroke"';
   const n2 = (v) => String(Math.round(v * 1000) / 1000), num = (v, d) => Number(v).toFixed(d === undefined ? 1 : d).replace(/\.0+$/, "").replace(".", ",");
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
@@ -4575,9 +4597,9 @@ if (typeof NexellDatos === "undefined") {
   const punto = (x, y, c, r) => circ(x, y, r || 0.06, { f: c || K.tinta, c: "none" });
   const eje = (...l) => l.map((q) => raya(q, K.gris, X, { p: "9 2.5 1.5 2.5" })).join("");
   const cruz = (x, y, r) => eje([[x - r, y], [x + r, y]], [[x, y - r], [x, y + r]]);
-  const rot = (t, x, y, tam, c, o) => { o = o || {}; return `<text x="${n2(x)}" y="${n2(y)}" font-family="${MONO}" font-size="${n2(tam)}" fill="${c || K.tinta}" font-weight="${o.p || 500}" text-anchor="${o.a || "middle"}" dominant-baseline="central">${esc(t)}</text>`; };
+  const rot = (t, x, y, tam, c, o) => { o = o || {}; return `<text x="${n2(x)}" y="${n2(y)}" font-family="${LETRA}" font-size="${n2(tam)}" fill="${c || K.tinta}" font-weight="${o.p || 500}" text-anchor="${o.a || "middle"}" dominant-baseline="central">${esc(t)}</text>`; };
   /** Rótulo que encoge la letra lo justo para caber en w. */
-  const cabe = (t, x, y, w, tam, c, o) => rot(t, x, y, Math.min(tam, w / Math.max(1, String(t).length) / 0.61), c, o);
+  const cabe = (t, x, y, w, tam, c, o) => rot(t, x, y, Math.min(tam, w / Math.max(1, String(t).length) / 0.68), c, o);
   const pega = (g, x, y, r) => `<g transform="translate(${n2(x)} ${n2(y)})${r ? ` rotate(${n2(r)})` : ""}">${g}</g>`;
   /** Rayado a 45° de una sección rectangular, recortado a mano: sin patrones, sale igual en la paleta que en la pared. */
   function rayado(x, y, w, h, paso) {
@@ -4586,17 +4608,29 @@ if (typeof NexellDatos === "undefined") {
     return via(d, K.gris, H);
   }
 
+  // ================= aspecto real: alzado de catálogo, con tres tintas planas por material (luz, base y sombra), sin brillos ni marcas.
+  const COMUN = (typeof module === "object" && module.exports ? require("../comun/cad.js") : NxCad).MAT;
+  const MAT = { ...COMUN, carril: COMUN.blanco, pint: COMUN.pintura, fund: COMUN.fundicion, verde: ["#5fa97e", "#2f8455", "#1f5f3b"], ambar: ["#ecc06a", "#dc9a22", "#a87212"], amarillo: ["#f3dc7c", "#e6c33c", "#b8961f"] };
+  /** Pieza con sus tres tintas: base, luz arriba y sombra abajo. */
+  const bloq = (x, y, w, h, m, o) => { o = o || {}; const e = Math.min(0.1, h * 0.14), q = (o.r || 0) * 1.2; return caja(x, y, w, h, { f: m[1], g: o.g || 1, r: o.r }) + liso(x, y - h / 2 + e * 0.75, w - 0.05 - q, e, m[0]) + liso(x, y + h / 2 - e * 0.75, w - 0.05 - q, e, m[2]); };
+  /** Cuerpo cilíndrico tumbado: banda de luz arriba y de sombra abajo. */
+  const rollo = (x, y, w, h, m, r) => caja(x, y, w, h, { f: m[1], g: G, r }) + liso(x, y - h * 0.32, w - (r || 0.03) * 1.6, h * 0.16, m[0]) + liso(x, y + h * 0.39, w - (r || 0.03) * 2.2, h * 0.16, m[2]);
+  const bola = (x, y, r, m) => circ(x, y, r, { f: m[1], g: 1 }) + via(`M${n2(x - r * 0.62)} ${n2(y - r * 0.4)}A${n2(r * 0.74)} ${n2(r * 0.74)} 0 0 1 ${n2(x + r * 0.2)} ${n2(y - r * 0.71)}`, m[0], 2) + via(`M${n2(x + r * 0.7)} ${n2(y + r * 0.4)}A${n2(r * 0.81)} ${n2(r * 0.81)} 0 0 1 ${n2(x - r * 0.2)} ${n2(y + r * 0.78)}`, m[2], 2);
+  const liso = (x, y, w, h, c, r) => caja(x, y, w, h, { f: c, c: "none", r });
   // ---- bornes
   const alto = (p) => C.alto(CAT[p.tipo]);
   const bornes = (p) => Object.entries(CAT[p.tipo].b).map(([k, [x, lado, r, clase, baja]]) => ({ k, r, clase, lado, x: x - CAT[p.tipo].w / 2, y: -lado * (alto(p) / 2 - 0.45) + (baja || 0) }));
   const tornillo = (x, y, r) => circ(x, y, r, { g: F }) + raya([[x - r * 0.66, y + r * 0.4], [x + r * 0.4, y - r * 0.66]], K.tinta, X) + raya([[x - r * 0.4, y + r * 0.66], [x + r * 0.66, y - r * 0.4]], K.tinta, X);
+  /** Borne de tornillo: boca embutida en el plástico, tornillo de estrella y, en el canto, la entrada del cable. */
+  const borneReal = (b, r, m) => { const f = b.y; return caja(b.x, f, r * 2.7, r * 2.7, { r: r * 0.35, f: m[2] }) + circ(b.x, f, r * 1.12, { f: MAT.negro[2], c: "none" }) + circ(b.x, f, r, { f: MAT.inox[1], g: F }) + via(`M${n2(b.x - r * 0.72)} ${n2(f - r * 0.42)}A${n2(r * 0.84)} ${n2(r * 0.84)} 0 0 1 ${n2(b.x + r * 0.3)} ${n2(f - r * 0.78)}`, MAT.inox[0], 1.2) + pega(liso(0, 0, r * 1.3, r * 0.26, MAT.negro[1]) + liso(0, 0, r * 0.26, r * 1.3, MAT.negro[1]), b.x, f, 45); };
+  const bornesReal = (p, o) => { const l = bornes(p), r = o.r || 0.25; return l.map((b) => borneReal(b, r, o.m) + rot(b.r, b.x, b.y + b.lado * (r * 1.35 + 0.19), Math.min(o.t || 0.3, 0.62 / Math.max(1, b.r.length) * 1.2), o.c, { p: 700 })).join(""); };
   /** Los tornillos y su número. donde: "dentro" (hacia el centro del aparato) o "lado" (a la derecha). */
   function bornas(p, o) {
-    o = o || {}; const l = bornes(p), r = o.r || 0.27; let s = "";
+    o = o || {}; const l = bornes(p), din = !CAT[p.tipo].campo && !CAT[p.tipo].encima, cerca = Math.min(...l.map((b) => Math.min(9, ...l.filter((q) => q !== b && q.y === b.y).map((q) => Math.abs(q.x - b.x))))), r = Math.min(o.r || (din ? 0.25 : 0.27), cerca / 2.6); let s = "";
     for (const b of l) {
-      s += tornillo(b.x, b.y, r); if (o.mudo) continue;
-      const v = l.filter((q) => q.lado === b.lado && q.y === b.y).map((q) => Math.abs(q.x - b.x)).filter((q) => q > 0.01), paso = Math.min(1.2, ...v) - (o.donde === "lado" ? r + 0.3 : 0), tam = Math.min(o.t || (o.donde === "lado" ? 0.36 : 0.44), paso / Math.max(1.6, b.r.length) / 0.61 * 0.92);
-      s += o.donde === "bajo" ? rot(b.r, b.x + 0.09, b.y + b.lado * 0.33, tam, null, { a: "start", p: 600 }) : o.donde === "lado" ? rot(b.r, b.x + r + 0.08, b.y, tam, null, { a: "start", p: 600 }) : rot(b.r, b.x, b.y + b.lado * (r + 0.26) * (o.fuera ? -1 : 1), tam, null, { p: 600 });
+      s += borneReal(b, r, o.m || MAT.carril); if (o.mudo) continue;
+      const v = l.filter((q) => q.lado === b.lado && q.y === b.y).map((q) => Math.abs(q.x - b.x)).filter((q) => q > 0.01), paso = o.donde === "lado" ? Math.min(1.2, ...v) - r * 2.7 - 0.08 : Math.min(1.2, ...v, 2 * (CAT[p.tipo].w / 2 - 0.08 - Math.abs(b.x))), tam = Math.min(o.t || (o.donde === "lado" ? 0.32 : din ? 0.3 : 0.36), paso / Math.max(1.6, b.r.length) / 0.61 * 0.92);
+      s += o.donde === "bajo" ? rot(b.r, b.x + (b.x > 0 ? -1 : 1) * (r * 1.35 + 0.06), b.y, tam, o.c, { a: b.x > 0 ? "end" : "start", p: 700 }) : o.donde === "lado" ? rot(b.r, b.x + r * 1.35 + 0.07, b.y, tam, o.c, { a: "start", p: 600 }) : rot(b.r, b.x, b.y + b.lado * (r * 1.35 + 0.05 + tam * 0.42) * (o.fuera ? -1 : 1), tam, o.c, { p: 600 });
     }
     return s;
   }
@@ -4635,23 +4669,27 @@ if (typeof NexellDatos === "undefined") {
   }
 
   // ---- cuerpos
+  /** Cuerpo de carril: base con las bocas de los bornes, frente adelantado y una junta por polo. */
+  const modular = (p) => {
+    const w = CAT[p.tipo].w - 0.06, m = MAT.carril, t = w / 2, x = [...new Set(bornes(p).filter((b) => b.lado > 0).map((b) => b.x))].sort((a, b) => a - b), jun = x.slice(1).map((q, i) => (q + x[i]) / 2);
+    let s = caja(0, 0, w, 4.74, { f: m[1], g: G, r: 0.07 }) + liso(t - 0.05, 0, 0.08, 4.62, m[2]) + liso(0, 2.3, w - 0.08, 0.1, m[2]) + liso(0, -2.3, w - 0.08, 0.1, m[0]);
+    s += [-1, 1].map((q) => jun.map((j) => raya([[j, q * 1.27], [j, q * 2.35]], K.gris, F)).join("")).join("");
+    // frente: sobresale, así que lleva su luz arriba y su sombra abajo
+    s += caja(0, 0, w, 2.5, { f: m[0], g: 1 }) + liso(0, 1.19, w - 0.05, 0.1, m[2]) + liso(t - 0.05, 0, 0.07, 2.4, m[2]);
+    return s;
+  };
   /** Envolvente: contorno y, en los de carril, el escalón de las dos tapas de bornes. */
-  const cuerpo = (p, f, o) => { const w = CAT[p.tipo].w - 0.06, h = alto(p) - 0.06, din = !CAT[p.tipo].campo && !CAT[p.tipo].encima; o = o || {}; return caja(0, 0, w, h, { f, g: G, r: o.r || 0.06 }) + (din ? raya([[-w / 2, -1.2], [w / 2, -1.2]], K.gris, X) + raya([[-w / 2, 1.2], [w / 2, 1.2]], K.gris, X) : ""); };
+  const cuerpo = (p, m) => { m = m || MAT.chapa; const w = CAT[p.tipo].w - 0.06, h = alto(p) - 0.06; if (!CAT[p.tipo].campo && !CAT[p.tipo].encima) return modular(p); return caja(0, 0, w, h, { f: m[1], g: G, r: 0.12 }) + liso(0, -h / 2 + 0.07, w - 0.2, 0.08, m[0]) + liso(0, h / 2 - 0.07, w - 0.2, 0.08, m[2]) + liso(w / 2 - 0.07, 0, 0.08, h - 0.2, m[2]); };
   const corto = (q, x) => ((q.nombre || "").match(/\b[A-Z]{1,3}\d+\b/) || [x])[0];
   /** Rótulo del aparato: letra sobre una línea fina, como en un plano. */
   const faja = (t, w, y, c) => cabe(t, 0, y, w - 0.1, 0.4, c, { p: 700 }) + raya([[-w / 2, y + 0.26], [w / 2, y + 0.26]], K.gris, X);
   const luz = (x, y, r, c, si) => circ(x, y, r, { f: si ? c : K.blanco });
-  const pantalla = (x, y, w, h, l, mal) => caja(x, y, w, h, { f: mal ? T.rojo : K.blanco }) + l.map((t, i) => (t ? cabe(t, x, y - h / 2 + h * (i + 0.5) / l.length, w - 0.2, h / l.length * (i ? 0.56 : 0.72), mal ? K.rojo : i ? K.gris : K.tinta, { p: i ? 500 : 700 }) : "")).join("");
+  const pantalla = (x, y, w, h, l, mal) => caja(x, y, w, h, { f: mal ? T.rojo : "#dfe8e2", r: 0.04 }) + liso(x, y - h / 2 + 0.04, w - 0.06, 0.04, "#b9c7be") + l.map((t, i) => (t ? cabe(t, x, y - h / 2 + h * (i + 0.5) / l.length, w - 0.2, h / l.length * (i ? 0.56 : 0.72), mal ? K.rojo : i ? K.gris : K.tinta, { p: i ? 500 : 700 }) : "")).join("");
   const marco = (p, m) => { if (!m) return ""; const w = CAT[p.tipo].w, h = alto(p), c = { dentro: K.verde, entra: K.verde, sale: K.rojo }[m]; return `<rect class="marco ${m}" x="${n2(-w / 2 + 0.02)}" y="${n2(-h / 2 + 0.02)}" width="${n2(w - 0.04)}" height="${n2(h - 0.04)}" rx="0.08" fill="none" stroke="${c}" stroke-width="${m === "dentro" ? 1.6 : 2.6}"${FIJO}/>`; };
   const estado = (p, d) => (d.disparo ? "!" : p.on === false ? "0" : "I");
 
   // ================= protección
-  /** Maneta en su ranura: arriba cerrado, abajo abierto, en medio ha saltado. */
-  const palanca = (x, y, w, e) => { const yy = { I: -0.3, 0: 0.3, "!": 0 }[e], c = e === "!" ? K.rojo : K.tinta; return caja(x, y, w + 0.16, 1.1, { g: X, c: K.gris }) + caja(x, y + yy, w, 0.46, { f: e === "!" ? T.rojo : K.blanco, c, g: 1 }) + raya([[x - w / 2, y + yy + 0.15], [x + w / 2, y + yy + 0.15]], c, X) + rot(e, x, y + yy - 0.05, 0.3, c, { p: 700 }); };
-  const chapita = (e, x, y, w) => { const c = { I: K.verde, 0: K.gris, "!": K.rojo }[e]; return cabe({ I: "CERRADO", 0: "ABIERTO", "!": "SALTÓ" }[e], x, y, w, 0.27, c, { p: 700 }); };
   const polos = (p) => { const xs = [...new Set(bornes(p).filter((b) => b.lado > 0).map((b) => b.x))].sort((a, b) => a - b); return xs.slice(1).map((x, i) => (x + xs[i]) / 2).map((x) => raya([[x, -alto(p) / 2 + 0.03], [x, -1.2]], K.gris, X) + raya([[x, 1.2], [x, alto(p) / 2 - 0.03]], K.gris, X)).join(""); };
-  const termico = (p, { d }) => { const w = CAT[p.tipo].w, e = estado(p, d), n = p.tipo.startsWith("iga") ? "IGA" : ((p.nombre || "").match(/\bC\d+\b/) || [""])[0]; return cuerpo(p) + polos(p) + (n ? faja(n, w - 0.24, -0.92) : "") + rot(`${p.curva}${p.in}`, 0, n ? -0.44 : -0.72, n ? 0.42 : 0.52, null, { p: 600 }) + palanca(0, 0.32, Math.min(1.6, w - 0.9), e) + chapita(e, 0, 1.03, Math.min(1.7, w - 0.3)) + bornas(p); };
-  const difer = (p, { d }) => { const w = CAT[p.tipo].w, e = estado(p, d); return cuerpo(p) + polos(p) + faja("DIF", w - 0.24, -0.92) + cabe(`${num(p.ma, 0)} mA`, 0, -0.44, w - 0.3, 0.42, null, { p: 600 }) + palanca(-w / 2 + 0.72, 0.32, 0.66, e) + caja(w / 2 - 0.45, 0.16, 0.44, 0.38, { c: K.tinta }) + rot("T", w / 2 - 0.45, 0.17, 0.28, null, { p: 700 }) + cabe(`${p.in} A`, w / 2 - 0.46, 0.62, 0.74, 0.28, K.gris) + chapita(e, 0, 1.03, Math.min(1.7, w - 0.3)) + (p.sel && w > 3 ? caja(0.35, 0.2, 0.4, 0.42, { g: X }) + rot("S", 0.35, 0.21, 0.32) : "") + bornas(p); };
   /** Conductor en alzado: funda del color del cable entre dos líneas. */
   const conductor = (x, y0, y1, c) => caja(x, (y0 + y1) / 2, 0.24, y1 - y0, { f: c, g: X });
   function llegada(p) {
@@ -4664,34 +4702,30 @@ if (typeof NexellDatos === "undefined") {
   function rele(p, v, nombre, dato, dibujo) {
     const w = CAT[p.tipo].w, d = v.d, q = dato ? dato(p, d) : null, z = q ? [-0.1, 1.22] : [-0.5, 1.22], cuenta = p.t && d.cuenta > 0 && !(p.tipo === "kti" ? false : d.cumplido || (d.dentro && p.tipo !== "ktd" && p.tipo !== "minu" && p.tipo !== "cabd")) ? Math.min(1, Math.round(d.cuenta / (d.dentro && p.on_t ? p.on_t : p.t) * 20) / 20) : 0;
     const arriba = bornes(p).filter((b) => b.lado > 0 && z[0] > -1.1).map((b) => raya([[b.x, -1.2], [b.x, z[0]]], K.tenue, H)).join("");
-    return cuerpo(p) + arriba + faja(corto(p, nombre), w - 0.2, -0.94) + (q ? cabe(q, 0, -0.46, w - 0.3, 0.34, q === "DENTRO" || q === "BIEN" ? K.verde : null, { p: 600 }) : "") + (cuenta ? caja(0, -0.17, w - 0.3, 0.12, { g: X }) + `<rect x="${n2(-w / 2 + 0.15)}" y="-0.23" width="${n2((w - 0.3) * cuenta)}" height="0.12" fill="${K.ambar}"/>` : "")
+    return cuerpo(p) + arriba + cabe(corto(p, nombre), -0.12, -0.92, w - 0.62, 0.34, null, { p: 700 }) + raya([[-w / 2, -0.7], [w / 2, -0.7]], K.gris, X) + circ(w / 2 - 0.26, -0.95, 0.09, { f: (v.v1 || 0) > 0.5 ? K.verde : MAT.carril[2] }) + (q ? cabe(q, 0, -0.48, w - 0.3, 0.3, q === "DENTRO" || q === "BIEN" ? K.verde : null, { p: 600 }) : "") + (cuenta ? caja(0, -0.17, w - 0.3, 0.12, { g: X }) + `<rect x="${n2(-w / 2 + 0.15)}" y="-0.23" width="${n2((w - 0.3) * cuenta)}" height="0.12" fill="${K.ambar}"/>` : "")
       + bobina(p, (v.v1 || 0) > 0.5, z, w < 3 ? 0.46 : 0.52) + contactos(p, d, z) + (dibujo ? dibujo(p, v, z) : "") + (d.quemado ? caja(0, 0.3, w - 0.3, 0.5, { f: T.rojo, c: K.rojo }) + cabe("QUEMADO", 0, 0.31, w - 0.4, 0.34, K.rojo, { p: 700 }) : "") + bornas(p);
   }
   const seg = (p) => `${num(p.t, 0)} s`;
   const pieza = {
-    red1: llegada, red3: llegada, iga2: termico, iga4: termico, pia2: termico, pia3: termico, pia4: termico, id2: difer, id4: difer,
+    red1: llegada, red3: llegada,
     // pletina taladrada sobre sus dos aisladores, y la bajada a la pica con el símbolo de tierra
     tierra(p) {
-      const y = bornes(p)[0].y; return caja(0, y, 6.9, 0.9, { g: G }) + raya([[-3.45, y - 0.36], [3.45, y - 0.36]], K.gris, H) + raya([[-3.45, y + 0.36], [3.45, y + 0.36]], K.gris, H) + [-2.7, 2.2].map((x) => caja(x, y + 0.72, 0.8, 0.54, { g: F }) + rayado(x, y + 0.72, 0.8, 0.54)).join("")
-        + rot("BORNE DE TIERRA", -0.25, y + 0.78, 0.36, null, { p: 600 }) + caja(2.9, 0.33, 0.2, 1.68, { f: HILO["verde-amarillo"], g: X }) + [0.62, 0.4, 0.18].map((r, i) => raya([[2.9 - r, 1.17 + i * 0.2], [2.9 + r, 1.17 + i * 0.2]], K.tinta, G)).join("") + rot("A la pica", 2.1, 1.3, 0.34, K.gris, { a: "end" }) + bornas(p, { mudo: true, r: 0.27 });
+      const y = bornes(p)[0].y; return bloq(0, y, 6.9, 0.9, MAT.laton, { g: G }) + [-2.7, 2.2].map((x) => bloq(x, y + 0.72, 0.8, 0.54, MAT.rojo)).join("")
+        + rot("BORNE DE TIERRA", -0.25, y + 0.78, 0.36, null, { p: 600 }) + caja(2.9, 0.33, 0.2, 1.68, { f: HILO["verde-amarillo"], g: X }) + [0.62, 0.4, 0.18].map((r, i) => raya([[2.9 - r, 1.17 + i * 0.2], [2.9 + r, 1.17 + i * 0.2]], K.tinta, G)).join("") + rot("A la pica", 2.1, 1.3, 0.34, K.gris, { a: "end" }) + bornas(p, { mudo: true, r: 0.25, m: MAT.laton });
     },
-    gm(p, { d }) { const e = estado(p, d), c = e === "!" ? K.rojo : K.tinta; return cuerpo(p) + polos(p) + faja("GUARDAMOTOR", 2.8, -0.92) + rot(`${num(p.ir, 2)} A`, 0, -0.44, 0.42, null, { p: 600 }) + circ(0, 0.38, 0.5) + pega(caja(0, 0, 0.26, 0.92, { f: e === "!" ? T.rojo : K.blanco, c, g: 1 }) + punto(0, -0.32, c, 0.05), 0, 0.38, { I: 0, 0: 90, "!": 45 }[e]) + rot("I", -0.95, 0.12, 0.32, K.gris) + rot("0", 0.95, 0.42, 0.32, K.gris) + chapita(e, 0, 1.05, 1.7) + bornas(p); },
+    gm(p, { d }) { const e = estado(p, d), n = MAT.negro; return modular(p) + rot(`${num(p.ir, 2)} A`, -1.3, -0.9, 0.36, null, { a: "start", p: 700 }) + rot("Guardamotor", 1.32, -0.92, 0.2, K.gris, { a: "end", p: 600 }) + caja(0, 0.1, 1.7, 1.36, { f: n[2], g: F, r: 0.08 }) + bola(0, 0.1, 0.56, n) + pega(bloq(0, 0, 0.3, 1.1, n, { r: 0.08 }) + liso(0, -0.36, 0.08, 0.26, K.blanco), 0, 0.1, { I: 0, 0: 90, "!": 45 }[e]) + rot("I", 0, -0.71, 0.24, e === "I" ? K.tinta : K.gris, { p: 700 }) + rot("O", 1.06, 0.12, 0.24, e === "0" ? K.tinta : K.gris, { p: 700 }) + ventana(0, 0.98, 1.3, e) + bornas(p); },
     rep4(p) {
       const c = [HILO.marrón, HILO.negro, HILO.gris, HILO.azul], ys = [-0.78, -0.26, 0.26, 0.78], cual = (k) => (k[0] === "N" ? 3 : +k[1] - 1); let s = cuerpo(p);
       for (const b of bornes(p)) s += raya([[b.x, b.y], [b.x, ys[cual(b.k)]]], c[cual(b.k)], 1);
-      ys.forEach((y, i) => { s += caja(0.15, y, 7.3, 0.3, { g: F }) + raya([[-3.5, y], [3.8, y]], c[i], 1.6) + caja(-3.2, y, 0.62, 0.3, { g: F }) + rot(["L1", "L2", "L3", "N"][i], -3.2, y + 0.01, 0.24, null, { p: 700 }); }); for (const b of bornes(p)) s += circ(b.x, ys[cual(b.k)], 0.1) + caja(b.x, b.y + b.lado * 0.53, 0.6, 0.38, { c: "none" }); return s + bornas(p);
+      ys.forEach((y, i) => { s += caja(0.15, y, 7.3, 0.3, { f: MAT.cobre[1], g: F }) + liso(0.15, y - 0.09, 7.24, 0.07, MAT.cobre[0]) + caja(-3.2, y, 0.62, 0.3, { g: F }) + rot(["L1", "L2", "L3", "N"][i], -3.2, y + 0.01, 0.24, null, { p: 700 }); }); for (const b of bornes(p)) s += circ(b.x, ys[cual(b.k)], 0.1) + liso(b.x, b.y + b.lado * 0.53, 0.4, 0.3, MAT.carril[1]); return s + bornas(p);
     },
     caja(p) { const b = bornes(p), h = (l) => { const x = b.filter((q) => q.r === l), a = x[0].x, z = x[x.length - 1].x, y = x[0].y; return caja((a + z) / 2, y + x[0].lado * 0.24, z - a + 0.8, 1.2, { g: F }); }; return cuerpo(p) + caja(0, 0, 5.6, 3.6, { g: X, c: K.gris }) + [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([x, y]) => circ(x * 2.65, y * 1.65, 0.09, { g: X })).join("") + h("L") + h("N") + h("PE") + rot("CAJA DE DERIVACIÓN", 0, 0, 0.38) + bornas(p, { r: 0.25 }); },
-    km(p, v) {
-      const d = v.d, si = !!(d.cerrado || d.soldado || p.averia === "soldado"), z = [-0.45, 1.22], u = (v.v1 || 0) > 0.5, mal = d.soldado || p.averia === "soldado"; let s = cuerpo(p, si ? T.verde : K.blanco);
-      for (const b of bornes(p)) if (b.lado > 0) s += raya([[b.x, -1.2], [b.x, z[0]]], K.tenue, H);
-      s += caja(0, -0.86, 4.7, 0.52, { g: X, c: K.gris }) + rot(corto(p, "KM"), -2.2, -0.85, 0.46, null, { a: "start", p: 700 }) + rot(mal ? "PEGADO" : v.marco === "entra" ? "ENTRA" : v.marco === "sale" ? "SALE" : si ? "DENTRO" : "FUERA", 2.2, -0.85, 0.36, mal || v.marco === "sale" ? K.rojo : si ? K.verde : K.gris, { a: "end", p: 700 });
-      return s + raya([[-1.8, 0.385], [2.0, 0.385]], K.gris, X, { p: "3 2" }) + bobina(p, u, z, 0.62) + contactos(p, { ...d, cerrado: si }, z) + bornas(p);
-    },
+    // relé térmico: caja negra como el contactor, rueda de ajuste, rearme azul y, en la etiqueta, sus láminas y sus dos contactos
     rt(p, { d }) {
-      const b = Object.fromEntries(bornes(p).map((q) => [q.k, q])), salta = !!d.disparo; let s = cuerpo(p, salta ? T.rojo : K.blanco) + caja(0, -0.86, 4.7, 0.52, { g: X, c: K.gris }) + rot(corto(p, "F"), -2.2, -0.85, 0.46, null, { a: "start", p: 700 }) + rot(salta ? "SALTÓ" : `${num(p.ir, 2)} A`, 2.2, -0.85, 0.4, salta ? K.rojo : null, { a: "end", p: 600 });
-      for (const k of ["1", "3", "5"]) { const x = b[k].x; s += via(`M${n2(x)} -0.5V0h0.24v0.6h-0.24V1.22`, salta ? K.rojo : K.verde, V); } const f = new Set(["1", "3", "5"]);
-      return s + `<rect x="-2.45" y="-0.2" width="2.9" height="1" fill="none" stroke="${K.tinta}" stroke-width="${F}"${FIJO}/>` + contactos(p, d, [-0.5, 1.22], f) + raya([[0.45, 0.36], [1.9, 0.36]], K.gris, X, { p: "3 2" }) + bornas(p);
+      const b = Object.fromEntries(bornes(p).map((q) => [q.k, q])), salta = !!d.disparo, z = [-0.5, 0.6], c = MAT.chapa; let s = oscuro(p) + rot(corto(p, "F"), -2.2, -0.88, 0.42, null, { a: "start", p: 700 }) + caja(1.55, -0.88, 1.36, 0.36, { f: salta ? K.rojo : K.blanco, g: F, r: 0.03 }) + rot(salta ? "SALTÓ" : "BIEN", 1.55, -0.87, 0.27, salta ? K.blanco : K.gris, { p: 700 }) + caja(0, 0.05, 4.6, 1.26, { f: K.blanco, g: F, r: 0.03 });
+      for (const k of ["1", "3", "5"]) s += via(`M${n2(b[k].x)} ${z[0]}V-.2h0.24v0.5h-0.24V${z[1]}`, salta ? K.rojo : K.verde, V); const f = new Set(["1", "3", "5"]);
+      s += `<rect x="-2.24" y="-0.32" width="2.7" height="0.74" fill="none" stroke="${K.tinta}" stroke-width="${F}"${FIJO}/>` + contactos(p, d, z, f) + raya([[0.46, 0.05], [1.95, 0.05]], K.gris, X, { p: "3 2" });
+      return s + bola(-1.95, 0.95, 0.17, MAT.naranja) + raya([[-1.95, 0.95], [-1.95, 0.82]], K.blanco, 1.4) + rot(`${num(p.ir, 2)} A`, -1.68, 0.96, 0.28, null, { a: "start", p: 700 }) + bloq(1.95, 0.95, 0.4, 0.26, AZUL, { r: 0.04 }) + rot("Rearme", 1.66, 0.96, 0.2, K.gris, { a: "end", p: 600 }) + bornas(p, { m: MAT.negro, c: K.blanco, r: 0.23, t: 0.28 });
     },
     kt: (p, v) => rele(p, v, "KT", seg), ktd: (p, v) => rele(p, v, "KT", seg), kti: (p, v) => rele(p, v, "KT", (q) => `${num(q.t, 0)}/${num(q.on_t, 0)} s`), kyd: (p, v) => rele(p, v, "KT", (q) => `Y/D ${num(q.t, 0)} s`),
     minu: (p, v) => rele(p, v, "MINUTERO", seg), tele: (p, v) => rele(p, v, "TELE", null), ka: (p, v) => rele(p, v, "KA", (q, d) => (d.dentro ? "DENTRO" : "FUERA")),
@@ -4700,25 +4734,75 @@ if (typeof NexellDatos === "undefined") {
     ptc: (p, v) => rele(p, v, "PTC", (q, d) => (d.disparo ? "CALIENTE" : "sondas")), kn: (p, v) => rele(p, v, "NIVEL", (q, d) => (d.dentro ? "LLENAR" : "PARAR")),
     // dos varistores a tierra, con su símbolo
     pst(p) { return cuerpo(p) + polos(p) + faja("PICOS", 1.76, -0.92) + [-0.45, 0.45].map((x) => raya([[x, -1.2], [x, -0.42]], K.tenue, H) + raya([[x, -0.42], [x, -0.25]], K.tinta, F) + caja(x, 0.15, 0.34, 0.8, { g: 1 }) + raya([[x - 0.32, 0.55], [x - 0.32, 0.4], [x + 0.32, -0.2]], K.tinta, F) + raya([[x, 0.55], [x, 0.85]], K.tinta, F)).join("") + raya([[-0.45, 0.85], [0.45, 0.85]], K.tinta, F) + raya([[0, 0.85], [0, 1.22]], K.tinta, F) + bornas(p); },
-    enc() { return caja(0, 0, 0.92, 3.4, { g: G }) + via("M-.26 -.3H.26M-.26 .3H.26M0 -.24L-.24 .2H.24Z", K.tinta, 1) + `<g transform="rotate(-90)">${rot("ENCLAVA", 0.98, 0, 0.28)}${rot("MECÁN.", -0.98, 0, 0.28)}</g>`; },
+    enc() { return bloq(0, 0, 0.92, 3.4, MAT.chapa, { r: 0.06 }) + via("M-.26 -.3H.26M-.26 .3H.26M0 -.24L-.24 .2H.24Z", K.tinta, 1) + `<g transform="rotate(-90)">${rot("ENCLAVA", 0.98, 0, 0.28)}${rot("MECÁN.", -0.98, 0, 0.28)}</g>`; },
   };
   // ---- cabezales: van clavados delante del contactor
-  const cabezal = (nombre) => (p, { d }) => { const w = CAT[p.tipo].w - 0.1, si = !!(d.v || d.dentro), cuenta = p.t && d.cuenta > 0 && (p.tipo === "cabd") === !!d.dentro ? Math.min(1, Math.round(d.cuenta / p.t * 20) / 20) : 0; return caja(0, 0, w, 2.24, { f: si ? T.verde : K.blanco, g: G }) + caja(0, 0, w - 0.14, 2.1, { f: "none", g: H, c: K.gris }) + contactos(p, d, [-0.5, 0.5]) + (nombre ? cabe(nombre, 0, -0.68, 1.5, 0.34, null, { p: 700 }) + rot(seg(p), 0, -0.05, 0.44, null, { p: 600 }) + (cuenta ? caja(0, 0.62, 1.2, 0.14, { g: X }) + `<rect x="-0.6" y="0.55" width="${n2(1.2 * cuenta)}" height="0.14" fill="${K.ambar}"/>` : "") : "") + bornas(p, { r: 0.2, donde: "bajo", t: 0.27 }); };
+  const cabezal = (nombre) => (p, { d }) => { const w = CAT[p.tipo].w - 0.1, si = !!(d.v || d.dentro), cuenta = p.t && d.cuenta > 0 && (p.tipo === "cabd") === !!d.dentro ? Math.min(1, Math.round(d.cuenta / p.t * 20) / 20) : 0; return bloq(0, 0, w, 2.24, MAT.negro, { g: G, r: 0.06 }) + caja(0, 0, w - 0.24, 1.2, { f: K.blanco, g: F, r: 0.03 }) + circ(0, nombre ? 0.95 : 0, 0.08, { f: si ? K.verde : MAT.carril[2] }) + contactos(p, d, [-0.5, 0.5]) + (nombre ? cabe(nombre, 0, -0.38, 1.2, 0.26, null, { p: 700 }) + rot(seg(p), 0, 0.02, 0.4, null, { p: 600 }) + (cuenta ? caja(0, 0.42, 1.2, 0.14, { g: X }) + `<rect x="-0.6" y="0.35" width="${n2(1.2 * cuenta)}" height="0.14" fill="${K.ambar}"/>` : "") : "") + bornas(p, { r: 0.17, donde: "bajo", t: nombre ? 0.2 : 0.17, c: K.blanco, m: MAT.negro }); };
+  /** Maneta negra que une los polos, en su ranura: arriba cerrado, abajo abierto, a medias ha saltado. */
+  const manetaReal = (x, y, w, e) => { const n = MAT.negro, yy = { I: -0.24, 0: 0.24, "!": 0 }[e]; return caja(x, y, w + 0.16, 0.98, { f: n[2], g: F, r: 0.05 }) + caja(x, y + yy, w, 0.44, { f: n[1], g: 1, r: 0.05 }) + liso(x, y + yy - 0.17, w - 0.08, 0.07, n[0]) + [0.02, 0.1].map((q) => raya([[x - w / 2 + 0.08, y + yy + q], [x + w / 2 - 0.08, y + yy + q]], n[0], X)).join("") + rot(e === "I" ? "O" : "I", x, y + (e === "I" ? 0.31 : -0.31), e === "!" ? 0 : 0.26, "#fff", { p: 700 }); };
+  /** Ventanilla del estado: letra sobre blanco; en rojo, solo si ha saltado. */
+  const ventana = (x, y, w, e) => caja(x, y, w, 0.27, { f: e === "!" ? K.rojo : K.blanco, g: F, r: 0.03 }) + cabe({ I: "CERRADO", 0: "ABIERTO", "!": "SALTÓ" }[e], x, y + 0.01, w - 0.06, 0.19, e === "!" ? K.blanco : e === "I" ? K.verde : K.gris, { p: 700 });
+  const termicoReal = (p, { d }) => {
+    const w = CAT[p.tipo].w, e = estado(p, d), n = p.tipo.startsWith("iga") ? "IGA" : ((p.nombre || "").match(/\bC\d+\b/) || [""])[0], x = -w / 2 + 0.2;
+    return modular(p) + rot(`${p.curva}${p.in}`, x, -0.92, 0.46, null, { p: 700, a: "start" }) + (n ? rot(n, w / 2 - 0.2, -0.94, 0.3, K.gris, { p: 700, a: "end" }) : "")
+      + (p.pdc ? caja(x + 0.33, -0.5, 0.66, 0.25, { g: X }) + rot(p.pdc, x + 0.33, -0.49, 0.2, null, { p: 600 }) : "") + manetaReal(0, 0.24, Math.min(w - 0.7, 3), e) + ventana(0, 0.96, Math.min(1.3, w - 0.5), e) + bornesReal(p, { m: MAT.carril });
+  };
+  /** Onda de la clase: alterna, y en la clase A además la pulsante. */
+  const onda = (x, y, a) => caja(x, y, 0.52, a ? 0.42 : 0.3, { g: X }) + via(`M${n2(x - 0.18)} ${n2(y - (a ? 0.08 : 0))}q.09 -.2 .18 0t.18 0`, K.tinta, 0.9) + (a ? via(`M${n2(x - 0.18)} ${n2(y + 0.13)}h.03q.06 -.17 .12 0h.05q.06 -.17 .12 0h.04`, K.tinta, 0.9) : "");
+  const diferReal = (p, { d }) => {
+    const w = CAT[p.tipo].w, e = estado(p, d), x = -w / 2 + 0.18, xm = -w / 2 + 0.68;
+    return modular(p) + rot(`${p.in} A`, x, -0.95, 0.38, null, { p: 700, a: "start" }) + rot(`IΔn ${num(p.ma / 1000, 2)} A`, x, -0.56, 0.24, null, { p: 600, a: "start" }) + (p.clase ? onda(w / 2 - 0.42, -0.92, p.clase !== "AC") : "")
+      + manetaReal(xm, 0.24, 0.72, e) + caja(w / 2 - 0.45, 0.14, 0.52, 0.46, { f: MAT.naranja[1], g: 1, r: 0.06 }) + liso(w / 2 - 0.45, -0.04, 0.44, 0.06, MAT.naranja[0]) + liso(w / 2 - 0.45, 0.33, 0.44, 0.06, MAT.naranja[2]) + rot("T", w / 2 - 0.45, 0.15, 0.3, K.blanco, { p: 700 }) + rot("PRUEBA", w / 2 - 0.45, 0.52, 0.15, K.gris, { p: 600 })
+      + (p.sel ? caja(w / 2 - 0.3, -0.52, 0.24, 0.24, { g: X }) + rot("S", w / 2 - 0.3, -0.51, 0.2, null, { p: 700 }) : "") + ventana(0, 0.96, Math.min(1.3, w - 0.5), e) + bornesReal(p, { m: MAT.carril });
+  };
+  const AZUL = ["#6fa3d6", "#2b6fb3", "#1d4d80"];
+  /** Caja negra de contactor o térmico: bornes entre tabiques y frente gris claro. */
+  const oscuro = (p) => {
+    const w = CAT[p.tipo].w - 0.06, n = MAT.negro, c = MAT.chapa, jun = (q) => { const x = [...new Set(bornes(p).filter((b) => b.lado === q).map((b) => b.x))].sort((a, b) => a - b); return x.slice(1).map((v, i) => (v + x[i]) / 2); };
+    return caja(0, 0, w, 4.74, { f: n[1], g: G, r: 0.08 }) + liso(0, -2.3, w - 0.14, 0.09, n[0]) + liso(0, 2.29, w - 0.14, 0.1, n[2]) + [-1, 1].map((q) => liso(0, q * 1.95, w - 0.24, 0.82, n[2]) + jun(-q).map((j) => caja(j, q * 1.88, 0.1, 0.98, { f: n[0], g: F })).join("")).join("")
+      + caja(0, 0, w - 0.24, 2.5, { f: c[1], g: 1, r: 0.06 }) + liso(0, -1.18, w - 0.34, 0.09, c[0]) + liso(0, 1.17, w - 0.34, 0.1, c[2]);
+  };
+  /** Contactor de frente: bornes con sus tabiques, etiqueta con el esquema de sus contactos y el puente que entra cuando tira la bobina. */
+  const kmReal = (p, v) => {
+    const d = v.d, mal = d.soldado || p.averia === "soldado", si = !!(d.cerrado || mal), u = (v.v1 || 0) > 0.5, n = MAT.negro;
+    let s = oscuro(p);
+    s += rot(corto(p, "KM"), -2.2, -0.88, 0.42, null, { a: "start", p: 700 }) + ventanaKm(mal, si, v);
+    // etiqueta con el esquema: los contactos se abren y se cierran con el simulador
+    const z = [-0.5, 0.6]; s += caja(0, 0.05, 4.6, 1.26, { f: K.blanco, g: F, r: 0.03 }) + raya([[-1.8, 0.05], [2.0, 0.05]], K.gris, X, { p: "3 2" }) + bobina(p, u, z, 0.42) + contactos(p, { ...d, cerrado: si }, z);
+    // puente móvil: fuera sobresale; dentro queda hundido en su hueco
+    s += caja(0, 0.96, 2.2, 0.36, { f: n[2], g: F, r: 0.03 }) + (si ? caja(0, 1.0, 1.9, 0.2, { f: n[1], g: F }) : caja(0, 0.94, 2.06, 0.3, { f: n[1], g: 1, r: 0.03 }) + liso(0, 0.84, 1.96, 0.06, n[0])) + [-0.6, -0.4, -0.2, 0, 0.2, 0.4, 0.6].map((q) => raya([[q, si ? 0.93 : 0.9], [q, si ? 1.07 : 1.05]], n[0], F)).join("");
+    s += [-2.12, 2.12].map((q) => tornillo(q, 0.95, 0.11)).join("") + [-1.75, -1.6, -1.45, 1.45, 1.6, 1.75].map((q) => raya([[q, 0.82], [q, 1.08]], K.gris, 1)).join("");
+    return s + bornesReal(p, { r: 0.23, m: n, c: K.blanco, t: 0.28 });
+  };
+  const ventanaKm = (mal, si, v) => { const t = mal ? "PEGADO" : v.marco === "entra" ? "ENTRA" : v.marco === "sale" ? "SALE" : si ? "DENTRO" : "FUERA", c = mal || v.marco === "sale" ? K.rojo : si ? K.verde : K.gris; return caja(1.55, -0.88, 1.36, 0.36, { f: K.blanco, g: F, r: 0.03 }) + rot(t, 1.55, -0.87, 0.27, c, { p: 700 }); };
   pieza.cab4 = cabezal(""); pieza.cabt = cabezal("AL ENTRAR"); pieza.cabd = cabezal("AL SALIR");
 
   // ================= pulsadores, selectores y pilotos: frente de Ø22, con su aro y sus ejes
   const BP = { r: 0.24, t: 0.4 }, aro = (y, r) => circ(0, y, r, { g: G }) + circ(0, y, r * 0.86, { g: X, c: K.gris });
-  const pulsador = (c, t, a, b, letra) => (p, v) => { const d = v.d, si = B.contactos(p, d)[0][2], h = !!d.pulsado; return cuerpo(p) + aro(-0.42, 0.72) + circ(0, -0.42, h ? 0.46 : 0.52, { f: h ? c : t, c, g: 1.2 }) + cruz(0, -0.42, 0.86) + circ(0, -0.42, 0.28, { f: h ? c : t, c: "none" }) + rot(letra, 0, -0.41, 0.5, h ? K.blanco : c, { p: 700 }) + entre(p, a, b, si) + bornas(p, BP); };
-  const maneta = (y, g) => pega(caja(0, 0, 0.24, 1.0, { g: 1 }) + punto(0, -0.36, K.tinta, 0.07), 0, y, g);
+  /** Caja de Ø22: chapa, corona metálica y, debajo, la cámara de contacto con sus dos bornes. m: material de la caja. */
+  const puesto = (p, r, a, b, si, m) => {
+    const n = MAT.negro, y = -0.42, h = alto(p) / 2 - 0.06; let s = cuerpo(p, m) + [-1, 1].map((q) => tornillo(q * (CAT[p.tipo].w / 2 - 0.22), -h + 0.2, 0.08)).join("");
+    s += circ(0, y, r, { f: MAT.inox[1], g: 1 }) + via(`M${n2(-r * 0.83)} ${n2(y - r * 0.36)}A${n2(r * 0.905)} ${n2(r * 0.905)} 0 0 1 ${n2(r * 0.42)} ${n2(y - r * 0.8)}`, MAT.inox[0], 2.2) + via(`M${n2(r * 0.83)} ${n2(y + r * 0.36)}A${n2(r * 0.905)} ${n2(r * 0.905)} 0 0 1 ${n2(-r * 0.42)} ${n2(y + r * 0.8)}`, MAT.inox[2], 2.2);
+    return s + camara(p, a, b, si);
+  };
+  const camara = (p, a, b, si) => {
+    const n = MAT.negro, l = bornes(p), yb = l[0].y; let s = caja(0, yb, 2.34, 0.62, { f: n[1], g: 1, r: 0.05 }) + liso(0, yb - 0.27, 2.26, 0.06, n[0]) + (a ? caja(0, yb, 0.5, 0.42, { f: K.blanco, g: F, r: 0.03 }) + via(si ? `M-.2 ${n2(yb + 0.04)}H.2` : `M-.2 ${n2(yb + 0.04)}H-.12L.1 ${n2(yb - 0.14)}M.12 ${n2(yb + 0.04)}H.2`, hoja(si), gr(si)) : "");
+    return s + l.map((q) => borneReal(q, 0.19, n) + rot(q.r, q.x + (q.x < 0 ? -0.4 : 0.4), q.y + 0.02, q.r.length > 1 ? 0.19 : 0.26, K.blanco, { p: 700 })).join("");
+  };
+  const pulsador = (m, a, b, letra) => (p, v) => { const h = !!v.d.pulsado; return puesto(p, 0.72, a, b, B.contactos(p, v.d)[0][2]) + circ(0, -0.42, 0.57, { f: MAT.negro[2], g: F }) + bola(0, -0.42, h ? 0.46 : 0.52, h ? [m[1], m[2], m[2]] : m) + rot(letra, 0, -0.41, h ? 0.42 : 0.48, K.blanco, { p: 700 }); };
+  const maneta = (y, g, k) => { const n = MAT.negro, e = k || 1; return circ(0, y, 0.57 * e, { f: n[2], g: F }) + `<g transform="translate(0 ${n2(y)}) rotate(${g}) scale(${e})">${via("M-.19 -.6Q0 -.7 .19 -.6L.24 .42Q0 .6 -.24 .42Z", K.tinta, 1, { f: n[1] }) + via("M-.13 -.55L-.17 .4", n[0], 2) + liso(0, -0.38, 0.07, 0.36, K.blanco)}</g>`; };
   Object.assign(pieza, {
-    marcha: pulsador(K.verde, T.verde, "3", "4", "I"), paro: pulsador(K.rojo, T.rojo, "1", "2", "0"),
-    seta(p) { const si = !p.on; return cuerpo(p) + aro(-0.42, 1.02) + circ(0, -0.42, p.on ? 0.7 : 0.8, { f: T.rojo, c: K.rojo, g: 1.4 }) + via("M-0.36 -0.42A0.36 0.36 0 1 1 0 -0.06M-0.14 -0.2L0.04 -0.06L-0.12 0.1", K.rojo, 1) + (p.on ? caja(0, -0.42, 1.5, 0.36, { c: K.rojo }) + rot("CLAVADA", 0, -0.41, 0.28, K.rojo, { p: 700 }) : "") + entre(p, "1", "2", si) + bornas(p, BP); },
-    selec(p) { return cuerpo(p) + rot("0", -0.94, -0.76, 0.36, p.on ? K.gris : null) + rot("I", 0.94, -0.76, 0.36, p.on ? K.verde : K.gris) + aro(-0.42, 0.62) + maneta(-0.42, p.on ? 45 : -45) + entre(p, "3", "4", !!p.on) + bornas(p, BP); },
-    sel3(p) { const b = Object.fromEntries(bornes(p).map((q) => [q.k, q])), c = (x, y, si) => raya([[b[x].x + 0.24, b[x].y], [b[y].x - (si ? 0.24 : 0.28), b[x].y - (si ? 0 : 0.26)]], hoja(si), gr(si)); return cuerpo(p) + rot("1", -1.04, -0.62, 0.36, p.pos === "1" ? K.verde : K.gris, { p: 700 }) + rot("0", 0, -1.09, 0.26, p.pos === "0" ? null : K.gris) + rot("2", 1.04, -0.62, 0.36, p.pos === "2" ? K.verde : K.gris, { p: 700 }) + aro(-0.36, 0.58) + maneta(-0.36, { 1: -50, 0: 0, 2: 50 }[p.pos]) + c("13", "14", p.pos === "1") + c("23", "24", p.pos === "2") + bornas(p, { r: 0.21, t: 0.36 }); },
-    piloto(p, v) { const c = { rojo: K.rojo, ámbar: K.ambar }[p.color] || K.verde, si = v.u > 0.2; return cuerpo(p) + aro(-0.42, 0.72) + circ(0, -0.42, 0.54, { f: si ? c : K.blanco, c, g: 1.2 }) + via("M-.38 -.8L.38 -.04M.38 -.8L-.38 -.04", si ? K.blanco : c, 1) + bornas(p, BP); },
+    marcha: pulsador(MAT.verde, "3", "4", "I"), paro: pulsador(MAT.rojo, "1", "2", "O"),
+    seta(p) { const si = !p.on, y = -0.42, r = p.on ? 0.78 : 0.86; return puesto(p, 0.98, "1", "2", si, MAT.amarillo) + bola(0, y, r, MAT.rojo) + [0, 120, 240].map((g) => pega(via("M-.24 -.52A.57 .57 0 0 1 .24 -.52M.12 -.68L.26 -.51L.06 -.42", K.blanco, 1.3), 0, y, g)).join("") + (p.on ? caja(0, y, 1.5, 0.34, { c: K.rojo, r: 0.03 }) + rot("CLAVADA", 0, y + 0.01, 0.26, K.rojo, { p: 700 }) : ""); },
+    selec(p) { return puesto(p, 0.72, "3", "4", !!p.on) + rot("O", -0.8, -1.02, 0.3, p.on ? K.gris : K.tinta, { p: 700 }) + rot("I", 0.8, -1.02, 0.3, p.on ? K.verde : K.gris, { p: 700 }) + maneta(-0.42, p.on ? 45 : -45, 1); },
+    sel3(p) {
+      const b = Object.fromEntries(bornes(p).map((q) => [q.k, q])), y = -0.5, yb = b["13"].y, n = MAT.negro, c = (x, z, si) => { const m = (b[x].x + b[z].x) / 2; return caja(m, yb + 0.33, 0.44, 0.24, { f: K.blanco, g: X }) + via(si ? `M${n2(m - 0.17)} ${n2(yb + 0.36)}h.34` : `M${n2(m - 0.17)} ${n2(yb + 0.36)}h.06l.16 -.1M${n2(m + 0.1)} ${n2(yb + 0.36)}h.07`, hoja(si), gr(si)); };
+      return cuerpo(p) + [["1", -1.0, -0.72], ["0", 0, -1.14], ["2", 1.0, -0.72]].map(([k, x, q]) => rot(k, x, q, 0.27, p.pos === k ? (k === "0" ? K.tinta : K.verde) : K.gris, { p: 700 })).join("") + pega(circ(0, 0, 0.66, { f: MAT.inox[1], g: 1 }) + maneta(0, { 1: -50, 0: 0, 2: 50 }[p.pos], 0.86), 0, y + 0.1) + caja(0, yb + 0.03, 2.86, 0.86, { f: n[1], g: 1, r: 0.05 }) + bornes(p).map((q) => borneReal({ ...q, y: q.y }, 0.17, n) + rot(q.k, q.x, q.y - 0.31, 0.17, K.blanco, { p: 700 })).join("") + c("13", "14", p.pos === "1") + c("23", "24", p.pos === "2");
+    },
+    piloto(p, v) { const m = { rojo: MAT.rojo, ámbar: MAT.ambar }[p.color] || MAT.verde, si = v.u > 0.2; return puesto(p, 0.72) + bola(0, -0.42, 0.56, si ? m : [K.blanco, "#dfe3e5", m[0]]) + circ(0, -0.42, 0.36, { f: "none", c: si ? m[0] : m[1], g: 1 }) + circ(0, -0.42, 0.2, { f: si ? K.blanco : "none", c: si ? m[0] : m[1], g: 1 }); },
   });
   // ================= mecanismos: la tecla lleva dibujado su contacto
-  const placaMec = (p) => cuerpo(p) + caja(0, -0.42, 2.6, 1.9, { g: F });
+  const placaMec = (p) => cuerpo(p, MAT.blanco) + bloq(0, -0.42, 2.6, 1.9, MAT.blanco, { r: 0.08 });
   const tecla = (p) => { const z = [-1.05, 0.5]; return placaMec(p) + raya(p.on ? [[-1.3, -1.24], [1.3, -1.24]] : [[-1.3, 0.4], [1.3, 0.4]], K.gris, X) + contactos(p, {}, z) + bornes(p).map((b) => raya([[b.x, z[1]], [b.x, b.y - 0.25]], K.tenue, H)).join("") + bornas(p, BP); };
   pieza.int1 = pieza.conm = tecla;
   pieza.cruz = (p) => { const y0 = -0.95, y1 = 0.2, x = [-0.75, 0.75], c = K.verde; return placaMec(p) + (p.on ? raya([[x[0], y0], [x[1], y1]], c, V) + raya([[x[0], y1], [x[1], y0]], c, V) : raya([[x[0], y0], [x[1], y0]], c, V) + raya([[x[0], y1], [x[1], y1]], c, V)) + ["1", "2", "3", "4"].map((k, i) => punto(x[i > 1 ? 1 : 0], i % 2 ? y1 : y0, c, 0.08) + rot(k, x[i > 1 ? 1 : 0] + (i > 1 ? 0.28 : -0.28), i % 2 ? y1 : y0, 0.3, K.gris)).join("") + bornas(p, { r: 0.24, t: 0.36 }); };
@@ -4729,34 +4813,34 @@ if (typeof NexellDatos === "undefined") {
   const W = (p) => (p.p >= 1000 ? `${num(p.p / 1000, 2)} kW` : `${p.p} W`), quem = (v, y) => (v.d.quemado ? caja(0, y || 0, 3, 0.7, { f: T.rojo, c: K.rojo }) + rot("QUEMADO", 0, y || 0, 0.44, K.rojo, { p: 700 }) : "");
   const BA = { r: 0.26, t: 0.42 };
   /** Base de enchufe con toma lateral, de frente; con clavija puesta, la potencia que se le conecta. */
-  const enchufe = (p, v, y, r) => circ(0, y, r, { g: 1 }) + circ(0, y, r * 0.82, { g: X, c: K.gris }) + (p.on !== false ? circ(0, y, r * 0.72, { g: 1 }) + rot(W(p), 0, y - 0.1, 0.36, null, { p: 600 }) + luz(0, y + 0.36, 0.1, K.verde, va(p, v)) : cruz(0, y, r * 0.95) + [-0.4, 0.4].map((x) => circ(x, y, 0.13, { g: 1 })).join("") + caja(0, y - r * 0.74, 0.22, 0.18) + caja(0, y + r * 0.74, 0.22, 0.18));
+  const enchufe = (p, v, y, r) => bola(0, y, r, MAT.blanco) + circ(0, y, r * 0.8, { g: F, f: MAT.blanco[2] }) + (p.on !== false ? bola(0, y, r * 0.72, MAT.blanco) + rot(W(p), 0, y - 0.1, 0.36, null, { p: 600 }) + luz(0, y + 0.36, 0.1, K.verde, va(p, v)) : [-0.4, 0.4].map((x) => circ(x, y, 0.13, { g: 1, f: MAT.negro[2] })).join("") + caja(0, y - r * 0.7, 0.22, 0.2, { f: MAT.laton[1] }) + caja(0, y + r * 0.7, 0.22, 0.2, { f: MAT.laton[1] }));
   Object.assign(pieza, {
-    lampara(p, v) { const q = v.d.quemado, l = q ? 0 : Math.min(1, v.u * v.u), si = l > 0.04; return cuerpo(p) + caja(0, -0.6, 4.4, 1.1, { f: q ? K.blanco : mezcla("#FFFFFF", "#FFE9A3", l), g: 1 }) + [-1, 1].map((x) => caja(x * 2.02, -0.6, 0.36, 1.1, { g: F })).join("") + (si ? "" : eje([[-2.4, -0.6], [-1.2, -0.6]], [[1.2, -0.6], [2.4, -0.6]])) + cabe(q ? "FUNDIDA" : W(p), 0, -0.59, 2.4, 0.44, q ? K.rojo : null, { p: 600 }) + bornas(p, BA); },
-    base(p, v) { return cuerpo(p) + enchufe(p, v, 0.55, 1.16) + quem(v, 0.5) + bornas(p, BA); },
+    lampara(p, v) { const q = v.d.quemado, l = q ? 0 : Math.min(1, v.u * v.u), si = l > 0.04; return cuerpo(p, MAT.blanco) + bloq(0, -0.6, 4.6, 1.4, MAT.chapa, { r: 0.06 }) + caja(0, -0.6, 4.4, 1.1, { f: q ? K.blanco : mezcla("#FFFFFF", "#FFE9A3", l), g: 1 }) + [-1, 1].map((x) => bloq(x * 2.02, -0.6, 0.36, 1.1, MAT.inox, { g: F })).join("") + (si ? "" : eje([[-2.4, -0.6], [-1.2, -0.6]], [[1.2, -0.6], [2.4, -0.6]])) + cabe(q ? "FUNDIDA" : W(p), 0, -0.59, 2.4, 0.44, q ? K.rojo : null, { p: 600 }) + bornas(p, BA); },
+    base(p, v) { return cuerpo(p, MAT.blanco) + enchufe(p, v, 0.55, 1.16) + quem(v, 0.5) + bornas(p, BA); },
     // sección: aislamiento rayado, cuba, resistencia y ánodo
-    termo(p, v) { const s = va(p, v); return cuerpo(p) + caja(0, 0.85, 3.9, 4.6, { r: 0.7, g: G }) + rayado(-1.8, 0.85, 0.24, 3.2) + rayado(1.8, 0.85, 0.24, 3.2) + caja(0, 0.85, 3.3, 4.0, { r: 0.5, g: F, f: s ? T.calor : K.blanco }) + via("M-1.1 2.75V1.1h0.44v1.4h0.44v-1.4h0.44v1.4h0.44v-1.4h0.44V2.75", s ? "#d2572a" : K.tinta, s ? V : F) + rot("TERMO", 0, -0.55, 0.46, null, { p: 700 }) + cabe(W(p), 0, 0.1, 2.4, 0.4) + luz(1.25, -0.75, 0.12, "#d2572a", s) + quem(v, 1.3) + bornas(p, BA); },
+    termo(p, v) { const s = va(p, v), m = MAT.blanco; return cuerpo(p, m) + caja(0, 0.85, 3.9, 4.6, { r: 0.7, g: G, f: m[1] }) + liso(-1.45, 0.85, 0.4, 3.4, m[0]) + liso(1.55, 0.85, 0.5, 3.4, m[2]) + caja(0, 1.85, 2.7, 2.0, { r: 0.1, g: F, f: s ? T.calor : K.blanco }) + via("M-1.1 2.75V1.1h0.44v1.4h0.44v-1.4h0.44v1.4h0.44v-1.4h0.44V2.75", s ? "#d2572a" : K.tinta, s ? V : F) + rot("TERMO", 0, -0.55, 0.46, null, { p: 700 }) + cabe(W(p), 0, 0.1, 2.4, 0.4) + luz(1.25, -0.75, 0.12, "#d2572a", s) + quem(v, 1.3) + bornas(p, BA); },
   });
 
   // ================= motores: alzado del motor y, a la derecha, la cara del eje, que es la que dice hacia dónde gira
-  const cara = (x, y, r, v) => { const w = v.d.n || 0, dir = Math.abs(w) < 0.01 ? 0 : Math.sign(w), c = dir > 0 ? K.azul : "#7a3fae"; let g = circ(0, 0, r + 0.12, { g: G }) + circ(0, 0, r, { g: X, c: K.gris }) + circ(0, 0, r * 0.62, { f: "none", g: X, c: K.gris }); for (let i = 0; i < 4; i++) { const a = Math.PI / 4 + i * Math.PI / 2; g += circ(Math.cos(a) * r * 0.82, Math.sin(a) * r * 0.82, r * 0.09, { g: F }); }
-    g += circ(0, 0, r * 0.3, { g: 1 }) + rayado(0, 0, r * 0.3, r * 0.3, 0.1) + caja(0, -r * 0.27, r * 0.16, r * 0.14, { g: F }) + cruz(0, 0, r + 0.3);
+  const cara = (x, y, r, v) => { const w = v.d.n || 0, dir = Math.abs(w) < 0.01 ? 0 : Math.sign(w), c = dir > 0 ? K.azul : "#7a3fae"; const m = MAT.pint; let g = circ(0, 0, r + 0.12, { g: G, f: m[1] }) + via(`M${n2(-r * 0.92)} ${n2(-r * 0.42)}A${n2(r * 1.01)} ${n2(r * 1.01)} 0 0 1 ${n2(r * 0.3)} ${n2(-r * 0.965)}`, m[0], 2.4) + via(`M${n2(r * 0.92)} ${n2(r * 0.42)}A${n2(r * 1.01)} ${n2(r * 1.01)} 0 0 1 ${n2(-r * 0.3)} ${n2(r * 0.965)}`, m[2], 2.4) + circ(0, 0, r * 0.72, { f: MAT.chapa[0], g: F }) + ""; for (let i = 0; i < 4; i++) { const a = Math.PI / 4 + i * Math.PI / 2; g += circ(Math.cos(a) * r * 0.87, Math.sin(a) * r * 0.87, r * 0.09, { g: F, f: MAT.inox[1] }); }
+    g += bola(0, 0, r * 0.26, MAT.inox) + caja(0, -r * 0.24, r * 0.13, r * 0.14, { g: F, f: MAT.negro[1] });
     const R = r * 0.66, f = (s) => via(`M${n2(-s * R * 0.77)} ${n2(-R * 0.64)}A${n2(R)} ${n2(R)} 0 0 ${s > 0 ? 1 : 0} ${n2(s * R * 0.94)} ${n2(R * 0.34)}`, c, 2) + via(`M${n2(s * R * 0.76)} ${n2(R * 0.72)}L${n2(s * R * 0.68)} ${n2(R * 0.2)}L${n2(s * R * 1.2)} ${n2(R * 0.42)}Z`, c, 1, { f: c });
     return pega(g + (dir ? f(dir) : ""), x, y); };
-  const borne6 = (p, w, x0) => caja(x0 || 0, -0.9, 1.6, 1.1) + caja(x0 || 0, alto(p) / -2 + 1.1, w, 2.1, { g: G }) + caja(x0 || 0, alto(p) / -2 + 1.1, w - 0.16, 1.94, { g: H, c: K.gris }) + bornas(p, { r: 0.27, donde: "lado" });
-  const placa = (l, x, y, w) => caja(x, y, w, 1.5, { g: F }) + circ(x - w / 2 + 0.13, y - 0.62, 0.05, { g: X }) + circ(x + w / 2 - 0.13, y - 0.62, 0.05, { g: X }) + l.map((t, i) => (t ? cabe(t, x, y - 0.44 + i * 0.46, w - 0.3, i ? 0.34 : 0.38, i ? K.gris : K.tinta, { p: i ? 500 : 700 }) : "")).join("");
+  const borne6 = (p, w, x0) => bloq(x0 || 0, -0.9, 1.6, 1.1, MAT.pint) + bloq(x0 || 0, alto(p) / -2 + 1.1, w, 2.1, MAT.negro, { g: G, r: 0.1 }) + [-1, 1].map((q) => tornillo((x0 || 0) + q * (w / 2 - 0.16), alto(p) / -2 + 0.2, 0.07)).join("") + bornas(p, { r: 0.25, donde: "lado", c: K.blanco, m: MAT.negro });
+  const placa = (l, x, y, w) => caja(x, y, w, 1.5, { g: F, f: "#f7f8f8", r: 0.05 }) + circ(x - w / 2 + 0.13, y - 0.62, 0.05, { g: X }) + circ(x + w / 2 - 0.13, y - 0.62, 0.05, { g: X }) + l.map((t, i) => (t ? cabe(t, x, y - 0.44 + i * 0.46, w - 0.3, i ? 0.34 : 0.38, i ? K.gris : K.tinta, { p: i ? 500 : 700 }) : "")).join("");
   const datos = (p) => { if (p.tipo === "motor") { const m = B.PLACAS[p.placa]; return [`${p.placa} kW`, m.un, `${num(m.in)} A a 400 V`]; } const m = (MQ.TIPOS[p.tipo].modos || {})[p.placa] || [], t = m.map((x) => `${x.nom ? x.nom.replace(/,.*/, "").replace(/^Velocidad /, "") + ": " : ""}${num(x.p, 2)} kW, ${num(x.in)} A`); return [CAT[p.tipo].c, t[0] || `${p.placa} kW`, t[1] || ""]; };
-  const pata = (x) => via(`M${x - 0.55} 3.1V3.38H${x + 0.55}V3.1`, K.tinta, 1, { f: K.blanco }) + eje([[x, 2.95], [x, 3.48]]);
+  const pata = (x) => via(`M${x - 0.4} 2.9L${x - 0.55} 3.38H${x + 0.55}L${x + 0.4} 2.9Z`, K.tinta, 1, { f: MAT.fund[1] }) + liso(x, 3.32, 1.0, 0.08, MAT.fund[2]);
   const caja6 = (p) => borne6(p, CAT[p.tipo].b.PE[0] > 7 ? 6.6 : 5.6, CAT[p.tipo].b.PE[0] > 7 ? 0.75 : 0.35);
   const motor = (mas) => (p, v) => {
-    let d = ""; for (let y = -0.1; y < 2.95; y += 0.24) d += `M-3.1 ${n2(y)}H1.1`;
-    return pata(-2.3) + pata(0.4) + via("M-3.7 -.15Q-4.1 -.1 -4.1 .3V2.4Q-4.1 2.8 -3.7 2.85Z", K.tinta, G, { f: K.blanco }) + via("M-3.98 .35H-3.75M-3.98 .75H-3.75M-3.98 1.15H-3.75M-3.98 1.55H-3.75M-3.98 1.95H-3.75M-3.98 2.35H-3.75", K.gris, X) + caja(-3.4, 1.35, 0.6, 3.3, { g: 1 }) + caja(-1.0, 1.35, 4.2, 3.5, { g: G }) + via(d, K.gris, H) + caja(1.35, 1.35, 0.5, 3.3, { g: 1 })
-      + (mas ? mas(p, v) : "") + eje([[-4.35, 1.35], [0.6, 1.35]]) + placa(datos(p), -1.45, 1.35, 3.3) + cara(2.55, 1.4, 1.4, v) + quem(v, 1.4) + caja6(p);
+    const m = MAT.pint; let d = "", l = ""; for (let y = 0; y < 2.9; y += 0.29) { d += `M-3.06 ${n2(y)}H1.06`; l += `M-3.06 ${n2(y + 0.06)}H1.06`; }
+    return pata(-2.3) + pata(0.4) + rollo(-3.86, 1.35, 0.6, 2.7, MAT.fund, 0.24) + via("M-3.98 .55H-3.72M-3.98 .85H-3.72M-3.98 1.15H-3.72M-3.98 1.45H-3.72M-3.98 1.75H-3.72M-3.98 2.05H-3.72", MAT.negro[1], 1.4) + rollo(-1.0, 1.35, 4.2, 3.4, m) + via(d, m[2], 1) + via(l, m[0], 0.8) + rollo(-3.32, 1.35, 0.5, 3.5, m, 0.04) + rollo(1.32, 1.35, 0.5, 3.5, m, 0.04)
+      + (mas ? mas(p, v) : "") + placa(datos(p), -1.0, 1.35, 3.0) + cara(2.75, 1.4, 1.3, v) + quem(v, 1.4) + caja6(p);
   };
-  Object.assign(pieza, { motor: motor(), mdah: motor(), mdev: motor(), mrb: motor(() => [0, 1, 2].map((i) => caja(0.45 + i * 0.22, 1.35, 0.12, 3.1, { g: F })).join("")), m1: motor(() => caja(-2.6, -0.6, 1.7, 0.42, { r: 0.2, g: 1 }) + rot("C", -2.6, -0.59, 0.3)) });
+  Object.assign(pieza, { motor: motor(), mdah: motor(), mdev: motor(), mrb: motor(() => [0, 1, 2].map((i) => bloq(0.68 + i * 0.16, 1.35, 0.1, 3.3, MAT.laton, { g: F })).join("")), m1: motor(() => bloq(-2.3, -0.62, 1.7, 0.5, MAT.negro, { r: 0.12 }) + rot("C", -2.3, -0.61, 0.3, K.blanco, { p: 700 })) });
   /** Compresor: hermético (cuba soldada por la mitad) o semihermético (culatas atornilladas). Baja a la izquierda, arriba; alta, abajo. */
-  const compresor = (semi) => (p, v) => pata(-2.2) + pata(0.2) + caja(semi ? -4.2 : -3.8, 0.5, 0.9, 0.34, { g: F }) + caja(semi ? -4.2 : -3.8, 2.3, 0.9, 0.24, { g: F }) + rot("BAJA", semi ? -4.2 : -4.0, 0.12, semi ? 0.23 : 0.3, K.azul, { p: 700 }) + rot("ALTA", semi ? -4.2 : -4.0, 2.62, semi ? 0.23 : 0.3, K.rojo, { p: 700 })
-    + (semi ? caja(-1.0, 1.35, 5.8, 3.4, { g: G }) + [-3.5, 1.5].map((x) => raya([[x, -0.35], [x, 3.05]], K.tinta, F)).join("") + [-2.9, -1.0, 0.9].map((x) => circ(x, 0.0, 0.08, { g: X }) + circ(x, 2.7, 0.08, { g: X })).join("") : caja(-1.0, 1.35, 4.6, 3.5, { r: 1.3, g: G }) + raya([[-3.3, 0.3], [1.3, 0.3]], K.tinta, F) + raya([[-3.3, 0.42], [1.3, 0.42]], K.tinta, F))
-    + placa(datos(p), semi ? -1.45 : -1.2, 1.4, semi ? 3.3 : 3.0) + cara(2.55, 1.4, 1.4, v) + quem(v, 1.4) + caja6(p);
+  const compresor = (semi) => (p, v) => { const m = semi ? MAT.pint : MAT.negro, x = semi ? -4.2 : -3.8; return pata(-2.2) + pata(0.2) + bloq(x, 0.5, 0.9, 0.36, MAT.cobre) + bloq(x, 2.3, 0.9, 0.26, MAT.cobre) + rot("BAJA", semi ? -4.2 : -4.0, 0.12, semi ? 0.23 : 0.3, K.azul, { p: 700 }) + rot("ALTA", semi ? -4.2 : -4.0, 2.62, semi ? 0.23 : 0.3, K.rojo, { p: 700 })
+    + (semi ? rollo(-1.0, 1.35, 5.8, 3.4, m) + [-3.5, 1.5].map((q) => rollo(q, 1.35, 0.3, 3.5, MAT.fund)).join("") + [-2.9, -1.0, 0.9].map((q) => tornillo(q, 0.0, 0.09) + tornillo(q, 2.7, 0.09)).join("") : caja(-1.0, 1.35, 4.6, 3.5, { r: 1.3, g: G, f: m[1] }) + via("M-3.02 .45Q-2.7 -.1 -2 -.18H-.2", m[0], 3) + via("M1.02 2.25Q.7 2.8 0 2.88H-1.8", m[2], 3) + bloq(-1.0, 0.36, 4.66, 0.16, m, { g: F }))
+    + placa(datos(p), semi ? -1.2 : -1.05, 1.45, 3.0) + cara(2.75, 1.4, 1.3, v) + quem(v, 1.4) + caja6(p); };
   pieza.comp = compresor(false); pieza.mpw = compresor(true);
 
   // ================= arrancadores
@@ -4767,9 +4851,9 @@ if (typeof NexellDatos === "undefined") {
     rrot(p, v) { const b = Object.fromEntries(bornes(p).map((q) => [q.k, q])); let s = cuerpo(p) + raya([[b.K2.x, 2.15], [b.M2.x, 2.15]], K.tinta, 1); for (const f of ["K", "L", "M"]) { const a = b[f + "1"], c = b[f + "2"]; s += raya([[a.x, a.y], [a.x - 0.52, a.y], [a.x - 0.52, c.y], [a.x, c.y]], K.tinta, F) + resis(a.x - 0.52, (a.y + c.y) / 2, 0.3, 0.8, calor(v.amp(f + "1"))) + raya([[c.x, c.y], [c.x, 2.15]], K.tinta, F) + resis(c.x, 0.6, 0.56, 1.9, calor(v.amp(f + "2"))); } return s + rot(`3 × ${num(p.r)} Ω`, 0, 2.62, 0.4) + bornas(p, { r: 0.26, donde: "lado", t: 0.36 }); },
     atr(p) { const b = Object.fromEntries(bornes(p).map((q) => [q.k, q])); let s = cuerpo(p); for (const [a, c, e] of [["U1", "U2", "X"], ["V1", "V2", "Y"], ["W1", "W2", "Z"]]) { const x = b[a].x - 0.44, y0 = b[a].y, y1 = b[e].y, n = 12, h = (y1 - y0) / n; let d = `M${n2(b[a].x)} ${n2(y0)}H${n2(x)}`; for (let i = 0; i < n; i++) d += `a${n2(h / 2)} ${n2(h / 2)} 0 0 0 0 ${n2(h)}`; s += via(d + `H${n2(b[e].x)}`, K.tinta, 1) + raya([[x, b[c].y], [b[c].x, b[c].y]], K.tinta, 1); }
       return s + [0, 1, 2].map((i) => raya([[-3.1, 0.45 + i * 0.13], [3.1, 0.45 + i * 0.13]], K.tinta, F)).join("") + rot("AUTOTRANSFORMADOR", 0, 1.45, 0.42, null, { p: 700 }) + rot(`Toma del ${p.toma} %`, 0, 2.2, 0.4, K.gris) + bornas(p, { r: 0.26, donde: "lado", t: 0.36 }); },
-    ss(p, v) { const a = v.d.a || 0, f = new Set(["1", "3", "5"]); return cuerpo(p, a > 0 ? T.verde : K.blanco) + faja("ARRANCADOR SUAVE", 5.6, -0.92) + pantalla(-1.35, 0.3, 2.7, 1.4, [a >= 1 ? "EN MARCHA" : a > 0 ? `${Math.round(a * 20) * 5} %` : "LISTO", a > 0 && a < 1 ? "sube la tensión" : `rampa ${num(p.t, 0)} s`]) + bobina(p, v.v1 > 0.5, [-0.5, 1.22], 0.4) + contactos(p, v.d, [-0.5, 1.22], f) + bornas(p); },
-    vf(p, v) { const d = v.d, f = d.fr || 0; return cuerpo(p, d.disparo ? T.rojo : K.blanco) + faja("VARIADOR DE FRECUENCIA", 7.6, -0.92) + pantalla(-1.7, 0.3, 3.9, 1.4, d.disparo ? ["SOBRECARGA", "rearma y mira el motor"] : !d.viva ? ["", ""] : [`${num(Math.round(Math.abs(f)), 0)} Hz`, f ? (f > 0 ? "a derechas" : "a izquierdas") : `listo, hasta ${p.hz} Hz`], d.disparo) + contactos(p, d, [-0.5, 1.22]) + bornas(p, { t: 0.4 }); },
-    cond(p) { return cuerpo(p) + caja(0, 0.75, 2.3, 2.6, { r: 0.12, g: 1 }) + raya([[-0.7, -1.6], [-0.7, 0.2], [-0.17, 0.2]], K.tinta, F) + raya([[0.7, -1.6], [0.7, 0.2], [0.17, 0.2]], K.tinta, F) + raya([[-0.17, -0.3], [-0.17, 0.7]], K.tinta, V) + raya([[0.17, -0.3], [0.17, 0.7]], K.tinta, V) + cabe(`${p.uf} µF`, 0, 1.4, 2, 0.48, null, { p: 600 }) + bornas(p, { r: 0.26, donde: "lado" }); },
+    ss(p, v) { const a = v.d.a || 0, f = new Set(["1", "3", "5"]); return cuerpo(p, a > 0 ? T.verde : K.blanco) + rot("Arrancador suave", -2.75, -0.92, 0.34, null, { a: "start", p: 700 }) + pantalla(-1.35, 0.3, 2.7, 1.4, [a >= 1 ? "EN MARCHA" : a > 0 ? `${Math.round(a * 20) * 5} %` : "LISTO", a > 0 && a < 1 ? "sube la tensión" : `rampa ${num(p.t, 0)} s`]) + bobina(p, v.v1 > 0.5, [-0.5, 1.22], 0.4) + contactos(p, v.d, [-0.5, 1.22], f) + bornas(p); },
+    vf(p, v) { const d = v.d, f = d.fr || 0; return cuerpo(p, d.disparo ? T.rojo : K.blanco) + rot("Variador de frecuencia", -3.75, -0.92, 0.34, null, { a: "start", p: 700 }) + bola(1.0, 0.3, 0.44, MAT.negro) + raya([[1.0, 0.3], [1.0, -0.06]], K.blanco, 1.4) + pantalla(-1.7, 0.3, 3.9, 1.4, d.disparo ? ["SOBRECARGA", "rearma y mira el motor"] : !d.viva ? ["", ""] : [`${num(Math.round(Math.abs(f)), 0)} Hz`, f ? (f > 0 ? "a derechas" : "a izquierdas") : `listo, hasta ${p.hz} Hz`], d.disparo) + contactos(p, d, [-0.5, 1.22]) + bornas(p); },
+    cond(p) { return cuerpo(p) + caja(0, 0.75, 2.3, 2.6, { r: 0.12, g: 1, f: MAT.inox[1] }) + liso(-0.8, 0.75, 0.3, 2.4, MAT.inox[0]) + liso(0.92, 0.75, 0.3, 2.4, MAT.inox[2]) + caja(0, 0.72, 1.4, 1.9, { g: F, f: "#f7f8f8", r: 0.04 }) + raya([[-0.7, -1.3], [-0.7, -0.55]], K.tinta, 2) + raya([[0.7, -1.3], [0.7, -0.55]], K.tinta, 2) + raya([[-0.5, 0.2], [-0.17, 0.2]], K.tinta, F) + raya([[0.5, 0.2], [0.17, 0.2]], K.tinta, F) + raya([[-0.17, -0.3], [-0.17, 0.7]], K.tinta, V) + raya([[0.17, -0.3], [0.17, 0.7]], K.tinta, V) + cabe(`${p.uf} µF`, 0, 1.2, 1.2, 0.44, null, { p: 600 }) + bornas(p, { r: 0.26, donde: "lado" }); },
   });
 
   // ================= frío y bombeo
@@ -4777,15 +4861,15 @@ if (typeof NexellDatos === "undefined") {
   const sonda = (uni, lee, min, max, salto) => (p, v) => {
     const d = v.d, x = lee(d), si = B.contactos(p, d)[0][2], g = (q) => -130 + 260 * Math.max(0, Math.min(1, (q - min) / (max - min))), en = (a, r) => { const t = (a - 90) * Math.PI / 180; return [Math.cos(t) * r, -0.42 + Math.sin(t) * r]; }; let m = "";
     for (let q = min; q <= max + 1e-9; q += salto / 2) { const may = Math.abs((q - min) / salto - Math.round((q - min) / salto)) < 1e-6, a = g(q); m += raya([en(a, may ? 0.76 : 0.83), en(a, 0.9)], K.tinta, may ? F : H); if (may) m += rot(num(q, 0), ...en(a, 0.6), 0.17); }
-    return cuerpo(p, d.disparo ? T.rojo : K.blanco) + circ(0, -0.42, 0.98, { g: 1 }) + m + pega(raya([[0, 0.14], [0, -0.7]], K.rojo, 1.2), 0, -0.42, Math.round((x === undefined ? -130 : g(x)) / 3) * 3) + punto(0, -0.42, K.tinta, 0.07) + rot(x === undefined ? uni : `${num(Math.round(x), 0)} ${uni}`, 0, 0.2, 0.25, null, { p: 700 }) + (p.ts !== undefined ? rot(`ajuste ${p.ts}°`, 0, 0.41, 0.16, K.gris) : "") + entre(p, "1", "2", si) + bornas(p, { r: 0.24, t: 0.38 });
+    return cuerpo(p, MAT.pint) + circ(0, -0.42, 1.0, { g: 1, f: MAT.negro[1] }) + circ(0, -0.42, 0.94, { g: F }) + m + pega(raya([[0, 0.14], [0, -0.7]], K.rojo, 1.2), 0, -0.42, Math.round((x === undefined ? -130 : g(x)) / 3) * 3) + punto(0, -0.42, K.tinta, 0.07) + rot(x === undefined ? uni : `${num(Math.round(x), 0)} ${uni}`, 0, 0.2, 0.25, null, { p: 700 }) + (p.ts !== undefined ? rot(`ajuste ${p.ts}°`, 0, 0.41, 0.16, K.gris) : "") + camara(p, "1", "2", si);
   };
-  const campo = (p, mas, v, y) => cuerpo(p) + mas + quem(v, y || 0.5) + bornas(p, BA);
-  const aspas = (r, n) => { let s = ""; for (let i = 0; i < n; i++) s += `<g transform="rotate(${i * 360 / n})">${via(`M${n2(r * 0.12)} ${n2(-r * 0.1)}C${n2(r * 0.02)} ${n2(-r * 0.5)} ${n2(r * 0.2)} ${n2(-r * 0.84)} ${n2(r * 0.5)} ${n2(-r * 0.7)}C${n2(r * 0.66)} ${n2(-r * 0.5)} ${n2(r * 0.42)} ${n2(-r * 0.2)} ${n2(r * 0.16)} ${n2(r * 0.02)}`, K.tinta, F)}</g>`; return s + circ(0, 0, r * 0.2, { g: 1 }); };
+  const campo = (p, mas, v, y) => cuerpo(p, MAT.blanco) + mas + quem(v, y || 0.5) + bornas(p, BA);
+  const aspas = (r, n) => { let s = ""; for (let i = 0; i < n; i++) s += `<g transform="rotate(${i * 360 / n})">${via(`M${n2(r * 0.12)} ${n2(-r * 0.1)}C${n2(r * 0.02)} ${n2(-r * 0.5)} ${n2(r * 0.2)} ${n2(-r * 0.84)} ${n2(r * 0.5)} ${n2(-r * 0.7)}C${n2(r * 0.66)} ${n2(-r * 0.5)} ${n2(r * 0.42)} ${n2(-r * 0.2)} ${n2(r * 0.16)} ${n2(r * 0.02)}`, K.tinta, F, { f: "#aab5bc" })}</g>`; return s + circ(0, 0, r * 0.2, { g: 1, f: MAT.negro[1] }); };
   Object.assign(pieza, {
     tst: sonda("°C", (d) => d.T, -30, 30, 10), pba: sonda("bar", (d) => d.P, 0, 10, 2), pal: sonda("bar", (d) => d.P, 0, 40, 10),
-    sol(p, v) { const a = v.u > 0.6; return campo(p, caja(-1.35, 1.2, 1.1, 0.32) + caja(1.35, 1.2, 1.1, 0.32) + via("M-0.8 0.75V1.65L0 1.2ZM0.8 0.75V1.65L0 1.2Z", K.tinta, 1, { f: a ? T.verde : K.blanco }) + raya([[0, 1.2], [0, 0.42]], K.tinta, F) + caja(0, 0.12, 1.1, 0.62, { f: a ? T.verde : K.blanco, c: hoja(a), g: gr(a) }) + raya([[-0.55, 0.43], [0.55, -0.19]], hoja(a), F) + rot(a ? "ABIERTA" : "CERRADA", 0, -0.6, 0.36, a ? K.verde : K.gris, { p: 700 }), v); },
-    ven(p, v) { const s = va(p, v); return campo(p, circ(0, 0.55, 1.5, { g: G }) + [0.52, 0.7, 0.88].map((k) => circ(0, 0.55, 1.5 * k, { f: "none", c: K.gris, g: H })).join("") + cruz(0, 0.55, 1.68) + pega(aspas(1.35, 5), 0, 0.55) + (s ? via("M1.5 -0.55A1.86 1.86 0 0 1 1.5 1.65M1.27 1.62L1.45 1.72L1.62 1.48", K.azul, V) : "") + cabe(p.sitio === "evaporador" ? "Evaporador" : "Condensador", 0, 2.28, 3, 0.3, K.gris), v); },
-    rdes(p, v) { const k = va(p, v) ? Math.min(1, v.u * v.u) : 0; return campo(p, via("M-1.9 0.1H1.7V0.65H-1.7V1.2H1.9", roj(k), k ? 2.4 : 1.4) + rot("DESESCARCHE", 0, 1.62, 0.32, K.gris), v); },
+    sol(p, v) { const a = v.u > 0.6; return campo(p, bloq(-1.35, 1.2, 1.1, 0.4, MAT.cobre) + bloq(1.35, 1.2, 1.1, 0.4, MAT.cobre) + bloq(0, 1.2, 1.5, 0.84, MAT.laton, { r: 0.06 }) + bloq(0, 0.66, 0.5, 0.3, MAT.laton) + bloq(0, 0.12, 1.3, 0.84, MAT.negro, { r: 0.08 }) + circ(0.42, 0.12, 0.09, { f: a ? K.verde : MAT.carril[2] }) + via("M-.4 1.2H.35M.15 1.05L.38 1.2L.15 1.35", K.tinta, 1) + rot(a ? "ABIERTA" : "CERRADA", 0, -0.6, 0.36, a ? K.verde : K.gris, { p: 700 }), v); },
+    ven(p, v) { const s = va(p, v); return campo(p, circ(0, 0.55, 1.6, { g: G, f: MAT.chapa[2] }) + circ(0, 0.55, 1.46, { g: F, f: "#46525b" }) + pega(aspas(1.38, 5), 0, 0.55) + [0.4, 0.58, 0.76, 0.94].map((k) => circ(0, 0.55, 1.46 * k, { f: "none", c: "#f4f7f8", g: X })).join("") + (s ? via("M1.5 -0.55A1.86 1.86 0 0 1 1.5 1.65M1.27 1.62L1.45 1.72L1.62 1.48", K.azul, V) : "") + cabe(p.sitio === "evaporador" ? "Evaporador" : "Condensador", 0, 2.28, 3, 0.3, K.gris), v); },
+    rdes(p, v) { const k = va(p, v) ? Math.min(1, v.u * v.u) : 0; return campo(p, via("M-1.9 0.1H1.7V0.65H-1.7V1.2H1.9", K.tinta, 7) + via("M-1.9 0.1H1.7V0.65H-1.7V1.2H1.9", k ? mezcla(MAT.inox[1], "#d2572a", k) : MAT.inox[1], 5) + rot("DESESCARCHE", 0, 1.62, 0.32, K.gris), v); },
     dep(p, v) {
       const n = Math.round((v.d.nivel === undefined ? 0.5 : v.d.nivel) * 50) / 50, y1 = 3.2, h = 4.7, L = { C: 0.08, MIN: 0.25, MAX: 0.85 }, ya = y1 - 0.05 - n * (h - 0.15); let s = cuerpo(p) + caja(-2.95, y1 - h / 2 + 0.05, 0.14, h) + caja(2.95, y1 - h / 2 + 0.05, 0.14, h) + rayado(-2.95, y1 - h / 2 + 0.05, 0.14, h, 0.14) + rayado(2.95, y1 - h / 2 + 0.05, 0.14, h, 0.14) + `<rect x="-2.88" y="${n2(ya)}" width="5.76" height="${n2(n * (h - 0.15))}" fill="${T.azul}"/>` + raya([[-2.88, ya], [2.88, ya]], K.azul, 1.2) + via(`M1.95 ${n2(ya - 0.28)}h.4l-.2 .28Z`, K.azul, 1) + raya([[-3.02, y1], [3.02, y1]], K.tinta, G);
       let o = ""; for (let y = ya + 0.3, i = 0; y < y1 - 0.1; y += 0.42, i++) o += `M${i % 2 ? -2.2 : -2.5} ${n2(y)}h1M${i % 2 ? 0.2 : -0.2} ${n2(y)}h1.2`; s += via(o || "M0 0", K.azul, H, { p: "6 3" });
@@ -4796,22 +4880,22 @@ if (typeof NexellDatos === "undefined") {
 
   // ================= vivienda
   const lcd = (t, x, y, w) => pantalla(x, y, w || 1.9, 0.5, [t]);
-  const mandos = (t) => caja(0, -0.95, 4.5, 0.75) + circ(-1.7, -0.95, 0.24) + raya([[-1.7, -0.95], [-1.7, -1.15]], K.tinta, F) + lcd(t, 0.75, -0.95, 2.4);
-  const tambor = (seca) => (p, v) => { const s = va(p, v), y = 1.05; return campo(p, mandos(s ? (seca ? "SECANDO" : "LAVANDO") : v.u > 0.5 ? "LISTA" : "") + circ(0, y, 1.6, { g: G }) + circ(0, y, 1.42, { g: X, c: K.gris }) + circ(0, y, 1.15, { g: 1, f: s && !seca ? T.azul : s ? T.calor : K.blanco }) + cruz(0, y, 1.78) + (seca ? via("M-.5 1.5q.25-.25 0-.5t0-.5M0 1.5q.25-.25 0-.5t0-.5M.5 1.5q.25-.25 0-.5t0-.5", K.tinta, F) : via(`M-1.1 ${y + 0.3}q.28-.22 .55 0t.55 0t.55 0t.55 0`, s ? K.azul : K.tinta, F)) + caja(1.52, y, 0.16, 0.5), v, y); };
+  const mandos = (t) => bloq(0, -0.95, 4.5, 0.75, MAT.blanco) + bola(-1.7, -0.95, 0.26, MAT.inox) + raya([[-1.7, -0.95], [-1.7, -1.15]], K.tinta, 1) + lcd(t, 0.75, -0.95, 2.4);
+  const tambor = (seca) => (p, v) => { const s = va(p, v), y = 1.05; return campo(p, mandos(s ? (seca ? "SECANDO" : "LAVANDO") : v.u > 0.5 ? "LISTA" : "") + bola(0, y, 1.6, MAT.inox) + circ(0, y, 1.3, { g: F, f: MAT.negro[1] }) + circ(0, y, 1.15, { g: 1, f: s && !seca ? T.azul : s ? T.calor : MAT.chapa[2] }) + (seca ? via("M-.5 1.5q.25-.25 0-.5t0-.5M0 1.5q.25-.25 0-.5t0-.5M.5 1.5q.25-.25 0-.5t0-.5", K.tinta, F) : via(`M-1.1 ${y + 0.3}q.28-.22 .55 0t.55 0t.55 0t.55 0`, s ? K.azul : K.tinta, F)) + caja(1.52, y, 0.16, 0.5), v, y); };
   Object.assign(pieza, {
     lav: tambor(false), sec: tambor(true),
-    lvj(p, v) { const s = va(p, v); return campo(p, mandos(s ? "LAVANDO" : v.u > 0.5 ? "LISTO" : "") + caja(0, 1.15, 4.3, 3.2, { g: 1 }) + caja(0, -0.2, 2.6, 0.14) + [-1.2, -0.4, 0.4, 1.2].map((x) => `<ellipse cx="${x}" cy="0.85" rx="0.3" ry="0.62" fill="${K.blanco}" stroke="${K.tinta}" stroke-width="${F}"${FIJO}/>`).join("") + raya([[-1.8, 1.6], [1.8, 1.6]], K.tinta, F) + via("M-1 2.5q0.2-.35 0-.65M0 2.5q0.2-.35 0-.65M1 2.5q0.2-.35 0-.65", s ? K.azul : K.tenue, s ? 1.4 : F), v, 1); },
+    lvj(p, v) { const s = va(p, v); return campo(p, mandos(s ? "LAVANDO" : v.u > 0.5 ? "LISTO" : "") + caja(0, 1.15, 4.3, 3.2, { g: 1, f: MAT.inox[1] }) + caja(0, 1.25, 3.9, 2.8, { g: F, f: MAT.inox[2] }) + bloq(0, -0.25, 2.6, 0.18, MAT.inox) + [-1.2, -0.4, 0.4, 1.2].map((x) => `<ellipse cx="${x}" cy="0.85" rx="0.3" ry="0.62" fill="${K.blanco}" stroke="${K.tinta}" stroke-width="${F}"${FIJO}/>`).join("") + raya([[-1.8, 1.6], [1.8, 1.6]], K.tinta, F) + via("M-1 2.5q0.2-.35 0-.65M0 2.5q0.2-.35 0-.65M1 2.5q0.2-.35 0-.65", s ? K.azul : K.tenue, s ? 1.4 : F), v, 1); },
     // placa vista por encima y horno de frente
-    coc(p, v) { const x = va(p, v) ? Math.min(1, v.u * v.u) : 0; return campo(p, caja(0, -1.0, 4.5, 1.3, { g: 1 }) + [-1.55, -0.5, 0.55, 1.6].map((q, i) => { const e = i < (p.p > 4000 ? 4 : 2) ? x : 0; return circ(q, -1.0, 0.44, { f: tibio(e), c: roj(e), g: 1 }) + circ(q, -1.0, 0.26, { f: "none", c: roj(e), g: X }); }).join("") + raya([[-2.44, -0.22], [2.44, -0.22]], K.tinta, F) + [-1.5, -0.75, 0, 0.75, 1.5].map((q) => circ(q, 0.08, 0.17) + raya([[q, 0.08], [q, -0.06]], K.tinta, F)).join("") + caja(0, 1.75, 4.1, 2.5, { g: 1 }) + caja(0, 1.95, 3.3, 1.5, { f: tibio(x), g: F }) + caja(0, 0.82, 3.2, 0.14) + rot("HORNO", 0, 1.96, 0.42, null, { p: 600 }), v, 1.8); },
-    bano(p, v) { return cuerpo(p) + enchufe(p, v, -0.5, 1.12) + quem(v, -0.5) + bornas(p, BA); },
-    cal(p, v) { const s = va(p, v); return cuerpo(p) + [0, 1, 2, 3, 4, 5, 6].map((i) => caja(-1.86 + i * 0.62, -0.62, 0.5, 2.9, { f: s ? T.calor : K.blanco, r: 0.16, g: 1 }) + raya([[-1.86 + i * 0.62, -1.85], [-1.86 + i * 0.62, 0.6]], K.gris, H)).join("") + [-1.72, 0.5].map((y) => raya([[-2.3, y], [2.3, y]], K.tinta, F)).join("") + quem(v, -0.6) + bornas(p, BA); },
-    ac(p, v) { const s = va(p, v); return cuerpo(p) + caja(0, -0.95, 5.5, 1.5, { r: 0.12, g: 1 }) + raya([[-2.75, -1.2], [2.75, -1.2]], K.gris, H) + raya([[-2.4, -0.5], [2.4, -0.5]], K.tinta, F) + raya([[-2.4, -0.38], [2.4, -0.38]], K.tinta, F) + lcd(s ? "24 °C" : "", 1.7, -0.85, 1.5) + (s ? [-1.9, -0.65, 0.6, 1.85].map((x) => via(`M${x} 0.05V.62M${x - 0.12} .45L${x} .66L${x + 0.12} .45`, K.azul, 1.2)).join("") : "") + quem(v, -0.9) + bornas(p, BA); },
-    dom(p, v) { const s = va(p, v); return cuerpo(p) + caja(0, -0.55, 3.5, 2.3, { g: 1 }) + ["ALARMA", "PERSIANAS", "AGUA", "HUMO"].map((t, i) => { const x = i % 2 ? 0.85 : -0.85, y = i < 2 ? -1.1 : 0; return caja(x, y, 1.55, 0.95) + luz(x, y - 0.18, 0.12, K.verde, s) + cabe(t, x, y + 0.22, 1.4, 0.26, s ? null : K.gris); }).join("") + bornas(p, BA); },
+    coc(p, v) { const x = va(p, v) ? Math.min(1, v.u * v.u) : 0; return campo(p, caja(0, -1.0, 4.5, 1.3, { g: 1, f: MAT.negro[2], r: 0.06 }) + [-1.55, -0.5, 0.55, 1.6].map((q, i) => { const e = i < (p.p > 4000 ? 4 : 2) ? x : 0; return circ(q, -1.0, 0.44, { f: mezcla(MAT.negro[1], "#c8481c", e), c: MAT.negro[0], g: 1 }) + circ(q, -1.0, 0.26, { f: "none", c: MAT.negro[0], g: F }); }).join("") + raya([[-2.44, -0.22], [2.44, -0.22]], K.tinta, F) + [-1.5, -0.75, 0, 0.75, 1.5].map((q) => bola(q, 0.08, 0.18, MAT.inox) + raya([[q, 0.08], [q, -0.06]], K.tinta, F)).join("") + bloq(0, 1.75, 4.1, 2.5, MAT.inox) + caja(0, 1.95, 3.3, 1.5, { f: mezcla(MAT.negro[1], "#c8481c", x * 0.6), g: F, r: 0.06 }) + bloq(0, 0.82, 3.2, 0.18, MAT.negro) + rot("HORNO", 0, 1.96, 0.42, K.blanco, { p: 600 }), v, 1.8); },
+    bano(p, v) { return cuerpo(p, MAT.blanco) + enchufe(p, v, -0.5, 1.12) + quem(v, -0.5) + bornas(p, BA); },
+    cal(p, v) { const s = va(p, v); return cuerpo(p, MAT.blanco) + [0, 1, 2, 3, 4, 5, 6].map((i) => caja(-1.86 + i * 0.62, -0.62, 0.54, 2.9, { f: s ? T.calor : MAT.blanco[1], r: 0.16, g: 1 }) + liso(-2.0 + i * 0.62, -0.62, 0.09, 2.5, K.blanco) + liso(-1.69 + i * 0.62, -0.62, 0.1, 2.5, s ? "#e5b9a4" : MAT.blanco[2])).join("") + [-1.72, 0.5].map((y) => raya([[-2.3, y], [2.3, y]], K.tinta, F)).join("") + quem(v, -0.6) + bornas(p, BA); },
+    ac(p, v) { const s = va(p, v); return cuerpo(p, MAT.blanco) + bloq(0, -0.95, 5.5, 1.5, MAT.blanco, { r: 0.12 }) + caja(0, -0.44, 4.9, 0.26, { f: MAT.negro[1], g: F }) + raya([[-2.4, -0.44], [2.4, -0.44]], MAT.negro[0], 1) + lcd(s ? "24 °C" : "", 1.7, -0.85, 1.5) + (s ? [-1.9, -0.65, 0.6, 1.85].map((x) => via(`M${x} 0.05V.62M${x - 0.12} .45L${x} .66L${x + 0.12} .45`, K.azul, 1.2)).join("") : "") + quem(v, -0.9) + bornas(p, BA); },
+    dom(p, v) { const s = va(p, v); return cuerpo(p, MAT.blanco) + bloq(0, -0.55, 3.5, 2.3, MAT.blanco, { r: 0.08 }) + ["ALARMA", "PERSIANAS", "AGUA", "HUMO"].map((t, i) => { const x = i % 2 ? 0.85 : -0.85, y = i < 2 ? -1.1 : 0; return caja(x, y, 1.55, 0.95) + luz(x, y - 0.18, 0.12, K.verde, s) + cabe(t, x, y + 0.22, 1.4, 0.26, s ? null : K.gris); }).join("") + bornas(p, BA); },
     // punto de recarga y coche, de perfil
     ve(p, v) {
-      const s = va(p, v), rueda = (x) => circ(x, 2.45, 0.6, { g: G }) + circ(x, 2.45, 0.38, { g: F }) + circ(x, 2.45, 0.1, { g: F }) + cruz(x, 2.45, 0.72);
-      return cuerpo(p) + caja(-2.95, 0.4, 2.3, 3.4, { r: 0.12, g: G }) + circ(-2.95, -0.25, 0.7, { c: hoja(s), g: gr(s) }) + via("M-2.82 -.8L-3.25 -.15H-2.97L-3.08 .32L-2.65 -.33H-2.93Z", hoja(s), 1, { f: s ? T.verde : K.blanco }) + lcd(s ? W(p) : v.u > 0.5 ? "LISTO" : "", -2.95, 1.35, 1.9) + via("M-2.95 2.1C-2.95 3.5 -1.7 3.2 -1.35 1.7", K.tinta, 2)
-        + via("M-1.35 2.5V1.55C-1.35 1.05 -.9 .98 -.3 .88L.65 -.35C.8 -.55 1 -.6 1.3 -.6H2.5C2.8 -.6 3 -.5 3.15 -.3L3.9 .85C4.15 1.1 4.2 1.4 4.2 1.7V2.5Z", K.tinta, G, { f: K.blanco }) + via("M.15 .82L.95 -.22H1.7V.82ZM1.95 .82V-.22H2.5L3.25 .82Z", K.tinta, F) + via("M-1.35 1.35H4.18M1.82 .82V2.3M1.95 1.1h.34M3.35 1.1h.34", K.gris, X) + rueda(-0.25) + rueda(3.05) + circ(-1.35, 1.7, 0.13, { f: s ? K.verde : K.blanco }) + (s ? caja(1.6, 1.75, 2.0, 0.5, { c: K.verde }) + rot("CARGANDO", 1.6, 1.76, 0.36, K.verde, { p: 700 }) : "") + quem(v, 1.6) + bornas(p, BA);
+      const s = va(p, v), rueda = (x) => circ(x, 2.45, 0.6, { g: G, f: MAT.negro[2] }) + bola(x, 2.45, 0.36, MAT.inox) + circ(x, 2.45, 0.1, { g: F });
+      return cuerpo(p, MAT.blanco) + bloq(-2.95, 0.4, 2.3, 3.4, MAT.negro, { r: 0.16, g: G }) + circ(-2.95, -0.25, 0.7, { c: hoja(s), g: gr(s) }) + via("M-2.82 -.8L-3.25 -.15H-2.97L-3.08 .32L-2.65 -.33H-2.93Z", hoja(s), 1, { f: s ? T.verde : K.blanco }) + lcd(s ? W(p) : v.u > 0.5 ? "LISTO" : "", -2.95, 1.35, 1.9) + via("M-2.95 2.1C-2.95 3.5 -1.7 3.2 -1.35 1.7", K.tinta, 2)
+        + via("M-1.35 2.5V1.55C-1.35 1.05 -.9 .98 -.3 .88L.65 -.35C.8 -.55 1 -.6 1.3 -.6H2.5C2.8 -.6 3 -.5 3.15 -.3L3.9 .85C4.15 1.1 4.2 1.4 4.2 1.7V2.5Z", K.tinta, G, { f: MAT.pint[1] }) + via("M-1.25 2.42V2.1H4.1V2.42Z", "none", 1, { f: MAT.pint[2] }) + via("M-1.2 1.5C-1.1 1.15 -.8 1.1 -.2 1L4 1.1V1.3Z", "none", 1, { f: MAT.pint[0] }) + via("M.15 .82L.95 -.22H1.7V.82ZM1.95 .82V-.22H2.5L3.25 .82Z", K.tinta, F, { f: "#dfeaf2" }) + via("M-1.35 1.35H4.18M1.82 .82V2.3M1.95 1.1h.34M3.35 1.1h.34", K.gris, X) + rueda(-0.25) + rueda(3.05) + circ(-1.35, 1.7, 0.13, { f: s ? K.verde : K.blanco }) + (s ? caja(1.6, 1.75, 2.4, 0.5, { c: K.verde }) + rot("CARGANDO", 1.6, 1.76, 0.36, K.verde, { p: 700 }) : "") + quem(v, 1.6) + bornas(p, BA);
     },
   });
 
@@ -4879,6 +4963,8 @@ if (typeof NexellDatos === "undefined") {
     E.tubos.forEach((t, i) => { for (const k of [t.a, t.b]) { const p = pz.get(B.idDe(k)), b = p && bornes(p).find((q) => q.k === B.borneDe(k)); if (!b) continue; const n = vez.get(k) || 0; vez.set(k, n + 1); const x = p.x + b.x + C.PUNTA(n), y = -p.y + b.y - b.lado * (0.6 + n * 0.4); s += caja(x, y, 0.42, 0.4, { c: K.gris, g: X }) + rot((de && de(t)) || i + 1, x, y + 0.01, 0.32, K.tinta, { p: 600 }); } });
     return s;
   }
+  for (const k of ["iga2", "iga4", "pia2", "pia3", "pia4"]) pieza[k] = termicoReal;
+  pieza.id2 = pieza.id4 = diferReal; pieza.km = kmReal;
   return { pieza, dibujo, fondo, letra, vista, numeros, puntas, HILO, FASES, K, bornes };
 });
 
@@ -4947,8 +5033,9 @@ if (typeof NexellDatos === "undefined") {
     const c = B.contactos(p, d).find(es); if (c) return c[2] ? null : "abierto"; if (B.MQ.cobre(p).some(es)) return "motor"; return B.consumos(p, d).some(es) ? (CAT[p.tipo].b.A1 ? "bobina" : "receptor") : null;
   }
   /** ¿Lleva ese cable la corriente de un motor que está arrancando? Sí, si al quitarlo cambia cómo está unido ese motor (o su equipo de arranque) a la red. */
-  function arrancando(e, dyn, t) {
-    const M = e.piezas.filter((p) => B.esMotor(p) && ((dyn(p.id) || {}).rel || 0) > 1.2); if (!M.length) return false;
+  function arrancando(e, S, dyn, t) {
+    // la corriente del motor en el mismo instante que la del cable: la del estado del motor llega un paso tarde
+    const M = e.piezas.filter((p) => B.esMotor(p) && ((S.mot.get(p.id) || {}).rel || 0) > 1.2); if (!M.length) return false;
     const red = (tubos) => { const m = new Map(), f = (k) => { let r = k; while (m.has(r)) r = m.get(r); return r; }, une = (a, b) => { const x = f(a), y = f(b); if (x !== y) m.set(x, y); };
       for (const p of e.piezas) { for (const g of B.barras(p)) for (const k of g) une(p.id + "." + g[0], p.id + "." + k); if (!B.esMotor(p)) for (const [a, b, c] of B.contactos(p, dyn(p.id) || {})) if (c) une(p.id + "." + a, p.id + "." + b); } for (const x of tubos) if (!x.cortado) une(x.a, x.b); return f; };
     const suyos = (p) => Object.keys(CAT[p.tipo].b).filter((k) => C.marca(p.id + "." + k) !== "PE" && !C.esMando(e, p.id + "." + k, p.id + "." + k)).map((k) => p.id + "." + k), f = red(e.tubos), sin = red(e.tubos.filter((x) => x !== t));
@@ -4970,7 +5057,7 @@ if (typeof NexellDatos === "undefined") {
     return dato("Resistencia", v, `${borne(e, a)} y ${borne(e, b)}. ${r === null ? "No hay camino: contacto abierto, cable suelto o cortado." : r < 1 && I.resistencia(e, dyn, a, b, true) !== null ? "Pita: están unidos." : r < 1 ? "Pita, pero no están unidos: es el cobre de una bobina, que tiene muy poca resistencia." : "Hay camino a través de una bobina o un receptor."}`, { pita: r !== null && r < 1 });
   }
   function pinza(e, S, dyn, iz, t, n) {
-    const i = S ? S.cable(t.id) : 0, z = iz(t), v = i > 1000 ? `${num(i / 1000, 1)} kA` : `${num(i, i < 10 ? 2 : 1)} A`, pe = t.c === "verde-amarillo" && i > 0.005, mas = i > z, sube = mas && arrancando(e, dyn, t), pasa = mas && !sube;
+    const i = S ? S.cable(t.id) : 0, z = iz(t), v = i > 1000 ? `${num(i / 1000, 1)} kA` : `${num(i, i < 10 ? 2 : 1)} A`, pe = t.c === "verde-amarillo" && i > 0.005, mas = i > z, sube = mas && arrancando(e, S, dyn, t), pasa = mas && !sube;
     return dato("Intensidad", v, `Cable ${n ? n + ", " : ""}${t.c}, de ${num(t.s)} mm²: aguanta ${num(z, 1)} A. ${!S ? "El cuadro está sin tensión." : sube ? "Es la punta del arranque: dura unos segundos. Si no baja, quita la tensión." : pasa ? `Va pasado: se está calentando (REBT, ${B.T.citas["22_sobrecarga"]}).` : pe ? `Por un cable de tierra no debe pasar corriente: hay una derivación. ${NEX}` : i < 0.005 ? "No pasa corriente." : ""}`.trim(), { mal: pasa || pe });
   }
   /** El buscapolos solo dice «enciende» o «no enciende», y su silencio no prueba nada. */
