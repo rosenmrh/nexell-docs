@@ -1865,7 +1865,7 @@ if (typeof NexellDatos === "undefined") {
  *   fondo(ctx), encima(ctx)                 opcionales, por debajo y por encima de todo, en las coordenadas de la vista
  *   marco(estado) → [x0, y0, x1, y1]        opcional, en celdas (y hacia arriba): lo que «Todo» debe dejar siempre a la vista (un armario)
  *   orden(p)                                opcional: lo mayor se dibuja y se elige por encima
- *   Estilo: dibujo técnico de línea fina (Nexell, 23/12/2026): sin brillos, sombras ni degradados de adorno. Ayudas y rayados: comun/cad.js
+ *   Estilo: aparato reconocible en alzado, tintas planas de NxCad.MAT y contorno fino (Nexell, 23/12/2026): sin brillos, sombras ni degradados.
  *   ocupa(p) → [x0, y0, x1, y1]           opcional, en celdas (y hacia arriba): lo que tapa el dibujo si sobresale de su caja; ahí no se ponen nombres
  *   (la escena guarda en ctl.abajo los píxeles que «Todo» deja libres por debajo: el aparato de medida)
  *   bocas: false                            el banco dibuja sus bornes: la vista solo resalta el elegido o señalado
@@ -1881,7 +1881,7 @@ if (typeof NexellDatos === "undefined") {
   const puntos = (r) => r.map((c) => r3(c[0]) + "," + r3(-c[1])).join(" ");
   const NADA = { on: false, rev: null, estado: null };
   const CSS = `.nxp{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;background:#fff;color:${TINTA};font-family:var(--nx-font,Helvetica Neue,Arial,sans-serif)}
-.nxp .recto{transform:rotate(calc(-1*var(--r,0deg)));transform-box:fill-box;transform-origin:center}
+.nxp .recto{transform:rotate(calc(-1*var(--r,0deg)));transform-box:fill-box;transform-origin:center}.nxp .recto .recto{transform:none}
 .nxp .gira{animation:nxgira var(--t,1.2s) linear infinite;transform-box:fill-box;transform-origin:center}.nxp .late{animation:nxlate var(--t,1s) ease-in-out infinite}
 .nxp .corre{animation:nxcorre var(--t,1s) linear infinite}@keyframes nxcorre{to{stroke-dashoffset:var(--d,-1.6)}}@keyframes nxgira{to{transform:rotate(360deg)}}@keyframes nxlate{50%{opacity:.35}}@media (prefers-reduced-motion:reduce){.nxp .gira,.nxp .late,.nxp .corre{animation:none}}`;
 
@@ -2892,6 +2892,7 @@ if (typeof NexellDatos === "undefined") {
     pia2: { n: "Magnetotérmico 1P+N", c: "PIA", g: F.pro, k: "pia", w: 2, b: conN(2, 2), def: { in: 16, curva: "C", pdc: 6000, on: true }, op: { in: IN, curva: CV, pdc: PDC }, q: "Protege el cable de un circuito: dispara por sobrecarga (térmica) y por cortocircuito (magnética)." },
     pia3: { n: "Magnetotérmico 3P", c: "PIA", g: F.pro, k: "pia", w: 3, b: par(3, 3), def: { in: 16, curva: "D", pdc: 6000, on: true }, op: { in: IN, curva: CV, pdc: PDC }, q: "Tres fases sin neutro: el de la línea de un motor." },
     pia4: { n: "Magnetotérmico 3P+N", c: "PIA", g: F.pro, k: "pia", w: 4, b: conN(4, 4), def: { in: 25, curva: "C", pdc: 6000, on: true }, op: { in: IN, curva: CV, pdc: PDC }, q: "Para una línea trifásica con neutro, como la de un subcuadro." },
+    peine: { n: "Peine de conexión", c: "Peine", g: F.pro, w: 6, b: {}, q: "Alimenta por arriba varios magnetotérmicos pegados. Suéltalo encima de ellos: une de una vez todos sus polos." },
     gm: { n: "Guardamotor", c: "Guardamotor", g: F.pro, k: "gm", w: 3, b: par(3, 3), def: { ir: 3.5, on: true }, q: "Protege un motor de cortocircuito, sobrecarga y falta de fase. Se ajusta a la intensidad de la placa." },
     rep4: { n: "Repartidor de fases y neutro", c: "Repartidor", g: F.rep, w: 8, b: { ...fila(["L1_a", "L1_b", "L2_a", "L2_b", "L3_a", "L3_b", "N_a", "N_b"], 8, 1, "rep"), ...fila(["L1_c", "L1_d", "L2_c", "L2_d", "L3_c", "L3_d", "N_c", "N_d"], 8, -1, "rep") }, q: "De una línea salen varias. Cada barra une sus cuatro bornes." },
     caja: { n: "Caja de derivación", c: "Caja", g: F.rep, campo: true, w: 6, h: 4, b: { ...fila(["L_a", "L_b", "L_c", "L_d"], 6, 1, "rep"), ...Object.fromEntries(["N_a", "N_b", "N_c", "PE_a", "PE_b", "PE_c"].map((k, i) => [k, [i + 0.5, -1, k.replace(/_.*/, ""), "rep"]])) }, q: "Los empalmes se hacen aquí dentro y con bornas, nunca retorciendo los hilos." },
@@ -2915,7 +2916,7 @@ if (typeof NexellDatos === "undefined") {
   const { PLACAS } = MQ;                                                            // EJEMPLO: placas. En obra se lee la del motor
   for (const [t, c] of Object.entries(CAT)) if (c.motor) c.puntas = [...MQ.TIPOS[t].puntas, ...(MQ.TIPOS[t].rotor || [])];
   // cómo los llama el oficio: lo usa el buscador de la paleta
-  for (const [t, x] of Object.entries({"iga2": "IGA PIA general", "iga4": "IGA PIA general tetrapolar", "id2": "diferencial ID RCD salto de luz", "id4": "diferencial ID RCD tetrapolar", "pia2": "PIA automático térmico", "pia3": "PIA automático tripolar", "pia4": "PIA automático tetrapolar", "gm": "disyuntor", "rep4": "peine borneros", "caja": "registro empalmes", "int1": "llave de luz", "conm": "conmutada escalera", "cruz": "cruzamiento llave de cruce", km: "KM relé de potencia", "rt": "térmico relevo", "kt": "temporizador retardo a la conexión", "ktd": "retardo a la desconexión", "kyd": "estrella triángulo", "tele": "telerruptor", "minu": "automático de escalera", "ka": "relé enchufable maniobra", "hor": "reloj interruptor horario", "crep": "fotocélula célula crepuscular", "seta": "parada de emergencia", "selec": "maneta llave", "piloto": "señalización lámpara led", "ss": "arrancador estático", "vf": "convertidor inversor de frecuencia", "pst": "protector de sobretensiones descargador", "ve": "wallbox cargador coche eléctrico", "base": "schuko toma de corriente", "tierra": "embarrado pletina masa", "termo": "calentador ACS", "ac": "split climatización", "cond": "capacitor arranque"})) CAT[t].busca = x;
+  for (const [t, x] of Object.entries({"iga2": "IGA PIA general", "iga4": "IGA PIA general tetrapolar", "id2": "diferencial ID RCD salto de luz", "id4": "diferencial ID RCD tetrapolar", "pia2": "PIA automático térmico", "pia3": "PIA automático tripolar", "pia4": "PIA automático tetrapolar", "gm": "disyuntor", "rep4": "borneros", "peine": "puente barra puentes superiores embarrado", "caja": "registro empalmes", "int1": "llave de luz", "conm": "conmutada escalera", "cruz": "cruzamiento llave de cruce", km: "KM relé de potencia", "rt": "térmico relevo", "kt": "temporizador retardo a la conexión", "ktd": "retardo a la desconexión", "kyd": "estrella triángulo", "tele": "telerruptor", "minu": "automático de escalera", "ka": "relé enchufable maniobra", "hor": "reloj interruptor horario", "crep": "fotocélula célula crepuscular", "seta": "parada de emergencia", "selec": "maneta llave", "piloto": "señalización lámpara led", "ss": "arrancador estático", "vf": "convertidor inversor de frecuencia", "pst": "protector de sobretensiones descargador", "ve": "wallbox cargador coche eléctrico", "base": "schuko toma de corriente", "tierra": "embarrado pletina masa", "termo": "calentador ACS", "ac": "split climatización", "cond": "capacitor arranque"})) CAT[t].busca = x;
   for (const c of Object.values(CAT)) { if (!c.campo) c.fijo = true; if (c.b.PE && c.clase1) c.b.PE[3] = "tierra"; c.def = c.def || {}; c.op = c.op || {}; }
   const idDe = (k) => k.slice(0, k.indexOf(".")), borneDe = (k) => k.slice(k.indexOf(".") + 1);
   const pieza = (E, id) => E.piezas.find((p) => p.id === id);
@@ -2927,7 +2928,7 @@ if (typeof NexellDatos === "undefined") {
   function largo(E, c) {
     const a = pieza(E, idDe(c.a)), b = pieza(E, idDe(c.b)); if (!a || !b) return L_CUADRO;
     const A = CAT[a.tipo].campo, B = CAT[b.tipo].campo;
-    if (a === b) return 0.1;
+    if (a === b || c.peine) return 0.1;
     if (A && B) return Math.max(2, Math.abs((a.l || 0) - (b.l || 0)));
     if (A || B) return (A ? a.l : b.l) || 2;
     return enSub(a) !== enSub(b) ? obra(E).sub_l : L_CUADRO;
@@ -3173,6 +3174,9 @@ if (typeof NexellDatos === "undefined") {
       mal: [["Si dejas un neutro fuera:", "salta en cuanto enciendes algo entre fase y neutro."], ["Si pones dos iguales en serie:", "una fuga puede tirar los dos y dejar todo a oscuras."]], obra: ["Cuando pongas dos en serie, el de arriba tiene que ser selectivo."], norma: n("17_dif", "17_serie", "24_selectivo") },
     pia2: { d: "Uno por circuito, después del diferencial.", como: "Deja pasar su calibre sin límite de tiempo. Con algo más, tarda minutos; con un cortocircuito, milésimas. La curva (B, C o D) dice cuánta punta aguanta sin saltar.",
       mal: [["Si le pones un cable fino:", "el cable se quema antes de que salte."], ["Si lo subes de calibre porque salta:", "has quitado la protección del cable, no la avería."], CORTE], obra: ["Primero se elige el cable y luego el calibre, nunca al revés.", "Rotula cada uno con lo que alimenta."], norma: n("17_circuitos", "17_polos", "22_sobrecarga", "22_corto") },
+    peine: { d: "Sobre los bornes de arriba de los magnetotérmicos, cuando salen varios del mismo diferencial.", como: "Es una barra de cobre por polo, aislada, con un diente para cada borne. Los magnetotérmicos van pegados y así cada diente cae en el suyo: con neutro, un diente es fase y el siguiente, neutro.",
+      mal: [["Si dejas un hueco entre dos:", "los dientes no coinciden y el peine no entra."], ["Si coge magnetotérmicos de dos diferenciales:", "se juntan sus neutros y los dos saltan sin avería."], ["Si el corte del extremo queda al aire:", "hay cobre con tensión al alcance de la mano."]],
+      obra: ["Córtalo a la medida y tapa los extremos y los dientes que sobren.", "Comprueba en cada borne que el diente ha entrado bajo el tornillo.", "La sección y la corriente de este (10 mm² y 63 A) son de ejemplo: mira las del tuyo.", "Usa el peine del fabricante de los magnetotérmicos."], norma: n("19_conexiones") },
     pia3: { d: "Al principio de la línea de un motor.", como: "Tres polos unidos. En curva D aguanta la punta de arranque del motor y sigue saltando con un cortocircuito.",
       mal: [["Si usas curva B o C:", "puede saltar cada vez que arranca el motor."], ["Si lo dejas solo, sin térmico:", "no protege al motor de una sobrecarga pequeña ni de la falta de una fase."]], obra: ["Protege el cable; al motor lo protege el relé térmico."], norma: n("47_proteccion", "22_corto") },
     pia4: { d: "En el cuadro general, al principio de la línea que va al subcuadro.", como: "Protege la línea entera: las tres fases y el neutro cortan a la vez.",
@@ -3321,7 +3325,7 @@ if (typeof NexellDatos === "undefined") {
   const CABLE = { ficha: { como: "El cobre se calienta con la corriente. Cada sección aguanta una intensidad según su aislamiento y por dónde va; y cuanto más largo, más tensión pierde.",
     mal: [["Si es fino para su magnetotérmico:", "se calienta sin que salte nada."], ["Si usas el verde-amarillo como fase:", "quien venga detrás lo tocará creyendo que es tierra."]],
     obra: ["Punteras en el cable flexible y tornillo bien apretado.", "Deja un poco de sobra en la canaleta para rehacer una punta."], norma: n("19_colores", "19_gris", "19_neutro_seccion", "19_pe") } };
-  return { CABLE };
+  const PEINE = { d: CAT.peine.d, ficha: CAT.peine.ficha }; return { CABLE, PEINE };
 });
 
 /* NEXELLdox — banco de baja tensión: dónde va cada aparato, por dónde pasa cada cable y qué color y sección se propone.
@@ -3336,6 +3340,8 @@ if (typeof NexellDatos === "undefined") {
   const CUADRO = { x0: 1, x1: 26, y0: 12, y1: 36, carriles: [31, 24, 17], canal: 3.5, izq: 2, der: 25 };
   const SUB = { x0: 28, x1: 53, y0: 27, y1: 36, carriles: [31], canal: 3.5, izq: 29, der: 52 };
   const BANDEJA = 10.4, SEC = [1.5, 2.5, 4, 6, 10, 16, 25], COLORES = ["marrón", "negro", "gris", "azul", "verde-amarillo", "rojo"];
+  /** Peine de EJEMPLO: 10 mm² y 63 A, los de la denominación comercial de los de 3 y 4 polos de una misma gama (FABRICANTE; ver REPORT). */
+  const PEINE = { s: 10, i: 63 }, PEINABLES = new Set(["pia2", "pia3", "pia4", "gm"]);
   const alto = (c) => c.h || H_DIN, copia = (e) => JSON.parse(JSON.stringify(e));
 
   // ---- M: geometría de las piezas
@@ -3353,6 +3359,31 @@ if (typeof NexellDatos === "undefined") {
   const zona = (p) => (CAT[p.tipo].campo ? null : p.x > 27 ? SUB : CUADRO);
   const nuevoId = (e, pre) => { let i = 1; const s = new Set([...e.piezas, ...e.tubos].map((x) => x.id)); while (s.has(pre + i)) i++; return pre + i; };
 
+  // ---- peines: puentes entre los bornes de arriba de magnetotérmicos pegados. En el montaje, un tramo por polo y por hueco, con peine: true
+  const arriba = (tipo) => Object.keys(CAT[tipo].b).filter((k) => CAT[tipo].b[k][1] > 0), pegados = (p, q) => !!p && !!q && p.tipo === q.tipo && p.y === q.y && Math.abs(Math.abs(p.x - q.x) - CAT[p.tipo].w) < 1e-6;
+  /** Los magnetotérmicos iguales que van pegados a p, con él, de izquierda a derecha. */
+  function tira(e, p) { if (!PEINABLES.has(p.tipo)) return []; const l = e.piezas.filter((q) => q.tipo === p.tipo && q.y === p.y).sort((a, b) => a.x - b.x), i = l.findIndex((q) => q.id === p.id); let a = i, b = i; while (a > 0 && pegados(l[a - 1], l[a])) a--; while (b + 1 < l.length && pegados(l[b], l[b + 1])) b++; return l.slice(a, b + 1); }
+  /** Los peines de un montaje: [{ tubos, ids }], con sus aparatos de izquierda a derecha. */
+  function peines(e) {
+    const m = new Map(), f = (k) => { let r = k; while (m.has(r)) r = m.get(r); return r; }, ts = e.tubos.filter((t) => t.peine), g = new Map(), x = new Map(e.piezas.map((p) => [p.id, p.x])); for (const t of ts) { const a = f(idDe(t.a)), b = f(idDe(t.b)); if (a !== b) m.set(a, b); }
+    for (const t of ts) { const k = f(idDe(t.a)); if (!g.has(k)) g.set(k, { tubos: [], ids: new Set() }); g.get(k).tubos.push(t); g.get(k).ids.add(idDe(t.a)).add(idDe(t.b)); }
+    return [...g.values()].map((q) => ({ tubos: q.tubos, ids: [...q.ids].sort((a, b) => x.get(a) - x.get(b)) }));
+  }
+  /** Un peine es una sola pieza: si en n falta o se ha movido uno de sus aparatos, se suelta entero. e: el montaje de antes. */
+  function sueltaPeines(e, n) { const pz = new Map(n.piezas.map((p) => [p.id, p])), f = new Set(peines(e).filter((g) => g.tubos.some((t) => !pegados(pz.get(idDe(t.a)), pz.get(idDe(t.b))))).flatMap((g) => g.tubos.map((t) => t.id))); if (f.size) n.tubos = n.tubos.filter((t) => !f.has(t.id)); }
+  const conPeine = (e) => new Set(e.tubos.filter((t) => t.peine).flatMap((t) => [t.a, t.b]));
+  /** Pone un peine sobre esos magnetotérmicos: une cada polo de arriba con el de al lado y quita los puentes de cable que hubiera entre ellos. */
+  function peinar(e, ids) {
+    const l = ids.map((id) => e.piezas.find((p) => p.id === id)); if (l.length < 2 || !l.every((p) => p && PEINABLES.has(p.tipo)) || l.some((p, i) => i && !pegados(l[i - 1], p))) return { error: AVISO.peine };
+    const ks = arriba(l[0].tipo), n = copia(e); n.tubos = n.tubos.filter((t) => !(ids.includes(idDe(t.a)) && ids.includes(idDe(t.b)) && borneDe(t.a) === borneDe(t.b) && ks.includes(borneDe(t.a))));
+    if (ids.some((id) => ks.some((k) => n.tubos.filter((t) => !t.peine && (t.a === id + "." + k || t.b === id + "." + k)).length >= DOS))) return { error: AVISO.lleno };
+    for (let i = 1; i < ids.length; i++) for (const k of ks) { const a = `${ids[i - 1]}.${k}`, b = `${ids[i]}.${k}`; n.tubos.push({ id: nuevoId(n, "W"), a, b, s: PEINE.s, c: colorDe(n, a, b), peine: true }); }
+    return { estado: n };
+  }
+  /** ¿Es un cable suelto entre dos magnetotérmicos pegados, donde cabría un peine? Devuelve los que están puenteados así, o null. */
+  function cabePeine(e, t) { if (t.peine || borneDe(t.a) !== borneDe(t.b)) return null; const p = e.piezas.find((q) => q.id === idDe(t.a)), q = e.piezas.find((x) => x.id === idDe(t.b)); if (!p || !q || p === q || !PEINABLES.has(p.tipo) || !arriba(p.tipo).includes(borneDe(t.a))) return null; const l = tira(e, p).map((x) => x.id), k = borneDe(t.a), va = (i) => e.tubos.some((x) => !x.cortado && [x.a, x.b].includes(l[i] + "." + k) && [x.a, x.b].includes(l[i + 1] + "." + k)); let a = Math.min(l.indexOf(p.id), l.indexOf(q.id)), b = a + 1; if (a < 0 || !va(a)) return null;
+    while (a > 0 && va(a - 1)) a--; while (b + 1 < l.length && va(b)) b++; return l.slice(a, b + 1); }
+
   // ---- sitio
   function pisa(a, b) { const A = CAT[a.tipo], C = CAT[b.tipo], m = A.campo ? 0.6 : 0; return Math.abs(a.x - b.x) < (A.w + C.w) / 2 + m - 1e-6 && Math.abs(a.y - b.y) < (alto(A) + alto(C)) / 2 + m - 1e-6; }
   /** Contactor sobre el que está clavado un cabezal, y cabezal que lleva un contactor. */
@@ -3363,9 +3394,10 @@ if (typeof NexellDatos === "undefined") {
     if (p.x - w < 1 || p.x + w > ANCHO - 1) return false;
     return c.abajo ? p.y + h <= BANDEJA - 1.2 && p.y - h >= 0 : p.x - w >= 27.5 && p.y - h >= BANDEJA + 1.4 && p.y + h <= SUB.y0 - 0.6;
   }
-  const cabe = (e, p, sin) => { const yo = e.piezas.find((q) => q.id === (sin || p.id)), mio = yo && cabezal(e, yo); if (CAT[p.tipo].encima) { const k = debajo(e, p), c = k && cabezal(e, k); return !!k && (!c || c.id === sin || c.id === p.id); } return enSitio(p) && !e.piezas.some((q) => q.id !== sin && q.id !== p.id && q !== mio && !(p.tipo === "km" && CAT[q.tipo].encima) && pisa(p, q)); };
+  const cabe = (e, p, sin) => { if (p.tipo === "peine") return true; const yo = e.piezas.find((q) => q.id === (sin || p.id)), mio = yo && cabezal(e, yo); if (CAT[p.tipo].encima) { const k = debajo(e, p), c = k && cabezal(e, k); return !!k && (!c || c.id === sin || c.id === p.id); } return enSitio(p) && !e.piezas.some((q) => q.id !== sin && q.id !== p.id && q !== mio && !(p.tipo === "km" && CAT[q.tipo].encima) && pisa(p, q)); };
   function hueco(e, tipo, x, y) {
-    let m = null; if (CAT[tipo].encima) { for (const k of e.piezas) if (k.tipo === CAT[tipo].encima && !cabezal(e, k)) { const d = Math.hypot(k.x - x, k.y - y); if (!m || d < m.d) m = { x: k.x, y: k.y, d }; } return m; }
+    let m = null; if (tipo === "peine") { const con = conPeine(e); for (const p of e.piezas) if (!con.has(p.id + "." + arriba(p.tipo)[0]) && peinar(e, tira(e, p).map((q) => q.id)).estado) { const d = Math.hypot(p.x - x, p.y - y); if (!m || d < m.d) m = { x: p.x, y: p.y, d }; } return m; }
+    if (CAT[tipo].encima) { for (const k of e.piezas) if (k.tipo === CAT[tipo].encima && !cabezal(e, k)) { const d = Math.hypot(k.x - x, k.y - y); if (!m || d < m.d) m = { x: k.x, y: k.y, d }; } return m; }
     const ys = CAT[tipo].campo ? Array.from({ length: ALTO }, (_, i) => i) : [...new Set([...CUADRO.carriles, ...SUB.carriles])];
     for (const j of ys) for (let i = 1; i < ANCHO; i++) { const p = { id: "?", tipo, x: i, y: j }; if (!cabe(e, p)) continue; const d = Math.hypot(i - x, (j - y) * 1.15); if (!m || d < m.d) m = { x: i, y: j, d }; }
     return m;
@@ -3398,10 +3430,11 @@ if (typeof NexellDatos === "undefined") {
   };
   /** Recorrido de cada cable, en escuadra: del borne a su canaleta, por el lateral, por la bandeja y al otro borne. */
   function trazar(e) {
-    const out = {}, pz = new Map(e.piezas.map((p) => [p.id, p])), vez = new Map(), canal = new Map(), planes = [], pasos = huecos(e);
+    const out = {}, pz = new Map(e.piezas.map((p) => [p.id, p])), vez = new Map(), canal = new Map(), planes = [], pasos = huecos(e); for (const k of conPeine(e)) vez.set(k, 1);      // el diente del peine ya ocupa medio borne
     const sitio = (k) => { const n = vez.get(k) || 0; vez.set(k, n + 1); return PUNTA(n); }, usa = (c, x) => { if (!canal.has(c)) canal.set(c, []); canal.get(c).push(x); };
     for (const t of e.tubos) {
       const P = pz.get(idDe(t.a)), Q = pz.get(idDe(t.b)); if (!P || !Q || !CAT[P.tipo].b[borneDe(t.a)] || !CAT[Q.tipo].b[borneDe(t.b)]) continue;
+      if (t.peine) { const a = puertos(P)[borneDe(t.a)], b = puertos(Q)[borneDe(t.b)], y = a.y + 1; out[t.id] = [[a.x, a.y, 0], [a.x, y, 0], [b.x, y, 0], [b.x, b.y, 0]]; continue; }
       const a = puertos(P)[borneDe(t.a)], b = puertos(Q)[borneDe(t.b)], da = P === Q ? 0 : DESVIO(P.tipo, borneDe(t.a)), db = P === Q ? 0 : DESVIO(Q.tipo, borneDe(t.b)), xa = a.x + sitio(t.a) + da, xb = b.x + sitio(t.b) + db;
       if (P === Q) {                                                           // puente dentro del mismo aparato: chapa a la vista
         const s = a.y === b.y && !CAT[P.tipo].motor ? a.lado * 0.62 : 0; out[t.id] = s ? [[xa, a.y, 0], [xa, a.y + s, 0], [xb, b.y + s, 0], [xb, b.y, 0]] : a.y === b.y || xa === xb ? [[xa, a.y, 0], [xb, b.y, 0]] : [[xa, a.y, 0], [xa, (a.y + b.y) / 2, 0], [xb, (a.y + b.y) / 2, 0], [xb, b.y, 0]]; continue;
@@ -3540,29 +3573,36 @@ if (typeof NexellDatos === "undefined") {
   }
 
   // ---- montaje
-  function poner(e, tipo, x, y) { const n = copia(e), p = { id: nuevoId(n, "P"), tipo, x, y, rot: 0, ...CAT[tipo].def }; n.piezas.push(p); return { estado: n, id: p.id }; }
+  function poner(e, tipo, x, y) {
+    if (tipo === "peine") {
+      const p = e.piezas.filter((q) => PEINABLES.has(q.tipo) && Math.abs(q.x - x) <= CAT[q.tipo].w / 2 + 1 && Math.abs(q.y - y) < 4).sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0], ids = p ? tira(e, p).map((q) => q.id) : []; const r = peinar(e, ids); if (!r.estado) return r;
+      return { estado: r.estado, id: r.estado.tubos.find((t) => t.peine && ids.includes(idDe(t.a))).id };
+    }
+    const n = copia(e), p = { id: nuevoId(n, "P"), tipo, x, y, rot: 0, ...CAT[tipo].def }; n.piezas.push(p); return { estado: n, id: p.id };
+  }
   /** Los desplegables de la pantalla devuelven texto: vuelve a número o a sí/no lo que lo sea. */
   const NUM = new Set(["pc", "desde", "hasta", "ts", "uf", "toma", "r", "hz", "ini", "on_t", "in", "pdc", "ma", "ub", "t", "p", "l", "s", "di_s"]), limpia = (c) => Object.fromEntries(Object.entries(c).map(([k, v]) => [k, v === "true" ? true : v === "false" ? false : NUM.has(k) && typeof v === "string" ? Number(v) : v]));
-  const conPieza = (e, id, c0) => { const c = limpia(c0), n = copia(e), p = n.piezas.find((q) => q.id === id), cab = cabezal(n, p); Object.assign(p, c); if (cab) { cab.x = p.x; cab.y = p.y; } for (const k of Object.keys(c)) if (c[k] === undefined) delete p[k]; return n; };
+  const conPieza = (e, id, c0) => { const c = limpia(c0), n = copia(e), p = n.piezas.find((q) => q.id === id), cab = cabezal(n, p); Object.assign(p, c); if (cab) { cab.x = p.x; cab.y = p.y; } if ("x" in c || "y" in c) sueltaPeines(e, n); for (const k of Object.keys(c)) if (c[k] === undefined) delete p[k]; return n; };
   const conTubo = (e, id, c) => { const n = copia(e); Object.assign(n.tubos.find((t) => t.id === id), limpia(c)); return n; };
   const AVISO = {
+    peine: { titulo: "Ahí no entra el peine", porque: "Sus dientes van a la medida de los polos: solo entra en dos o más magnetotérmicos iguales, del mismo carril y pegados uno al otro.", arreglo: "Junta los magnetotérmicos sin dejar hueco y suelta el peine encima de ellos.", cita: "Recomendación de Nexell; no es norma.", literal: null },
     empalme: { titulo: "Un cable no se empalma a mitad de camino", porque: "Las uniones se hacen siempre en bornas y dentro de una caja: un empalme retorcido se afloja, se calienta y acaba ardiendo.", arreglo: "Lleva el cable hasta un borne libre, a un repartidor del cuadro o a una caja de derivación.", cita: "ITC-BT-19, apdo. 2.11", literal: "19_conexiones" },
     lleno: { titulo: "Ese borne ya tiene dos cables", porque: "Con tres hilos en un borne es fácil que uno quede flojo, y un borne flojo se calienta.", arreglo: "Saca el tercero de un repartidor o de otro borne del mismo punto.", cita: "Recomendación de Nexell; no es norma.", literal: null },
   };
   function unir(e, a, b) {
     if (a === b) return { error: "Es el mismo borne." };
     if (e.tubos.some((t) => (t.a === a && t.b === b) || (t.a === b && t.b === a))) return { error: "Esos dos bornes ya están unidos." };
-    if ([a, b].some((k) => e.tubos.filter((t) => t.a === k || t.b === k).length >= DOS)) return { error: AVISO.lleno };
+    const con = conPeine(e); if ([a, b].some((k) => e.tubos.filter((t) => !t.peine && (t.a === k || t.b === k)).length + (con.has(k) ? 1 : 0) >= DOS)) return { error: AVISO.lleno };
     const n = copia(e); n.tubos.push({ id: nuevoId(n, "W"), a, b, s: seccionDe(e, a, b), c: colorDe(e, a, b) }); return { estado: n };
   }
-  const borrarTubo = (e, id) => { const n = copia(e); n.tubos = n.tubos.filter((t) => t.id !== id); return n; };
-  const borrar = (e, id) => { const n = copia(e), p = n.piezas.find((q) => q.id === id), cab = p && cabezal(n, p), fuera = [id, ...(cab ? [cab.id] : [])]; n.piezas = n.piezas.filter((q) => !fuera.includes(q.id)); n.tubos = n.tubos.filter((t) => !fuera.includes(idDe(t.a)) && !fuera.includes(idDe(t.b))); return n; };
+  const borrarTubo = (e, id) => { const n = copia(e), pe = peines(e).find((g) => g.tubos.some((t) => t.id === id)); if (pe) { const f = new Set(pe.tubos.map((t) => t.id)); n.tubos = n.tubos.filter((t) => !f.has(t.id)); return n; } n.tubos = n.tubos.filter((t) => t.id !== id); return n; };
+  const borrar = (e, id) => { const n = copia(e), p = n.piezas.find((q) => q.id === id), cab = p && cabezal(n, p), fuera = [id, ...(cab ? [cab.id] : [])]; n.piezas = n.piezas.filter((q) => !fuera.includes(q.id)); n.tubos = n.tubos.filter((t) => !fuera.includes(idDe(t.a)) && !fuera.includes(idDe(t.b))); sueltaPeines(e, n); return n; };
   const no = () => ({ error: AVISO.empalme });
   /** Llevar una punta a otro borne conservando sección y color. */
-  function moverExtremo(e, id, lado, d) { const t = e.tubos.find((x) => x.id === id); if (!d.boca) return no(); const r = unir(borrarTubo(e, id), t[lado === "a" ? "b" : "a"], d.boca); if (!r.estado) return r; const n = r.estado.tubos[r.estado.tubos.length - 1]; n.s = t.s; n.c = t.c; n.id = id; return r; }
+  function moverExtremo(e, id, lado, d) { const t = e.tubos.find((x) => x.id === id); if (t.peine) return { error: "Un peine es una sola pieza: quítalo entero y vuelve a ponerlo." }; if (!d.boca) return no(); const r = unir(borrarTubo(e, id), t[lado === "a" ? "b" : "a"], d.boca); if (!r.estado) return r; const n = r.estado.tubos[r.estado.tubos.length - 1]; n.s = t.s; n.c = t.c; n.id = id; return r; }
   const pasarPor = () => ({ error: "Los cables van siempre por la canaleta. Para cambiarlo de sitio, quítalo y tira otro." });
   const Z = { ANCHO, ALTO, trazar, camino, ocupacion: () => new Uint8Array(ANCHO * ALTO), ocupada: () => false, cabe, hueco, poner, conPieza, conTubo, unir, unirATubo: no, intercalar: no, colgar: no, invertir: (e) => e, moverExtremo, pasarPor, borrar, borrarTubo, boca, copia };
-  return { M, Z, CUADRO, SUB, BANDEJA, SEC, COLORES, PUNTA, DESVIO, H_DIN, origenes, origenesColor, marca, colorDe, seccionDe, aguasArriba, delRotor, llegada, alto, esMando, cargados, seccionPE, seccionVivienda, deCampo, limiteDetras };
+  return { PEINE, PEINABLES, tira, peines, peinar, cabePeine, conPeine, M, Z, CUADRO, SUB, BANDEJA, SEC, COLORES, PUNTA, DESVIO, H_DIN, origenes, origenesColor, marca, colorDe, seccionDe, aguasArriba, delRotor, llegada, alto, esMando, cargados, seccionPE, seccionVivienda, deCampo, limiteDetras };
 });
 
 /* NEXELLdox — banco de baja tensión: revisa el montaje como lo haría un buen encargado: lo mira y lo prueba.
@@ -3681,6 +3721,10 @@ if (typeof NexellDatos === "undefined") {
         if (deIga.length) di("NEUTRO_IGA", { titulo: "El neutro no pasa por el interruptor general", sintoma: "Bajas el general y el neutro sigue unido a la calle.", porque: "El general tiene que cortar a la vez las fases y el neutro. Si el neutro va por fuera, la instalación no queda aislada.", arreglo: "Lleva el neutro de la llegada al borne N del general, y de ahí al diferencial.", cita: "17_iga", piezas: [...igas.map((g) => g.id), ...deIga.map(([id]) => id)] });
         if (dePia.length) { const q = dePia[0][1]; di("NEUTRO_PIA", { titulo: q.length > 1 ? "Un aparato usa la fase de un circuito y el neutro de otro" : "El neutro de un circuito no pasa por su magnetotérmico", sintoma: "Bajas un magnetotérmico para trabajar y por su neutro sigue volviendo la corriente del otro circuito.", porque: "Cada magnetotérmico corta la fase y el neutro de su circuito. Con un neutro prestado, al bajarlo quedan bornes con tensión.", arreglo: "Saca el neutro del mismo magnetotérmico del que sale la fase.", cita: "17_circuitos", piezas: [...dePia.map(([id]) => id), ...q.map((d) => d.id)] }); }
       if (cruz.size) di("NEUTRO_DIF", { grupo: "circuito", titulo: "La fase y el neutro no pasan por el mismo diferencial", sintoma: "El diferencial salta en cuanto enciendes algo, y no hay ninguna fuga.", porque: "El diferencial compara lo que va con lo que vuelve. Si el neutro vuelve por otro sitio, para él falta corriente.", arreglo: "Lleva el neutro de cada circuito por el mismo camino que su fase: general, diferencial y magnetotérmico.", cita: null, piezas: [...cruz] });
+      // salidas de dos diferenciales unidas por cable o por un peine: bajar uno no corta nada, porque el otro alimenta su circuito al revés
+      const jun = new Set(), OTRO = { 1: "2", 2: "1", 3: "4", 4: "3", 5: "6", 6: "5", N1: "N2", N2: "N1" };
+      ids.forEach((d, i) => ids.slice(i + 1).forEach((q) => { const oX = sin((p) => p.id === d.id || p.id === q.id), sale = (p) => Object.keys(CAT[p.tipo].b).filter((k) => OTRO[k] && oX(p.id + "." + OTRO[k]).size && !oX(p.id + "." + k).size).map((k) => p.id + "." + k), Q = new Set(sale(q)); if (Q.size && sale(d).some((k) => [...mismo(k)].some((x) => Q.has(x)))) { jun.add(d.id); jun.add(q.id); } }));
+      if (jun.size) di("DIF_UNIDOS", { titulo: "Los circuitos de dos diferenciales están unidos", sintoma: "Bajas un diferencial y su circuito sigue con tensión. Y los dos saltan sin que haya ninguna fuga.", porque: "La corriente sale por uno y vuelve por el otro, o le llega al circuito desde el que sigue subido. Suele ser un peine o un puente que coge magnetotérmicos de los dos.", arreglo: "Separa los magnetotérmicos de cada diferencial y pon un peine a cada grupo.", cita: null, piezas: [...jun] });
       // diferenciales en serie
       for (const d of ids) { const oX = sin((p) => p.id === d.id); for (const q of ids) if (q !== d) { const k = q.id + ".1"; if (faseDe(o(k)).length && !faseDe(oX(k)).length) { const ok = d.sel && d.ma > q.ma; norma("Diferenciales en serie, selectivos entre sí", "17_serie", ok); if (!ok) di("DIF_SERIE", { nivel: "aviso", titulo: "Los dos diferenciales en serie pueden saltar a la vez", sintoma: "Una fuga en un circuito deja sin luz todo, no solo ese circuito.", porque: "El de arriba es tan rápido y tan sensible como el de abajo.", arreglo: "Pon arriba uno selectivo (tipo S) y de más miliamperios.", cita: "17_serie", piezas: [d.id, q.id], auto: cambia({ [d.id]: { sel: true, ma: 300 } }) }); } } }
       // neutro interrumpido
@@ -3739,6 +3783,7 @@ if (typeof NexellDatos === "undefined") {
     const oC = C.origenesColor(E);
     const malC = { pe: [], n: [], f: [], r: [] }, arC = {};
     for (const t of E.tubos) {
+      if (t.peine) continue;      // un peine no lleva color: su aislante es uno solo
       const s = new Set([...oC(t.a), ...oC(t.b)]), m = C.marca(t.a) === "PE" || C.marca(t.b) === "PE"; if (!s.size && !m) continue;
       const tierra = (m && !faseDe(s).length && !s.has("N")) || (s.has("PE") && s.size === 1), neutro = s.has("N") && s.size === 1;
       const mal = tierra ? t.c !== "verde-amarillo" && "pe" : neutro ? t.c !== "azul" && "n" : faseDe(s).length ? (t.c === "azul" || t.c === "verde-amarillo" ? "f" : t.c === "rojo" && !C.esMando(E, t.a, t.b) && "r") : false;
@@ -3748,6 +3793,7 @@ if (typeof NexellDatos === "undefined") {
     for (const [k, ti, pq] of [["pe", "Hay cables de tierra que no son verde-amarillo", "Quien abra el cuadro lo tomará por una fase o lo desconectará sin saber lo que es."], ["n", "Hay neutros que no son de color azul", "El próximo que lo vea pensará que es una fase."], ["f", "Hay fases con color de neutro o de tierra", "Es el error más peligroso: alguien lo tocará confiado porque parece neutro o tierra."], ["r", "Hay fases que no son marrón, negro ni gris", "Por color no se sabe que es una fase. El rojo se suele dejar para el mando de máquinas, pero eso es costumbre, no norma."]]) if (malC[k].length && !tiene("POLARIDAD") && !tiene("FASE_TIERRA")) di("COLOR", { titulo: ti, porque: pq, arreglo: "Azul para el neutro, verde-amarillo para la protección y marrón, negro o gris para las fases.", cita: "19_colores", piezas: malC[k].flatMap((t) => [t.id, idDe(t.a)]), auto: cambia(null, Object.fromEntries(malC[k].map((t) => [t.id, arC[t.id]]))) });
     const nc2 = C.cargados(E), izDe = (t) => T.iz[nc2(t.a, t.b)], detras = C.limiteDetras(E), fino = [], arS = {}, finoM = [], finoY = [], finoDI = {}, corto25 = [];
     for (const t of E.tubos) {
+      if (t.peine) continue;      // lo suyo es la intensidad de su fabricante, no la tabla de cables
       const s = new Set([...o(t.a), ...o(t.b)]); if (!(faseDe(s).length || s.has("N"))) continue;
       if ([t.a, t.b].some((k) => C.marca(k) === "PE")) continue;
       const iz = izDe(t), z = iz[String(t.s)] || 0, ll = C.llegada(E, t); if (ll && t.s < T.di.min) { finoDI[t.id] = { s: T.di.min }; continue; } let i = ll ? ll.i : C.aguasArriba(E, t.a, t.b); if (i > z) i = Math.min(i, detras(t));
@@ -4094,7 +4140,8 @@ if (typeof NexellDatos === "undefined") {
   /** piezas: {NOMBRE: [tipo, x, y, {cambios}]}; cables: ["NOMBRE.borne>OTRO.borne", …]. El id de la pieza es su nombre. */
   function monta(piezas, cables, cambios) {
     let e = { piezas: Object.entries(piezas).map(([id, [tipo, x, y, mas]]) => ({ id, tipo, x, y, rot: 0, ...CAT[tipo].def, ...(mas || {}) })), tubos: [] };
-    for (const c of cables || []) { const [a, b] = c.split(">"), r = UNE(e, a, b); if (r.error) throw new Error(`${c}: ${r.error.titulo || r.error}`); e = r.estado; }
+    for (const c of cables || []) { const [a, b] = c.split(">"), r = b ? UNE(e, a, b) : C.peinar(e, a.split("+"));      // «C1+C2+C3»: un peine sobre los tres
+      if (r.error) throw new Error(`${c}: ${r.error.titulo || r.error}`); e = r.estado; }
     for (const [i, x] of Object.entries(cambios || {})) Object.assign(e.tubos.find((t) => (t.a + ">" + t.b) === i), x);
     return e;
   }
@@ -4122,8 +4169,8 @@ if (typeof NexellDatos === "undefined") {
   // ---- alumbrado y vivienda
   const LUZ = { ...MONO, C1: pia(13, 31, 10, "Magnetotérmico C1 alumbrado"), INT: ["int1", 31, 17], LUZ: ["lampara", 39, 20] }, cLUZ = [...cMONO, "DIF.2>C1.1", "DIF.N2>C1.N1"], uLUZ = ["C1.2>INT.1", "INT.2>LUZ.L", "C1.N2>LUZ.N", "T.PE_1>LUZ.PE"];
   const CON = { ...MONO, C1: LUZ.C1, S1: ["conm", 30, 15, { nombre: "Conmutador de la entrada" }], S2: ["conm", 46, 15, { nombre: "Conmutador del fondo" }], LUZ: ["lampara", 38, 23] }, uCON = ["C1.2>S1.C", "S1.1>S2.1", "S1.2>S2.2", "S2.C>LUZ.L", "C1.N2>LUZ.N", "T.PE_1>LUZ.PE"];
-  const VIV = { ...MONO, C1: pia(13, 31, 10, "Magnetotérmico C1 alumbrado"), C2: pia(16, 31, 16, "Magnetotérmico C2 enchufes"), C4: pia(19, 31, 20, "Magnetotérmico C4 termo"), INT: ["int1", 31, 17], LUZ: ["lampara", 39, 20], ENC: ["base", 31, 6], TER: ["termo", 39, 5] };
-  const cVIV = [...cMONO, "DIF.2>C1.1", "DIF.N2>C1.N1", "C1.1>C2.1", "C1.N1>C2.N1", "C2.1>C4.1", "C2.N1>C4.N1"], uVIV = [...uLUZ, "C2.2>ENC.L", "C2.N2>ENC.N", "T.PE_2>ENC.PE", "C4.2>TER.L", "C4.N2>TER.N", "T.PE_3>TER.PE"];
+  const VIV = { ...MONO, C1: pia(13, 31, 10, "Magnetotérmico C1 alumbrado"), C2: pia(15, 31, 16, "Magnetotérmico C2 enchufes"), C4: pia(17, 31, 20, "Magnetotérmico C4 termo"), INT: ["int1", 31, 17], LUZ: ["lampara", 39, 20], ENC: ["base", 31, 6], TER: ["termo", 39, 5] };
+  const cVIV = [...cMONO, "DIF.2>C1.1", "DIF.N2>C1.N1", "C1+C2+C4"], uVIV = [...uLUZ, "C2.2>ENC.L", "C2.N2>ENC.N", "T.PE_2>ENC.PE", "C4.2>TER.L", "C4.N2>TER.N", "T.PE_3>TER.PE"];
   const vivienda = (m) => monta({ ...VIV, ...(m || {}) }, [...cVIV, ...uVIV]);
   const ENCH = { ...MONO, C2: pia(13, 31, 16, "Magnetotérmico C2 enchufes"), ENC: ["base", 33, 6] }, cENCH = [...cMONO, "DIF.2>C2.1", "DIF.N2>C2.N1"], uENCH = ["C2.2>ENC.L", "C2.N2>ENC.N", "T.PE_1>ENC.PE"];
   const TIE = { ...MONO, DIF: ["id2", 10, 31, { ma: 300 }], T: ["tierra", 8, 17, { ra: 400 }], C4: pia(13, 31, 20, "Magnetotérmico C4 termo"), TER: ["termo", 33, 5] }, cTIE = [...cMONO, "DIF.2>C4.1", "DIF.N2>C4.N1", "C4.2>TER.L", "C4.N2>TER.N"];
@@ -4131,7 +4178,7 @@ if (typeof NexellDatos === "undefined") {
   const cREP = [...cTRI, ...tri("DIF", "R", ["2", "4", "6", "N2"], ["L1_a", "L2_a", "L3_a", "N_a"])], uREP = ["C1.2>L1.L", "C1.N2>L1.N", "T.PE_1>L1.PE", "C2.2>L2.L", "C2.N2>L2.N", "T.PE_2>L2.PE", "C3.2>E1.L", "C3.N2>E1.N", "T.PE_3>E1.PE"];
   const F3 = ["R.L1_c>C1.1", "R.N_c>C1.N1", "R.L2_c>C2.1", "R.N_d>C2.N1", "R.L3_c>C3.1", "R.N_b>C3.N1"], F1 = ["R.L1_c>C1.1", "R.N_c>C1.N1", "R.L1_d>C2.1", "R.N_d>C2.N1", "R.L1_b>C3.1", "R.N_b>C3.N1"];
   const SUBC = { ...TRI, DIF: ["id4", 14, 31, { ma: 300, sel: true, in: 40, nombre: "Diferencial general" }], QS: ["pia4", 19, 31, { in: 25, nombre: "Magnetotérmico del subcuadro" }], DS: ["id4", 32, 31, { nombre: "Diferencial del subcuadro" }], C1: pia(36, 31, 10, "Alumbrado del taller"), C2: pia(39, 31, 16, "Enchufes del taller"), LUZ: ["lampara", 33, 18], ENC: ["base", 33, 6] };
-  const cSUB = [...cTRI, ...tri("DIF", "QS", ["2", "4", "6", "N2"], ["1", "3", "5", "N1"])], uSUB = [...tri("QS", "DS", ["2", "4", "6", "N2"], ["1", "3", "5", "N1"]), "DS.2>C1.1", "DS.N2>C1.N1", "DS.4>C2.1", "C1.N1>C2.N1", "C1.2>LUZ.L", "C1.N2>LUZ.N", "T.PE_1>LUZ.PE", "C2.2>ENC.L", "C2.N2>ENC.N", "T.PE_2>ENC.PE"];
+  const cSUB = [...cTRI, ...tri("DIF", "QS", ["2", "4", "6", "N2"], ["1", "3", "5", "N1"])], uSUB = [...tri("QS", "DS", ["2", "4", "6", "N2"], ["1", "3", "5", "N1"]), "DS.2>C1.1", "DS.N2>C1.N1", "DS.4>C2.1", "DS.N2>C2.N1", "C1.2>LUZ.L", "C1.N2>LUZ.N", "T.PE_1>LUZ.PE", "C2.2>ENC.L", "C2.N2>ENC.N", "T.PE_2>ENC.PE"];
 
   // ---- objetivos
   const sin = (...c) => (r) => c.every((x) => !r.codigos.has(x)), bien = { t: "Todo funciona y sin errores", ok: (r) => r.circula && r.errores === 0 };
@@ -4155,7 +4202,7 @@ if (typeof NexellDatos === "undefined") {
       pregunta: { t: "¿A quién protege el magnetotérmico?", opciones: ["A las personas", "Al cable", "Al aparato enchufado"], buena: 1, pista: "Su calibre se elige mirando la sección del conductor.", porque: "Corta antes de que el cable se caliente de más. A las personas las protegen la tierra y el diferencial.", literal: "22_sobrecarga" } },
     { id: "vivienda", t: "El cuadro de una vivienda", d: "General, diferencial y tres circuitos: alumbrado, enchufes y termo. Cablea el cuadro entero.", piezas: ["iga2", "id2", "pia2", "tierra"],
       objetivos: [{ t: "Funcionan la luz, el enchufe y el termo", ok: (r) => ["LUZ", "ENC", "TER"].every((x) => luce(x)(r)) }, { t: "Todo pasa por el interruptor general", ok: (r) => r.lucen > 0 && sin("SIN_IGA", "FUERA_IGA")(r) }, { t: "Cada circuito tiene su magnetotérmico", ok: (r) => r.lucen > 0 && sin("SIN_PIA", "SECCION")(r) }, { t: "Todo pasa por el diferencial", ok: (r) => r.lucen > 0 && sin("SIN_DIF", "NEUTRO_DIF", "DIF_MA", "DIF_IN")(r) }, { t: "Las tres masas van a tierra", ok: (r, e) => ["LUZ", "ENC", "TER"].every((x) => tierraDe(x, r, e)) }, bien],
-      pistas: ["Orden: llegada, interruptor general, diferencial y magnetotérmicos.", "Para pasar de un magnetotérmico al siguiente usa puentes entre sus bornes de arriba.", "Acuérdate del neutro: también pasa por todos.", "Cada aparato lleva su propio cable de tierra hasta el borne principal."],
+      pistas: ["Orden: llegada, interruptor general, diferencial y magnetotérmicos.", "Para pasar de un magnetotérmico al siguiente pégalos y suelta un peine encima: une de una vez sus bornes de arriba.", "El peine lleva también el neutro. Aliméntalo por el primer magnetotérmico: la fase al 1 y el neutro al N.", "Cada aparato lleva su propio cable de tierra hasta el borne principal."],
       inicio: () => monta(VIV, []), solucion: () => vivienda(),
       pregunta: { t: "¿Cuál es la sensibilidad máxima del diferencial en una vivienda?", opciones: ["30 mA", "300 mA", "La que marque el interruptor general"], buena: 0, pista: "Se busca proteger a las personas, no solo evitar incendios.", porque: "Con 30 mA corta antes de que la corriente por el cuerpo sea mortal en la mayoría de los casos.", literal: "25_dif" } },
     { id: "tierra", t: "Tierra y diferencial, en equipo", d: "Este termo calienta agua sin problemas. Dale a «Provocar derivación» y mira qué tensión queda en su carcasa.", piezas: ["tierra", "id2", "termo"],
@@ -4217,11 +4264,13 @@ if (typeof NexellDatos === "undefined") {
   const REC = (t) => CAT[t].ln || ["lampara", "base", "termo"].includes(t), ENT = ["1", "2", "3", "4", "5", "6"];
   /** ¿Ese borne es de potencia? Lo demás es mando. */
   function fuerza(p, k) { const c = CAT[p.tipo], q = B.clase(p); return p.tipo.startsWith("red") || ["pia", "id", "gm"].includes(q) || ["rep4", "caja", "pst", "rest", "rrot", "atr", "cond", "tierra"].includes(p.tipo) || (["km", "rt"].includes(p.tipo) && ENT.includes(k)) || (c.potencia || []).includes(k) || (B.esMotor(p) && !/^T\d$/.test(k)) || (REC(p.tipo) && !c.mando); }
-  /** Las conexiones de un montaje, en el orden en que se cablean: { a, b, s, c, n: número de cable, grupo }. */
+  /** Las conexiones de un montaje, en el orden en que se cablean: { a, b, s, c, n: número de cable, grupo }. Un peine lleva además { peine: sus aparatos, tramos }. */
   function conexiones(sol, vivienda) {
     const pz = new Map(sol.piezas.map((p) => [p.id, p])), O = vivienda ? ["El cuadro", "Los circuitos", "Las tierras"] : ["Potencia", "Mando", "Las tierras"];
     const gr = (t) => { const a = pz.get(deK(t.a)), b = pz.get(deK(t.b)); if (t.c === "verde-amarillo") return O[2]; return vivienda ? (CAT[a.tipo].campo || CAT[b.tipo].campo ? O[1] : O[0]) : fuerza(a, boK(t.a)) && fuerza(b, boK(t.b)) ? O[0] : O[1]; };
-    return sol.tubos.map((t, i) => ({ a: t.a, b: t.b, s: t.s, c: t.c, n: i + 1, grupo: gr(t) })).sort((x, y) => O.indexOf(x.grupo) - O.indexOf(y.grupo));
+    const de = numera(sol, sol), pe = C.peines(sol), l = sol.tubos.filter((t) => !t.peine).map((t) => ({ a: t.a, b: t.b, s: t.s, c: t.c, n: de.get(t.id), grupo: gr(t) }));
+    for (const { tubos: ts, ids } of pe) { const k = boK(ts[0].a); l.push({ a: `${ids[0]}.${k}`, b: `${ids[ids.length - 1]}.${k}`, s: ts[0].s, c: ts[0].c, n: de.get(ts[0].id), grupo: gr(ts[0]), peine: ids, tramos: ts.map((t) => [t.a, t.b]) }); }      // un peine es una sola pieza y una sola conexión
+    return l.sort((x, y) => x.n - y.n).sort((x, y) => O.indexOf(x.grupo) - O.indexOf(y.grupo));
   }
   /** Nudos de un montaje: dos bornes son el mismo si hay cable (o barra) entre ellos, vaya por donde vaya. */
   const nudos = (e) => { const f = grupos(e); return (a, b) => f(a) === f(b); };
@@ -4229,7 +4278,7 @@ if (typeof NexellDatos === "undefined") {
   /** Compara lo que hay con el montaje resuelto: null si ya no es ese (falta algo de lo que estaba en la obra). faltan: aparatos por poner. */
   function avance(sol, e, vivienda) {
     const hay = new Map(e.piezas.map((p) => [p.id, p.tipo])), faltan = sol.piezas.filter((p) => hay.get(p.id) !== p.tipo); if (faltan.some((p) => fija(p.tipo))) return null;
-    const yo = nudos(e), el = nudos(sol), l = conexiones(sol, vivienda); return { lista: l, hechas: l.map((x) => yo(x.a, x.b)), raros: e.tubos.filter((t) => !t.cortado && !el(t.a, t.b)), faltan };
+    const yo = nudos(e), el = nudos(sol), l = conexiones(sol, vivienda); return { lista: l, hechas: l.map((x) => (x.tramos || [[x.a, x.b]]).every(([a, b]) => yo(a, b))), raros: e.tubos.filter((t) => !t.cortado && !el(t.a, t.b)), faltan };
   }
 
   // ---- montajes que valen aunque no sean el del dibujo
@@ -4263,7 +4312,9 @@ if (typeof NexellDatos === "undefined") {
   }
   /** Todos los cables con algo que decir. Si ha cruzado dos polos a un lado y todavía no ha cableado el otro, se avisa sin darlo por malo: vale si los cruza igual. */
   function cables(sol0, e) {
-    const sol = variante(sol0, e), ts = e.tubos.filter((t) => !t.cortado), mal = ts.map((t) => ({ t, x: explica(sol, e, t) })).filter((q) => q.x); if (sol === sol0) return { sol, mal };
+    const sol = variante(sol0, e), ts = e.tubos.filter((t) => !t.cortado), mal = ts.map((t) => ({ t, x: explica(sol, e, t) })).filter((q) => q.x), unaVez = new Set(C.peines(e).flatMap((g) => { const l = mal.filter((q) => g.tubos.includes(q.t)); return l.slice(1); }));
+    if (unaVez.size) mal.splice(0, mal.length, ...mal.filter((q) => !unaVez.has(q)));      // de un peine mal puesto se avisa una vez, no por cada diente
+    if (sol === sol0) return { sol, mal };
     const el = nudos(sol0), pz = new Map(sol0.piezas.map((p) => [p.id, p])), con = (k) => ts.some((t) => t.a === k || t.b === k);
     for (const t of ts) { if (mal.some((q) => q.t === t) || el(t.a, t.b)) continue; for (const [k, o] of [[t.a, t.b], [t.b, t.a]].sort((x, y) => (boK(y[0]) % 2 || 0) - (boK(x[0]) % 2 || 0))) { const p = pz.get(deK(k)), b = boK(k), c = p && fuerza(p, b) && ENT.includes(b) && contactosDe(p, b)[0]; if (!c || con(p.id + "." + c.otro)) continue; const va = ENT.find((x) => CAT[p.tipo].b[x] && el(p.id + "." + x, o)); if (!va) continue; const N = p.nombre || CAT[p.tipo].c;
       mal.push({ t, x: { titulo: `En el esquema, ese cable va al borne ${rotulo(p, va)} de ${N}`, porque: `Lo has llevado al ${rotulo(p, b)}. Vale si cruzas igual los del otro lado. Si cruzas solo uno, ${sol0.piezas.some((p) => B.esMotor(p) && CAT[p.tipo].b.V1) ? "las fases llegan cambiadas al motor" : "cada cable deja de llegar a su sitio"}.`, arreglo: `Llévalo al borne ${rotulo(p, va)} de ${N}, o cruza también la salida.`, cita: NOES, literal: null, grave: false, cruce: true } }); break; } }
@@ -4374,14 +4425,18 @@ if (typeof NexellDatos === "undefined") {
     if (!A || !D || !CAT[A.tipo].b[a] || !CAT[D.tipo].b[b]) return { titulo: "Ese aparato no hace falta en este cuadro", porque: "El montaje funciona sin él. Conectado, puede puentear una protección o un contacto.", arreglo: "Quítalo para acabar la práctica. En «Monta lo que quieras» puedes ampliar el cuadro.", cita: NOES, literal: null, grave: true };
     const el = nudos(sol), Sm = (p, k) => p.id + "." + k, van = (p, k) => { const y = Sm(p, k), l = [...new Set(sol.tubos.filter((x) => x.a === y || x.b === y).map((x) => (x.a === y ? x.b : x.a)))]; return l.map((x) => R(pz.get(deK(x)), boK(x))); };
     const destino = (p, k) => { const l = van(p, k); return l.length ? `${R(p, k)}, va con ${l.join(" y con ")}.` : `${R(p, k)}, en este cuadro queda libre.`; };
+    if (t.peine && !el(t.a, t.b)) return { titulo: `Ahí el peine une dos circuitos que van separados`, porque: `${N(A)} y ${N(D)} no se alimentan del mismo sitio. Con el peine quedan unidos por arriba: ${C.marca(t.a) === "N" ? "se mezclan sus neutros y los diferenciales saltan sin avería" : "se juntan dos fases o se salta una protección"}.`, arreglo: `Quita el peine, deja un hueco entre ${N(A)} y ${N(D)} y pon un peine a cada grupo.`, cita: NOES, literal: null, grave: true, sobra: true };
     if (el(t.a, t.b)) {
-      const par = (q) => [q.a, q.b].sort().join(), igual = sol.tubos.filter((x) => el(x.a, t.a)), exacto = igual.find((q) => par(q) === par(t)); if (!igual.length) return null;
+      if (t.peine) return null;
+      const par = (q) => [q.a, q.b].sort().join(), todos = sol.tubos.filter((x) => el(x.a, t.a)), sueltos = todos.filter((x) => !x.peine), igual = sueltos.length ? sueltos : todos, exacto = igual.find((q) => par(q) === par(t)); if (!igual.length) return null;
       const q = tipoColor((exacto || igual[0]).c), mio = tipoColor(t.c), deMando = mio === "mando" && q === "fase" && !(fuerza(A, a) && fuerza(D, b));      // el rojo solo vale en el mando
       if (q !== mio && !deMando) return { titulo: `Ese cable tiene que ser ${DICE[q]}`, porque: `Por ahí va ${q === "fase" ? "una fase" : q === "neutro" ? "el neutro" : "la tierra"}, y lo has puesto ${t.c}. Quien abra el cuadro se fía del color.`, arreglo: "Toca el cable y cámbiale el color, o quítalo y tira otro.", ...norma("19_colores"), grave: true };
       // lo que se le pide es lo del cable que hace ese papel: el mismo, o el más fino de los que llegan a sus dos bornes
-      const en = (k) => { const l = igual.filter((x) => x.a === k || x.b === k); return l.length ? l.reduce((m, x) => (x.s > m.s ? x : m)) : null; }, x = exacto || [en(t.a), en(t.b)].filter(Boolean).sort((m, n) => m.s - n.s)[0]; if (!x || t.s >= x.s) return null;
+      const en = (k) => { const l = igual.filter((x) => x.a === k || x.b === k); return l.length ? l.reduce((m, x) => (x.s > m.s ? x : m)) : null; }, x = exacto || [en(t.a), en(t.b)].filter(Boolean).sort((m, n) => m.s - n.s)[0]; const pe = A !== D && a === b && C.peines(sol).find((g) => g.ids.includes(A.id) && g.ids.includes(D.id) && g.tubos.some((y) => boK(y.a) === a));
+      const conPeine = pe && { titulo: "Ahí va un peine, no un cable", porque: "Con cables sueltos funciona, pero cada borne acaba con dos puntas y es donde primero se afloja. El peine une todos los polos de una vez, con la misma sección en toda la fila.", arreglo: `Quita los puentes entre ${pe.ids.map((i) => N(pz.get(i))).join(", ")}, júntalos sin hueco y suelta el peine encima.`, cita: NOES, literal: null, grave: false };
+      if (!x || t.s >= x.s) return conPeine || null;
       const falla = corta(sol, t, x, q), sube = `Toca el cable y súbelo a ${num(x.s)} mm².`; if (falla) return { titulo: `Ese cable tiene que ser de ${num(x.s)} mm²`, porque: falla[1], arreglo: sube, ...(B.T.citas[falla[0]] ? norma(falla[0]) : { cita: "REBT, " + falla[0], literal: null }), grave: true };
-      return { titulo: `En este cuadro ese cable es de ${num(x.s)} mm²`, porque: `Lo has puesto de ${num(t.s)} mm². Es la sección con la que está resuelto este cuadro.`, arreglo: sube, cita: NOES, literal: null, grave: false };
+      if (conPeine) return conPeine; return { titulo: `En este cuadro ese cable es de ${num(x.s)} mm²`, porque: `Lo has puesto de ${num(t.s)} mm². Es la sección con la que está resuelto este cuadro.`, arreglo: sube, cita: NOES, literal: null, grave: false };
     }
     const r = (titulo, porque, arreglo) => ({ titulo, porque, arreglo, cita: NOES, literal: null, grave: true, sobra: true });
     if (A === D && contactosDe(A, a).some((c) => c.otro === b)) return r(`Ese cable anula un contacto de ${N(A)}`, `Une el ${rotulo(A, a)} con el ${rotulo(A, b)}, que son los dos lados del mismo contacto: la corriente pasa siempre, esté abierto o cerrado.`, "Quita ese cable.");
@@ -4408,7 +4463,9 @@ if (typeof NexellDatos === "undefined") {
   }
   /** Número de cada cable. El que coincide con el montaje resuelto lleva el número de su tabla; los demás, a partir del último. */
   function numera(sol, e) {
-    const par = (t) => [t.a, t.b].sort().join(), de = new Map(sol.tubos.map((t, i) => [par(t), i + 1])), m = new Map(); let n = sol.tubos.length; for (const t of e.tubos) m.set(t.id, de.get(par(t)) || ++n); return m;
+    const par = (t) => [t.a, t.b].sort().join(), jefe = (x) => { const m = new Map(); for (const g of C.peines(x)) for (const t of g.tubos) m.set(t.id, g.tubos[0]); return (t) => m.get(t.id) || t; };      // todo el peine lleva un solo número
+    const js = jefe(sol), je = jefe(e), de = new Map(), dp = new Map(), m = new Map(); let n = 0; for (const t of sol.tubos) if (js(t) === t) (t.peine ? dp : de).set(par(t), ++n); for (const t of sol.tubos) if (js(t) !== t) dp.set(par(t), dp.get(par(js(t))));      // los puentes hechos con cable no heredan el número del peine: son varios
+    for (const t of e.tubos) if (je(t) === t) m.set(t.id, (t.peine ? dp : de).get(par(t)) || ++n); for (const t of e.tubos) if (je(t) !== t) m.set(t.id, m.get(je(t).id)); return m;
   }
   /** Lo que une cada borne con cada borne, con todo subido, y la resistencia de cada paso: borne → [[borne, Ω]]. */
   function uniones(e, rc) {
@@ -4497,15 +4554,15 @@ if (typeof NexellDatos === "undefined") {
     mira: ["Pulsa marcha y mira cómo suben las vueltas poco a poco.", "Cambia el selector de 1 a 2: frena, para y gira al revés.", "Toca el variador y cambia la frecuencia."], piezas: { ...base, DIF: ["id4", 14, 31, { ma: 300, nombre: "Diferencial del variador" }], Q1: q1(16), VF: ["vf", 7, 24, { ir: r1(placa("motor", "4").in), hz: 50 }], KA: ["ka", 16, 24, { nombre: "KA marcha" }], SEL: ["sel3", 43, 20, { pos: "1", nombre: "Selector de giro" }], M: ["motor", 33, 5, { placa: "4" }] },
     cables: [...cTRI, ...alim, ...tri("Q1", "VF", n3b, ["L1", "L2", "L3"]), ...tri("VF", "M", ["U", "V", "W"], ["U1", "V1", "W1"]), ...DELTA, "T.PE_1>M.PE", "Q2.2>PARO.1", "PARO.2>MARCHA.3", "MARCHA.4>KA.A1", "PARO.2>KA.11", "KA.14>MARCHA.4", "Q2.N2>KA.A2", "VF.24>KA.21", "KA.24>SEL.13", "SEL.13>SEL.23", "SEL.14>VF.S1", "SEL.24>VF.S2"] });
   T("arr", "monofasico", "Monofásico con condensador", { d: "Una bobina auxiliar con un condensador crea el giro que falta con una sola fase.", cuando: "Bombas, extractores y persianas en viviendas.", bien: "No necesita trifásica.", ojo: "Sin el condensador zumba y no arranca. El térmico es de tres polos: hay que pasar la corriente por los tres.",
-    mira: ["Pulsa marcha y mira el giro.", "Corta el cable del condensador y vuelve a probar: el motor zumba."], piezas: { ...MONO, RED: ["red1", 4, 31, { uso: "local" }], Q1: pia(13, 31, 10, "Magnetotérmico del motor", { curva: "D" }), Q2: pia(16, 31, 6, "Magnetotérmico del mando"), T: ["tierra", 12, 17], KM1: km(5, 24, "KM1"), F1: rt(5, 17, "Relé térmico F1", placa("m1", "0,37").in), ...BOT, CO: ["cond", 24, 6, { uf: 16 }], M: ["m1", 33, 5, { placa: "0,37" }] },
-    cables: [...cMONO, "DIF.2>Q1.1", "DIF.N2>Q1.N1", "Q1.1>Q2.1", "Q1.N1>Q2.N1", "Q1.2>KM1.1", "Q1.N2>KM1.3", "KM1.2>F1.1", "KM1.4>F1.3", "F1.2>F1.5", "F1.6>M.U1", "F1.4>M.U2", "M.U1>CO.1", "CO.2>M.Z1", "M.Z2>M.U2", "T.PE_1>M.PE", ...MANDO, ...RET] });
+    mira: ["Pulsa marcha y mira el giro.", "Corta el cable del condensador y vuelve a probar: el motor zumba."], piezas: { ...MONO, RED: ["red1", 4, 31, { uso: "local" }], Q1: pia(13, 31, 10, "Magnetotérmico del motor", { curva: "D" }), Q2: pia(15, 31, 6, "Magnetotérmico del mando"), T: ["tierra", 12, 17], KM1: km(5, 24, "KM1"), F1: rt(5, 17, "Relé térmico F1", placa("m1", "0,37").in), ...BOT, CO: ["cond", 24, 6, { uf: 16 }], M: ["m1", 33, 5, { placa: "0,37" }] },
+    cables: [...cMONO, "DIF.2>Q1.1", "DIF.N2>Q1.N1", "Q1+Q2", "Q1.2>KM1.1", "Q1.N2>KM1.3", "KM1.2>F1.1", "KM1.4>F1.3", "F1.2>F1.5", "F1.6>M.U1", "F1.4>M.U2", "M.U1>CO.1", "CO.2>M.Z1", "M.Z2>M.U2", "T.PE_1>M.PE", ...MANDO, ...RET] });
 
   // ================= maniobra e industria
   const icomp = placa("comp", "2,2").in;
   T("man", "camara", "Cámara frigorífica", { d: "Compresor con recogida de gas, desescarche eléctrico y todas sus protecciones.", cuando: "Cámaras de conservación y muebles de frío.", bien: "Aquí se ve por qué para cada cosa: termostato, presostatos, relé de fases y térmico.", ojo: "La temperatura y las presiones son un modelo acelerado: enseña la maniobra, no calcula la cámara.",
     mira: ["Pon el selector en marcha: el termostato pide frío, abre la válvula y arranca el compresor.", "Al llegar a la temperatura se cierra la válvula. El compresor sigue hasta vaciar el evaporador y lo para el presostato de baja.", "Cada cierto tiempo entra el desescarche: la resistencia conectada y el compresor parado.", "Cruza dos fases en la llegada: el relé de fases no deja arrancar."],
     piezas: { ...TRI, DIF: DIF3, Q1: q1(10), Q2, Q3: pia(23, 31, 16, "Magnetotérmico del desescarche"), KM1: km(5, 24, "KM1 compresor"), KM2: km(11, 24, "KM2 desescarche"), KR: ["kti", 15, 24, { t: 40, on_t: 8, nombre: "Reloj de desescarche" }], KF: ["kf", 18, 24, { nombre: "Relé de fases" }], F1: rt(5, 17, "Relé térmico F1", icomp), SEL: ["selec", 31, 20, { nombre: "Selector de marcha" }], PAL: ["pal", 36, 20], TST: ["tst", 41, 20], PBA: ["pba", 46, 20], COMP: ["comp", 33, 5, { placa: "2,2" }], SOL: ["sol", 41, 6], VC: ["ven", 47, 6, { nombre: "Ventilador del condensador", sitio: "condensador" }], VE: ["ven", 24, 6, { nombre: "Ventilador del evaporador", sitio: "evaporador" }], RD: ["rdes", 17, 6] },
-    cables: [...cTRI, ...alim, "Q1.1>Q3.1", "Q2.N1>Q3.N1", ...sal("Q1", "KM1"), ...sal("KM1", "F1"), ...tri("F1", "COMP", n3b, ["U", "V", "W"]), "T.PE_1>COMP.PE", "Q3.2>KM2.1", "Q3.N2>KM2.3", "KM2.2>RD.L", "KM2.4>RD.N", "T.PE_2>RD.PE", "T.PE_3>SOL.PE", "T.PE_4>VC.PE", "T.PE_5>VE.PE", ...tri("KM1", "KF", n3, ["L1", "L2", "L3"]),
+    cables: [...cTRI, ...alim, "Q2+Q3", ...sal("Q1", "KM1"), ...sal("KM1", "F1"), ...tri("F1", "COMP", n3b, ["U", "V", "W"]), "T.PE_1>COMP.PE", "Q3.2>KM2.1", "Q3.N2>KM2.3", "KM2.2>RD.L", "KM2.4>RD.N", "T.PE_2>RD.PE", "T.PE_3>SOL.PE", "T.PE_4>VC.PE", "T.PE_5>VE.PE", ...tri("KM1", "KF", n3, ["L1", "L2", "L3"]),
       "Q2.2>F1.95", "F1.96>PAL.1", "PAL.2>KF.11", "KF.14>SEL.3", "SEL.4>KR.A1", "KR.A1>KR.15", "KR.16>TST.1", "TST.2>SOL.L", "TST.1>PBA.1", "PBA.2>KM1.A1", "KM1.A1>VC.L", "PBA.1>VE.L", "KR.18>KM2.A1", ...neutros("KM1.A2", "KM2.A2", "KR.A2", "SOL.N", "VC.N", "VE.N")] });
   T("man", "bombeo", "Bombeo con control de nivel", { d: "La bomba llena el depósito sola: arranca al bajar del mínimo y para al llegar al máximo.", cuando: "Grupos de llenado y pozos.", bien: "Selector de tres posiciones: a mano, parado y automático.", ojo: "Puesta en automático arranca sin que nadie pulse nada: hay que avisarlo en la máquina.",
     mira: ["Pon el selector en 2, automático, y mira bajar el depósito.", "Al destaparse el electrodo del mínimo, el relé mete KM1.", "Al mojar el del máximo, sale."], piezas: { ...TRI, DIF: DIF3, Q1: q1(10), Q2, KM1: km(5, 24, "KM1 bomba"), KN: ["kn", 11, 24], F1: rt(5, 17, "Relé térmico F1", placa("motor", "0,75").in), SEL: ["sel3", 31, 20, { pos: "0", nombre: "Manual, cero, automático" }], PI: ["piloto", 37, 20, { nombre: "Bomba en marcha" }], M: ["motor", 33, 5, { placa: "0,75", nombre: "Bomba" }], DEP: ["dep", 22, 5] },
@@ -4513,7 +4570,7 @@ if (typeof NexellDatos === "undefined") {
   const i075 = r1(placa("motor", "0,75").in);
   T("man", "cascada", "Dos cintas en cascada", { d: "La segunda cinta solo arranca si la primera ya lleva unos segundos en marcha.", cuando: "Líneas de transporte y procesos por etapas.", bien: "Si para la primera, para la segunda.", ojo: "El relé de fases vigila las dos: sin él, con una fase cambiada irían al revés.",
     mira: ["Pulsa marcha: entra KM1 y empieza a contar KT.", "A los 3 segundos entra KM2.", "Pulsa la emergencia: caen los dos."], piezas: { ...TRI, DIF: DIF3, GM1: ["gm", 18, 31, { ir: i075, nombre: "Guardamotor 1" }], GM2: ["gm", 21, 31, { ir: i075, nombre: "Guardamotor 2" }], Q2: pia(20, 17, 6, "Magnetotérmico del mando"), KM1: km(5, 24, "KM1 cinta 1"), KM2: km(11, 24, "KM2 cinta 2"), KT: ["kt", 15, 24, { t: 3 }], KF: ["kf", 18, 24, { nombre: "Relé de fases" }], SETA: ["seta", 31, 20], PARO: ["paro", 36, 20], MARCHA: ["marcha", 41, 20], P1: ["piloto", 46, 20, { nombre: "Cinta 1 en marcha" }], M1: ["motor", 33, 5, { placa: "0,75", nombre: "Cinta 1" }], M2: ["motor", 45, 5, { placa: "0,75", nombre: "Cinta 2" }] },
-    cables: [...cTRI, ...tri("DIF", "GM1", n3b, n3), ...par("GM1", "GM2"), "DIF.2>Q2.1", "DIF.N2>Q2.N1", ...sal("GM1", "KM1"), ...sal("GM2", "KM2"), ...tri("KM1", "M1", n3b, ["U1", "V1", "W1"]), ...tri("KM2", "M2", n3b, ["U1", "V1", "W1"]), "M1.W2>M1.U2", "M1.U2>M1.V2", "M2.W2>M2.U2", "M2.U2>M2.V2", "T.PE_1>M1.PE", "T.PE_2>M2.PE", ...tri("KM1", "KF", n3, ["L1", "L2", "L3"]),
+    cables: [...cTRI, ...tri("DIF", "GM1", n3b, n3), "GM1+GM2", "DIF.2>Q2.1", "DIF.N2>Q2.N1", ...sal("GM1", "KM1"), ...sal("GM2", "KM2"), ...tri("KM1", "M1", n3b, ["U1", "V1", "W1"]), ...tri("KM2", "M2", n3b, ["U1", "V1", "W1"]), "M1.W2>M1.U2", "M1.U2>M1.V2", "M2.W2>M2.U2", "M2.U2>M2.V2", "T.PE_1>M1.PE", "T.PE_2>M2.PE", ...tri("KM1", "KF", n3, ["L1", "L2", "L3"]),
       "Q2.2>KF.11", "KF.14>SETA.1", "SETA.2>PARO.1", "PARO.2>MARCHA.3", "MARCHA.4>KM1.A1", "PARO.2>KM1.13", "KM1.14>MARCHA.4", "KM1.A1>KT.A1", "KT.A1>KT.15", "KT.18>KM2.A1", "KM1.14>P1.X1", ...neutros("KM1.A2", "KM2.A2", "KT.A2", "P1.X2")] });
   T("man", "alumbrado", "Alumbrado exterior automático", { d: "Se enciende al anochecer y un reloj lo apaga de madrugada.", cuando: "Aparcamientos, comunidades y fachadas.", bien: "Un contactor reparte las luces entre las tres fases.", ojo: "Aquí un día pasa en un minuto, para verlo entero.",
     mira: ["Da tensión y espera: al hacerse de noche, el crepuscular cierra y entra KM1.", "A la hora ajustada en el reloj, se apaga aunque siga oscuro."], piezas: { ...TRI, Q1: ["pia4", 18, 31, { in: 10, nombre: "Alumbrado exterior" }], Q2: pia(21, 31, 6, "Magnetotérmico del mando"), KM1: km(5, 24, "KM1 alumbrado"), CR: ["crep", 11, 24], RE: ["hor", 15, 24, { desde: 19, hasta: 23, nombre: "Reloj" }], L1: ["lampara", 31, 20, { p: 500, nombre: "Farola 1" }], L2: ["lampara", 38, 20, { p: 500, nombre: "Farola 2" }], L3: ["lampara", 45, 20, { p: 500, nombre: "Farola 3" }] },
@@ -4527,13 +4584,13 @@ if (typeof NexellDatos === "undefined") {
     cables: [...cMONO, "DIF.2>Q1.1", "DIF.N2>Q1.N1", "Q1.2>SEL.3", ...cad("SEL.4", ...RS.map((r) => r[0] + "." + r[2]), "KM1.A1"), ...cad("Q1.2", ...RS.map((r) => r[0] + "." + r[3]), "CAB.57"), ...RS.map((r) => `${r[0]}.${r[4]}>P${r[0]}.X1`), "CAB.58>PCAB.X1", ...cad("Q1.N2", ...RS.map((r) => r[0] + ".A2"), "KM1.A2"), ...cad("Q1.N2", ...[...RS.map((r) => r[0]), "CAB"].map((k) => `P${k}.X2`))] });
   T("man", "escalera", "Escalera y pasillo", { d: "La escalera se apaga sola con un minutero; el pasillo se enciende y se apaga desde cualquier punto con un telerruptor.", cuando: "Comunidades, hoteles y pasillos largos.", bien: "Los pulsadores van todos en paralelo: poner uno más es tirar dos hilos.", ojo: "Si pones interruptores en vez de pulsadores, la bobina se queda con tensión.",
     mira: ["Pulsa cualquiera de los de la escalera: las tres luces encienden y a los 8 segundos se apagan solas.", "Pulsa el del pasillo: enciende. Pulsa el otro: apaga."],
-    piezas: { ...MONO, RED: ["red1", 4, 31, { uso: "local" }], C1: pia(13, 31, 10, "Escalera"), C2: pia(16, 31, 10, "Pasillo"), T: ["tierra", 12, 17], KT: ["minu", 5, 24, { t: 8, nombre: "Minutero" }], TE: ["tele", 9, 24, { nombre: "Telerruptor" }], ...Object.fromEntries([1, 2, 3].map((i) => ["E" + i, ["marcha", 25 + i * 4.5, 14, { nombre: "Planta " + i }]])), ...Object.fromEntries([1, 2, 3].map((i) => ["L" + i, ["lampara", 24 + i * 6.5, 24, { nombre: "Luz de planta " + i }]])), A: ["marcha", 43.5, 14, { nombre: "Pasillo, puerta" }], B: ["marcha", 48, 14, { nombre: "Pasillo, fondo" }], L4: ["lampara", 50, 24, { nombre: "Luz del pasillo" }] },
-    cables: [...cMONO, "DIF.2>C1.1", "DIF.N2>C1.N1", "C1.1>C2.1", "C1.N1>C2.N1", ...cad("C1.2", "E1.3", "E2.3", "E3.3"), ...cad("KT.A1", "E1.4", "E2.4", "E3.4"), "C1.2>KT.1", ...cad("KT.2", "L1.L", "L2.L", "L3.L"), ...cad("C1.N2", "L1.N", "L2.N", "L3.N"), "C1.N2>KT.A2", ...cad("C2.2", "A.3", "B.3"), ...cad("TE.A1", "A.4", "B.4"), "C2.2>TE.1", "TE.2>L4.L", "C2.N2>L4.N", "C2.N2>TE.A2", ...[1, 2, 3, 4].map((i) => `T.PE_${i}>L${i}.PE`)] });
+    piezas: { ...MONO, RED: ["red1", 4, 31, { uso: "local" }], C1: pia(13, 31, 10, "Escalera"), C2: pia(15, 31, 10, "Pasillo"), T: ["tierra", 12, 17], KT: ["minu", 5, 24, { t: 8, nombre: "Minutero" }], TE: ["tele", 9, 24, { nombre: "Telerruptor" }], ...Object.fromEntries([1, 2, 3].map((i) => ["E" + i, ["marcha", 25 + i * 4.5, 14, { nombre: "Planta " + i }]])), ...Object.fromEntries([1, 2, 3].map((i) => ["L" + i, ["lampara", 24 + i * 6.5, 24, { nombre: "Luz de planta " + i }]])), A: ["marcha", 43.5, 14, { nombre: "Pasillo, puerta" }], B: ["marcha", 48, 14, { nombre: "Pasillo, fondo" }], L4: ["lampara", 50, 24, { nombre: "Luz del pasillo" }] },
+    cables: [...cMONO, "DIF.2>C1.1", "DIF.N2>C1.N1", "C1+C2", ...cad("C1.2", "E1.3", "E2.3", "E3.3"), ...cad("KT.A1", "E1.4", "E2.4", "E3.4"), "C1.2>KT.1", ...cad("KT.2", "L1.L", "L2.L", "L3.L"), ...cad("C1.N2", "L1.N", "L2.N", "L3.N"), "C1.N2>KT.A2", ...cad("C2.2", "A.3", "B.3"), ...cad("TE.A1", "A.4", "B.4"), "C2.2>TE.1", "TE.2>L4.L", "C2.N2>L4.N", "C2.N2>TE.A2", ...[1, 2, 3, 4].map((i) => `T.PE_${i}>L${i}.PE`)] });
 
   // ================= viviendas y locales
   const W = (v) => String(v).replace(/(\d)(?=(\d{3})+$)/g, "$1.") + " W";
   const C1 = (x, y) => pia(x, y, 10, "C1 Iluminación"), C2 = (x, y) => pia(x, y, 16, "C2 Enchufes"), C3 = (x, y) => pia(x, y, 25, "C3 Cocina y horno"), C4 = (x, y) => pia(x, y, 20, "C4 Lavadora y termo"), C5 = (x, y) => pia(x, y, 16, "C5 Baño y cocina");
-  const aL = (q, r, pe) => [`${q}.2>${r}.L`, `${q}.N2>${r}.N`, `T.PE_${pe}>${r}.PE`], cadena = (d, ...q) => q.flatMap((x, i) => (i ? [`${q[i - 1]}.1>${x}.1`, `${q[i - 1]}.N1>${x}.N1`] : [`${d}.2>${x}.1`, `${d}.N2>${x}.N1`]));
+  const aL = (q, r, pe) => [`${q}.2>${r}.L`, `${q}.N2>${r}.N`, `T.PE_${pe}>${r}.PE`], cadena = (d, ...q) => [`${d}.2>${q[0]}.1`, `${d}.N2>${q[0]}.N1`, q.join("+")];
   const BASICA = { INT: ["int1", 31, 18, { on: false, nombre: "Interruptor del salón" }], LUZ: ["lampara", 38, 21, { nombre: "Luz del salón" }], ENC: ["base", 30, 6, { p: 500, nombre: "Enchufe del salón" }], COC: ["coc", 36, 5, { p: 3500 }], LAV: ["lav", 43, 5, { on: false }], BANO: ["bano", 45, 18, { p: 500 }] };
   const uBAS = ["C1.2>INT.1", "INT.2>LUZ.L", "C1.N2>LUZ.N", "T.PE_1>LUZ.PE", ...aL("C2", "ENC", 2), ...aL("C3", "COC", 3), ...aL("C4", "LAV", 4), ...aL("C5", "BANO", 5)];
   T("viv", "basica", "Vivienda básica, C1 a C5", { d: `Los cinco circuitos que lleva como mínimo una vivienda. Se prevén ${W(NORMA.grado.basica)}.`, cuando: "Pisos con electrificación básica.", bien: "Cada circuito con su número, su magnetotérmico y su sección.", ojo: "Con todo encendido a la vez puede saltar el general: por eso existe la electrificación elevada.",
@@ -4938,11 +4995,12 @@ if (typeof NexellDatos === "undefined") {
     /** Cable: su color. Con tensión en el banco, las fases que no la tienen se atenúan y las que entran se quedan a color; borde verde en el
      *  camino de la orden, y rojo si va pasado de corriente. Los puentes de un mismo aparato van por encima de su dibujo. */
     function tramo(t, ctx) {
+      if (t.peine) return { color: MAT.carril[2], grosor: 0.05, funda: null, sentido: 0, apagado: false, borde: 0, encima: false };      // su dibujo va por delante de los aparatos
       const s = ctx && ctx.on && S(), r = { color: HILO[t.c] || HILO.negro, grosor: grosor(t), funda: null, sentido: 0, apagado: false, borde: 0.07, encima: B.idDe(t.a) === B.idDe(t.b) }; if (!s) { if (VIVO.mal && VIVO.mal(t)) r.funda = K.rojo; return r; }
       r.funda = VIVO.pasa(t) || (VIVO.mal && VIVO.mal(t)) ? "#E08A80" : VIVO.camino.has(t.id) ? "#9CCFAC" : null; r.apagado = !r.funda && t.c !== "azul" && t.c !== "verde-amarillo" && !VIVO.tension(t); return r;
     }
     function encima(ctx) {
-      const E = ctx.estado; if (!E) return ""; let s = puntas(E, (t) => tramo(t, ctx));
+      const E = ctx.estado; if (!E) return ""; let s = peines(E, (t) => !!(VIVO.mal && VIVO.mal(t)), VIVO.numeros && !VIVO.faseDe ? VIVO.numero : null) + puntas(E, (t) => tramo(t, ctx));
       if (VIVO.numeros && !VIVO.faseDe) s += numeros(E, VIVO.numero);
       if (VIVO.faseDe) for (const p of E.piezas) { const ks = potencia(p); if (!ks.length) continue; const l = Object.fromEntries(bornes(p).map((b) => [b.k, b])); for (const k of ks) { const f = VIVO.faseDe(p.id + "." + k), b = l[k]; if (f && b) s += letra(f, p.x + b.x, -p.y + b.y - (CAT[p.tipo].motor ? 0.5 : b.lado * 0.55)); } }
       return s;
@@ -4954,18 +5012,35 @@ if (typeof NexellDatos === "undefined") {
   /** El último trozo de cada cable, del borde del aparato al tornillo: los cables pasan por detrás de los aparatos y su punta queda a la vista. */
   function puntas(E, tramo) {
     const vez = new Map(), pz = new Map(E.piezas.map((p) => [p.id, p])); let s = "";
-    for (const t of E.tubos) { const r = tramo(t), solo = B.idDe(t.a) === B.idDe(t.b); for (const k of [t.a, t.b]) { const p = pz.get(B.idDe(k)), b = p && bornes(p).find((q) => q.k === B.borneDe(k)); if (!b) continue; const n = vez.get(k) || 0; vez.set(k, n + 1); if (solo) continue; const x = p.x + b.x + C.PUNTA(n), y = -p.y + b.y, f = -p.y - b.lado * C.alto(CAT[p.tipo]) / 2, dv = C.DESVIO(p.tipo, b.k), l = dv ? [[x, y], [x + dv, y], [x + dv, f]] : [[x, y], [x, f]]; s += `<g${r.apagado ? ' opacity=".35"' : ""}>` + hilo(l, r.funda || K.blanco, r.grosor + (r.funda ? 0.14 : 0.06)) + hilo(l, r.color, r.grosor) + "</g>"; } }
+    for (const k of C.conPeine(E)) vez.set(k, 1);
+    for (const t of E.tubos) { if (t.peine) continue; const r = tramo(t), solo = B.idDe(t.a) === B.idDe(t.b); for (const k of [t.a, t.b]) { const p = pz.get(B.idDe(k)), b = p && bornes(p).find((q) => q.k === B.borneDe(k)); if (!b) continue; const n = vez.get(k) || 0; vez.set(k, n + 1); if (solo) continue; const x = p.x + b.x + C.PUNTA(n), y = -p.y + b.y, f = -p.y - b.lado * C.alto(CAT[p.tipo]) / 2, dv = C.DESVIO(p.tipo, b.k), l = dv ? [[x, y], [x + dv, y], [x + dv, f]] : [[x, y], [x, f]]; s += `<g${r.apagado ? ' opacity=".35"' : ""}>` + hilo(l, r.funda || K.blanco, r.grosor + (r.funda ? 0.14 : 0.06)) + hilo(l, r.color, r.grosor) + "</g>"; } }
     return s;
   }
   /** Número de cada cable en sus dos puntas, como los señalizadores que se ponen en obra. de(t): su número; sin él, su orden en el montaje. */
   function numeros(E, de) {
     const vez = new Map(), pz = new Map(E.piezas.map((p) => [p.id, p])); let s = "";
-    E.tubos.forEach((t, i) => { for (const k of [t.a, t.b]) { const p = pz.get(B.idDe(k)), b = p && bornes(p).find((q) => q.k === B.borneDe(k)); if (!b) continue; const n = vez.get(k) || 0; vez.set(k, n + 1); const x = p.x + b.x + C.PUNTA(n), y = -p.y + b.y - b.lado * (0.6 + n * 0.4); s += caja(x, y, 0.42, 0.4, { c: K.gris, g: X }) + rot((de && de(t)) || i + 1, x, y + 0.01, 0.32, K.tinta, { p: 600 }); } });
+    for (const k of C.conPeine(E)) vez.set(k, 1);
+    E.tubos.forEach((t, i) => { if (!t.peine) for (const k of [t.a, t.b]) { const p = pz.get(B.idDe(k)), b = p && bornes(p).find((q) => q.k === B.borneDe(k)); if (!b) continue; const n = vez.get(k) || 0; vez.set(k, n + 1); const x = p.x + b.x + C.PUNTA(n), y = -p.y + b.y - b.lado * (0.6 + n * 0.4); s += caja(x, y, 0.42, 0.4, { c: K.gris, g: X }) + rot((de && de(t)) || i + 1, x, y + 0.01, 0.32, K.tinta, { p: 600 }); } });
     return s;
+  }
+  // ---- peine: barra aislada con un diente por polo, sobre los bornes de arriba. x: dientes, y: altura de los tornillos
+  function peineReal(x0, x1, dientes, y, mal) {
+    const w = x1 - x0, cx = (x0 + x1) / 2, a = y - 1.02, m = MAT.carril; let s = "";
+    for (const x of dientes) s += caja(x, y - 0.24, 0.26, 0.62, { f: MAT.cobre ? MAT.cobre[1] : "#c98a5a", g: F, r: 0.04 }) + liso(x - 0.07, y - 0.24, 0.05, 0.5, MAT.cobre ? MAT.cobre[0] : "#e0ab80");
+    s += caja(cx, a + 0.24, w, 0.62, { f: m[1], g: mal ? 2 : G, c: mal ? K.rojo : K.tinta, r: 0.05 }) + liso(cx, a + 0.04, w - 0.12, 0.1, m[0]) + liso(cx, a + 0.46, w - 0.12, 0.1, m[2]);
+    for (const x of [x0 + 0.09, x1 - 0.09]) s += caja(x, a + 0.24, 0.2, 0.72, { f: MAT.negro[1], g: F, r: 0.04 }); return s;
+  }
+  pieza.peine = () => peineReal(-3, 3, [-2.5, -1.5, -0.5, 0.5, 1.5, 2.5], 0.4);
+  /** Los peines del montaje, por delante de sus aparatos. de(t): el número de su conexión, como en los cables. */
+  function peines(E, malo, de) {
+    const pz = new Map(E.piezas.map((p) => [p.id, p])); return C.peines(E).map(({ tubos, ids }) => {
+      const l = ids.map((i) => pz.get(i)).filter(Boolean); if (l.length < 2) return ""; const ks = new Set(tubos.flatMap((t) => [t.a, t.b])), d = l.flatMap((p) => bornes(p).filter((b) => ks.has(p.id + "." + b.k)).map((b) => [p.x + b.x, -p.y + b.y])), n = de && de(tubos[0]), x0 = l[0].x - CAT[l[0].tipo].w / 2 + 0.06, x1 = l[l.length - 1].x + CAT[l[0].tipo].w / 2 - 0.06, y = d[0][1];
+      return `<g data-peine="${ids.join(" ")}">` + peineReal(x0, x1, d.map((q) => q[0]), y, tubos.some(malo)) + (n ? caja((x0 + x1) / 2, y - 0.78, 0.46, 0.42, { c: K.gris, g: X }) + rot(n, (x0 + x1) / 2, y - 0.77, 0.32, K.tinta, { p: 600 }) : "") + "</g>";
+    }).join("");
   }
   for (const k of ["iga2", "iga4", "pia2", "pia3", "pia4"]) pieza[k] = termicoReal;
   pieza.id2 = pieza.id4 = diferReal; pieza.km = kmReal;
-  return { pieza, dibujo, fondo, letra, vista, numeros, puntas, HILO, FASES, K, bornes };
+  return { pieza, dibujo, fondo, letra, vista, numeros, puntas, peines, HILO, FASES, K, bornes };
 });
 
 /* NEXELLdox — banco de baja tensión: lo que marcan los instrumentos. Funciones puras; la pantalla está en banco.js.
@@ -5104,8 +5179,8 @@ if (typeof NexellDatos === "undefined") {
         leer: (q, { estado: e, modo }) => pt([q.roja, q.negra], e, (a, b) => (modo === "o" ? continuidad(e, ya(), red.dyn(), a, b) : tension(e, ya(), red.dyn(), a, b)), q.roja || q.negra ? "Falta la otra punta." : "Pon las dos puntas en dos bornes.") },
       { id: "pinza", t: "Pinza", ayuda: "Pinza amperimétrica: abraza un solo cable. Si coges a la vez la fase y el neutro, sus corrientes se anulan y marca cero.", ancho: 130, alto: 208, puntas: [{ k: "tenaza", t: "Tenaza", color: AMBAR, sale: [65, 4] }], caratula: CAR.pinza,
         // a los dos lados de cada cable, donde sale solo de su borne y no va en el mazo
-        puntos: (e) => e.tubos.flatMap((t) => { const r = red.rutas()[t.id]; if (!r || r.length < 2) return []; const n = red.numero(t), en = (p, q) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, d = Math.min(0.9, l / 2) / l; return [p[0] + (q[0] - p[0]) * d, p[1] + (q[1] - p[1]) * d]; }; return [["a", r[0], r[1]], ["b", r[r.length - 1], r[r.length - 2]]].map(([l, p, q]) => { const [x, y] = en(p, q); return { id: t.id + "@" + l, x, y, rotulo: `Cable ${n ? n + ", " : ""}${t.c}` }; }); }),
-        fuera: ({ tubo }) => tubo && { nivel: "aviso", titulo: "Ahí van los cables juntos", porque: "En la canaleta la tenaza abrazaría varios a la vez y mediría la suma de sus corrientes.", arreglo: "Suéltala junto a un borne, donde el cable sale solo.", cita: NEX, literal: null },
+        puntos: (e) => e.tubos.filter((t) => !t.peine).flatMap((t) => { const r = red.rutas()[t.id]; if (!r || r.length < 2) return []; const n = red.numero(t), en = (p, q) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, d = Math.min(0.9, l / 2) / l; return [p[0] + (q[0] - p[0]) * d, p[1] + (q[1] - p[1]) * d]; }; return [["a", r[0], r[1]], ["b", r[r.length - 1], r[r.length - 2]]].map(([l, p, q]) => { const [x, y] = en(p, q); return { id: t.id + "@" + l, x, y, rotulo: `Cable ${n ? n + ", " : ""}${t.c}` }; }); }),
+        fuera: ({ tubo, estado }) => tubo && (((estado && estado.tubos) || []).some((t) => t.id === tubo && t.peine) ? { nivel: "aviso", titulo: "En un peine no entra la tenaza", porque: "Es una barra pegada a los magnetotérmicos: no hay cable que abrazar.", arreglo: "Mide en el cable que alimenta el peine o en la salida de cada magnetotérmico.", cita: NEX, literal: null } : { nivel: "aviso", titulo: "Ahí van los cables juntos", porque: "En la canaleta la tenaza abrazaría varios a la vez y mediría la suma de sus corrientes.", arreglo: "Suéltala junto a un borne, donde el cable sale solo.", cita: NEX, literal: null }),
         leer: (q, { estado: e }) => { const t = q.tenaza && e.tubos.find((x) => x.id === q.tenaza.split("@")[0]); return t ? pinza(e, ya(), red.dyn(), red.iz, t, red.numero(t)) : nada("Lleva la tenaza a un cable."); } },
       { id: "buscapolos", t: "Buscapolos", ayuda: "Toca un solo borne con la punta y el dedo en el mango. Enciende si hay fase. No mide voltios y no sirve para asegurar que no hay tensión.", ancho: 130, alto: 184, puntas: [{ k: "punta", t: "Punta", color: GRIS, sale: [28, 178] }], puntos: bornes, caratula: CAR.buscapolos,
         leer: (q, { estado: e }) => pt([q.punta], e, (k) => buscapolos(e, ya(), k), "Lleva la punta a un borne.") },
@@ -5308,20 +5383,23 @@ if (typeof NexellDatos === "undefined") {
     const libre = () => { const b = document.querySelector("#modos [aria-pressed=true]"); return !b || b.dataset.m === "libre"; };
     const sol = () => (modo === "practica" ? P.variante(GA.sol(id), actual()) : GA.sol(id)), practicando = () => modo === "practica" && libre(), enSol = (k) => sol().piezas.find((q) => q.id === B.idDe(k)), pz = (e, k) => e.piezas.find((q) => q.id === B.idDe(k)) || enSol(k);
     const rot = (e, k) => { const p = pz(e, k); return `${p.nombre || CAT[p.tipo].c} · ${CAT[p.tipo].b[B.borneDe(k)][2]}`; };
+    /** Los peines de este cuadro: [{ nombre, puesto }]. Está puesto cuando un peine une todos sus aparatos. */
+    const peines = (e) => { const g = C.peines(e); return P.conexiones(sol(), GA.viv(id)).filter((q) => q.peine).map((q) => ({ q, nombre: nomPeine(e, q), puesto: g.some((x) => q.peine.every((i) => x.ids.includes(i))) })); };
+    const nomPeine = (e, q) => { const l = q.peine.map((i) => { const p = pz(e, i + ".1"), n = p.nombre || CAT[p.tipo].c, m = n.match(/\bC\d+\b/); return m ? m[0] : n; }); return "Peine sobre " + l.join(", ").replace(/, ([^,]*)$/, " y $1"); };
     /** La paleta, solo con lo que lleva este cuadro. */
     function paleta() {
-      const on = practicando() && !todo, m = on ? P.material(sol()) : [], e = on ? actual() : null;
-      for (const g of document.querySelectorAll("#cat .g")) { let hay = false; for (const f of g.querySelectorAll(".fi")) { const l = m.filter((p) => p.tipo === f.dataset.t), n = l.filter((p) => !e.piezas.some((q) => q.id === p.id && q.tipo === p.tipo)).length; f.style.display = on && !l.length ? "none" : ""; if (l.length) { hay = true; f.dataset.falta = n ? (n > 1 ? "Faltan " : "Falta ") + n : "Puesto"; } else delete f.dataset.falta; } g.style.display = on && !hay ? "none" : ""; if (hay && !g.dataset.lista) { g.dataset.lista = "1"; const b = g.querySelector(".fam"); if (b.getAttribute("aria-expanded") !== "true") { b.setAttribute("aria-expanded", "true"); g.querySelector(".fichas").hidden = false; } } if (!on) delete g.dataset.lista; }
+      const on = practicando() && !todo, e = on ? actual() : null, pe = on ? peines(e) : [], m = on ? [...P.material(sol()), ...pe.map((q) => ({ tipo: "peine", listo: q.puesto }))] : [];
+      for (const g of document.querySelectorAll("#cat .g")) { let hay = false; for (const f of g.querySelectorAll(".fi")) { const l = m.filter((p) => p.tipo === f.dataset.t), n = l.filter((p) => p.listo !== undefined ? !p.listo : !e.piezas.some((q) => q.id === p.id && q.tipo === p.tipo)).length; f.style.display = on && !l.length ? "none" : ""; if (l.length) { hay = true; f.dataset.falta = n ? (n > 1 ? "Faltan " : "Falta ") + n : "Puesto"; } else delete f.dataset.falta; } g.style.display = on && !hay ? "none" : ""; if (hay && !g.dataset.lista) { g.dataset.lista = "1"; const b = g.querySelector(".fam"); if (b.getAttribute("aria-expanded") !== "true") { b.setAttribute("aria-expanded", "true"); g.querySelector(".fichas").hidden = false; } } if (!on) delete g.dataset.lista; }
     }
     /** El primer cable que falta y ya se puede tirar, porque sus dos aparatos están puestos. */
-    const pendiente = (v, e) => { const hay = (k) => e.piezas.some((p) => p.id === B.idDe(k)); return v.lista.find((q, i) => !v.hechas[i] && hay(q.a) && hay(q.b)); };
+    const pendiente = (v, e) => { const hay = (k) => e.piezas.some((p) => p.id === B.idDe(k)); return v.lista.find((q, i) => !v.hechas[i] && hay(q.a) && hay(q.b) && (!q.peine || q.peine.every((k) => hay(k + ".1")))); };
     /** Bornes que se marcan en el cuadro: los de la pista pedida o los del cable elegido en la tabla. */
     function marcas(e) { if (!modo || !libre()) return []; const v = modo === "practica" && pista > 1 && GA.avance(id, e), c = modo === "solucion" ? GA.conexiones(id).find((q) => q.n === elegida) : v && pendiente(v, e); return c ? [c.a, c.b].map((k) => ({ k, t: rot(e, k) })) : []; }
     /** El aparato que se suelta toma el nombre y los datos del que falta en la lista. */
     const papel = (e, tipo) => (practicando() ? P.papel(sol(), e, tipo) : null);
     const cita = (x) => el("small", {}, x.cita);
     const punto = (c) => el("i", { "aria-hidden": "true", style: `background:${(COLOR.find((q) => q[0] === c) || COLOR[1])[1]}` });
-    const quita = (l) => { const f = new Set(l.map((t) => t.id)); poner({ ...actual(), tubos: actual().tubos.filter((t) => !f.has(t.id)) }); };
+    const quita = (l) => { const g = C.peines(actual()), f = new Set(l.flatMap((t) => { const p = t.peine && g.find((x) => x.tubos.some((y) => y.id === t.id)); return p ? p.tubos.map((y) => y.id) : [t.id]; })); poner({ ...actual(), tubos: actual().tubos.filter((t) => !f.has(t.id)) }); };
     /** Cables que se marcan en el dibujo. Con el cuadro acabado, ninguno, aunque no siga el esquema. */
     const malos = (e, rev) => { if (!practicando()) return []; const v = rev && P.veredicto(GA.sol(id), e, rev, GA.viv(id)); return v ? (v.fin ? [] : v.mal) : P.cables(GA.sol(id), e).mal; };
     function plegable(k, titulo, abierto, ...h) { const d = el("details", { open: abiertos.has(k) || (abierto && !abiertos.has("-" + k)) }, el("summary", {}, titulo), h); d.addEventListener("toggle", () => { abiertos.delete(d.open ? "-" + k : k); abiertos.add(d.open ? k : "-" + k); }); return d; }
@@ -5334,24 +5412,24 @@ if (typeof NexellDatos === "undefined") {
       const x = GA.de(id), v = GA.avance(id, e); if (!v) return el("section", { class: "sec gui" }, el("h2", {}, x.t), el("div", { class: "raro" }, el("b", {}, "Falta algo que ya estaba en la obra"), el("p", {}, "Has quitado la llegada, la tierra, un motor o un receptor. Deshaz el último cambio o empieza otra vez.")), el("div", { class: "acc" }, boton("Empezar de nuevo", () => practicar(id, true), "pri"), boton("Otro cuadro", abrir)));
       const m = P.material(sol()), puesto = (p) => !v.faltan.includes(p), nm = m.filter(puesto).length, n = v.hechas.filter(Boolean).length, N = v.lista.length, ve = P.veredicto(GA.sol(id), e, rev, GA.viv(id)), { mal, fin } = ve, c = pendiente(v, e), nomb = (p) => p.nombre || CAT[p.tipo].c;
       const elige = (k, w) => { cable = { ...cable, [k]: w }; cambia(); };
-      const fallo = ({ t, x: q }) => el("div", { class: "raro", role: "status" }, el("b", {}, q.titulo), el("p", {}, `Tu cable: ${rot(e, t.a)} con ${rot(e, t.b)}.`), el("p", {}, q.porque), el("p", {}, q.arreglo), cita(q), el("div", { class: "acc" }, boton("Quitar ese cable", () => quita([t]))));
+      const fallo = ({ t, x: q }) => el("div", { class: "raro", role: "status" }, el("b", {}, q.titulo), el("p", {}, `${t.peine ? "Tu peine une" : "Tu cable:"} ${rot(e, t.a)} con ${rot(e, t.b)}.`), el("p", {}, q.porque), el("p", {}, q.arreglo), cita(q), el("div", { class: "acc" }, boton(t.peine ? "Quitar el peine" : "Quitar ese cable", () => quita([t]))));
       const pega = !v.faltan.length && !fin && [...ve.ajustes, ...(ve.todos || !mal.length ? ve.errores.map((a) => ({ titulo: a.titulo, arreglo: a.arreglo, cita: a.cita })) : [])];      // todo puesto y aún no vale
       const ult = mal[mal.length - 1], fallos = ult && !fin && [fallo(ult), mal.length > 1 && plegable("mal", `Hay ${mal.length > 2 ? `otros ${mal.length - 1} cables` : "otro cable"} mal`, false, mal.slice(0, -1).reverse().map(fallo))];
-      const pide = pista > 0 && (c ? el("div", { class: "aho" }, pista === 1 ? `Ahora une ${nomb(pz(e, c.a))} con ${nomb(pz(e, c.b))}. ¿Por qué bornes?` : [el("b", {}, `Cable ${c.n}: ${rot(e, c.a)} con ${rot(e, c.b)}`), el("p", {}, `${rot(e, c.a)} es ${P.funcion(pz(e, c.a), B.borneDe(c.a))}. ${rot(e, c.b)} es ${P.funcion(pz(e, c.b), B.borneDe(c.b))}.`), el("p", {}, `Cable ${c.c} de ${num(c.s)} mm².`)]) : v.faltan.length > 0 && el("div", { class: "aho" }, `Falta por poner: ${nomb(v.faltan[0])}.`));
+      const pide = pista > 0 && (c && c.peine ? el("div", { class: "aho" }, el("b", {}, nomPeine(e, c)), el("p", {}, "Déjalos pegados, sin hueco, y suelta el peine encima. Une de una vez todos sus bornes de arriba.")) : c ? el("div", { class: "aho" }, pista === 1 ? `Ahora une ${nomb(pz(e, c.a))} con ${nomb(pz(e, c.b))}. ¿Por qué bornes?` : [el("b", {}, `Cable ${c.n}: ${rot(e, c.a)} con ${rot(e, c.b)}`), el("p", {}, `${rot(e, c.a)} es ${P.funcion(pz(e, c.a), B.borneDe(c.a))}. ${rot(e, c.b)} es ${P.funcion(pz(e, c.b), B.borneDe(c.b))}.`), el("p", {}, `Cable ${c.c} de ${num(c.s)} mm².`)]) : v.faltan.length > 0 && el("div", { class: "aho" }, `Falta por poner: ${nomb(v.faltan[0])}.`));
       return el("section", { class: "sec gui" }, el("h2", {}, x.t), el("p", {}, "Práctica. Arrastra cada aparato al cuadro, elige el cable y llévalo de un borne a otro. Aquí nada se conecta solo."),
         fin && el("div", { class: "logro" }, fin === "igual" ? "Cuadro completo. Da tensión y pruébalo." : "Cuadro completo: funciona, aunque no está cableado como el esquema.", fin === "otro" && el("p", { style: "font-weight:400;font-size:14px;margin-top:6px" }, "Se ha comparado con el resuelto poniendo sus contactos en miles de posiciones, y conecta lo mismo. Va distinto: " + mal.filter((q) => q.x.sobra).map(({ t }) => `${rot(e, t.a)} con ${rot(e, t.b)}`).join("; ") + "."), mal.some((q) => !q.x.sobra) && el("p", { style: "font-weight:400;font-size:14px;margin-top:6px" }, mal.filter((q) => !q.x.sobra).map(({ x: q }) => q.titulo).filter((q, i, l) => l.indexOf(q) === i).join(". ") + "."), el("ol", { style: "font-weight:400;font-size:14px;margin:8px 0 0;padding-left:18px;list-style:decimal" }, x.mira.map((t) => el("li", {}, t)))),
         el("h3", {}, "Cable que vas a tirar"), el("div", { class: "hilo", role: "group", "aria-label": "Color del cable" }, COLOR.map(([k]) => el("button", { type: "button", "aria-pressed": String(cable.c === k), on: () => elige("c", k) }, punto(k), k))), el("div", { class: "hilo", role: "group", "aria-label": "Sección del cable" }, C.SEC.map((s) => el("button", { type: "button", "aria-pressed": String(cable.s === s), on: () => elige("s", s) }, num(s) + " mm²"))),
         pega && pega.length > 0 && el("div", { class: "raro", role: "status" }, el("b", {}, "Todavía no vale"), pega.slice(0, 4).map((q) => el("p", {}, el("b", {}, q.titulo + ". "), q.arreglo, " ", cita(q)))), fallos, pide, el("div", { class: "acc" }, !fin && boton(pista ? (pista === 1 && c ? "Otra pista" : "Quitar la pista") : "Pista", () => { pista = pista && !(pista === 1 && c) ? 0 : pista + 1; cambia(); }), boton("Ver la solución", () => resolver(id))),
-        plegable("mat", `Aparatos: ${nm} de ${m.length}`, nm < m.length, el("ul", {}, m.map((p) => el("li", { class: puesto(p) ? "si" : "" }, el("span", {}, nomb(p), el("small", {}, [CAT[p.tipo].n, P.dato(p)].filter((t) => t && t !== nomb(p)).join(" · ")))))), el("div", { class: "acc" }, boton(todo ? "Solo los de este cuadro" : "Ver todo el catálogo", () => { todo = !todo; paleta(); cambia(); }))),
+        plegable("mat", `Aparatos: ${nm + peines(e).filter((q) => q.puesto).length} de ${m.length + peines(e).length}`, nm < m.length || peines(e).some((q) => !q.puesto), el("ul", {}, peines(e).map((q) => el("li", { class: q.puesto ? "si" : "" }, el("span", {}, q.nombre, el("small", {}, `Peine de conexión · ${num(q.q.s)} mm²`)))), m.map((p) => el("li", { class: puesto(p) ? "si" : "" }, el("span", {}, nomb(p), el("small", {}, [CAT[p.tipo].n, P.dato(p)].filter((t) => t && t !== nomb(p)).join(" · ")))))), el("div", { class: "acc" }, boton(todo ? "Solo los de este cuadro" : "Ver todo el catálogo", () => { todo = !todo; paleta(); cambia(); }))),
         el("div", { class: "cta" }, el("i", { style: `--p:${n / N * 100}%`, "aria-hidden": "true" }), `${n} de ${N} conexiones`),
-        [...new Set(v.lista.map((q) => q.grupo))].map((g) => { const l = v.lista.map((q, i) => [q, v.hechas[i]]).filter(([q]) => q.grupo === g), h = l.filter((q) => q[1]); return plegable("g" + g, `${g}: ${h.length} de ${l.length}`, false, el("ul", {}, l.map(([q, si]) => el("li", { class: si ? "si" : "" }, el("span", {}, `Cable ${q.n}`, el("small", {}, si ? `${rot(e, q.a)} con ${rot(e, q.b)}` : "Por conectar")))))); }),
+        [...new Set(v.lista.map((q) => q.grupo))].map((g) => { const l = v.lista.map((q, i) => [q, v.hechas[i]]).filter(([q]) => q.grupo === g), h = l.filter((q) => q[1]); return plegable("g" + g, `${g}: ${h.length} de ${l.length}`, false, el("ul", {}, l.map(([q, si]) => el("li", { class: si ? "si" : "" }, el("span", {}, `${q.peine ? "Peine" : "Cable"} ${q.n}`, el("small", {}, !si ? "Por conectar" : q.peine ? nomPeine(e, q) : `${rot(e, q.a)} con ${rot(e, q.b)}`)))))); }),
         tablaCircuitos(e), el("div", { class: "acc" }, boton("Empezar de nuevo", () => practicar(id, true)), boton("Otro cuadro", abrir), boton("Salir", salir)));
     }
     function seccionSolucion(rev, e) {
       const x = GA.de(id); if (!GA.avance(id, e)) return null; const l = GA.conexiones(id), ve = (n) => { elegida = elegida === n ? null : n; cambia(); };
       return el("section", { class: "sec gui mir" }, el("h2", {}, x.t), el("p", {}, `Solución. ${x.d}`), el("h3", {}, "Pruébalo así"), el("ol", {}, el("li", {}, "Pulsa «Dar tensión»."), x.mira.map((t) => el("li", {}, t))), el("div", { class: "acc" }, boton("Practicarlo yo", () => practicar(id), "pri"), boton("Otro cuadro", abrir)),
-        el("h3", {}, "Conexiones, cable a cable"), el("p", { style: "font-size:13px" }, "Los números son los del dibujo. Toca uno y te marco sus dos bornes."),
-        [...new Set(l.map((q) => q.grupo))].map((g) => plegable("s" + g, g, true, el("table", {}, el("thead", {}, el("tr", {}, ["Nº", "De", "A", "Cable"].map((t) => el("th", {}, t)))), el("tbody", {}, l.filter((q) => q.grupo === g).map((q) => { const f = el("tr", { "data-n": q.n, "aria-current": elegida === q.n ? "true" : null, on: () => ve(q.n) }, el("td", {}, el("button", { type: "button", class: "no", title: `Marcar el cable ${q.n}` }, q.n)), el("td", {}, rot(e, q.a)), el("td", {}, rot(e, q.b)), el("td", { style: "white-space:nowrap" }, punto(q.c), `${num(q.s)}\u00a0mm²`)); return f; }))))),
+        el("h3", {}, "Conexiones, una a una"), el("p", { style: "font-size:13px" }, "Los números son los del dibujo. Toca uno y te marco sus dos bornes."),
+        [...new Set(l.map((q) => q.grupo))].map((g) => plegable("s" + g, g, true, el("table", {}, el("thead", {}, el("tr", {}, ["Nº", "De", "A", "Cable"].map((t) => el("th", {}, t)))), el("tbody", {}, l.filter((q) => q.grupo === g).map((q) => { const f = el("tr", { "data-n": q.n, "aria-current": elegida === q.n ? "true" : null, on: () => ve(q.n) }, el("td", {}, el("button", { type: "button", class: "no", title: `Marcar el cable ${q.n}` }, q.n)), q.peine ? el("td", { colspan: "2" }, nomPeine(e, q)) : [el("td", {}, rot(e, q.a)), el("td", {}, rot(e, q.b))], el("td", { style: "white-space:nowrap" }, !q.peine && punto(q.c), q.peine ? "Peine" : `${num(q.s)}\u00a0mm²`)); return f; }))))),
         tablaCircuitos(e), el("div", { class: "acc" }, boton("Salir", salir)));
     }
     function seccion(rev, e) { paleta(); if (!modo || !libre()) return null; return modo === "practica" ? seccionPractica(rev, e) : seccionSolucion(rev, e); }
@@ -5369,7 +5447,7 @@ if (typeof NexellDatos === "undefined") {
   let E = { piezas: [], tubos: [] }, rev = null, rutas = {}, marcha = false, ultimo = null, visto = null; const nuevos = new WeakSet();
   const trifasico = () => E.piezas.some((p) => p.tipo === "red3");
   let nCond = null, deE = null;                                                  // conductores cargados de cada cable, por montaje
-  const VIVO = { sim: null, iz: (t) => { if (deE !== E) { deE = E; nCond = C.cargados(E); } return B.T.iz[nCond(t.a, t.b)][String(t.s)] || Infinity; } };
+  const VIVO = { sim: null, iz: (t) => { if (t.peine) return C.PEINE.i; if (deE !== E) { deE = E; nCond = C.cargados(E); } return B.T.iz[nCond(t.a, t.b)][String(t.s)] || Infinity; } };
   window.NxBtVivo = VIVO; VIVO.destello = new Map(); VIVO.camino = new Set(); VIVO.dentro = (p, d) => marcha && !!VIVO.sim && MA.dentro(p, d);
   // Cada montaje que se carga entero (lección, avería, ejemplo) estrena simulación.
   const estrena = (f) => () => { const e = f(); nuevos.add(e); return e; };
@@ -5556,10 +5634,11 @@ if (typeof NexellDatos === "undefined") {
   }
 
   // ================= datos y lecturas de cada pieza
+  const TRAMOQ = "Une dos bornes. Su sección y su color se cambian aquí."; let elPeine = false;
   const EJ = "Dato del ejercicio: cámbialo por el de tu obra.", SEC = C.SEC.map((s) => [s, num(s) + " mm²"]);
   const CAMPO = { in: ["Calibre", "A"], curva: ["Curva"], pdc: ["Poder de corte", "A"], ma: ["Sensibilidad", "mA"], clase: ["Clase"], sel: ["Selectivo"], ub: ["Bobina", "V"], t: ["Tiempo", "s"], color: ["Color"], p: ["Potencia", "W"], placa: ["Placa", "kW"], l: ["Largo de su cable", "m"], pc: ["Margen", "%"], desde: ["Conecta a las", "h"], hasta: ["Desconecta a las", "h"], ts: ["Temperatura", "°C"], uf: ["Capacidad", "µF"], toma: ["Toma", "%"], r: ["Resistencia", "Ω"], hz: ["Frecuencia", "Hz"], ini: ["Tensión al empezar", "%"], on_t: ["Trabaja durante", "s"], pos: ["Posición"], sitio: ["Es el del"] };
   function campos(x) {
-    if (x.a) return [{ k: "s", t: "Sección", v: x.s, opciones: SEC }, { k: "c", t: "Color", v: x.c, opciones: C.COLORES.map((c) => [c, c]) }];
+    if (x.peine) return []; if (x.a) return [{ k: "s", t: "Sección", v: x.s, opciones: SEC }, { k: "c", t: "Color", v: x.c, opciones: C.COLORES.map((c) => [c, c]) }];
     const o = []; if (x.tipo.startsWith("red")) { const O = B.obra(E); o.push({ k: "uso", t: "Uso", v: O.uso, opciones: [["vivienda", "Vivienda"], ["local", "Local"]] }, { k: "di_s", t: "Sección de la llegada", v: O.di_s, opciones: SEC, nota: EJ }, { k: "di_l", t: "Largo de la llegada", u: "m", v: O.di_l, min: 1, max: 200 }, { k: "sub_l", t: "Línea al subcuadro", u: "m", v: O.sub_l, min: 1, max: 200 }); }
     if (x.tipo === "tierra") o.push({ k: "ra", t: "Resistencia de la tierra", u: "Ω", v: x.ra || B.RA, min: 0.5, max: 2000, nota: "Dato del ejercicio: en obra se mide." });
     if (x.ir) o.push({ k: "ir", t: "Ajuste", u: "A", v: x.ir, min: 0.1, max: 100 });
@@ -5568,6 +5647,10 @@ if (typeof NexellDatos === "undefined") {
   }
   function lecturas(x, r) {
     const S = marcha && VIVO.sim && VIVO.sim.S, o = [];
+    if (x.peine) {
+      const g = C.peines(E).find((q) => q.tubos.some((t) => t.id === x.id)), i = Math.max(C.aguasArriba(E, x.a), C.aguasArriba(E, x.b)); queueMicrotask(rotulaPeine);
+      o.push(["Une", g.ids.map((k) => { const p = E.piezas.find((q) => q.id === k); return p.nombre || CAT[p.tipo].c; }).join(", ")], ["Sección", num(x.s) + " mm²", "De ejemplo: mira la del tuyo"], ["Aguanta", num(C.PEINE.i) + " A", "De ejemplo: la dice su fabricante"], ["Lo protege", i ? num(i) + " A" : "Nada todavía"]); return o;
+    }
     if (x.a) {
       const i = Math.max(C.aguasArriba(E, x.a), C.aguasArriba(E, x.b)); o.push(["Aguanta", num(VIVO.iz(x), 1) + " A", "Guía-BT-19, tabla A, montaje B1, PVC"], ["Lo protege", i ? num(i) + " A" : "Nada todavía"], ["Largo", num(B.largo(E, x)) + " m"]);
       if (S) o.push(["Pasa ahora", num(S.cable(x.id), 2) + " A"]); return o;
@@ -5583,10 +5666,12 @@ if (typeof NexellDatos === "undefined") {
     if (r && x.tipo.startsWith("iga") && r.resumen.icc) o.push(["Cortocircuito entre fase y neutro", num(r.resumen.icc, 0) + " A", trifasico() ? "Guía-BT, anexo 3. Entre las tres fases puede ser mayor." : "Guía-BT, anexo 3"]);
     return o;
   }
+  /** El globo de un tramo es el del cable; si lo elegido es un peine, se le cambian el título y el botón. */
+  function rotulaPeine() { const g = $("globo"); if (!g) return; g.querySelector("h3").textContent = CAT.peine.n; for (const p of g.children) if (p.tagName === "P" && p.textContent === TRAMOQ) p.textContent = CAT.peine.d; for (const b of g.querySelectorAll(".acc button")) if (b.textContent === "Quitar cable") b.textContent = "Quitar peine"; }
   /** Chapas de la caja de bornes: estrella (W2-U2-V2) o triángulo (U1-W2, V1-U2, W1-V2). */
   function chapas(p, l) { let e = E; for (const t of E.tubos) if (idDe(t.a) === p.id && idDe(t.b) === p.id) e = Z.borrarTubo(e, t.id); for (const [a, b] of l) { const r = Z.unir(e, `${p.id}.${a}`, `${p.id}.${b}`); if (r.error) return dice((r.error.titulo || r.error) + ".", true); e = r.estado; } NxBanco.poner(e); dice(l.length > 2 ? "Chapas en triángulo." : "Chapas en estrella."); }
   function acciones(p, { cambia, tramo }) {
-    if (tramo) return [["Cambiar por uno nuevo", cambia({ cortado: undefined })]];
+    if (tramo) { elPeine = !!p.peine; if (p.peine) return []; const l = C.cabePeine(E, p); return [...(l ? [["Cambiar por un peine", () => { const r = C.peinar(E, l); if (r.error) return dice(r.error.titulo + ".", true); NxBanco.poner(r.estado); dice("Peine puesto."); }, true]] : []), ["Cambiar por uno nuevo", cambia({ cortado: undefined })]]; }
     const o = [], k = clase(p), d = (VIVO.sim && VIVO.sim.dyn(p.id)) || {};
     if (PALANCA.has(k)) o.push([d.disparo && marcha ? "Rearmar" : p.on === false ? "Subir" : "Bajar", () => accionar(p), true]);
     if (k === "rt" && d.disparo && marcha) o.push(["Rearmar", () => accionar(p), true]);
@@ -5600,13 +5685,13 @@ if (typeof NexellDatos === "undefined") {
     return o;
   }
 
-  const PERS = ["SIN_DIF", "SIN_TIERRA", "DIF_MA", "TIERRA_ALTA", "NEUTRO_DIF", "PE_APARATO", "PE_SERIE", "PE_NEUTRO", "FASE_TIERRA", "POLARIDAD", "NEUTRO_CORTADO", "NEUTRO_IGA", "NEUTRO_PIA", "SIN_BORNE", "AV_MASA", "AV_MUDO", "AV_NP"], CAB = ["SECCION", "SECCION_DI", "SECCION_MOTOR", "SECCION_N", "SECCION_PE", "SECCION_VIV", "CALIBRE", "SIN_PIA", "SIN_IGA", "FUERA_IGA", "SOBRECARGA", "PDC_JUSTO"];
+  const PERS = ["SIN_DIF", "SIN_TIERRA", "DIF_MA", "TIERRA_ALTA", "NEUTRO_DIF", "DIF_UNIDOS", "PE_APARATO", "PE_SERIE", "PE_NEUTRO", "FASE_TIERRA", "POLARIDAD", "NEUTRO_CORTADO", "NEUTRO_IGA", "NEUTRO_PIA", "SIN_BORNE", "AV_MASA", "AV_MUDO", "AV_NP"], CAB = ["SECCION", "SECCION_DI", "SECCION_MOTOR", "SECCION_N", "SECCION_PE", "SECCION_VIV", "CALIBRE", "SIN_PIA", "SIN_IGA", "FUERA_IGA", "SOBRECARGA", "PDC_JUSTO"];
   NxPantalla.montar({
     M, Z, retos: { LECCIONES: L.LECCIONES, AVERIAS: L.AVERIAS, ejemplo: estrena(L.ejemplo) }, dibujos: NxBtPlanos(B, C).vista(VIVO), practica: true, clave: "nexell.bancobt.v1", seccion, instrumentos: MEDIDAS,
-    revisar: (e) => { E = e; const r = R.revisar(e); apunta(e, r); return r; }, abiertas: B.FAMILIAS.slice(0, 2), fijas: new Set(Object.keys(CAT)), rotuladas: new Set(), tramo: FI.CABLE, acciones, campos, lecturas, puentes: true, accionesTramo: true,
+    revisar: (e) => { E = e; const r = R.revisar(e); apunta(e, r); return r; }, abiertas: B.FAMILIAS.slice(0, 2), fijas: new Set(Object.keys(CAT)), rotuladas: new Set(), get tramo() { return elPeine ? FI.PEINE : FI.CABLE; }, acciones, campos, lecturas, puentes: true, accionesTramo: true,
     marcador(r) { const hay = r.lucen + r.andan > 0; return [["Funciona", r.circula, "Sí", "No"], ["Personas", hay ? !PERS.some((c) => r.codigos.has(c)) : null, "Protegidas", hay ? "En peligro" : "–"], ["Cables", hay ? !CAB.some((c) => r.codigos.has(c)) : null, "Protegidos", hay ? "Sin proteger" : "–"]]; },
     alMarcha(r, e, { tapada }) { if (tapada) return ["Con tensión. Prueba, mide y busca la avería."]; const g = e.piezas.some((p) => p.tipo === "marcha"); if (r.saltos.length) return ["Con tensión. Mira abajo qué ha saltado.", true]; if (!r.circula) return [(r.avisos.find((a) => a.grupo === "circuito" && a.codigo !== "SUELTA") || { titulo: "Todavía no funciona nada" }).titulo + ".", true]; return [g ? "Con tensión. Pulsa el botón verde de marcha." : "Con tensión. Toca los interruptores y las palancas."]; },
-    sonda(t, r, on) { const S = on && VIVO.sim && VIVO.sim.S; return `${num(t.s)} mm² ${t.c}` + (S ? ` · ${num(S.cable(t.id), 2)} A` : ` · aguanta ${num(VIVO.iz(t), 1)} A`); },
+    sonda(t, r, on) { if (t.peine) return "Peine: une los bornes de arriba"; const S = on && VIVO.sim && VIVO.sim.S; return `${num(t.s)} mm² ${t.c}` + (S ? ` · ${num(S.cable(t.id), 2)} A` : ` · aguanta ${num(VIVO.iz(t), 1)} A`); },
     propio: { alto: "214px", pintar(n, c) {
       if (!nodo) montarPanel(n); const cambio = c.estado !== visto; rev = c.rev; E = visto = c.estado; VIVO.on = c.marcha; if (cambio) { rutas = Z.trazar(E); if (window.NxBanco) TJ.guarda(); }
       const entero = nuevos.has(E) && E !== ultimo; if (entero) { ultimo = E; if (!c.marcha) VIVO.sim = null; }
@@ -5614,10 +5699,16 @@ if (typeof NexellDatos === "undefined") {
       if (!c.marcha && marcha) { marcha = false; sigue(); VIVO.destello.clear(); VIVO.camino = new Set(); hist.length = 0; if (VIVO.sim) { VIVO.sim.apagon(true); VIVO.sim.correr(0.1); }   // sin tensión, los contactores sueltan
         etiquetas(); } marcha = c.marcha; pliega(); botones(); verVista(); pintaFases(); diario(); etiquetas(); grafica();
     } },
-    textos: { tramo: "Cable", tramoQ: "Une dos bornes. Su sección y su color se cambian aquí.", borrarTramo: "Quitar cable", encima: "Tira de sus bornes para cablearla.", alAire: "Suelta el cable en un borne. Para puentear dos bornes del mismo aparato, toca uno y luego el otro.", tocaOtra: "Ahora toca el otro borne.",
+    textos: { sinSitio: "No queda sitio en la pared. Si es un peine, junta antes dos magnetotérmicos iguales, sin hueco.", tramo: "Cable", tramoQ: TRAMOQ, borrarTramo: "Quitar cable", encima: "Tira de sus bornes para cablearla.", alAire: "Suelta el cable en un borne. Para puentear dos bornes del mismo aparato, toca uno y luego el otro.", tocaOtra: "Ahora toca el otro borne.",
       bien: "Funciona, y está bien protegido.", nada: "Todavía no funciona nada. Cablea desde la llegada hasta un aparato.", sueltas: "Tira de sus bornes hasta otro aparato.", luego: "Cuando funcione, verás qué protección le falta.", averia: "Tiene tensión. Pulsa, mide, toca las piezas y arréglala.", marcha: "Dar tensión", parar: "Quitar tensión" }
   });
-  if (window.NxBanco) { $("modos").before(el("button", { type: "button", class: "abre", id: "bGal", on: TJ.abrir }, el("span", {}, "Cuadros y arranques", el("small", {}, `${GA.LISTA.length} tarjetas: arranques, maniobra y viviendas`)))); $("hLec").before(el("button", { type: "button", class: "b pri", on: TJ.abrir }, "Ver los cuadros y arranques")); $("hLec").classList.remove("pri"); escuchar(); TJ.retomar(); requestAnimationFrame(cuadro); }
+  /** El cuerpo del peine va por encima de los bornes: tocarlo elige el peine, y no el borne que tiene debajo. */
+  function tocaPeine() {
+    const V = NxBanco.escena, { boca, piezaEn, tuboEn } = V, en = (px, py) => { const c = V.celda(px, py); if (!c || !E.tubos.some((t) => t.peine)) return null;
+      for (const g of C.peines(E)) { const l = g.ids.map((i) => E.piezas.find((p) => p.id === i)), w = CAT[l[0].tipo].w / 2, y = M.puertos(l[0])[B.borneDe(g.tubos[0].a)].y; if (c[0] > l[0].x - w && c[0] < l[l.length - 1].x + w && c[1] > y + 0.47 && c[1] < y + 1.1) return { id: g.tubos[0].id, d: 0, celda: c }; } return null; };
+    V.boca = (px, py, tol, no) => (!no && en(px, py) ? null : boca(px, py, tol, no)); V.piezaEn = (px, py) => (en(px, py) ? null : piezaEn(px, py)); V.tuboEn = (px, py, tol) => en(px, py) || tuboEn(px, py, tol);
+  }
+  if (window.NxBanco) { tocaPeine(); $("modos").before(el("button", { type: "button", class: "abre", id: "bGal", on: TJ.abrir }, el("span", {}, "Cuadros y arranques", el("small", {}, `${GA.LISTA.length} tarjetas: arranques, maniobra y viviendas`)))); $("hLec").before(el("button", { type: "button", class: "b pri", on: TJ.abrir }, "Ver los cuadros y arranques")); $("hLec").classList.remove("pri"); escuchar(); TJ.retomar(); requestAnimationFrame(cuadro); }
 })();
 </script>
 </body></html>
