@@ -13,55 +13,23 @@
 <meta name="apple-mobile-web-app-title" content="NexellApp">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<style>
-  :root { --mid:#0F2436; --azul:#0070BB; --lima:#86C61E; --gris:#545454; --linea:#E3E7EB; --fondo:#F5F7F9; }
-  * { box-sizing:border-box; }
-  html, body { margin:0; background:var(--fondo); color:var(--mid);
-    font-family:"Helvetica Neue", Helvetica, Arial, system-ui, sans-serif; -webkit-text-size-adjust:100%; }
-  header { background:var(--mid); color:#fff; padding:calc(18px + env(safe-area-inset-top)) 20px 18px;
-    display:flex; align-items:center; justify-content:space-between; gap:12px; position:sticky; top:0; z-index:2; }
-  header .marca { display:flex; align-items:center; gap:12px; }
-  header .placa { background:#fff; border-radius:6px; padding:4px 8px; display:flex; }
-  header img { height:34px; width:auto; display:block; }
-  header h1 { margin:0; font-size:20px; letter-spacing:-.01em; }
-  header h1 small { display:block; font-size:12px; font-weight:400; color:#C9D4DE; letter-spacing:.04em; }
-  .etiqueta { font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; background:var(--lima);
-    color:var(--mid); padding:3px 8px; border-radius:3px; white-space:nowrap; }
-  main { max-width:1080px; margin:0 auto; padding:20px 16px calc(32px + env(safe-area-inset-bottom)); display:flex;
-    flex-direction:column; gap:22px; }
-  .estado { display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; background:#fff; border:1px solid var(--linea);
-    border-radius:8px; padding:14px 16px; font-size:15px; color:var(--gris); }
-  .punto { width:10px; height:10px; border-radius:50%; background:var(--lima); display:inline-block; margin-right:6px; }
-  .estado.sin-red .punto { background:#B3261E; }
-  .estado b { color:var(--mid); }
-  .acciones { display:flex; gap:10px; flex-wrap:wrap; margin-left:auto; }
-  button.boton { font:inherit; font-size:15px; font-weight:600; border-radius:6px; padding:10px 14px; cursor:pointer;
-    border:1px solid var(--mid); background:var(--mid); color:#fff; }
-  button.boton.claro { background:#fff; color:var(--mid); }
-  button.boton[hidden] { display:none; }
-  h2 { margin:6px 0 0; font-size:13px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--gris); }
-  .rejilla { display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:12px; }
-  a.herr { display:flex; flex-direction:column; gap:6px; background:#fff; border:1px solid var(--linea); border-radius:8px;
-    padding:16px; text-decoration:none; color:var(--mid); min-height:108px; }
-  a.herr:hover, a.herr:focus-visible { border-color:var(--azul); outline:none; box-shadow:0 0 0 3px rgba(0,112,187,.15); }
-  a.herr b { font-size:17px; }
-  a.herr span { font-size:14px; line-height:1.45; color:var(--gris); }
-  .ayuda { font-size:14px; line-height:1.5; color:var(--gris); background:#fff; border:1px solid var(--linea); border-radius:8px;
-    padding:14px 16px; }
-  .ayuda[hidden] { display:none; }
-  footer { font-size:13px; color:var(--gris); text-align:center; padding-bottom:8px; }
-  footer a { color:inherit; }
-</style>
+<link rel="stylesheet" href="/obra-15e6e48636/instalapp/estilo.css">
 </head>
 <body>
-<header>
-  <div class="marca">
-    <span class="placa"><img src="/obra-15e6e48636/logo-nexell-h.png" alt="NEXELL" width="64" height="34"></span>
-    <h1>NexellApp</h1>
-  </div>
+<div class="pagina">
+<header class="cab">
+  <img src="/obra-15e6e48636/logo-nexell-h.png" alt="NEXELL" width="120" height="64">
   <span class="etiqueta">En pruebas</span>
 </header>
-<main>
+<section class="nx-cristal heroe"><span class="nx-luz a" aria-hidden="true"></span><span class="nx-luz b" aria-hidden="true"></span>
+  <div class="texto">
+    <span class="antetitulo">Herramientas del instalador</span>
+    <h1>NexellApp</h1>
+    <p>Tú instalas. El papeleo se rellena solo: calcula con el REBT y el RITE, dibuja los esquemas y rellena los impresos.</p>
+  </div>
+  <div class="dibujo"><img src="/obra-15e6e48636/instalapp/cabecera.svg" width="1400" height="788" alt="Vivienda con paneles FV, bomba de calor y punto de recarga, dibujada a trazo"></div>
+</section>
+<main class="cuerpo">
   <section class="estado" id="estado" aria-live="polite">
     <span><span class="punto" aria-hidden="true"></span><b id="red">Con conexión</b></span>
     <span id="obras">Tus obras se guardan en este dispositivo.</span>
@@ -73,26 +41,27 @@
   <p class="ayuda" id="ayuda-ios" hidden>Para instalarla en el iPhone o el iPad: abre esta página en Safari, pulsa
     «Compartir» y después «Añadir a pantalla de inicio».</p>
 
-  <h2>Asistentes de legalización</h2>
+  <section class="seccion"><h2>Asistentes de legalización</h2>
   <div class="rejilla">
-    <a class="herr" href="/obra-15e6e48636/asistente-instalacion-electrica"><b>Asistente eléctrico</b><span>Vivienda y local. Memoria técnica y certificado rellenos.</span></a>
-    <a class="herr" href="/obra-15e6e48636/asistente-instalacion-termica"><b>Asistente térmico</b><span>Impresos del RITE: cargas, generador, emisores y pruebas.</span></a>
-  </div>
-  <h2>Herramientas de cálculo y esquemas</h2>
+    <a class="herr tarjeta" href="/obra-15e6e48636/asistente-instalacion-electrica"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#FFFFFF" d="M23 2 8 23h10l-3 15 17-22H22z"/></svg></span><b>Asistente eléctrico</b><span class="texto">Vivienda y local. Memoria técnica y certificado rellenos.</span><span class="abrir">Abrir →</span></a>
+    <a class="herr tarjeta" href="/obra-15e6e48636/asistente-instalacion-termica"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#FFFFFF" d="M14 6a4 4 0 0 1 8 0v16.5a8 8 0 1 1-8 0z"/><rect fill="#FFFFFF" x="25" y="8" width="9" height="3" rx="1.5"/><rect fill="#FFFFFF" x="25" y="14" width="7" height="3" rx="1.5"/><rect fill="#FFFFFF" x="25" y="20" width="9" height="3" rx="1.5"/></svg></span><b>Asistente térmico</b><span class="texto">Impresos del RITE: cargas, generador, emisores y pruebas.</span><span class="abrir">Abrir →</span></a>
+  </div></section>
+  <section class="seccion"><h2>Herramientas de cálculo y esquemas</h2>
   <div class="rejilla">
-    <a class="herr" href="/obra-15e6e48636/calculadora-seccion-cable"><b>Sección de cable</b><span>Intensidad admisible y caída de tensión, con la tabla del REBT.</span></a>
-    <a class="herr" href="/obra-15e6e48636/esquema-unifilar"><b>Esquema unifilar</b><span>Cuadros y circuitos dibujados desde tus datos, listos para el boletín.</span></a>
-    <a class="herr" href="/obra-15e6e48636/esquema-hidraulico"><b>Esquema de principio hidráulico</b><span>Generador, bombas, vasos, inercia y emisores, desde los datos del térmico.</span></a>
-  </div>
-  <h2>Bancos de pruebas</h2>
+    <a class="herr tarjeta" href="/obra-15e6e48636/calculadora-seccion-cable"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><circle fill="#FFFFFF" cx="20" cy="18" r="13"/><circle fill="#FF0000" cx="15" cy="14.5" r="3.5"/><circle fill="#FF0000" cx="25" cy="14.5" r="3.5"/><circle fill="#FF0000" cx="20" cy="23" r="3.5"/><rect fill="#FFFFFF" x="6" y="34" width="28" height="3" rx="1.5"/></svg></span><b>Sección de cable</b><span class="texto">Intensidad admisible y caída de tensión, con la tabla del REBT.</span><span class="abrir">Abrir →</span></a>
+    <a class="herr tarjeta" href="/obra-15e6e48636/esquema-unifilar"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><rect fill="#FFFFFF" x="18.5" y="3" width="3" height="8"/><rect fill="#FFFFFF" x="6" y="11" width="28" height="3"/><rect fill="#FFFFFF" x="7" y="14" width="3" height="20"/><rect fill="#FFFFFF" x="18.5" y="14" width="3" height="20"/><rect fill="#FFFFFF" x="30" y="14" width="3" height="20"/><rect fill="#FFFFFF" x="4.5" y="20" width="8" height="6" rx="1"/><rect fill="#FFFFFF" x="16" y="20" width="8" height="6" rx="1"/><rect fill="#FFFFFF" x="27.5" y="20" width="8" height="6" rx="1"/></svg></span><b>Esquema unifilar</b><span class="texto">Cuadros y circuitos dibujados desde tus datos, listos para el boletín.</span><span class="abrir">Abrir →</span></a>
+    <a class="herr tarjeta" href="/obra-15e6e48636/esquema-hidraulico"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><rect fill="#FFFFFF" x="3" y="9" width="34" height="3"/><rect fill="#FFFFFF" x="3" y="28" width="34" height="3"/><rect fill="#FFFFFF" x="3" y="9" width="3" height="22"/><rect fill="#FFFFFF" x="34" y="9" width="3" height="22"/><circle fill="#FFFFFF" cx="20" cy="29.5" r="7"/><path fill="#FF0000" d="M17 25.5v8l6-4z"/><rect fill="#FFFFFF" x="15" y="4" width="10" height="10" rx="1"/></svg></span><b>Esquema de principio hidráulico</b><span class="texto">Generador, bombas, vasos, inercia y emisores, desde los datos del térmico.</span><span class="abrir">Abrir →</span></a>
+  </div></section>
+  <section class="seccion"><h2>Bancos de pruebas</h2>
   <div class="rejilla">
-    <a class="herr" href="/obra-15e6e48636/banco-electricidad"><b>Banco de baja tensión</b><span>Cuadros, circuitos, tierras y arranque de motores.</span></a>
-    <a class="herr" href="/obra-15e6e48636/banco-hidraulico"><b>Banco hidráulico</b><span>Calefacción y agua: generador, bombas, válvulas y emisores.</span></a>
-    <a class="herr" href="/obra-15e6e48636/banco-frio"><b>Banco de frío industrial</b><span>Ciclo frigorífico, diagrama de Mollier, lecciones y averías.</span></a>
-  </div>
-  <footer>Versión en pruebas b6c5d3ae31fc · <a href="/obra-15e6e48636/aviso-legal">Aviso legal</a> ·
-    <a href="/obra-15e6e48636/politica-privacidad">Privacidad</a></footer>
+    <a class="herr tarjeta" href="/obra-15e6e48636/banco-electricidad"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#FFFFFF" d="M23 2 8 23h10l-3 15 17-22H22z"/></svg></span><b>Banco de baja tensión</b><span class="texto">Cuadros, circuitos, tierras y arranque de motores.</span><span class="abrir">Abrir →</span></a>
+    <a class="herr tarjeta" href="/obra-15e6e48636/banco-hidraulico"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#FFFFFF" d="M20 3c6 8 11 13 11 20a11 11 0 0 1-22 0C9 16 14 11 20 3z"/><path fill="#FF0000" d="M17 18v10l8-5z"/></svg></span><b>Banco hidráulico</b><span class="texto">Calefacción y agua: generador, bombas, válvulas y emisores.</span><span class="abrir">Abrir →</span></a>
+    <a class="herr tarjeta" href="/obra-15e6e48636/banco-frio"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><g stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" fill="none"><path d="M20 4v32M6.1 12l27.8 16M6.1 28l27.8-16"/><path d="M15 6l5 5 5-5M15 34l5-5 5 5M6 19l6.500-2-1.500-6.500M34 21l-6.500 2 1.500 6.500M6 21l6.500 2-1.500 6.500M34 19l-6.500-2 1.500-6.500"/></g></svg></span><b>Banco de frío industrial</b><span class="texto">Ciclo frigorífico, diagrama de Mollier, lecciones y averías.</span><span class="abrir">Abrir →</span></a>
+  </div></section>
 </main>
+<footer class="pie">Versión en pruebas 2b74ee380242 · <a href="/obra-15e6e48636/aviso-legal">Aviso legal</a> ·
+  <a href="/obra-15e6e48636/politica-privacidad">Privacidad</a></footer>
+</div>
 <script>
 (function () {
   "use strict";
