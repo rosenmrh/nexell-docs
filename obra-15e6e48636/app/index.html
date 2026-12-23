@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>InstalApp de NEXELL</title>
+<meta name="description" content="InstalApp de NEXELL: las herramientas del instalador de electricidad y climatización en una sola aplicación.">
+<meta name="theme-color" content="#0F2436">
+<link rel="manifest" href="/obra-15e6e48636/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="/obra-15e6e48636/instalapp/icono-192.png">
+<link rel="apple-touch-icon" href="/obra-15e6e48636/instalapp/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="InstalApp">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+  :root { --mid:#0F2436; --azul:#0070BB; --lima:#86C61E; --gris:#545454; --linea:#E3E7EB; --fondo:#F5F7F9; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; background:var(--fondo); color:var(--mid);
+    font-family:"Helvetica Neue", Helvetica, Arial, system-ui, sans-serif; -webkit-text-size-adjust:100%; }
+  header { background:var(--mid); color:#fff; padding:calc(18px + env(safe-area-inset-top)) 20px 18px;
+    display:flex; align-items:center; justify-content:space-between; gap:12px; position:sticky; top:0; z-index:2; }
+  header .marca { display:flex; align-items:center; gap:12px; }
+  header .placa { background:#fff; border-radius:6px; padding:4px 8px; display:flex; }
+  header img { height:34px; width:auto; display:block; }
+  header h1 { margin:0; font-size:20px; letter-spacing:-.01em; }
+  header h1 small { display:block; font-size:12px; font-weight:400; color:#C9D4DE; letter-spacing:.04em; }
+  .etiqueta { font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; background:var(--lima);
+    color:var(--mid); padding:3px 8px; border-radius:3px; white-space:nowrap; }
+  main { max-width:1080px; margin:0 auto; padding:20px 16px calc(32px + env(safe-area-inset-bottom)); display:flex;
+    flex-direction:column; gap:22px; }
+  .estado { display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; background:#fff; border:1px solid var(--linea);
+    border-radius:8px; padding:14px 16px; font-size:15px; color:var(--gris); }
+  .punto { width:10px; height:10px; border-radius:50%; background:var(--lima); display:inline-block; margin-right:6px; }
+  .estado.sin-red .punto { background:#B3261E; }
+  .estado b { color:var(--mid); }
+  .acciones { display:flex; gap:10px; flex-wrap:wrap; margin-left:auto; }
+  button.boton { font:inherit; font-size:15px; font-weight:600; border-radius:6px; padding:10px 14px; cursor:pointer;
+    border:1px solid var(--mid); background:var(--mid); color:#fff; }
+  button.boton.claro { background:#fff; color:var(--mid); }
+  button.boton[hidden] { display:none; }
+  h2 { margin:6px 0 0; font-size:13px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--gris); }
+  .rejilla { display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:12px; }
+  a.herr { display:flex; flex-direction:column; gap:6px; background:#fff; border:1px solid var(--linea); border-radius:8px;
+    padding:16px; text-decoration:none; color:var(--mid); min-height:108px; }
+  a.herr:hover, a.herr:focus-visible { border-color:var(--azul); outline:none; box-shadow:0 0 0 3px rgba(0,112,187,.15); }
+  a.herr b { font-size:17px; }
+  a.herr span { font-size:14px; line-height:1.45; color:var(--gris); }
+  .ayuda { font-size:14px; line-height:1.5; color:var(--gris); background:#fff; border:1px solid var(--linea); border-radius:8px;
+    padding:14px 16px; }
+  .ayuda[hidden] { display:none; }
+  footer { font-size:13px; color:var(--gris); text-align:center; padding-bottom:8px; }
+  footer a { color:inherit; }
+</style>
+</head>
+<body>
+<header>
+  <div class="marca">
+    <span class="placa"><img src="/obra-15e6e48636/logo-nexell-h.png" alt="NEXELL" width="64" height="34"></span>
+    <h1>InstalApp<small>de NEXELL</small></h1>
+  </div>
+  <span class="etiqueta">En pruebas</span>
+</header>
+<main>
+  <section class="estado" id="estado" aria-live="polite">
+    <span><span class="punto" aria-hidden="true"></span><b id="red">Con conexión</b></span>
+    <span id="obras">Tus obras se guardan en este dispositivo.</span>
+    <span class="acciones">
+      <button type="button" class="boton" id="instalar" hidden>Instalar la aplicación</button>
+      <button type="button" class="boton claro" id="preparar">Preparar para usar sin conexión</button>
+    </span>
+  </section>
+  <p class="ayuda" id="ayuda-ios" hidden>Para instalarla en el iPhone o el iPad: abre esta página en Safari, pulsa
+    «Compartir» y después «Añadir a pantalla de inicio».</p>
+
+  <h2>Asistentes de legalización</h2>
+  <div class="rejilla">
+    <a class="herr" href="/obra-15e6e48636/asistente-instalacion-electrica"><b>Asistente eléctrico</b><span>Vivienda y local. Memoria técnica y certificado rellenos.</span></a>
+    <a class="herr" href="/obra-15e6e48636/asistente-instalacion-termica"><b>Asistente térmico</b><span>Impresos del RITE: cargas, generador, emisores y pruebas.</span></a>
+  </div>
+  <h2>Herramientas de cálculo y esquemas</h2>
+  <div class="rejilla">
+    <a class="herr" href="/obra-15e6e48636/calculadora-seccion-cable"><b>Sección de cable</b><span>Intensidad admisible y caída de tensión, con la tabla del REBT.</span></a>
+    <a class="herr" href="/obra-15e6e48636/esquema-unifilar"><b>Esquema unifilar</b><span>Cuadros y circuitos dibujados desde tus datos, listos para el boletín.</span></a>
+    <a class="herr" href="/obra-15e6e48636/esquema-hidraulico"><b>Esquema de principio hidráulico</b><span>Generador, bombas, vasos, inercia y emisores, desde los datos del térmico.</span></a>
+  </div>
+  <h2>Bancos de pruebas</h2>
+  <div class="rejilla">
+    <a class="herr" href="/obra-15e6e48636/banco-electricidad"><b>Banco de baja tensión</b><span>Cuadros, circuitos, tierras y arranque de motores.</span></a>
+    <a class="herr" href="/obra-15e6e48636/banco-hidraulico"><b>Banco hidráulico</b><span>Calefacción y agua: generador, bombas, válvulas y emisores.</span></a>
+    <a class="herr" href="/obra-15e6e48636/banco-frio"><b>Banco de frío industrial</b><span>Ciclo frigorífico, diagrama de Mollier, lecciones y averías.</span></a>
+  </div>
+  <footer>Versión en pruebas afd1db0c370e · <a href="/obra-15e6e48636/aviso-legal">Aviso legal</a> ·
+    <a href="/obra-15e6e48636/politica-privacidad">Privacidad</a></footer>
+</main>
+<script>
+(function () {
+  "use strict";
+  var BASE = "/obra-15e6e48636/";
+  var red = document.getElementById("red"), estado = document.getElementById("estado");
+  function pintarRed() {
+    var en = navigator.onLine !== false;
+    red.textContent = en ? "Con conexión" : "Sin conexión: puedes seguir trabajando";
+    estado.classList.toggle("sin-red", !en);
+  }
+  window.addEventListener("online", pintarRed); window.addEventListener("offline", pintarRed); pintarRed();
+
+  // Mis obras: solo se cuenta cuántas hay (nexell_sesion.js, «nexell.obras.indice"); no se lee ningún dato de la obra.
+  try {
+    var l = JSON.parse(localStorage.getItem("nexell.obras.indice") || "[]");
+    var n = Array.isArray(l) ? l.length : 0;
+    document.getElementById("obras").textContent = n
+      ? (n === 1 ? "1 obra" : n + " obras") + " guardadas en este dispositivo (sin sincronizar)."
+      : "Tus obras se guardarán en este dispositivo (sin sincronizar).";
+  } catch (e) { /* sin almacenamiento: se queda el texto general */ }
+
+  // Instalación: Chrome, Edge y Android avisan con «beforeinstallprompt»; iPhone y iPad, solo desde «Compartir».
+  var instalar = document.getElementById("instalar"), aviso = null;
+  var instalada = window.matchMedia && window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); aviso = e; instalar.hidden = instalada; });
+  instalar.addEventListener("click", function () {
+    if (!aviso) return;
+    aviso.prompt(); aviso = null; instalar.hidden = true;
+  });
+  if (!instalada && /iP(hone|ad|od)/.test(navigator.userAgent || "")) document.getElementById("ayuda-ios").hidden = false;
+
+  // Sin conexión: las páginas se guardan al instalar el trabajador; el motor de impresos (pesado), solo si se pide.
+  var preparar = document.getElementById("preparar");
+  if (!("serviceWorker" in navigator)) { preparar.hidden = true; return; }
+  navigator.serviceWorker.register(BASE + "sw.js", { scope: BASE }).catch(function () { preparar.hidden = true; });
+  navigator.serviceWorker.addEventListener("message", function (e) {
+    var d = e.data || {};
+    if (d.tipo === "preparado") { preparar.textContent = d.ok ? "Listo para usar sin conexión" : "No se pudo preparar: vuelve a probar con conexión"; preparar.disabled = !!d.ok; }
+  });
+  preparar.addEventListener("click", function () {
+    preparar.disabled = true; preparar.textContent = "Preparando…";
+    navigator.serviceWorker.ready.then(function (r) { r.active.postMessage({ tipo: "preparar" }); });
+  });
+})();
+</script>
+</body>
+</html>
