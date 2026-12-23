@@ -1,0 +1,37 @@
+{
+  "name": "InstalApp de NEXELL",
+  "short_name": "InstalApp",
+  "lang": "es",
+  "dir": "ltr",
+  "description": "Las herramientas del instalador de electricidad y climatización en una sola aplicación.",
+  "id": "/obra-15e6e48636/app/",
+  "start_url": "/obra-15e6e48636/app/",
+  "scope": "/obra-15e6e48636/",
+  "display": "standalone",
+  "background_color": "#F5F7F9",
+  "theme_color": "#0F2436",
+  "categories": [
+    "productivity",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "/obra-15e6e48636/instalapp/icono-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/obra-15e6e48636/instalapp/icono-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/obra-15e6e48636/instalapp/icono-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
