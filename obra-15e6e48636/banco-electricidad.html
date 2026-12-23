@@ -217,7 +217,7 @@ html body .app{display:grid;grid-template:minmax(0,1fr) auto auto/236px minmax(0
 .tmat{font-size:14px;margin:12px 0 6px}.mat{display:flex;flex-wrap:wrap;gap:4px 6px;font-size:13px}.mat li{border:1px solid #B8C2CA;padding:2px 8px}.mat li.ok{color:var(--ok);border-color:var(--ok)}
 .conex{list-style:none;padding:0;margin:0}.conex button{display:flex;gap:9px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:8px 0;min-height:40px;font-size:14px;line-height:1.3}.conex button:hover{background:#F1F5F8}
 .dice.mal{background:var(--rojo)}
-.choque{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:6;width:min(520px,calc(100% - 24px));max-height:calc(100% - 36px);overflow:auto;background:#fff;border:2px solid var(--rojo);padding:12px 16px}.choque .tit{margin:0 0 6px;color:var(--rojo);font-weight:600;font-size:14px}.choque .av{border:0;padding:0;margin:0}
+.choque{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:6;width:min(520px,calc(100% - 24px));max-height:calc(100% - 36px);display:flex;flex-direction:column;background:#fff;border:2px solid var(--rojo);padding:12px 16px}.choque .tit{margin:0 0 6px;color:var(--rojo);font-weight:600;font-size:14px}.choque .av{border:0;padding:0;margin:0;overflow:auto;min-height:0}.choque>.acc{flex:none;display:flex;gap:8px;margin-top:10px}.choque .mas{display:none}
 .hola{position:absolute;left:16px;bottom:18px;width:min(396px,calc(100% - 32px));background:#fff;padding:18px 20px;box-shadow:0 10px 36px rgba(15,36,54,.25)}
 .hola h2{font-size:24px;line-height:1.12;margin-bottom:6px}.hola .acc{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 aside{grid-column:3;overflow-y:auto;background:#fff}
@@ -247,6 +247,8 @@ details summary{cursor:pointer;font-size:13px;color:var(--acc);padding:4px 0}det
   .b.marcha{flex:none;min-width:0}.esc{height:58dvh;min-height:340px}
   .cat{border:0;border-bottom:1px solid var(--line);display:flex;gap:14px;overflow-x:auto;overflow-y:hidden;padding:8px 12px}.busca{flex:none;width:150px;padding:0;align-self:center}.busca input{font-size:16px;min-height:44px}.cat .g{flex:none}.cat .g{border:0;display:flex;align-items:center;gap:8px}.fam{width:auto;white-space:nowrap;padding:0 12px 0 10px;border:1px solid #C9D1D8;background:#fff}.fam small{display:none}.cat .fichas{display:flex;padding:0}.fi{width:92px;touch-action:pan-x}
   aside{border:0;overflow:visible}.modos{position:static}.globo{width:240px}.hola{padding:14px 16px;left:12px;bottom:12px;width:calc(100% - 24px)}.hola h2{font-size:20px}.barra .b.txt{padding:0 9px;font-size:13px}.barra{left:8px;top:8px;right:72px;gap:4px}#bDes,#bReh{font-size:0;width:44px;padding:0;justify-content:center}#bDes::before,#bReh::before{font-size:20px;line-height:1}#bDes::before{content:"↶"}#bReh::before{content:"↷"}.vista{right:8px;top:8px;gap:4px}.vista .b{font-size:13px;padding:0 9px}#bMas,#bMen,.hola p{display:none}.dice{width:calc(100% - 24px);bottom:10px}
+  .choque{bottom:8px;padding:10px 12px;max-height:68%}.choque .mas{display:inline-flex;align-items:center}.choque.todo{max-height:calc(100% - 16px)}.choque:not(.todo) .sint{display:none}   /* lo justo, con el dibujo a la vista; el resto, a un toque */
+  .hola:not([hidden])~.clases,.hola:not([hidden])~.cambio{visibility:hidden}
 }
 </style></head><body>
 <header class="bar nx-cab">
@@ -1011,6 +1013,7 @@ if (typeof NexellDatos === "undefined") {
     ["empresa", "instalador_apellido2", "Segundo apellido", "text"],
     ["empresa", "instalador_nif", "NIF del instalador", "text"],
     ["empresa", "instalador_correo", "Correo del instalador", "email"],
+    ["empresa", "instalador_carne_bt", "Nº de carné de instalador de baja tensión", "text"],
     ["empresa", "instalador_carne_rite", "Nº de carné de instalaciones térmicas (RITE)", "text"],
     ["empresa", "instalador_carne_tipo", "Tipo de carné RITE", "text"],
     ["empresa", "instalador_carne_ccaa", "Comunidad que expide el carné", "text"],
@@ -1969,13 +1972,15 @@ if (typeof NexellDatos === "undefined") {
     function ver() { svg.setAttribute("viewBox", vb.map(r3).join(" ")); svg.setAttribute("preserveAspectRatio", "none"); if (alPintar) alPintar(); }
     const pantalla = (x, y) => { const r = tam(); return [r.left + (x - vb[0]) * r.width / vb[2], r.top + (-y - vb[1]) * r.height / vb[3]]; };
     const celda = (px, py) => { const r = tam(); return r.width && r.height ? [vb[0] + (px - r.left) * vb[2] / r.width, -(vb[1] + (py - r.top) * vb[3] / r.height)] : null; };
+    /** La boca que está más cerca del puntero (libre u ocupada; a la misma distancia, la libre). `hueco`: lo que le saca a la segunda, en px. */
     function boca(px, py, tol, no) {
-      let m = null; const uso = M.usados(estado);
+      let m = null, otra = Infinity; const uso = M.usados(estado);
       for (const p of estado.piezas) for (const [k, q] of Object.entries(M.puertos(p))) {
         const id = p.id + "." + k; if (id === no) continue;
-        const [a, b] = pantalla(q.x, q.y), libre = !uso.get(id), d = Math.hypot(a - px, b - py) + (libre ? 0 : tol * 0.45);
-        if (d <= tol && (!m || d < m.d)) m = { id, d, libre, q };
+        const [a, b] = pantalla(q.x, q.y), libre = !uso.get(id), d = Math.hypot(a - px, b - py) + (libre ? 0 : 0.5);
+        if (d <= tol && (!m || d < m.d)) { if (m) otra = m.d; m = { id, d, libre, q }; } else otra = Math.min(otra, d);
       }
+      if (m) m.hueco = otra - m.d;
       return m;
     }
     function piezaEn(px, py) {
@@ -2242,7 +2247,7 @@ if (typeof NexellDatos === "undefined") {
   function tarjetaChoque() {
     const v = $("choque"); if (v) v.remove(); if (!choque) return;
     const cerrar = () => { sinChoque(); L.focus({ preventScroll: true }); };
-    $("esc").append(el("div", { id: "choque", class: "choque", role: "alert" }, el("p", { class: "tit" }, choque.rotulo || "Conexión imposible"), tarjetaAviso({ nivel: "error", ...choque, piezas: [], auto: null }), el("div", { class: "acc" }, boton("Entendido", cerrar, "pri"))));
+    $("esc").append(el("div", { id: "choque", class: "choque", role: "alert" }, el("p", { class: "tit" }, choque.rotulo || "Conexión imposible"), tarjetaAviso({ nivel: "error", ...choque, piezas: [], auto: null }), el("div", { class: "acc" }, choque.sintoma && boton("Qué notarás", (ev) => { $("choque").classList.add("todo"); ev.currentTarget.remove(); }, "mas"), boton("Entendido", cerrar, "pri"))));
     $("choque").scrollIntoView({ block: "nearest" });
   }
 
@@ -2348,6 +2353,9 @@ if (typeof NexellDatos === "undefined") {
   // ---- lienzo
   const L = $("lienzo"); let ges = null;
   const tol = (ev) => (ev.pointerType === "mouse" ? 17 : 28);
+  /** Con el dedo, un toque entre dos bocas pegadas no dice cuál: se amplía ahí y se elige en el toque siguiente, sin adivinar. */
+  const dudosa = (ev, b) => ev.pointerType !== "mouse" && !!b && b.hueco < 7 && b.d > b.hueco / 2 && S.escala() < 26;
+  function ampliar(ev) { S.acercar(Math.min(1, S.escala() / 34), ev.clientX, ev.clientY); refrescar(); dice("Hay varias conexiones juntas: ampliado. Toca la que quieras."); }
   L.addEventListener("pointerdown", (ev) => {
     if (ges || !ev.isPrimary || ev.button) return; empezar(); sinChoque(); L.focus({ preventScroll: true });
     const suya = sel && !origen && E.tubos.find((x) => x.id === sel), cerca = suya && asas().map((a) => { const q = S.pantalla(a.x, a.y, 1 + (a.z || 0)); return { a, d: Math.hypot(q[0] - ev.clientX, q[1] - ev.clientY) }; }).filter((q) => q.d <= tol(ev)).sort((x, y) => x.d - y.d)[0], enElla = suya && S.tuboEn(ev.clientX, ev.clientY, tol(ev) * 0.8);
@@ -2356,7 +2364,7 @@ if (typeof NexellDatos === "undefined") {
       Object.assign(ges, { x: ev.clientX, y: ev.clientY, pid: ev.pointerId }); S.ctl.enabled = false; L.setPointerCapture(ev.pointerId); ev.preventDefault(); return;
     }
     const b = S.boca(ev.clientX, ev.clientY, tol(ev), origen), p = S.piezaEn(ev.clientX, ev.clientY), te = p && E.piezas.find((x) => x.id === p).tipo === "te";
-    if (b && (b.libre || !p || te) && !(te && !origen && !b.libre)) ges = { t: "tubo", de: b.id, x: ev.clientX, y: ev.clientY };
+    if (b && (b.libre || !p || te || origen) && !(te && !origen && !b.libre)) ges = { t: "tubo", de: b.id, x: ev.clientX, y: ev.clientY, duda: dudosa(ev, b) };
     else if (p) ges = { t: "pieza", id: p, x: ev.clientX, y: ev.clientY };
     else { const t = S.tuboEn(ev.clientX, ev.clientY, tol(ev) * 0.6); ges = { t: t ? "linea" : "fondo", tubo: t, x: ev.clientX, y: ev.clientY }; }
     ges.pid = ev.pointerId; S.ctl.enabled = ges.t === "fondo" || ges.t === "linea";
@@ -2370,7 +2378,7 @@ if (typeof NexellDatos === "undefined") {
     S.seleccionar(ges.tubo); S.asas(ges.r.estado ? (sel = ges.tubo, asas(e)) : []); S.pintar(e, rev); capaLibre();
   }
   function destino(ev, de) {
-    const b = S.boca(ev.clientX, ev.clientY, tol(ev) * 1.25, de); if (b && b.id !== de && (cfg.puentes || M.idDe(b.id) !== M.idDe(de))) return { boca: b.id, q: b.q };
+    const b = S.boca(ev.clientX, ev.clientY, tol(ev) * 1.25, de); if (b && b.id !== de && (cfg.puentes || M.idDe(b.id) !== M.idDe(de))) return { boca: b.id, q: b.q, duda: dudosa(ev, b) };
     const t = S.tuboEn(ev.clientX, ev.clientY, tol(ev)), x = t && E.tubos.find((y) => y.id === t.id); return t && x.a !== de && x.b !== de ? { tubo: t.id, celda: t.celda } : null;
   }
   function tirar(ev, de, suya) {
@@ -2389,6 +2397,7 @@ if (typeof NexellDatos === "undefined") {
     if (!ges) { if (ev.pointerType === "mouse" && !arr && !pal) sobre(ev); return; }
     if (ev.pointerId !== ges.pid) return;
     if (!ges.mueve && Math.hypot(ev.clientX - ges.x, ev.clientY - ges.y) < (ev.pointerType === "mouse" ? 4 : 8)) return;
+    if (!ges.mueve && ges.duda) { cancelarGesto(); return ampliar(ev); }
     if (!ges.mueve) { ges.mueve = true; if (ges.t === "pieza") { const p = E.piezas.find((x) => x.id === ges.id), [a, b] = S.pantalla(p.x, p.y, S.canto() ? S.prof(p) : 0.8 + S.prof(p)); arr = { tipo: p.tipo, id: p.id, base: E, rutas: E.tubos.some((t) => M.idDe(t.a) === p.id || M.idDe(t.b) === p.id) ? {} : rutas, dx: ges.x - a, dy: ges.y - b }; } if (ges.t !== "fondo" && ges.t !== "linea") { sel = null; globo(); } }
     if (ges.t === "extremo") { const t = E.tubos.find((x) => x.id === ges.tubo); ges.d = tirar(ev, ges.lado === "a" ? t.b : t.a, t); }
     else if (ges.t === "via") llevar(ev);
@@ -2399,16 +2408,22 @@ if (typeof NexellDatos === "undefined") {
     if (g.t === "extremo" || g.t === "via") {
       if (!g.mueve) { if (g.t === "via") { sel = null; pintarSel(); } return; }
       S.guiar(null); sel = g.tubo; globoXY = [ev.clientX, ev.clientY];
+      if (g.t === "extremo" && g.d && g.d.duda) return ampliar(ev);
       if (g.t === "via") { if (g.r && g.r.estado) poner(g.r.estado); else { refrescar(); if (g.r) dice(g.r.error, true); } }
       else if (g.d) { if (!hacer(Z.moverExtremo(E, g.tubo, g.lado, g.d, rutas))) refrescar(); } else { refrescar(); dice(X.alAire, true); }
     } else if (g.t === "tubo") {
+      if (g.mueve && g.d && g.d.duda) { origen = g.de; S.guiar(null); return ampliar(ev); }
+      if (!g.mueve && g.duda) return ampliar(ev);
       if (g.mueve) { S.guiar(null); if (g.d) conectar(g.de, g.d); else { refrescar(); dice(X.alAire, true); } }
       else if (origen && origen !== g.de) conectar(origen, { boca: g.de });
       else { origen = g.de; sel = null; resalta = []; pintarSel(); const q = Z.boca(E, origen); etiqueta(q.x, q.y, q.rotulo, 1, pz(M.idDe(origen))); dice(X.tocaOtra); }
     } else if (g.t === "pieza") { if (g.mueve) soltarArr(); else { sel = sel === g.id ? null : g.id; origen = null; resalta = []; pintarSel(); } }
     else if (!g.mueve) { if (origen && g.tubo) return conectar(origen, { tubo: g.tubo.id, celda: g.tubo.celda }); origen = null; resalta = []; sel = g.tubo && sel !== g.tubo.id ? g.tubo.id : null; if (sel) globoXY = [ev.clientX, ev.clientY]; pintarSel(); }
   });
-  L.addEventListener("pointercancel", () => { ges = null; S.ctl.enabled = true; S.guiar(null); if (arr) soltarArr(true); else refrescar(); });
+  const cancelarGesto = () => { ges = null; S.ctl.enabled = true; S.guiar(null); if (arr) soltarArr(true); else refrescar(); };
+  L.addEventListener("pointercancel", cancelarGesto);
+  // la escena avisa al empezar un pellizco con dos dedos (lienzo 2D, Codex PR 261): lo empezado con el primero no vale
+  L.addEventListener("nx-pellizco", () => { if (ges || arr) cancelarGesto(); });
   function sobre(ev) {
     const b = S.boca(ev.clientX, ev.clientY, 17), p = !b && S.piezaEn(ev.clientX, ev.clientY), t = !b && !p && S.tuboEn(ev.clientX, ev.clientY, 9), k = b ? b.id : p || (t ? "tubo:" + t.id : null); if (t) sobreXY = t.celda;
     L.style.cursor = b ? "crosshair" : t && t.id === sel ? "move" : k ? "pointer" : "grab"; if (k === sobreK || origen) return; sobreK = k; rotulos();
@@ -2532,11 +2547,11 @@ if (typeof NexellDatos === "undefined") {
   const literal = (c) => c && NX_LITERALES && NX_LITERALES[c];
   /** Cita que se despliega con su texto literal; sin literal, la cita a secas. */
   const norma = (cita, clave) => (literal(clave) ? el("details", { class: "norma" }, el("summary", {}, cita), el("p", {}, literal(clave))) : el("p", { class: "cita" }, cita));
-  const linea = (t, x) => x && el("p", {}, t && el("b", {}, t + " "), x);
+  const linea = (t, x, k) => x && el("p", { class: k || null }, t && el("b", {}, t + " "), x);
   function tarjetaAviso(a, n) {
     const foco = () => { sel = null; resalta = a.piezas; pintarSel(); };
     const txt = Z.arreglar && a.auto && !solo() && (a.auto.t || { toma: "Ponerlo por mí", intercalar: "Ponerlo por mí", abrir: "Abrirla", invertir: "Darle la vuelta" }[a.auto.op]);
-    return el("div", { class: "av " + a.nivel, id: n ? "av" + n : null }, el("h3", { "data-n": n || "" }, a.titulo), linea("Qué notarás:", a.sintoma), linea(a.sintoma ? "Por qué:" : "", a.porque), linea(a.porque ? "Solución:" : "", a.arreglo),
+    return el("div", { class: "av " + a.nivel, id: n ? "av" + n : null }, el("h3", { "data-n": n || "" }, a.titulo), linea("Qué notarás:", a.sintoma, "sint"), linea(a.sintoma ? "Por qué:" : "", a.porque), linea(a.porque ? "Solución:" : "", a.arreglo),
       a.pasos && el("ol", {}, a.pasos.map((p) => el("li", {}, p))), a.cita && norma(a.cita, a.literal),
       a.piezas && a.piezas.length > 0 && el("div", { class: "acc" }, txt && boton(txt, () => { const r = Z.arreglar(E, a.auto); if (r.id) sel = null; resalta = []; hacer(r, "Hecho."); }, "pri"), boton("Ver dónde", foco)));
   }
