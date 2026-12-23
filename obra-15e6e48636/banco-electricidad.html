@@ -217,6 +217,7 @@ html body .app{display:grid;grid-template:minmax(0,1fr) auto auto/236px minmax(0
 .tmat{font-size:14px;margin:12px 0 6px}.mat{display:flex;flex-wrap:wrap;gap:4px 6px;font-size:13px}.mat li{border:1px solid #B8C2CA;padding:2px 8px}.mat li.ok{color:var(--ok);border-color:var(--ok)}
 .conex{list-style:none;padding:0;margin:0}.conex button{display:flex;gap:9px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:8px 0;min-height:40px;font-size:14px;line-height:1.3}.conex button:hover{background:#F1F5F8}
 .dice.mal{background:var(--rojo)}
+.choque{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:6;width:min(520px,calc(100% - 24px));max-height:calc(100% - 36px);overflow:auto;background:#fff;border:2px solid var(--rojo);padding:12px 16px}.choque .tit{margin:0 0 6px;color:var(--rojo);font-weight:600;font-size:14px}.choque .av{border:0;padding:0;margin:0}
 .hola{position:absolute;left:16px;bottom:18px;width:min(396px,calc(100% - 32px));background:#fff;padding:18px 20px;box-shadow:0 10px 36px rgba(15,36,54,.25)}
 .hola h2{font-size:24px;line-height:1.12;margin-bottom:6px}.hola .acc{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 aside{grid-column:3;overflow-y:auto;background:#fff}
@@ -232,7 +233,7 @@ select{width:100%;min-height:44px;border:1px solid #B8C2CA;background:#fff;paddi
 .av h3{font-size:15px;line-height:1.25;display:flex;gap:8px}.av h3::before{content:"";flex:none;width:11px;height:11px;margin-top:4px;background:var(--rojo)}.av.aviso h3::before{background:#E09A1A;border-radius:50%}
 .av p{font-size:14px;margin-top:3px}.av .cita{color:var(--mut);font-size:13px}.av .acc{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.av .b{min-height:40px}
 .av h3[data-n]:not([data-n=""])::before{content:attr(data-n);width:20px;height:20px;margin-top:0;color:#fff;font-size:12px;display:grid;place-items:center;font-weight:700;border-radius:50%}.av.aviso h3[data-n]:not([data-n=""])::before{color:var(--ink)}
-.av p b,ul.mal b{font-weight:600}.av ol{margin:4px 0 0;padding-left:20px;font-size:14px}.av.foco{background:#E8F2FA;box-shadow:0 0 0 8px #E8F2FA}.choque{background:#FCEFED}
+.av p b,ul.mal b{font-weight:600}.av ol{margin:4px 0 0;padding-left:20px;font-size:14px}.av.foco{background:#E8F2FA;box-shadow:0 0 0 8px #E8F2FA}
 .pin{margin-top:-24px;position:absolute;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:var(--rojo);color:#fff;font-weight:700;font-size:13px;padding:0;pointer-events:auto;box-shadow:0 2px 6px rgba(15,36,54,.35)}.pin.aviso{background:#E09A1A;color:var(--ink)}
 ul.mal{padding-left:16px;list-style:disc;font-size:13px;color:var(--mut)}ul.mal li{margin-top:3px}.globo details{border-top:1px solid var(--line);margin-top:6px;padding-top:2px}
 .exige{border-top:1px solid var(--line);margin-top:10px;padding-top:4px}.exige>div{padding:7px 0 4px 26px;position:relative;font-size:14px}.exige>div b{font-weight:600}.exige>div::before{content:"";position:absolute;left:0;top:9px;width:14px;height:14px;border-radius:50%;border:2px solid var(--ambar)}.exige>.si::before{background:var(--ok);border-color:var(--ok)}.exige>.pte::before{border-style:dashed}
@@ -2214,7 +2215,7 @@ if (typeof NexellDatos === "undefined") {
       inicio: $("bInicio").getAttribute("href"), el: { inicio: $("bInicio"), guardar: $("bGuardar"), guardarSalir: $("bGuardarSalir"), nueva: $("bNueva"), indicador: $("estadoGuardado"), dialogo: $("dlgSalir") } });
     if (SESION.recuperar()) viejo = null;
   }
-  function poner(e, sinHistoria) { if (!sinHistoria) { atras.push(E); if (atras.length > 80) atras.shift(); delante = []; } const antes = marcha && cfg.cambio ? { rev, e: E } : null; E = e; choque = null; if (sel && !E.piezas.some((p) => p.id === sel) && !E.tubos.some((t) => t.id === sel)) sel = null; refrescar(); guardar(); iluminar(antes && cfg.cambio(antes, { rev, e: E })); }
+  function poner(e, sinHistoria) { if (!sinHistoria) { atras.push(E); if (atras.length > 80) atras.shift(); delante = []; } const antes = marcha && cfg.cambio ? { rev, e: E } : null; E = e; choque = null; tarjetaChoque(); if (sel && !E.piezas.some((p) => p.id === sel) && !E.tubos.some((t) => t.id === sel)) sel = null; refrescar(); guardar(); iluminar(antes && cfg.cambio(antes, { rev, e: E })); }
   /** Lo que empieza y lo que deja de funcionar al accionar algo: se ilumina unos segundos y se dice. */
   let tCambio; function iluminar(c) { clearTimeout(tCambio); const hay = c && (c.entra.length || c.sale.length); S.cambio(hay ? c : null); $("cambio").hidden = !hay; if (hay) { if (c.texto) dice(c.texto); tCambio = setTimeout(() => iluminar(null), 7000); } }
   function refrescar() { rutas = Z.trazar(E); rev = revisar(E, rutas); S.seleccionar(sel); S.asas(asas()); S.resaltar(resalta); S.marcha(marcha); S.pintar(E, rev, rutas); goteo(); indicadores(); panel(); clases(); globo(); rotulos(); propio(); if (MED) MED.pintar(); $("bDes").disabled = !atras.length; $("bReh").disabled = !delante.length; }
@@ -2231,7 +2232,19 @@ if (typeof NexellDatos === "undefined") {
     S.gotear(cfg.goteo ? cfg.goteo(rev, E) : []);
   }
   let tDice; function dice(t, mal) { const d = $("dice"); d.textContent = t; d.className = "dice" + (mal ? " mal" : ""); d.hidden = false; clearTimeout(tDice); tDice = setTimeout(() => { d.hidden = true; }, 4200); }
-  function hacer(r, bien) { if (r.estado) { poner(r.estado); if (bien) dice(bien); } else { choque = typeof r.error === "object" ? r.error : null; dice(choque ? choque.titulo + "." : r.error, true); if (choque) { panel(); $("panel").parentElement.scrollTop = 0; } } return !!r.estado; }
+  function hacer(r, bien) {
+    const no = r.estado && Z.admite && Z.admite(E, r.estado); if (no) r = { error: no };
+    if (r.estado) { poner(r.estado); if (bien) dice(bien); } else if (typeof r.error === "object") { choque = r.error; $("dice").hidden = true; tarjetaChoque(); } else dice(r.error, true);
+    return !!r.estado;
+  }
+  const sinChoque = () => { if (choque) { choque = null; tarjetaChoque(); } };
+  /** La conexión que no se puede hacer se explica encima del dibujo, en el momento: por qué no y dónde va. Se queda hasta cerrarla o hacer otra cosa. */
+  function tarjetaChoque() {
+    const v = $("choque"); if (v) v.remove(); if (!choque) return;
+    const cerrar = () => { sinChoque(); L.focus({ preventScroll: true }); };
+    $("esc").append(el("div", { id: "choque", class: "choque", role: "alert" }, el("p", { class: "tit" }, choque.rotulo || "Conexión imposible"), tarjetaAviso({ nivel: "error", ...choque, piezas: [], auto: null }), el("div", { class: "acc" }, boton("Entendido", cerrar, "pri"))));
+    $("choque").scrollIntoView({ block: "nearest" });
+  }
 
   function ponerMarcha(m) {
     iluminar(null);
@@ -2308,8 +2321,8 @@ if (typeof NexellDatos === "undefined") {
   }
   function soltarArr(cancela) {
     const a = arr; arr = null; if (!a) return;
-    if (!cancela && a.r && a.r.estado) { sel = null; sobreK = null; poner(a.r.estado); if (a.r.engancha) dice(M.CAT[a.tipo].linea ? X.intercalada : X.colgada); }
-    else { if (!cancela && a.r) dice(a.r.error, true); refrescar(); }
+    if (!cancela && a.r && a.r.estado) { sel = null; sobreK = null; if (!hacer(a.r)) refrescar(); else if (a.r.engancha) dice(M.CAT[a.tipo].linea ? X.intercalada : X.colgada); }
+    else { if (!cancela && a.r) hacer(a.r); refrescar(); }
   }
   let pal = null;
   $("cat").addEventListener("pointerdown", (ev) => { const b = ev.target.closest(".fi"); if (!b || ev.button) return; pal = { t: b.dataset.t, x: ev.clientX, y: ev.clientY, id: ev.pointerId, tactil: ev.pointerType !== "mouse" }; });
@@ -2329,14 +2342,14 @@ if (typeof NexellDatos === "undefined") {
     if (falta && Z.arreglar && !solo()) { const r = Z.arreglar(E, falta.auto); if (r.estado) { sel = null; poner(r.estado); return dice(`${M.CAT[t].n}: puesta en su sitio.`); } }
     const r = $("lienzo").getBoundingClientRect(), c = S.celda(r.left + r.width / 2, r.top + r.height / 2) || [23, 12], h = Z.hueco(E, t, c[0], c[1], rutas);
     if (!h) return dice(X.sinSitio, true);
-    const q = Z.poner(E, t, h.x, h.y); sel = PRAC ? null : q.id; poner(q.estado); dice(M.CAT[t].linea || M.CAT[t].toma ? X.encima : "Tira de sus bocas para conectarla.");
+    const q = Z.poner(E, t, h.x, h.y); if (!q.estado) return hacer(q); sel = PRAC ? null : q.id; poner(q.estado); dice(M.CAT[t].linea || M.CAT[t].toma ? X.encima : "Tira de sus bocas para conectarla.");
   }
 
   // ---- lienzo
   const L = $("lienzo"); let ges = null;
   const tol = (ev) => (ev.pointerType === "mouse" ? 17 : 28);
   L.addEventListener("pointerdown", (ev) => {
-    if (ges || !ev.isPrimary || ev.button) return; empezar(); L.focus({ preventScroll: true });
+    if (ges || !ev.isPrimary || ev.button) return; empezar(); sinChoque(); L.focus({ preventScroll: true });
     const suya = sel && !origen && E.tubos.find((x) => x.id === sel), cerca = suya && asas().map((a) => { const q = S.pantalla(a.x, a.y, 1 + (a.z || 0)); return { a, d: Math.hypot(q[0] - ev.clientX, q[1] - ev.clientY) }; }).filter((q) => q.d <= tol(ev)).sort((x, y) => x.d - y.d)[0], enElla = suya && S.tuboEn(ev.clientX, ev.clientY, tol(ev) * 0.8);
     if (cerca || (enElla && enElla.id === sel)) {                         // la tubería elegida se mueve: un extremo, un punto de paso o el tramo que se coge
       ges = cerca && cerca.a.lado ? { t: "extremo", tubo: sel, lado: cerca.a.lado } : { t: "via", tubo: sel, i: cerca ? cerca.a.via : null, desde: enElla && enElla.celda };
@@ -2581,7 +2594,6 @@ if (typeof NexellDatos === "undefined") {
         k.append(el("div", { class: "acc" }, !ok && !verCausa && boton("Ver la causa", () => { verCausa = true; resalta = (rev.avisos.find((a) => a.codigo === x.codigo) || { piezas: [] }).piezas; panel(); pintarSel(); }), boton("Empezar de nuevo", () => ir(modo, cual)))); P.append(k); if (verCausa || ok) P.append(comprobacion());
       }
     }
-    if (choque) P.prepend(el("section", { class: "sec choque" }, tarjetaAviso({ nivel: "error", piezas: [], ...choque })));
     const suya = cfg.seccion && (modo !== "averia" || verCausa) && cfg.seccion(rev, E, { el, controles, lecturas, norma, poner, ver: (ids) => { sel = null; resalta = ids; pintarSel(); } }); if (suya) P.append(suya);
     P.parentElement.scrollTop = y;
     guia();
@@ -2596,7 +2608,7 @@ if (typeof NexellDatos === "undefined") {
       cfg.dibujos && el("i", { style: "background:" + cfg.dibujos.tramo(r.t, { on: false, rev, estado: E }).color }), el("span", {}, voz(r.bocas[0]) + " → " + r.bocas.slice(1).map(voz).join(" + ")))))));
   }
   function ir(m, i, sinMarcha, solucion) {
-    iluminar(null); sol = !!(PRAC && m === "leccion" && solucion); modo = m; cual = i || 0; pista = 0; respuesta = null; choque = null; verCausa = false; logrado = false; sel = null; origen = null; sobreK = null; resalta = []; atras = []; delante = []; $("hola").hidden = true;
+    iluminar(null); sol = !!(PRAC && m === "leccion" && solucion); modo = m; cual = i || 0; pista = 0; respuesta = null; choque = null; tarjetaChoque(); verCausa = false; logrado = false; sel = null; origen = null; sobreK = null; resalta = []; atras = []; delante = []; $("hola").hidden = true;
     if (m === "averia" || sol) marcha = true; else if (!sinMarcha) marcha = false;
     rotMarcha();
     const x = m === "leccion" ? R.LECCIONES[cual] : R.AVERIAS[cual], nada = { piezas: [], tubos: [] };
@@ -2608,7 +2620,7 @@ if (typeof NexellDatos === "undefined") {
   function clases() {
     const q = $("clases"); if (!cfg.clases || !q) return; q.hidden = sol; q.textContent = ""; const br = document.querySelector(".barra"); q.style.top = Math.max(64, br.offsetTop + br.offsetHeight + 8) + "px";
     const t = sel && E.tubos.find((x) => x.id === sel), v = t ? t.clase : clase;
-    q.append(el("span", {}, cfg.clases.t), ...cfg.clases.lista.map(([id, n, color]) => el("button", { type: "button", class: "b", "aria-pressed": String(v === id), on: () => { clase = id; if (t) poner(Z.conTubo(E, t.id, { clase: id })); else clases(); } }, el("i", { style: "background:" + color }), n)));
+    q.append(el("span", {}, cfg.clases.t), ...cfg.clases.lista.map(([id, n, color]) => el("button", { type: "button", class: "b", "aria-pressed": String(v === id), on: () => { clase = id; sinChoque(); if (t) { if (!hacer({ estado: Z.conTubo(E, t.id, { clase: id }) })) { clase = t.clase || clase; clases(); } } else clases(); } }, el("i", { style: "background:" + color }), n)));
   }
   $("modos").onclick = (ev) => { const m = ev.target.dataset.m; if (m && m !== modo) ir(m, 0); };
   function empezar() { $("hola").hidden = true; }
@@ -3395,8 +3407,9 @@ if (typeof NexellDatos === "undefined") {
     return c.abajo ? p.y + h <= BANDEJA - 1.2 && p.y - h >= 0 : p.x - w >= 27.5 && p.y - h >= BANDEJA + 1.4 && p.y + h <= SUB.y0 - 0.6;
   }
   const cabe = (e, p, sin) => { if (p.tipo === "peine") return true; const yo = e.piezas.find((q) => q.id === (sin || p.id)), mio = yo && cabezal(e, yo); if (CAT[p.tipo].encima) { const k = debajo(e, p), c = k && cabezal(e, k); return !!k && (!c || c.id === sin || c.id === p.id); } return enSitio(p) && !e.piezas.some((q) => q.id !== sin && q.id !== p.id && q !== mio && !(p.tipo === "km" && CAT[q.tipo].encima) && pisa(p, q)); };
-  function hueco(e, tipo, x, y) {
-    let m = null; if (tipo === "peine") { const con = conPeine(e); for (const p of e.piezas) if (!con.has(p.id + "." + arriba(p.tipo)[0]) && peinar(e, tira(e, p).map((q) => q.id)).estado) { const d = Math.hypot(p.x - x, p.y - y); if (!m || d < m.d) m = { x: p.x, y: p.y, d }; } return m; }
+  /** vale(sitio), solo para el peine: si el grupo más cercano no lo admite, se prueba el siguiente; si ninguno, el más cercano, para que se diga por qué. */
+  function hueco(e, tipo, x, y, rutas, rot, vale) {
+    let m = null; if (tipo === "peine") { const con = conPeine(e), l = []; for (const p of e.piezas) if (!con.has(p.id + "." + arriba(p.tipo)[0]) && peinar(e, tira(e, p).map((q) => q.id)).estado) l.push({ x: p.x, y: p.y, d: Math.hypot(p.x - x, p.y - y) }); l.sort((a, b) => a.d - b.d); return (vale && l.find(vale)) || l[0] || null; }
     if (CAT[tipo].encima) { for (const k of e.piezas) if (k.tipo === CAT[tipo].encima && !cabezal(e, k)) { const d = Math.hypot(k.x - x, k.y - y); if (!m || d < m.d) m = { x: k.x, y: k.y, d }; } return m; }
     const ys = CAT[tipo].campo ? Array.from({ length: ALTO }, (_, i) => i) : [...new Set([...CUADRO.carriles, ...SUB.carriles])];
     for (const j of ys) for (let i = 1; i < ANCHO; i++) { const p = { id: "?", tipo, x: i, y: j }; if (!cabe(e, p)) continue; const d = Math.hypot(i - x, (j - y) * 1.15); if (!m || d < m.d) m = { x: i, y: j, d }; }
@@ -3585,9 +3598,9 @@ if (typeof NexellDatos === "undefined") {
   const conPieza = (e, id, c0) => { const c = limpia(c0), n = copia(e), p = n.piezas.find((q) => q.id === id), cab = cabezal(n, p); Object.assign(p, c); if (cab) { cab.x = p.x; cab.y = p.y; } if ("x" in c || "y" in c) sueltaPeines(e, n); for (const k of Object.keys(c)) if (c[k] === undefined) delete p[k]; return n; };
   const conTubo = (e, id, c) => { const n = copia(e); Object.assign(n.tubos.find((t) => t.id === id), limpia(c)); return n; };
   const AVISO = {
-    peine: { titulo: "Ahí no entra el peine", porque: "Sus dientes van a la medida de los polos: solo entra en dos o más magnetotérmicos iguales, del mismo carril y pegados uno al otro.", arreglo: "Junta los magnetotérmicos sin dejar hueco y suelta el peine encima de ellos.", cita: "Recomendación de Nexell; no es norma.", literal: null },
-    empalme: { titulo: "Un cable no se empalma a mitad de camino", porque: "Las uniones se hacen siempre en bornas y dentro de una caja: un empalme retorcido se afloja, se calienta y acaba ardiendo.", arreglo: "Lleva el cable hasta un borne libre, a un repartidor del cuadro o a una caja de derivación.", cita: "ITC-BT-19, apdo. 2.11", literal: "19_conexiones" },
-    lleno: { titulo: "Ese borne ya tiene dos cables", porque: "Con tres hilos en un borne es fácil que uno quede flojo, y un borne flojo se calienta.", arreglo: "Saca el tercero de un repartidor o de otro borne del mismo punto.", cita: "Recomendación de Nexell; no es norma.", literal: null },
+    peine: { rotulo: "No se puede poner", titulo: "Ahí no entra el peine", porque: "Sus dientes van a la medida de los polos: solo entra en dos o más magnetotérmicos iguales, del mismo carril y pegados uno al otro.", arreglo: "Junta los magnetotérmicos sin dejar hueco y suelta el peine encima de ellos.", cita: "Recomendación de Nexell; no es norma.", literal: null },
+    empalme: { rotulo: "No se puede conectar", titulo: "Un cable no se empalma a mitad de camino", porque: "Las uniones se hacen siempre en bornas y dentro de una caja: un empalme retorcido se afloja, se calienta y acaba ardiendo.", arreglo: "Lleva el cable hasta un borne libre, a un repartidor del cuadro o a una caja de derivación.", cita: "ITC-BT-19, apdo. 2.11", literal: "19_conexiones" },
+    lleno: { rotulo: "No se puede conectar", titulo: "Ese borne ya tiene dos cables", porque: "Con tres hilos en un borne es fácil que uno quede flojo, y un borne flojo se calienta.", arreglo: "Saca el tercero de un repartidor o de otro borne del mismo punto.", cita: "Recomendación de Nexell; no es norma.", literal: null },
   };
   function unir(e, a, b) {
     if (a === b) return { error: "Es el mismo borne." };
@@ -3602,7 +3615,7 @@ if (typeof NexellDatos === "undefined") {
   function moverExtremo(e, id, lado, d) { const t = e.tubos.find((x) => x.id === id); if (t.peine) return { error: "Un peine es una sola pieza: quítalo entero y vuelve a ponerlo." }; if (!d.boca) return no(); const r = unir(borrarTubo(e, id), t[lado === "a" ? "b" : "a"], d.boca); if (!r.estado) return r; const n = r.estado.tubos[r.estado.tubos.length - 1]; n.s = t.s; n.c = t.c; n.id = id; return r; }
   const pasarPor = () => ({ error: "Los cables van siempre por la canaleta. Para cambiarlo de sitio, quítalo y tira otro." });
   const Z = { ANCHO, ALTO, trazar, camino, ocupacion: () => new Uint8Array(ANCHO * ALTO), ocupada: () => false, cabe, hueco, poner, conPieza, conTubo, unir, unirATubo: no, intercalar: no, colgar: no, invertir: (e) => e, moverExtremo, pasarPor, borrar, borrarTubo, boca, copia };
-  return { PEINE, PEINABLES, tira, peines, peinar, cabePeine, conPeine, M, Z, CUADRO, SUB, BANDEJA, SEC, COLORES, PUNTA, DESVIO, H_DIN, origenes, origenesColor, marca, colorDe, seccionDe, aguasArriba, delRotor, llegada, alto, esMando, cargados, seccionPE, seccionVivienda, deCampo, limiteDetras };
+  return { cabezal, debajo, PEINE, PEINABLES, tira, peines, peinar, cabePeine, conPeine, M, Z, CUADRO, SUB, BANDEJA, SEC, COLORES, PUNTA, DESVIO, H_DIN, origenes, origenesColor, marca, colorDe, seccionDe, aguasArriba, delRotor, llegada, alto, esMando, cargados, seccionPE, seccionVivienda, deCampo, limiteDetras };
 });
 
 /* NEXELLdox — banco de baja tensión: revisa el montaje como lo haría un buen encargado: lo mira y lo prueba.
@@ -3636,6 +3649,8 @@ if (typeof NexellDatos === "undefined") {
     const nom = (p) => (p.nombre || CAT[p.tipo].n), unidas = new Set(E.tubos.flatMap((t) => [idDe(t.a), idDe(t.b)]));
     /** x: { nivel, grupo, titulo, sintoma, porque, arreglo, pasos, cita: clave de T.citas o null, piezas, auto } */
     const di = (codigo, x) => { const k = x.cita; avisos.push({ codigo, nivel: x.nivel || "error", grupo: x.grupo || "proteccion", titulo: x.titulo, sintoma: x.sintoma, porque: x.porque, arreglo: x.arreglo, pasos: x.pasos, cita: k ? "REBT, " + T.citas[k] : x.tabla ? "REBT, " + x.tabla : NEX, literal: k || null, piezas: [...new Set(x.piezas || [])], auto: x.auto || null }); };
+    const UNIDOS = (n) => ({ titulo: `Los circuitos de ${n > 2 ? n : "dos"} diferenciales están unidos`, sintoma: "Bajas un diferencial y su circuito sigue con tensión. Y saltan sin que haya ninguna fuga.", porque: "La corriente sale por uno y vuelve por el otro, o le llega al circuito desde el que sigue subido. Suele ser un peine o un puente que coge magnetotérmicos de más de uno.", arreglo: "Separa los magnetotérmicos de cada diferencial y pon un peine a cada grupo.", cita: null });
+    const OTRO_NEUTRO = { grupo: "circuito", titulo: "La fase y el neutro no pasan por el mismo diferencial", sintoma: "El diferencial salta en cuanto enciendes algo, y no hay ninguna fuga.", porque: "El diferencial compara lo que va con lo que vuelve. Si el neutro vuelve por otro sitio, para él falta corriente.", arreglo: "Lleva el neutro de cada circuito por el mismo camino que su fase: general, diferencial y magnetotérmico.", cita: null };
     const norma = (titulo, k, cumple) => normas.push({ titulo, cita: "REBT, " + T.citas[k], literal: k, cumple: !!cumple });
     const cambia = (piezas, tubos) => ({ op: "toma", piezas: piezas || {}, tubos: tubos || {} });
     const rota = E.piezas.some((p) => p.averia || p.defecto || p.sin_neutro) || E.tubos.some((t) => t.cortado);
@@ -3720,11 +3735,20 @@ if (typeof NexellDatos === "undefined") {
         const deIga = [...salta].filter(([, l]) => l.some((d) => d.tipo.startsWith("iga"))), dePia = [...salta].filter(([, l]) => l.every((d) => !d.tipo.startsWith("iga")));
         if (deIga.length) di("NEUTRO_IGA", { titulo: "El neutro no pasa por el interruptor general", sintoma: "Bajas el general y el neutro sigue unido a la calle.", porque: "El general tiene que cortar a la vez las fases y el neutro. Si el neutro va por fuera, la instalación no queda aislada.", arreglo: "Lleva el neutro de la llegada al borne N del general, y de ahí al diferencial.", cita: "17_iga", piezas: [...igas.map((g) => g.id), ...deIga.map(([id]) => id)] });
         if (dePia.length) { const q = dePia[0][1]; di("NEUTRO_PIA", { titulo: q.length > 1 ? "Un aparato usa la fase de un circuito y el neutro de otro" : "El neutro de un circuito no pasa por su magnetotérmico", sintoma: "Bajas un magnetotérmico para trabajar y por su neutro sigue volviendo la corriente del otro circuito.", porque: "Cada magnetotérmico corta la fase y el neutro de su circuito. Con un neutro prestado, al bajarlo quedan bornes con tensión.", arreglo: "Saca el neutro del mismo magnetotérmico del que sale la fase.", cita: "17_circuitos", piezas: [...dePia.map(([id]) => id), ...q.map((d) => d.id)] }); }
-      if (cruz.size) di("NEUTRO_DIF", { grupo: "circuito", titulo: "La fase y el neutro no pasan por el mismo diferencial", sintoma: "El diferencial salta en cuanto enciendes algo, y no hay ninguna fuga.", porque: "El diferencial compara lo que va con lo que vuelve. Si el neutro vuelve por otro sitio, para él falta corriente.", arreglo: "Lleva el neutro de cada circuito por el mismo camino que su fase: general, diferencial y magnetotérmico.", cita: null, piezas: [...cruz] });
-      // salidas de dos diferenciales unidas por cable o por un peine: bajar uno no corta nada, porque el otro alimenta su circuito al revés
+      if (cruz.size) di("NEUTRO_DIF", { ...OTRO_NEUTRO, piezas: [...cruz] });
+      // salidas de dos o más diferenciales unidas por cable o por un peine: bajar uno no corta nada, porque el otro alimenta su circuito al revés
       const jun = new Set(), OTRO = { 1: "2", 2: "1", 3: "4", 4: "3", 5: "6", 6: "5", N1: "N2", N2: "N1" };
-      ids.forEach((d, i) => ids.slice(i + 1).forEach((q) => { const oX = sin((p) => p.id === d.id || p.id === q.id), sale = (p) => Object.keys(CAT[p.tipo].b).filter((k) => OTRO[k] && oX(p.id + "." + OTRO[k]).size && !oX(p.id + "." + k).size).map((k) => p.id + "." + k), Q = new Set(sale(q)); if (Q.size && sale(d).some((k) => [...mismo(k)].some((x) => Q.has(x)))) { jun.add(d.id); jun.add(q.id); } }));
-      if (jun.size) di("DIF_UNIDOS", { titulo: "Los circuitos de dos diferenciales están unidos", sintoma: "Bajas un diferencial y su circuito sigue con tensión. Y los dos saltan sin que haya ninguna fuga.", porque: "La corriente sale por uno y vuelve por el otro, o le llega al circuito desde el que sigue subido. Suele ser un peine o un puente que coge magnetotérmicos de los dos.", arreglo: "Separa los magnetotérmicos de cada diferencial y pon un peine a cada grupo.", cita: null, piezas: [...jun] });
+      // Las salidas se buscan de la llegada hacia abajo y polo a polo: la entrada tiene tensión y la salida no, con los demás abiertos salvo los ya vistos.
+      // Los ya vistos que están unidos a esa salida también se dejan abiertos: si no, la alimentan al revés y esconden justo lo que se busca. Primero, los bornes de arriba como entrada.
+      const sale = new Map(ids.map((d) => [d.id, []])), unido = new Map(), polos = ids.flatMap((p) => Object.keys(CAT[p.tipo].b).filter((k) => OTRO[k]).map((k) => [p.id, p.id + "." + OTRO[k], p.id + "." + k])).sort((x, y) => /[.](N1|[135])$/.test(y[1]) - /[.](N1|[135])$/.test(x[1]));
+      for (const [, , k] of polos) unido.set(k, mismo(k)); const cerrando = (l) => C.origenes({ ...E, tubos: [...E.tubos, ...l.map(([, a, b]) => ({ a, b }))] }, (p) => clase(p) === "id");
+      for (let hechos = [], n = -1; hechos.length !== n;) {
+        n = hechos.length; const todo = cerrando(hechos), ya = new Set(hechos.flatMap(([, a, b]) => [a, b])), antes = hechos;
+        for (const x of polos) { const [id, en, k] = x; if (ya.has(k) || !todo(en).size) continue; const o1 = cerrando(antes.filter(([, , q]) => !unido.get(k).has(q))); if (o1(en).size && !o1(k).size) { hechos = [...hechos, x]; ya.add(k); ya.add(en); sale.get(id).push(k); } }
+      }
+      const detras = (d, q) => { const oX = sin((p) => p.id === d.id); return !sale.get(q.id).some((k) => oX(q.id + "." + OTRO[borneDe(k)]).size); };
+      ids.forEach((d, i) => ids.slice(i + 1).forEach((q) => { const Q = new Set(sale.get(q.id)); if (Q.size && sale.get(d.id).some((k) => [...mismo(k)].some((x) => Q.has(x))) && !detras(d, q) && !detras(q, d)) { jun.add(d.id); jun.add(q.id); } }));
+      if (jun.size) di("DIF_UNIDOS", { ...UNIDOS(jun.size), piezas: [...jun] });
       // diferenciales en serie
       for (const d of ids) { const oX = sin((p) => p.id === d.id); for (const q of ids) if (q !== d) { const k = q.id + ".1"; if (faseDe(o(k)).length && !faseDe(oX(k)).length) { const ok = d.sel && d.ma > q.ma; norma("Diferenciales en serie, selectivos entre sí", "17_serie", ok); if (!ok) di("DIF_SERIE", { nivel: "aviso", titulo: "Los dos diferenciales en serie pueden saltar a la vez", sintoma: "Una fuga en un circuito deja sin luz todo, no solo ese circuito.", porque: "El de arriba es tan rápido y tan sensible como el de abajo.", arreglo: "Pon arriba uno selectivo (tipo S) y de más miliamperios.", cita: "17_serie", piezas: [d.id, q.id], auto: cambia({ [d.id]: { sel: true, ma: 300 } }) }); } } }
       // neutro interrumpido
@@ -4095,10 +4119,12 @@ if (typeof NexellDatos === "undefined") {
     if (sinParo.length) di("PARO_NO", { grupo: "circuito", titulo: `Después de pulsar «${nom(sinParo[0])}», ningún paro para el motor`, sintoma: "Con una marcha el paro funciona y con la otra el motor sigue.", porque: "El contacto de retención de esa marcha toma la tensión antes del paro, así que el paro no la corta.", arreglo: "Alimenta ese contacto 13-14 desde detrás del paro, igual que el de la otra marcha.", cita: null, piezas: [sinParo[0].id, ...resumen.mando[sinParo[0].clave].fin, ...paros.map((p) => p.id)] });
 
     // --- lo que ha saltado o se ha quemado
+    /** ¿Toca el conductor de protección algo que no sea tierra, con los contactos que sea? Si no, lo que nota el diferencial no se va por tierra: vuelve por otro sitio. */
+    const aTierra = () => { const de = new Map(), f = (k) => { while (de.has(k)) k = de.get(k); return k; }, une = (a, b) => { const x = f(a), y = f(b); if (x !== y) de.set(x, y); }; for (const t of E.tubos) if (!t.cortado) une(t.a, t.b); for (const p of E.piezas) { for (const g of B.barras(p)) for (const q of g) une(p.id + "." + g[0], p.id + "." + q); for (const [a, b] of B.contactos(p, {}, true)) une(p.id + "." + a, p.id + "." + b); } const bs = E.piezas.flatMap((p) => Object.keys(CAT[p.tipo].b).map((q) => p.id + "." + q)), pe = new Set(bs.filter((q) => C.marca(q) === "PE").map(f)); return bs.some((q) => C.marca(q) !== "PE" && pe.has(f(q))); };
     for (const x of saltos.values()) {
       const p = pz.get(x.id); if (rota) break;
       if (x.causa === "mag") { const a = x.donde === "marcha" && x.i < 25 * (p.in || p.ir) && motores.length; di(a ? "SALTA_ARRANQUE" : "CORTO", a ? { grupo: "circuito", titulo: `${nom(p)}: salta al arrancar el motor`, porque: `En el arranque pasan ${n1(x.i, 0)} A y con curva ${p.curva || "fija"} de ${n1(p.in || p.ir)} A se toma por un cortocircuito.`, arreglo: "Para motores, usa curva D o baja la punta de arranque.", cita: null, piezas: [p.id] } : { grupo: "circuito", titulo: `Cortocircuito: salta ${nom(p).toLowerCase()}`, sintoma: "Un golpe seco y el magnetotérmico abajo. Si lo subes, vuelve a saltar.", porque: "Dos conductores activos se tocan sin ningún receptor en medio.", arreglo: "Sigue los cables que salen de ese aparato y busca dónde se juntan dos fases, o fase y neutro.", cita: "22_corto", piezas: [p.id] }); }
-      else if (x.causa === "dif") { if (!tiene("NEUTRO_DIF") && !tiene("PE_NEUTRO") && !tiene("FASE_TIERRA") && !tiene("DIF_FUGA")) di("DIF_FUGA", { grupo: "circuito", titulo: `${nom(p)}: salta porque se va corriente por tierra`, porque: "Alguna fase o neutro llega al conductor de protección.", arreglo: "Revisa los cables verde-amarillo: ninguno debe tocar un borne L o N.", cita: "19_aislamiento", piezas: [p.id] }); }
+      else if (x.causa === "dif") { if (!tiene("NEUTRO_DIF") && !tiene("PE_NEUTRO") && !tiene("FASE_TIERRA") && !tiene("DIF_FUGA") && !tiene("DIF_UNIDOS")) { const l = [...saltos.values()].filter((q) => q.causa === "dif").map((q) => q.id); if (!aTierra()) di(l.length > 1 ? "DIF_UNIDOS" : "NEUTRO_DIF", { ...(l.length > 1 ? UNIDOS(l.length) : OTRO_NEUTRO), piezas: l }); else di("DIF_FUGA", { grupo: "circuito", titulo: `${nom(p)}: salta porque se va corriente por tierra`, porque: "Alguna fase o neutro llega al conductor de protección.", arreglo: "Revisa los cables verde-amarillo: ninguno debe tocar un borne L o N.", cita: "19_aislamiento", piezas: [p.id] }); } }
       else if (x.causa === "ptc") { if (!tiene("SENAL_RED")) di("SALTA_SONDA", { grupo: "circuito", titulo: `${nom(p)}: ha saltado`, sintoma: "No deja arrancar hasta que se rearma.", porque: "O las sondas del motor no están conectadas a T1 y T2, o el motor se ha calentado demasiado.", arreglo: "Comprueba los dos hilos de las sondas. Si están bien, busca por qué se calienta el motor antes de rearmar.", cita: null, piezas: [p.id] }); }
       else if (x.causa === "alta") di("SALTA_ALTA", { grupo: "circuito", titulo: `${nom(p)}: salta por presión alta`, sintoma: "El compresor arranca y a los pocos segundos se para.", porque: "El condensador no suelta el calor: lo normal es que su ventilador no gire.", arreglo: "Comprueba que al ventilador del condensador le llegan la fase y el neutro cuando entra el compresor, y rearma a mano.", cita: null, piezas: [p.id, ...E.piezas.filter((y) => y.tipo === "ven").map((y) => y.id)] });
       else if (x.causa === "ter" && !carga.some((c) => c.g.id === p.id) && !tiene("AJUSTE") && !tiene("SALTA_CARGA")) di("SALTA_CARGA", { grupo: "circuito", titulo: `${nom(p)}: salta por sobrecarga`, porque: "Pasa más corriente de la que tiene ajustada durante demasiado tiempo.", arreglo: "Revisa el ajuste, la conexión del motor y que no falte una fase.", cita: "22_todo", piezas: [p.id] });
@@ -4465,7 +4491,8 @@ if (typeof NexellDatos === "undefined") {
   function numera(sol, e) {
     const par = (t) => [t.a, t.b].sort().join(), jefe = (x) => { const m = new Map(); for (const g of C.peines(x)) for (const t of g.tubos) m.set(t.id, g.tubos[0]); return (t) => m.get(t.id) || t; };      // todo el peine lleva un solo número
     const js = jefe(sol), je = jefe(e), de = new Map(), dp = new Map(), m = new Map(); let n = 0; for (const t of sol.tubos) if (js(t) === t) (t.peine ? dp : de).set(par(t), ++n); for (const t of sol.tubos) if (js(t) !== t) dp.set(par(t), dp.get(par(js(t))));      // los puentes hechos con cable no heredan el número del peine: son varios
-    for (const t of e.tubos) if (je(t) === t) m.set(t.id, (t.peine ? dp : de).get(par(t)) || ++n); for (const t of e.tubos) if (je(t) !== t) m.set(t.id, m.get(je(t).id)); return m;
+    const ya = new Set(); for (const t of e.tubos) if (je(t) === t) { const v = (t.peine ? dp : de).get(par(t)); m.set(t.id, v && !ya.has(v) ? v : ++n); ya.add(m.get(t.id)); }      // dos peines sacados del mismo de la solución son dos piezas: solo uno hereda su número
+    for (const t of e.tubos) if (je(t) !== t) m.set(t.id, m.get(je(t).id)); return m;
   }
   /** Lo que une cada borne con cada borne, con todo subido, y la resistencia de cada paso: borne → [[borne, Ω]]. */
   function uniones(e, rc) {
@@ -4495,6 +4522,149 @@ if (typeof NexellDatos === "undefined") {
     return l.sort((a, b) => +a.c.slice(1) - +b.c.slice(1));
   }
   return { variante, cables, funcionaIgual, ajustes, veredicto, fija, vacio, material, papel, dato, conexiones, nudos, avance, funcion, guia, numera, explica, caidaDe, circuitoDe, circuitos };
+});
+
+/* NEXELLdox — banco de baja tensión: conexiones imposibles. Antes de poner un cable se mira qué juntaría y, si es un error se mire
+ * como se mire, no se pone: se dice por qué y a qué borne va. Vale en todos los modos, también montando libre.
+ *
+ *   NxBtImposible(B, C, PR).mira(e, a, b) → null | { codigo, titulo, porque, arreglo, cita, literal }
+ *
+ * Solo mira lo que está mal SIEMPRE, sea cual sea el esquema. Lo que depende del cuadro (otro borne, otra sección, otro color) lo
+ * dicen la práctica y la revisión, que no impiden cablear. Todo son funciones puras sobre el montaje. */
+(function (root, api) { if (typeof module === "object" && module.exports) module.exports = api; else root.NxBtImposible = api; })(typeof self !== "undefined" ? self : this, function (B, C, PR) {
+  "use strict";
+  const { CAT } = B, deK = B.idDe, boK = B.borneDe, NOES = "Recomendación de Nexell; no es norma.", FASES = ["L1", "L2", "L3"], OTRO = { 1: "2", 2: "1", 3: "4", 4: "3", 5: "6", 6: "5", N1: "N2", N2: "N1" };
+  const norma = (k) => ({ cita: "REBT, " + B.T.citas[k], literal: k }), nexell = { cita: NOES, literal: null };
+  const corta = (p) => ["pia", "id", "gm"].includes(B.clase(p)) || p.tipo === "rt", polos = (p) => (corta(p) ? Object.keys(CAT[p.tipo].b).filter((k) => OTRO[k] && (k === "N1" || +k % 2)).map((k) => [k, OTRO[k]]) : []);
+  /** Bornes de señal: van a contactos sin tensión o a sondas. */
+  const SENAL = { ptc: ["T1", "T2"], mpw: ["T1", "T2"], kn: ["C", "MIN", "MAX"], dep: ["C", "MIN", "MAX"], vf: ["COM", "S1", "S2"] }, SALE = { vf: ["U", "V", "W"], ss: ["2", "4", "6"] };
+  /** De qué es un borne por cómo está marcado de fábrica: "PE", "N", "L" (una fase, sin saber cuál) o null. */
+  function rol(p, k) {
+    const m = C.marca(p.id + "." + k); if (m) return m; if (p.tipo.startsWith("red")) return "L"; const n = k.replace(/_.*/, "");
+    if (p.tipo === "rep4" || p.tipo === "caja" || (["kf", "vf"].includes(p.tipo) && FASES.includes(k)) || (n === "L" && CAT[p.tipo].b.N)) return "L"; return ["pia", "id"].includes(B.clase(p)) && CAT[p.tipo].b.N1 ? "L" : null;
+  }
+  function grupos(e, con, pares) {
+    const m = new Map(), f = (k) => { let r = k; while (m.has(r)) r = m.get(r); return r; }, une = (a, b) => { const x = f(a), y = f(b); if (x !== y) m.set(x, y); };
+    for (const p of e.piezas) { for (const g of B.barras(p)) for (const k of g) une(p.id + "." + g[0], p.id + "." + k); if (con && con(p)) for (const [x, y] of polos(p)) une(p.id + "." + x, p.id + "." + y); }
+    for (const t of e.tubos) if (!t.cortado) une(t.a, t.b); for (const [x, y] of pares || []) une(x, y); return f;
+  }
+  /** Estados que se miran: todo en reposo y, uno a uno, cada aparato accionado. { p: el accionado, con: grupos con las protecciones, solo: grupos sin ellas }. */
+  const guardado = new WeakMap(), TRAMO = new Set(["rest", "atr", "ss", "vf", "rrot"]), sueltoDe = (p) => (p.on !== undefined ? { on: false } : {});
+  function estados(e) {
+    const v = guardado.get(e); if (v && v.n === e.tubos.length && v.m === e.piezas.length) return v.l;
+    const real = (p, c) => c.filter(([x]) => !(TRAMO.has(p.tipo) && !/^(13|14|23|24)$/.test(x)) && !(p.tipo === "rt" && +x < 90)), reposo = (p) => (corta(p) && p.tipo !== "rt" ? [] : real(p, B.contactos({ ...p, ...sueltoDe(p), ...(p.pos !== undefined ? { pos: "0" } : {}) }, {})).filter((c) => c[2]));
+    const R = new Map(e.piezas.map((p) => [p.id, reposo(p)])), l = [];
+    const mete = (p, cs, junto) => { const par = e.piezas.flatMap((q) => (q === p ? cs : junto && q === junto.p ? junto.cs : R.get(q.id)).map(([x, y]) => [q.id + "." + x, q.id + "." + y])); l.push({ p, con: grupos(e, corta, par), solo: grupos(e, null, par) }); };
+    const accionado = (p) => real(p, B.contactos(p, {}, true)).filter(([x, y]) => !R.get(p.id).some(([m, n]) => m === x && n === y));
+    mete(null); for (const p of e.piezas) if (!corta(p) || p.tipo === "rt") {
+      const no = accionado(p), cab = p.tipo === "km" && C.cabezal(e, p), km = CAT[p.tipo].encima && C.debajo(e, p); if (!no.length) continue;
+      // posiciones que nunca coinciden: las dos del selector y las dos salidas del temporizador estrella-triángulo
+      if (p.tipo === "sel3" || p.tipo === "kyd") for (const c of no) mete(p, [c]);
+      // El cabezal va clavado al contactor: el de auxiliares cambia a la vez; el temporizado a la conexión, un rato después; el de desconexión, a la vez al entrar y un rato después al salir.
+      else if (cab) { mete(p, no, { p: cab, cs: accionado(cab) }); if (cab.tipo === "cabt") mete(p, no); } else if (!km || p.tipo === "cabd") mete(p, no);
+    }
+    guardado.set(e, { n: e.tubos.length, m: e.piezas.length, l }); return l;
+  }
+  function llegaE(e, f, g) { const s = new Set(); for (const p of e.piezas) if (p.tipo.startsWith("red") || p.tipo === "tierra") for (const k of Object.keys(CAT[p.tipo].b)) if (f(p.id + "." + k) === g) s.add(p.tipo === "tierra" ? "PE" : k); return s; }
+  function mira(e, a, b) {
+    const pz = new Map(e.piezas.map((p) => [p.id, p])), A = pz.get(deK(a)), D = pz.get(deK(b)), ka = boK(a), kb = boK(b); if (!A || !D || a === b) return null;
+    const LI = (l) => (l.length > 1 ? `${l.slice(0, -1).join(", ")} y ${l[l.length - 1]}` : l[0]), N = (p) => p.nombre || CAT[p.tipo].c, R = (p, k) => `el ${CAT[p.tipo].b[k][2]} de ${N(p)}`, May = (s) => s[0].toUpperCase() + s.slice(1), r = (codigo, titulo, porque, arreglo, c) => ({ codigo, titulo, porque, arreglo, ...(c || nexell) });
+    const bornes = e.piezas.flatMap((p) => Object.keys(CAT[p.tipo].b).map((k) => ({ p, k, id: p.id + "." + k, rol: rol(p, k) })));
+    const W = grupos(e), P = grupos(e, corta), wa = W(a), wb = W(b), pa = P(a), pb = P(b); if (wa === wb) return null;
+    const enW = (g) => bornes.filter((x) => W(x.id) === g), enP = (g) => bornes.filter((x) => P(x.id) === g), GA = enP(pa), GB = enP(pb), ga = enW(wa), gb = enW(wb);
+    /** Lo que de verdad llega a un grupo de bornes: L1, L2, L3, N y PE. */
+    const llega = (g) => new Set(g.flatMap((x) => (x.p.tipo.startsWith("red") ? [x.k] : x.p.tipo === "tierra" ? ["PE"] : []))), la = llega(GA), lb = llega(GB), rolde = (g) => new Set(g.map((x) => x.rol).filter(Boolean)), ra = rolde(GA), rb = rolde(GB);
+    const nom = (s) => (s === "N" ? "el neutro" : s === "PE" ? "la tierra" : s === "L" ? "una fase" : "la fase " + s), roles = [rol(A, ka), rol(D, kb)];
+    /** A qué borne de esos dos aparatos sí puede ir: el que está marcado para lo que lleva la otra punta. */
+    const libre = (k) => e.tubos.filter((t) => t.a === k || t.b === k).length < 2;
+    /** Un cable que viene de la alimentación entra por arriba; el que viene del receptor, o de la entrada de otra protección, sale por abajo. */
+    const reparte = (p) => /^(red|rep|caja|tierra)/.test(p.tipo), viene = (g, w) => llega(g).size > 0 || w.some((x) => reparte(x.p) || (corta(x.p) && polos(x.p).some(([, s]) => s === x.k)));
+    function va(de) {
+      for (const [p, k, y, g] of [[D, kb, a, ra], [A, ka, b, rb]]) {
+        const que = de || (g.has("N") ? "N" : "L"), entra = (y === a ? viene(GA, ga) : viene(GB, gb)), Y = pz.get(deK(y)); if (!g.has(que) || rol(p, k) === que) continue; if (que !== "PE" && corta(Y) && !entra && !corta(p) && !reparte(p)) continue; const l = Object.keys(CAT[p.tipo].b).filter((x) => rol(p, x) === que && y !== p.id + "." + x && libre(p.id + "." + x) && (!corta(p) || polos(p).some(([en, s]) => x === (entra ? en : s)))), ok = l.find((x) => !mira.dentro && prueba(y, p.id + "." + x));
+        if (ok) return `Llévalo al borne ${CAT[p.tipo].b[ok][2]} de ${N(p)}, que es ${PR.funcion(p, ok)}.`;
+      } return null;
+    }
+    const prueba = (x, y) => { mira.dentro = true; try { return mira(e, x, y) === null; } finally { mira.dentro = false; } };
+
+    function deSenal(s) { return r("SENAL", `A ${R(s.p, s.k).replace(/^el /, "")} no se le mete tensión de la red`, `${May(R(s.p, s.k))} es una entrada de señal: trabaja a muy baja tensión. Con 230 V se quema el aparato.`, s.p.tipo === "vf" ? "Entre COM y S1 o S2 va solo un contacto sin tensión: un pulsador, un selector o el contacto de un relé." : "Ahí van solo los hilos de su sonda o de sus electrodos."); }
+
+    // 1. la tierra, solo con la tierra
+    const ta = ra.has("PE"), tb = rb.has("PE");
+    if (ta !== tb) {
+      const [p, k, g] = ta ? [D, kb, rb] : [A, ka, ra], q = g.has("N") ? "N" : g.has("L") ? "L" : null, w = ta ? [A, ka] : [D, kb];
+      return r("TIERRA", q === "N" ? "La tierra no se une con el neutro" : q ? "La tierra no se une con una fase" : "La tierra no pasa por ese borne", q === "N" ? `Unirías ${R(...w)}, que es de tierra, con el neutro. Si se corta el neutro de la calle, todas las carcasas se quedan con tensión.` : q ? `Unirías ${R(...w)}, que es de tierra, con una fase: las carcasas de todos los aparatos quedarían a 230 V.` : `${May(R(p, k))} es ${PR.funcion(p, k)}. El conductor de protección va directo, sin contactos ni aparatos que lo puedan cortar.`,
+        va("PE") || `En ${N(p)} no hay borne de tierra para ese cable. ${CAT[p.tipo].campo ? "Llévalo a un aparato con borne PE." : "La tierra sale del borne principal y va directa al borne PE de cada receptor."}`, norma(q === "N" ? "08_tt" : q ? "24_masas" : "18_aparato"));
+    }
+    // 2. señal y salidas electrónicas, nunca con la red
+    const senal = (g) => g.find((x) => (SENAL[x.p.tipo] || []).includes(x.k)), red = (s) => [...s].some((x) => x === "N" || x[0] === "L");
+    for (const [g, l, ro] of [[GA, lb, rb], [GB, la, ra]]) {
+      const s = senal(g); if (s && red(new Set([...l, ...ro]))) return deSenal(s);
+      const v = g.find((x) => x.p.tipo === "vf" && SALE.vf.includes(x.k)); if (v && red(l)) return r("SALIDA_RED", `La red no entra por la salida de ${N(v.p)}`, `${May(R(v.p, v.k))} es la salida hacia el motor. Si le llega la red, la electrónica se destruye al dar tensión.`, `La red entra por L1, L2 y L3 de ${N(v.p)}. De U, V y W se sale directo al motor.`);
+    }
+    // 3. dos conductores activos distintos
+    const fa = FASES.filter((x) => la.has(x)), fb = FASES.filter((x) => lb.has(x)), na = ra.has("N"), nb = rb.has("N"), La = ra.has("L"), Lb = rb.has("L");
+    if ((na && !La && Lb && !nb) || (nb && !Lb && La && !na)) {
+      const real = (na ? la.has("N") && fb.length : lb.has("N") && fa.length), mal = roles[na ? 1 : 0] === "L" ? [na ? D : A, na ? kb : ka] : null, neu = [na ? A : D, na ? ka : kb];
+      const arr = va() || "El neutro va siempre con bornes marcados N, y la fase con los numerados o marcados L.";
+      return r("FASE_NEUTRO", real ? "Juntarías la fase con el neutro: cortocircuito" : "Ahí se cruzan la fase y el neutro", `${mal ? `${May(R(...mal))} es de fase` : "Por un lado va una fase"} y ${roles[na ? 0 : 1] === "N" ? `${R(...neu)} es de neutro` : "por el otro va el neutro"}. ${real ? "Al dar tensión se tocan los dos sin ningún aparato en medio." : "En cuanto les llegue tensión, o hay cortocircuito o la fase queda en el polo que no protege."}`, arr, norma(real ? "22_corto" : "17_polos"));
+    }
+    const dist = fa.length && fb.length && fa[0] !== fb[0]; if (dist) return r("FASE_FASE", `Juntarías la ${fa[0]} con la ${fb[0]}: cortocircuito`, `A ${R(A, ka).replace(/^el /, "l ").replace(/^l /, "l ")} le llega la fase ${fa[0]} y a${R(D, kb).replace(/^el /, "l ")}, la ${fb[0]}. Entre dos fases hay 400 V: salta la protección al momento.`.replace("A l ", "Al "), "Une cada fase solo con la suya. Sigue el cable desde la llegada y no lo cruces.", norma("22_corto"));
+    // las barras del repartidor son de una fase cada una, salvo en monofásico o si ya se sabe que les llega la misma
+    if (A === D && /^L\d_/.test(ka) && /^L\d_/.test(kb) && ka.slice(0, 2) !== kb.slice(0, 2) && !e.piezas.some((p) => p.tipo === "red1") && !(fa.length && fb.length)) return r("FASE_FASE", "Juntarías dos fases en el repartidor", `Cada barra es de una fase. Con ese cable quedan unidas la ${ka.slice(0, 2)} y la ${kb.slice(0, 2)}.`, "Quita ese puente: de cada barra se sale hacia los aparatos de su fase.", norma("22_corto"));
+
+    // 4. un cable que se salta una protección o une dos circuitos
+    const sal = (g) => g.filter((x) => corta(x.p) && polos(x.p).some(([, s]) => s === x.k)), sa = sal(ga), sb = sal(gb), quien = (l) => [...new Set(l.map((x) => N(x.p)))];
+    if (pa === pb) {
+      const f = e.piezas.filter((p) => corta(p) && grupos(e, (q) => q !== p && corta(q))(a) !== grupos(e, (q) => q !== p && corta(q))(b)), dos = sa.length && sb.length && !sa.some((x) => sb.some((y) => y.p === x.p)), l = f.length ? f.map(N) : quien([...sa, ...sb]);
+      if (dos && !sa.some((x) => polos(x.p).some(([en]) => W(x.p.id + "." + en) === wb)) && !sb.some((x) => polos(x.p).some(([en]) => W(x.p.id + "." + en) === wa))) return unidos();
+      return r("PUENTE", `Ese cable se salta ${l.length === 1 ? N(f[0] || sa[0].p || sb[0].p) : "la protección"}`, `Une lo que hay antes y después de ${LI(l)}: la corriente pasa por el cable y, aunque baje la palanca, el circuito sigue con tensión.`, "No pongas ese puente. El único camino tiene que ser por dentro de la protección: entra por arriba y sale por abajo.", norma("22_todo"));
+    }
+    function unidos() { const [x, y] = [quien(sa)[0], quien(sb)[0]]; return r("SALIDAS", x === y ? `No se unen dos salidas de ${x}` : `No se unen las salidas de ${x} y ${y}`, x === y ? "Cada polo lleva su conductor. Unidos por abajo, se juntan dos fases o la fase con el neutro." : "Quedarían dos circuitos en uno: bajas un magnetotérmico para trabajar y el cable sigue con tensión por el otro.", x === y ? "Deja un cable para cada polo." : `De la salida de ${x} se va a sus receptores o a la entrada de la protección siguiente, por arriba.`, norma("17_circuitos")); }
+    if (sa.length && sb.length && !(sa[0].p.tipo === "rt" && sb[0].p.tipo === "rt")) return unidos();
+    for (const [s, g] of [[sa, gb], [sb, ga]]) if (s.length && g.some((x) => x.p.tipo.startsWith("red"))) { const x = s[0], en = OTRO[x.k]; return r("AL_REVES", `La llegada no entra por la salida de ${N(x.p)}`, `${May(R(x.p, x.k))} es ${PR.funcion(x.p, x.k)}. El cuadro se alimenta por arriba y se reparte por abajo: quien lo abra dará por muerto un borne que tiene tensión.`, g.some((y) => y.rol === "N") !== /^N/.test(x.k) ? "El neutro va con los bornes marcados N y no pasa por los polos de fase." : `Llévalo al borne ${CAT[x.p.tipo].b[en][2]} de ${N(x.p)}, que es ${PR.funcion(x.p, en)}.`); }
+
+    // 5. los dos lados de lo mismo en el mismo aparato
+    if (A === D) {
+      if (B.contactos(A, {}, true).some(([x, y]) => (x === ka && y === kb) || (x === kb && y === ka))) return r("CONTACTO", `Ese cable anula ${corta(A) ? N(A) : "un contacto de " + N(A)}`, `Une ${R(A, ka)} con ${R(A, kb)}, que son los dos lados del mismo contacto: la corriente pasa siempre, esté abierto o cerrado.`, "De un lado del contacto llega la corriente y del otro sale hacia el siguiente aparato.");
+    }
+    const entreFases = (p, x, y) => `Su bobina es de 400 V: a ${CAT[p.tipo].b[x][2]} le llega una fase por el mando y a ${CAT[p.tipo].b[y][2]}, otra fase distinta.`, PAR = (p) => (CAT[p.tipo].b.A1 ? [["A1", "A2"]] : p.tipo === "piloto" ? [["X1", "X2"]] : p.tipo === "motor" ? [["U1", "U2"], ["V1", "V2"], ["W1", "W2"]] : p.tipo === "m1" ? [["U1", "U2"], ["Z1", "Z2"]] : p.tipo === "cond" ? [["1", "2"]] : []);
+    for (const p of new Set(ga.map((x) => x.p))) for (const [x, y] of PAR(p)) { const X = p.id + "." + x, Y = p.id + "." + y; if ((W(X) === wa && W(Y) === wb) || (W(X) === wb && W(Y) === wa)) return r("BOBINA", `${N(p)}: ${CAT[p.tipo].b[x][2]} y ${CAT[p.tipo].b[y][2]} quedarían unidos`, `Son los dos extremos de lo mismo. Unidos, la corriente pasa por el cable y no por ${p.tipo === "piloto" ? "la lámpara" : p.tipo === "cond" ? "el condensador" : "la bobina"}: no funciona y, con tensión, hay cortocircuito.`, p.tipo === "motor" ? "Cada bobina se une con otra distinta: en estrella, los tres finales juntos; en triángulo, el final de una con el principio de la siguiente." : p.tipo === "m1" ? "Cada bobina va entre la fase y el neutro, y la auxiliar, Z1-Z2, con su condensador en serie." : p.tipo === "cond" ? "Cada punta va a un borne distinto del motor." : p.ub === 400 ? entreFases(p, x, y) : `A ${CAT[p.tipo].b[x][2]} le llega la fase del mando y de ${CAT[p.tipo].b[y][2]} se vuelve al neutro.`); }
+
+    // 6. con los contactos como están en reposo, y con cada aparato accionado: ¿se juntan dos conductores o se rodea una protección?
+    const sin = (t) => [...t].filter((x) => x !== "PE");
+    for (const { p, con, solo } of estados(e)) {
+      const ca = con(a), cb = con(b), x = sin(llegaE(e, con, ca)), y = sin(llegaE(e, con, cb));
+      if (ca !== cb) {
+        const s = bornes.find((q) => (SENAL[q.p.tipo] || []).includes(q.k) && ((con(q.id) === ca && y.length) || (con(q.id) === cb && x.length))); if (s) return deSenal(s);
+        if (x.length && y.length && !x.some((q) => y.includes(q))) return r("AL_CERRAR", p ? `Cortocircuito en cuanto actúe ${N(p)}` : `Juntarías ${nom(x[0])} con ${nom(y[0])}: cortocircuito`, `Por un lado llega ${nom(x[0])} y por el otro, ${nom(y[0])}, a través de contactos que ${p ? `están cerrados cuando actúa ${N(p)}` : "ya están cerrados en reposo"}. Se juntan sin ningún aparato en medio.`, x[0] === "N" || y[0] === "N" ? "Entre la fase y el neutro tiene que haber siempre un receptor: una bobina, un piloto, una lámpara. Lleva ese cable al receptor, no al otro conductor." : "Lo que entra por una fase sigue por la misma hasta el final. Sigue el cable y no lo cruces.", norma("22_corto"));
+      } else if (solo(a) !== solo(b) && x.length) {
+        const l = e.piezas.filter((q) => corta(q) && polos(q).some(([m, n]) => { const M = solo(q.id + "." + m), O = solo(q.id + "." + n), A2 = solo(a), B2 = solo(b); return (M === A2 && O !== A2) || (O === A2 && M !== A2) || (M === B2 && O !== B2) || (O === B2 && M !== B2); })).map(N);
+        return r("PUENTE", "Ese cable se salta una protección", `Une dos puntos que ya están unidos pasando por ${LI(l)}${p ? ` cuando actúa ${N(p)}` : ""}. Con el cable, la corriente tiene un segundo camino y ese aparato deja de cortar.`, "Alimenta cada circuito por un solo sitio: la salida de su propio magnetotérmico.", norma("22_todo"));
+      }
+    }
+    const e2 = { ...e, tubos: [...e.tubos, { id: "?", a, b }] }, P2 = grupos(e2, corta), porP = new Map(); for (const x of bornes) { const g = P2(x.id); if (!porP.has(g)) porP.set(g, []); porP.get(g).push(x); }
+    // 7. un receptor con el mismo conductor en sus dos bornes
+    for (const p of e.piezas) for (const [x, y] of CAT[p.tipo].b.A1 ? [["A1", "A2"]] : p.tipo === "piloto" ? [["X1", "X2"]] : []) { const X = P2(p.id + "." + x), Y = P2(p.id + "." + y); if (X !== P2(a) && Y !== P2(a)) continue; const l = [...llega(porP.get(X))], m = [...llega(porP.get(Y))]; if (l.length === 1 && m.length === 1 && l[0] === m[0]) return r("MISMO", `${N(p)} no recibiría tensión`, `Sus dos bornes, ${CAT[p.tipo].b[x][2]} y ${CAT[p.tipo].b[y][2]}, quedarían con ${nom(l[0])}. Sin diferencia entre los dos no pasa corriente y no funciona nunca.`, p.ub === 400 ? entreFases(p, x, y) : l[0] === "N" ? `Al ${CAT[p.tipo].b[x][2]} le tiene que llegar la fase del mando.` : `El ${CAT[p.tipo].b[y][2]} vuelve al neutro.`); }
+    return null;
+  }
+  /** Lo que solo se ve haciendo funcionar el cuadro entero: con lo que se acaba de poner aparece un fallo de los que nunca valen.
+   *  e es el montaje de antes, n el de ahora y revisa(montaje) da sus avisos. Solo cuenta lo nuevo: un montaje que ya viene mal se
+   *  tiene que poder arreglar. Si ya había un fallo de esa clase, se quita de en medio y se mira si lo nuevo falla por su cuenta. */
+  const NUNCA = ["CORTO", "FASE_TIERRA", "PE_NEUTRO", "NEUTRO_DIF", "SENAL_RED", "VF_SALIDA", "FUERA_IGA", "DIF_FUGA", "DIF_UNIDOS"];
+  function rompe(e, n, revisa) {
+    const da = (m, c) => revisa(m).filter((q) => q.codigo === c && q.nivel === "error"), toca = (l) => new Set(l.flatMap((q) => q.piezas));
+    const nuevos = n.tubos.filter((t) => !e.tubos.some((q) => q.id === t.id && q.a === t.a && q.b === t.b)), base = n.tubos.length - nuevos.length === e.tubos.length ? e : { ...n, tubos: n.tubos.filter((t) => !nuevos.includes(t)) };
+    function nuevo(c) {
+      const hay = da(n, c); if (!hay.length) return null; const ya = da(base, c); if (!ya.length) return hay[0];
+      const viejas = toca(ya); if (![...toca(hay)].some((p) => !viejas.has(p))) return null;
+      for (const t of base.tubos) { const m = { ...base, tubos: base.tubos.filter((q) => q !== t) }; if (da(m, c).length) continue; const x = da({ ...n, tubos: n.tubos.filter((q) => q.id !== t.id) }, c).find((q) => q.piezas.some((p) => !viejas.has(p))); if (x) return x; }
+      return null;
+    }
+    for (const c of NUNCA) { const x = nuevo(c); if (x) return { codigo: x.codigo, titulo: `Con ese cable: ${x.titulo[0].toLowerCase()}${x.titulo.slice(1)}`, porque: [x.sintoma, x.porque].filter(Boolean).join(" "), arreglo: x.arreglo, cita: x.cita, literal: x.literal || null }; }
+    return null;
+  }
+  return { mira, rol, rompe, NUNCA };
 });
 
 /* NEXELLdox — banco de baja tensión: las tarjetas. Cada una es un cuadro completo que se puede ver funcionando o cablear a mano.
@@ -5180,7 +5350,7 @@ if (typeof NexellDatos === "undefined") {
       { id: "pinza", t: "Pinza", ayuda: "Pinza amperimétrica: abraza un solo cable. Si coges a la vez la fase y el neutro, sus corrientes se anulan y marca cero.", ancho: 130, alto: 208, puntas: [{ k: "tenaza", t: "Tenaza", color: AMBAR, sale: [65, 4] }], caratula: CAR.pinza,
         // a los dos lados de cada cable, donde sale solo de su borne y no va en el mazo
         puntos: (e) => e.tubos.filter((t) => !t.peine).flatMap((t) => { const r = red.rutas()[t.id]; if (!r || r.length < 2) return []; const n = red.numero(t), en = (p, q) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, d = Math.min(0.9, l / 2) / l; return [p[0] + (q[0] - p[0]) * d, p[1] + (q[1] - p[1]) * d]; }; return [["a", r[0], r[1]], ["b", r[r.length - 1], r[r.length - 2]]].map(([l, p, q]) => { const [x, y] = en(p, q); return { id: t.id + "@" + l, x, y, rotulo: `Cable ${n ? n + ", " : ""}${t.c}` }; }); }),
-        fuera: ({ tubo, estado }) => tubo && (((estado && estado.tubos) || []).some((t) => t.id === tubo && t.peine) ? { nivel: "aviso", titulo: "En un peine no entra la tenaza", porque: "Es una barra pegada a los magnetotérmicos: no hay cable que abrazar.", arreglo: "Mide en el cable que alimenta el peine o en la salida de cada magnetotérmico.", cita: NEX, literal: null } : { nivel: "aviso", titulo: "Ahí van los cables juntos", porque: "En la canaleta la tenaza abrazaría varios a la vez y mediría la suma de sus corrientes.", arreglo: "Suéltala junto a un borne, donde el cable sale solo.", cita: NEX, literal: null }),
+        fuera: ({ tubo }, k, estado) => tubo && (((estado && estado.tubos) || []).some((t) => t.id === tubo && t.peine) ? { nivel: "aviso", titulo: "En un peine no entra la tenaza", porque: "Es una barra pegada a los magnetotérmicos: no hay cable que abrazar.", arreglo: "Mide en el cable que alimenta el peine o en la salida de cada magnetotérmico.", cita: NEX, literal: null } : { nivel: "aviso", titulo: "Ahí van los cables juntos", porque: "En la canaleta la tenaza abrazaría varios a la vez y mediría la suma de sus corrientes.", arreglo: "Suéltala junto a un borne, donde el cable sale solo.", cita: NEX, literal: null }),
         leer: (q, { estado: e }) => { const t = q.tenaza && e.tubos.find((x) => x.id === q.tenaza.split("@")[0]); return t ? pinza(e, ya(), red.dyn(), red.iz, t, red.numero(t)) : nada("Lleva la tenaza a un cable."); } },
       { id: "buscapolos", t: "Buscapolos", ayuda: "Toca un solo borne con la punta y el dedo en el mango. Enciende si hay fase. No mide voltios y no sirve para asegurar que no hay tensión.", ancho: 130, alto: 184, puntas: [{ k: "punta", t: "Punta", color: GRIS, sale: [28, 178] }], puntos: bornes, caratula: CAR.buscapolos,
         leer: (q, { estado: e }) => pt([q.punta], e, (k) => buscapolos(e, ya(), k), "Lleva la punta a un borne.") },
@@ -5462,8 +5632,19 @@ if (typeof NexellDatos === "undefined") {
     cargar(e, tension) { cargando = true; NxBanco.ir("libre"); cargando = false; nuevos.add(e); deTarjeta.add(e); NxBanco.poner(e); NxBanco.escena.encuadrar(); if (tension !== marcha) $("bMarcha").click(); } });
   // En la práctica nada se conecta solo: el aparato toma su papel de la lista y el cable es el que ha elegido el alumno.
   const zPoner = Z.poner, zUnir = Z.unir, zBoca = Z.boca;
-  Z.poner = (e, tipo, x, y) => { const q = TJ.papel(e, tipo); if (!q) return zPoner(e, tipo, x, y); const n = Z.copia(e); for (const t of n.tubos) if (t.id === q.id) t.id = `${t.id}_${n.tubos.length}`; n.piezas.push({ ...Z.copia(q), x, y }); return { estado: n, id: q.id }; };
-  Z.unir = (e, a, b) => { if (!TJ.practicando()) return zUnir(e, a, b); const c = TJ.cable; if (!c.c || !c.s) return { error: { titulo: "Elige antes el cable", porque: "En la práctica el cable lo eliges tú: su color dice para qué es y su sección, cuánta corriente aguanta.", arreglo: "En el panel de la derecha, toca un color y una sección. Luego vuelve a unir los dos bornes.", cita: "Recomendación de Nexell; no es norma.", literal: null } }; const r = zUnir(e, a, b); if (r.estado) Object.assign(r.estado.tubos[r.estado.tubos.length - 1], { c: c.c, s: c.s }); return r; };
+  Z.poner = (e, tipo, x, y) => { const q = TJ.papel(e, tipo); if (!q) { const r = zPoner(e, tipo, x, y); return r.estado && tipo === "peine" ? sinPeine(e, r) : r; } const n = Z.copia(e); for (const t of n.tubos) if (t.id === q.id) t.id = `${t.id}_${n.tubos.length}`; n.piezas.push({ ...Z.copia(q), x, y }); return { estado: n, id: q.id }; };
+  // Lo imposible no se deja poner, en ningún modo: se dice por qué y a qué borne va. En la práctica el borne bueno sale de su esquema.
+  const IM = NxBtImposible(B, C, PR), suyo = (e) => PR.variante(GA.sol(TJ.cuadro), e), zMover = Z.moverExtremo, zHueco = Z.hueco;
+  function imposible(e, a, b) { const x = IM.mira(e, a, b); if (!x) return null; const p = TJ.practicando() && PR.explica(suyo(e), e, { a: b, b: a, c: "", s: 0 }); return { error: p && p.sobra ? { ...x, arreglo: p.arreglo } : x }; }
+  /** La revisión del último montaje se guarda: la pantalla pide enseguida la del mismo que se acaba de probar aquí. */
+  const vistos = new WeakMap(), repasado = (e) => { if (!vistos.has(e)) vistos.set(e, R.revisar(e)); return vistos.get(e); };
+  const entero = (e, r) => { const x = r.estado && IM.rompe(e, r.estado, (m) => repasado(m).avisos); return x ? { error: x } : r; };
+  /** Un cable que se puede poner pero no va ahí: se dice al soltarlo; el porqué queda en el panel. */
+  function explicaYa(e, t) { const x = PR.explica(suyo(e), e, t); if (x && x.grave) queueMicrotask(() => dice(`${x.titulo}. Te lo explico en el panel.`, true)); }
+  const sinPeine = (e, r) => { const ya = new Set(e.tubos.map((t) => t.id)), n = Z.copia(r.estado), l = n.tubos.filter((t) => t.peine && !ya.has(t.id)); n.tubos = n.tubos.filter((t) => !l.includes(t)); for (const t of l) { const no = imposible(n, t.a, t.b); if (no) return no; n.tubos.push(t); } return entero(e, r); };
+  Z.moverExtremo = (e, id, lado, d, ...x) => { const t = e.tubos.find((q) => q.id === id), no = d.boca && !t.peine && imposible(Z.borrarTubo(e, id), t[lado === "a" ? "b" : "a"], d.boca); if (no) return no; const r = zMover(e, id, lado, d, ...x); return t.peine ? r : entero(e, r); };
+  Z.hueco = (e, tipo, x, y, rutas, rot) => zHueco(e, tipo, x, y, rutas, rot, tipo === "peine" ? (h) => !!Z.poner(e, tipo, h.x, h.y).estado : null);
+  Z.unir = (e, a, b) => { const no = imposible(e, a, b); if (no) return no; if (!TJ.practicando()) return entero(e, zUnir(e, a, b)); const c = TJ.cable; if (!c.c || !c.s) return { error: { rotulo: "Falta un paso", titulo: "Elige antes el cable", porque: "En la práctica el cable lo eliges tú: su color dice para qué es y su sección, cuánta corriente aguanta.", arreglo: "En el panel de la derecha, toca un color y una sección. Luego vuelve a unir los dos bornes.", cita: "Recomendación de Nexell; no es norma.", literal: null } }; const r = zUnir(e, a, b); if (r.estado) Object.assign(r.estado.tubos[r.estado.tubos.length - 1], { c: c.c, s: c.s }); const f = entero(e, r); if (f.estado) explicaYa(f.estado, f.estado.tubos.at(-1)); return f; };
   /** Al señalar un borne se dice también para qué es; en la lista de conexiones de una solución basta su número. */
   let lista = false; const unidos = M.componentes; M.componentes = (e) => { lista = true; queueMicrotask(() => { lista = false; }); return unidos(e); };
   Z.boca = (e, k) => { const q = zBoca(e, k), p = q && e.piezas.find((x) => x.id === idDe(k)); return q && (lista ? q : { ...q, rotulo: `${q.rotulo}: ${PR.funcion(p, B.borneDe(k))}` }); };
@@ -5688,7 +5869,7 @@ if (typeof NexellDatos === "undefined") {
   const PERS = ["SIN_DIF", "SIN_TIERRA", "DIF_MA", "TIERRA_ALTA", "NEUTRO_DIF", "DIF_UNIDOS", "PE_APARATO", "PE_SERIE", "PE_NEUTRO", "FASE_TIERRA", "POLARIDAD", "NEUTRO_CORTADO", "NEUTRO_IGA", "NEUTRO_PIA", "SIN_BORNE", "AV_MASA", "AV_MUDO", "AV_NP"], CAB = ["SECCION", "SECCION_DI", "SECCION_MOTOR", "SECCION_N", "SECCION_PE", "SECCION_VIV", "CALIBRE", "SIN_PIA", "SIN_IGA", "FUERA_IGA", "SOBRECARGA", "PDC_JUSTO"];
   NxPantalla.montar({
     M, Z, retos: { LECCIONES: L.LECCIONES, AVERIAS: L.AVERIAS, ejemplo: estrena(L.ejemplo) }, dibujos: NxBtPlanos(B, C).vista(VIVO), practica: true, clave: "nexell.bancobt.v1", seccion, instrumentos: MEDIDAS,
-    revisar: (e) => { E = e; const r = R.revisar(e); apunta(e, r); return r; }, abiertas: B.FAMILIAS.slice(0, 2), fijas: new Set(Object.keys(CAT)), rotuladas: new Set(), get tramo() { return elPeine ? FI.PEINE : FI.CABLE; }, acciones, campos, lecturas, puentes: true, accionesTramo: true,
+    revisar: (e) => { E = e; const r = repasado(e); apunta(e, r); return r; }, abiertas: B.FAMILIAS.slice(0, 2), fijas: new Set(Object.keys(CAT)), rotuladas: new Set(), get tramo() { return elPeine ? FI.PEINE : FI.CABLE; }, acciones, campos, lecturas, puentes: true, accionesTramo: true,
     marcador(r) { const hay = r.lucen + r.andan > 0; return [["Funciona", r.circula, "Sí", "No"], ["Personas", hay ? !PERS.some((c) => r.codigos.has(c)) : null, "Protegidas", hay ? "En peligro" : "–"], ["Cables", hay ? !CAB.some((c) => r.codigos.has(c)) : null, "Protegidos", hay ? "Sin proteger" : "–"]]; },
     alMarcha(r, e, { tapada }) { if (tapada) return ["Con tensión. Prueba, mide y busca la avería."]; const g = e.piezas.some((p) => p.tipo === "marcha"); if (r.saltos.length) return ["Con tensión. Mira abajo qué ha saltado.", true]; if (!r.circula) return [(r.avisos.find((a) => a.grupo === "circuito" && a.codigo !== "SUELTA") || { titulo: "Todavía no funciona nada" }).titulo + ".", true]; return [g ? "Con tensión. Pulsa el botón verde de marcha." : "Con tensión. Toca los interruptores y las palancas."]; },
     sonda(t, r, on) { if (t.peine) return "Peine: une los bornes de arriba"; const S = on && VIVO.sim && VIVO.sim.S; return `${num(t.s)} mm² ${t.c}` + (S ? ` · ${num(S.cable(t.id), 2)} A` : ` · aguanta ${num(VIVO.iz(t), 1)} A`); },
