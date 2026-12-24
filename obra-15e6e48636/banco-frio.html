@@ -2033,7 +2033,8 @@ if (typeof NexellDatos === "undefined") {
     const mover = (dx, dy) => { const r = tam(); vb[0] = Math.max(-vb[2] * 0.7, Math.min(ANCHO - vb[2] * 0.3, vb[0] - dx * vb[2] / r.width)); vb[1] = Math.max(-ALTO - vb[3] * 0.7, Math.min(-vb[3] * 0.3, vb[1] - dy * vb[3] / r.height)); ver(); };
     // arrastrar el fondo desplaza; la rueda y el pellizco acercan
     const dedos = new Map(), dos = () => { const [a, b] = [...dedos.values()]; return [Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; };
-    lienzo.addEventListener("pointerdown", (ev) => { dedos.set(ev.pointerId, [ev.clientX, ev.clientY]); try { lienzo.setPointerCapture(ev.pointerId); } catch (e) { /* puntero simulado */ } });   // si suelta fuera del lienzo, también se entera
+    lienzo.addEventListener("pointerdown", (ev) => { dedos.set(ev.pointerId, [ev.clientX, ev.clientY]); try { lienzo.setPointerCapture(ev.pointerId); } catch (e) { /* puntero simulado */ }   // si suelta fuera del lienzo, también se entera
+      if (dedos.size === 2) lienzo.dispatchEvent(new CustomEvent("nx-pellizco")); });                                 // dos dedos es ampliar: la pantalla deja lo que empezó el primero (fallo 40 del repaso)
     lienzo.addEventListener("pointermove", (ev) => {
       const d = dedos.get(ev.pointerId); if (!d) return;
       if (dedos.size === 2) { const a = dos(); dedos.set(ev.pointerId, [ev.clientX, ev.clientY]); const b = dos(); acercar(a[0] / b[0], b[1], b[2]); mover(b[1] - a[1], b[2] - a[2]); return; }
@@ -2513,7 +2514,10 @@ if (typeof NexellDatos === "undefined") {
   }
   S.alPintar(() => { colocar(); if (MED) MED.colocar(); });
   /** Casillas de `campos`: al cambiar una, pon({clave: valor}). */
+  const abiertos = new Set();                                                // apartados de datos que el alumno ha desplegado: siguen así al repintar
+  /** Campos de una pieza. Los que llevan `g` van juntos en un apartado desplegable con ese nombre. */
   function controles(campos, pon) {
+    const grupos = [...new Set(campos.filter((c) => c.g).map((c) => c.g))]; if (grupos.length) return el("div", {}, controles(campos.filter((c) => !c.g), pon), grupos.map((g) => { const d = el("details", { class: "grupo" }, el("summary", {}, g), controles(campos.filter((c) => c.g === g).map((c) => ({ ...c, g: null })), pon)); d.open = abiertos.has(g); d.ontoggle = () => { if (d.open) abiertos.add(g); else abiertos.delete(g); }; return d; }));
     return el("div", { class: "campos" }, campos.map((c) => {
       const f = c.opciones ? el("select", {}, c.opciones.map(([v, t]) => el("option", { value: v, selected: v === c.v }, t))) : el("input", { type: "text", inputmode: "decimal", placeholder: c.vacio || null, value: c.v === null || c.v === undefined ? "" : String(c.v).replace(".", ",") });
       f.onchange = () => {
