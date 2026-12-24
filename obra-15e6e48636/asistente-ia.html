@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Asistente de NEXELL INSTALACIONES</title>
+<!-- Página del asistente de IA para particulares (fase A3/A4). La rellena scripts/build_asistente_ia_pagina.py:
+     https://wwhbnkhdgmcrqtppdyai.supabase.co/functions/v1/asistente-ia (función Edge asistente-ia), 0x4AAAAAAHASm4yM5pVfccdl (clave pública de Cloudflare) y
+     ./#nx-contacto. Todo lo que llega del servidor se escribe con textContent: nunca como HTML. -->
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<style>
+:root{--ink:#0F2436;--blue:#0070BB;--mut:#545454;--line:#E3E7EB;--bg:#F5F7F9;--green:#86C61E;--gdark:#4f7a10;
+  --aviso:#B3261E;--font:"Helvetica Neue",Helvetica,Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--font);font-size:16px;line-height:1.5;color:var(--ink);background:var(--bg)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:12px 20px}
+header a{color:var(--ink);text-decoration:none;font-weight:700;letter-spacing:.04em}
+main{max-width:760px;margin:0 auto;padding:24px 20px 48px}
+h1{font-size:26px;margin:0 0 8px}
+.entrada{color:var(--mut);margin:0 0 20px}
+form{background:#fff;border:1px solid var(--line);padding:16px}
+label{display:block;font-weight:700;margin-bottom:6px}
+textarea{width:100%;min-height:96px;font:inherit;padding:10px;border:1px solid #C9D1D8;resize:vertical}
+textarea:focus,button:focus,a:focus{outline:3px solid var(--blue);outline-offset:2px}
+.fila{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:10px}
+.cuenta{color:var(--mut);font-size:14px}
+button{font:inherit;background:var(--ink);color:#fff;border:1px solid var(--ink);padding:10px 18px;cursor:pointer}
+button[disabled]{opacity:.55;cursor:wait}
+.privacidad{color:var(--mut);font-size:14px;margin:12px 0 0}
+#respuesta{margin-top:20px}
+.tarjeta{background:#fff;border:1px solid var(--line);border-left:4px solid var(--green);padding:16px;margin-bottom:12px}
+.tarjeta.aviso{border-left-color:var(--aviso)}
+.tarjeta p{margin:0 0 10px}
+.citas{margin:0;padding-left:18px;font-size:14px;color:var(--mut)}
+.citas a{color:var(--blue)}
+.derivar{display:inline-block;margin-top:6px;background:var(--blue);color:#fff;padding:10px 16px;text-decoration:none}
+.nota{font-size:14px;color:var(--mut);margin-top:24px;border-top:1px solid var(--line);padding-top:12px}
+</style>
+</head>
+<body>
+<header><a href="./">NEXELL INSTALACIONES</a></header>
+<main>
+  <h1>Pregunta sobre tu instalación</h1>
+  <p class="entrada">Uso, mantenimiento y normas de la electricidad, la calefacción, el aire acondicionado y el agua de tu casa.
+    Cada respuesta sale de una ficha revisada y te dice en qué norma se apoya.</p>
+
+  <form id="formulario" novalidate>
+    <label for="pregunta">¿Qué equipo tienes en casa y qué te pasa?</label>
+    <textarea id="pregunta" name="pregunta" maxlength="1000" required
+      aria-describedby="cuenta privacidad"></textarea>
+    <div class="cf-turnstile" data-sitekey="0x4AAAAAAHASm4yM5pVfccdl" data-language="es"></div>
+    <div class="fila">
+      <span id="cuenta" class="cuenta">0 de 1000 caracteres</span>
+      <button id="enviar" type="submit">Preguntar</button>
+    </div>
+    <p id="privacidad" class="privacidad">No guardamos tus preguntas. No escribas tu nombre, tu dirección ni tu teléfono.
+      Puedes hacer hasta 10 preguntas al día.</p>
+  </form>
+
+  <section id="respuesta" aria-live="polite"></section>
+
+  <p class="nota">El asistente orienta, no sustituye a un profesional. Las reparaciones y modificaciones de la instalación
+    las hace una empresa habilitada.</p>
+</main>
+<script>
+(function () {
+  "use strict";
+  var FUNCION = "https://wwhbnkhdgmcrqtppdyai.supabase.co/functions/v1/asistente-ia";
+  var PRESUPUESTO = "./#nx-contacto";
+  var DERIVAR = {
+    presupuesto: { texto: "Pedir presupuesto", url: PRESUPUESTO },
+    calculadora: { texto: "Abrir la calculadora de cables", url: "calculadora-seccion-cable.html" },
+    seguridad: null
+  };
+  var form = document.getElementById("formulario");
+  var area = document.getElementById("pregunta");
+  var cuenta = document.getElementById("cuenta");
+  var boton = document.getElementById("enviar");
+  var salida = document.getElementById("respuesta");
+
+  area.addEventListener("input", function () { cuenta.textContent = area.value.length + " de 1000 caracteres"; });
+
+  function el(tag, clase, texto) {
+    var n = document.createElement(tag);
+    if (clase) n.className = clase;
+    if (texto != null) n.textContent = texto;
+    return n;
+  }
+
+  function urlSegura(u) {
+    try { var x = new URL(u, location.href); return x.protocol === "https:" ? x.href : null; } catch (e) { return null; }
+  }
+
+  var CAIDO = { tipo: "error", enlace: "El asistente no está disponible ahora. Si lo necesitas, pide presupuesto.", bloques: [], derivar: "presupuesto" };
+
+  function pintar(r) {
+    if (!r || typeof r.enlace !== "string" || !r.enlace) r = CAIDO;
+    salida.textContent = "";
+    var aviso = r.tipo === "seguridad_gas" || r.tipo === "seguridad_electrica" || r.tipo === "seguridad_agua" || r.tipo === "error" || r.tipo === "limite";
+    var t = el("div", "tarjeta" + (aviso ? " aviso" : ""));
+    if (aviso) t.setAttribute("role", "alert");
+    t.appendChild(el("p", null, String(r.enlace || "")));
+    (Array.isArray(r.bloques) ? r.bloques : []).forEach(function (b) {
+      t.appendChild(el("p", null, String(b.texto || "")));
+      var citas = Array.isArray(b.citas) ? b.citas : [];
+      if (citas.length) {
+        var ul = el("ul", "citas");
+        citas.forEach(function (c) {
+          var li = el("li");
+          var u = urlSegura(c.url);
+          if (u) { var a = el("a", null, String(c.texto || "")); a.href = u; a.rel = "noopener"; a.target = "_blank"; li.appendChild(a); }
+          else li.textContent = String(c.texto || "");
+          ul.appendChild(li);
+        });
+        t.appendChild(ul);
+      }
+    });
+    var d = DERIVAR[r.derivar];
+    if (d) { var a = el("a", "derivar", d.texto); a.href = d.url; t.appendChild(a); }
+    salida.appendChild(t);
+  }
+
+  form.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var pregunta = area.value.trim();
+    if (!pregunta) { pintar({ tipo: "error", enlace: "Escribe tu pregunta.", bloques: [], derivar: null }); return; }
+    var token = window.turnstile ? window.turnstile.getResponse() : "";
+    boton.disabled = true;
+    boton.textContent = "Buscando…";
+    fetch(FUNCION, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ pregunta: pregunta, turnstile: token || "" })
+    }).then(function (res) { return res.json(); })
+      .then(pintar)
+      .catch(function () { pintar(CAIDO); })
+      .then(function () {
+        boton.disabled = false;
+        boton.textContent = "Preguntar";
+        if (window.turnstile) window.turnstile.reset();
+      });
+  });
+})();
+</script>
+</body>
+</html>

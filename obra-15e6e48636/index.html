@@ -139,6 +139,8 @@ html{scroll-behavior:smooth}section[id]{scroll-margin-top:12px}
     d.showModal(); }); });
   d.querySelector(".nx-cerrar").addEventListener("click", function () { d.close(); });
   d.addEventListener("click", function (e) { if (e.target === d) d.close(); });
+  // El asistente de IA enlaza a ./#nx-contacto: abre el formulario al cargar.
+  if (location.hash === "#nx-contacto") d.showModal();
   f.addEventListener("submit", function (e) {
     e.preventDefault();
     var v = function (n) { return f.elements[n].value.trim(); };
