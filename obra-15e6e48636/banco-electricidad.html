@@ -2859,7 +2859,7 @@ if (typeof NexellDatos === "undefined") {
   mot("mdah", "Motor Dahlander, dos velocidades", "Dahlander", caja(["1U", "1V", "1W"], ["2U", "2V", "2W"]), ["2/2,4", "4,5/5,5"], "Un solo bobinado con toma en el centro. Por 1U-1V-1W va lento; por 2U-2V-2W, con las otras tres unidas, va al doble.");
   mot("mdev", "Motor de dos devanados", "Dos devanados", caja(["1U", "1V", "1W"], ["2U", "2V", "2W"]), ["0,9/1,4"], "Dos bobinados separados en el mismo motor, uno para cada velocidad. Nunca los dos a la vez.");
   mot("mpw", "Compresor de devanado partido", "Devanado partido", caja(["1", "2", "3", "T1"], ["7", "8", "9", "T2"]), ["7,5", "15"], "El bobinado está hecho en dos mitades en paralelo. Arranca con una y, al segundo, entra la otra. Lleva sondas de temperatura en T1 y T2.");
-  CAT.mpw.b.PE = [7.6, 1, "PE", "tierra"]; RL.mpw = { cargas: (p, d) => [["T1", "T2", d && d.cal > 1.6 ? 4000 : 300, 0]] };
+  CAT.mpw.b.PE = [7.6, 1, "PE", "tierra"]; RL.mpw = { caliente: 1.6, cargas: (p, d) => [["T1", "T2", d && d.cal > RL.mpw.caliente ? 4000 : 300, 0]] };
   mot("mrb", "Motor de rotor bobinado", "Rotor bobinado", caja(["U", "V", "W"], ["K", "L", "M"]), ["7,5", "15"], "El rotor también tiene bobinas y salen por tres anillos. Poniéndoles resistencias, arranca con mucha fuerza.");
   mot("m1", "Motor monofásico con condensador", "Motor monofásico", caja(["U1", "Z1"], ["U2", "Z2"], 3.2), ["0,37", "0,75"], "Una bobina principal y otra auxiliar. La auxiliar lleva un condensador en serie, que es lo que crea el giro.");
   CAT.motor.g = F.mot;
@@ -3177,10 +3177,12 @@ if (typeof NexellDatos === "undefined") {
           const m = S.mot.get(p.id), n = d.n || 0, MM = MQ.modos(p), ref = MM.reduce((a, x) => (x.p > a.p ? x : a)), kp = ref.par / Math.max(...MM.map((x) => x.par)), nr = n / ref.sinc, sm = Math.max(...MM.map((x) => x.sinc));
           const carga = kp * (0.05 * Math.sign(n) + 0.85 * nr * Math.abs(nr)); let g = (m.par - (Math.abs(n) < 0.01 && Math.abs(m.par) < 0.05 ? m.par : carga)) / 1.1, nn = n + g * dt;
           if (Math.abs(m.par) < 0.02 && Math.abs(nn) < 0.02) nn = 0; if (n * nn < 0 && Math.abs(m.par) < 0.05) nn = 0;
-          nn = Math.max(-1.02 * sm, Math.min(1.02 * sm, nn)); if (Math.abs(nn - n) > 1e-5) cambia = true; d.n = nn; d.im = Math.max(...m.i); d.par = m.par; if (m.con) d.sync = m.sinc; d.rel = m.rel;
+          nn = Math.max(-1.02 * sm, Math.min(1.02 * sm, nn)); if (Math.abs(nn - n) > 1e-5 && (Math.max(...m.i) > 1e-3 || Math.max(...m.u) > 0.5)) cambia = true;       // sin tensión, la velocidad a la que se va parando no cambia la red
+          d.n = nn; d.im = Math.max(...m.i); d.par = m.par; if (m.con) d.sync = m.sinc; d.rel = m.rel;
           if (p.tipo === "mrb") { const i2 = MM[0].i2 * m.rel * (m.con ? 1 : 0); if (Math.abs(i2 - (d.i2 || 0)) > 0.05) { d.i2 = i2; cambia = true; } }
           const giro = Math.abs(nn) > 0.9 * (d.sync || 1) && Math.abs(nn) > 0.15 ? Math.sign(nn) : 0; if (giro !== (d.giro || 0)) { d.giro = giro; if (giro) nota("motor", p.id, `${nom(p)}: en marcha${giro < 0 ? " (gira al revés)" : ""}`, { giro }); else nota("motor", p.id, `${nom(p)}: pierde velocidad`, { giro }); }
-          const x = m.rel; d.cal = (d.cal || 0) + (x * x - (d.cal || 0)) * (1 - Math.exp(-dt * (x < 3 ? 14 : 1) / 260)); if (d.cal > 3.2 && !d.quemado) { d.quemado = true; nota("quema", p.id, `${nom(p)}: bobinado quemado: nadie lo ha parado`); }
+          const x = m.rel, tope = (RL[p.tipo] || {}).caliente, antes = d.cal > tope; d.cal = (d.cal || 0) + (x * x - (d.cal || 0)) * (1 - Math.exp(-dt * (x < 3 ? 14 : 1) / 260)); if (d.cal > tope !== antes) cambia = true;       // sus sondas cambian de resistencia
+          if (d.cal > 3.2 && !d.quemado) { d.quemado = true; nota("quema", p.id, `${nom(p)}: bobinado quemado: nadie lo ha parado`); }
         }
         const Q = RL[p.tipo]; if (Q && CAT[p.tipo].b.A1 && !d.quemado && C.u(p, "A1", "A2") > 1.35 * U0) { d.quemado = true; d.dentro = false; d.a = 0; cambia = true; nota("quema", p.id, `${nom(p)}: quemado por exceso de tensión`); }
         if (Q && Q.paso && !d.quemado && Q.paso(p, d, C)) { cambia = true; if (CAT[p.tipo].b.A1 && d.dentro !== d.dicho) { d.dicho = d.dentro; nota("rele", p.id, `${nom(p)}: ${d.dentro ? "entra" : "sale"}`); } }
@@ -4137,8 +4139,12 @@ if (typeof NexellDatos === "undefined") {
       const midenMotores = (s, m, sinUno) => { const andan = motores.filter((p) => m[p.id].anda && m[p.id].i > 0.05), falta = andan.map((x) => ({ r: MQ.placa(x, m[x.id].modo).in / m[x.id].i - 1, x })).filter((y) => y.r > 1e-3).map((y) => ({ ...y, S: sinUno(y.x.id) }));
         for (const p of andan) { const h = caidaEn(p, m[p.id].modo, s.S); if (!h) continue; caeMotor(p, m[p.id], h.c, falta.reduce((a, y) => { const z = caidaEn(p, m[p.id].modo, y.S); return a + (z ? (h.c - z.c) * y.r : 0); }, h.c), h.k); } };
       const prueba = (g, previos) => {
-        // lo que el gesto deja contando se vigila aparte, aunque no meta ningún contactor
-        if (g && plazo) { const s3 = B.crear(P); s3.correr(0.1); for (const x of [...previos, g]) hazlo(s3, x); if (!motores.every((p) => (s3.S.mot.get(p.id) || { i: [0] }).i.some((i) => i > 0.05))) vigila(s3, "marcha", plazo); }
+        // lo que el gesto pone a contar se vigila aparte, aunque no meta ningún contactor: tras un toque y, si es un pulsador, también con el dedo puesto y al soltarlo
+        if (g && plazo) {
+          const espia = (x) => { if (!motores.every((p) => (x.S.mot.get(p.id) || { i: [0] }).i.some((i) => i > 0.05))) vigila(x, "marcha", plazo); }, desde = () => { const x = B.crear(P); x.correr(0.1); for (const y of previos) hazlo(x, y); return x; };
+          const toque = desde(); hazlo(toque, g); espia(toque);
+          if (g.tipo === "marcha" && !g.mantiene) { const fijo = desde(); pulsa(fijo, g, true); fijo.correr(0.06); espia(fijo); pulsa(fijo, g, false); fijo.correr(0.06); espia(fijo); }
+        }
         const s = B.crear(P), pre = { m: {} }; if (g) s.correr(0.1); else { anda(s, pre, 0.1); nivel(s, null, new Set(), (t) => anda(s, pre, t)); } for (const x of previos) hazlo(s, x); const ya = new Set(cerr(s)), habia = girando(s), cuenta = contando(s); if (g) { pulsa(s, g, true); anda(s, pre, 0.1); }
         if (g) { nivel(s, g, ya, (t) => anda(s, pre, t)); retardo(s, g, ya, cuenta, (t) => anda(s, pre, t)); }      // en automático hay que esperar a que baje el nivel
         const r = { gesto: g && g.clave, previos: previos.map((x) => x.id), entra: g ? suyos(s, ya) : cerr(s), pasos: [], m: {} };
