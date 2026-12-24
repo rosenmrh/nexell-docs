@@ -210,7 +210,9 @@ html body .app{display:grid;grid-template:minmax(0,1fr) auto auto/236px minmax(0
 .globo{position:absolute;z-index:2;width:300px;background:#fff;border:1px solid var(--ink);padding:12px;box-shadow:0 8px 28px rgba(15,36,54,.22);pointer-events:auto}
 .globo h3{font-size:16px;margin-bottom:3px;padding-right:30px}.globo p{font-size:14px}.globo p+p{margin-top:5px;color:var(--mut)}
 .globo .acc{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.globo .x{position:absolute;right:4px;top:4px;width:36px;height:36px;border:0;background:none;font-size:20px}
-.dice{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);max-width:min(560px,calc(100% - 24px));background:var(--ink);color:#fff;padding:11px 16px;font-size:15px;text-align:center}
+/* el mensaje nunca recoge toques; en el móvil sale debajo del dibujo, no encima */
+.dicho{grid-column:2;grid-row:1;align-self:end;height:0;position:relative;z-index:5;pointer-events:none}
+.dice{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);width:max-content;max-width:min(560px,calc(100% - 24px));background:var(--ink);color:#fff;padding:11px 16px;font-size:15px;text-align:center}
 .cambio{position:absolute;left:12px;top:68px;display:flex;gap:14px;background:#fff;border:1px solid var(--line,#d5dce1);padding:7px 11px;font-size:14px}.cambio[hidden]{display:none}.cambio span::before{content:"";display:inline-block;width:12px;height:12px;margin-right:6px;background:#5fae00}.cambio span+span::before{background:#d3261c}
 .clases{position:absolute;left:12px;top:64px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;max-width:calc(100% - 90px);font-size:13px}.clases>span{font-weight:600;background:rgba(255,255,255,.9);padding:2px 6px}.clases .b{flex:none;min-height:34px;padding:0 9px;font-size:13px;display:inline-flex;align-items:center;gap:6px}.clases i,.conex i{width:16px;height:6px;flex:none;border-radius:3px}.clases .b[aria-pressed=true]{border:2px solid var(--ink);background:#EEF3F7}.clases:not([hidden])+.cambio{top:108px}
 .dos{display:grid;grid-template-columns:1fr 1fr;margin:0 0 12px}.dos .b[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
@@ -246,7 +248,7 @@ details summary{cursor:pointer;font-size:13px;color:var(--acc);padding:4px 0}det
   html body .app{display:block}body{display:block}.propio{height:46dvh!important}
   .b.marcha{flex:none;min-width:0}.esc{height:58dvh;min-height:340px}
   .cat{border:0;border-bottom:1px solid var(--line);display:flex;gap:14px;overflow-x:auto;overflow-y:hidden;padding:8px 12px}.busca{flex:none;width:150px;padding:0;align-self:center}.busca input{font-size:16px;min-height:44px}.cat .g{flex:none}.cat .g{border:0;display:flex;align-items:center;gap:8px}.fam{width:auto;white-space:nowrap;padding:0 12px 0 10px;border:1px solid #C9D1D8;background:#fff}.fam small{display:none}.cat .fichas{display:flex;padding:0}.fi{width:92px;touch-action:pan-x}
-  aside{border:0;overflow:visible}.modos{position:static}.globo{width:240px}.hola{padding:14px 16px;left:12px;bottom:12px;width:calc(100% - 24px)}.hola h2{font-size:20px}.barra .b.txt{padding:0 9px;font-size:13px}.barra{left:8px;top:8px;right:72px;gap:4px}#bDes,#bReh{font-size:0;width:44px;padding:0;justify-content:center}#bDes::before,#bReh::before{font-size:20px;line-height:1}#bDes::before{content:"↶"}#bReh::before{content:"↷"}.vista{right:8px;top:8px;gap:4px}.vista .b{font-size:13px;padding:0 9px}#bMas,#bMen,.hola p{display:none}.dice{width:calc(100% - 24px);bottom:10px}
+  aside{border:0;overflow:visible}.modos{position:static}.globo{width:240px}.hola{padding:14px 16px;left:12px;bottom:12px;width:calc(100% - 24px)}.hola h2{font-size:20px}.barra .b.txt{padding:0 9px;font-size:13px}.barra{left:8px;top:8px;right:72px;gap:4px}#bDes,#bReh{font-size:0;width:44px;padding:0;justify-content:center}#bDes::before,#bReh::before{font-size:20px;line-height:1}#bDes::before{content:"↶"}#bReh::before{content:"↷"}.vista{right:8px;top:8px;gap:4px}.vista .b{font-size:13px;padding:0 9px}#bMas,#bMen,.hola p{display:none}.dicho{position:sticky;bottom:70px}.dice{width:100%;max-width:none;top:0;bottom:auto;padding:9px 12px}
   .choque{bottom:8px;padding:10px 12px;max-height:68%}.choque .mas{display:inline-flex;align-items:center}.choque.todo{max-height:calc(100% - 16px)}.choque:not(.todo) .sint{display:none}   /* lo justo, con el dibujo a la vista; el resto, a un toque */
   .hola:not([hidden])~.clases,.hola:not([hidden])~.cambio{visibility:hidden}
 }
@@ -280,8 +282,8 @@ details summary{cursor:pointer;font-size:13px;color:var(--acc);padding:4px 0}det
     <div class="hola" id="hola" hidden><h2>Un cuadro de verdad, sin riesgo. Cabléalo tú.</h2><p>Pon los aparatos en el carril, une los bornes con cables y da tensión. Si algo está mal, salta; y te decimos por qué.</p><div class="acc"><button class="b pri" id="hLec" type="button">Empezar la primera lección</button><button class="b" id="hLib" type="button">Montar a mi aire</button></div></div>
     <div class="clases" id="clases" role="group" aria-label="Con qué se une" hidden></div>
     <div class="cambio" id="cambio" hidden><span>Empieza</span><span>Se para</span></div>
-    <div class="dice" id="dice" role="status" aria-live="polite" hidden></div>
   </main>
+  <div class="dicho"><div class="dice" id="dice" role="status" aria-live="polite" hidden></div></div>
   <section class="propio" id="propio" hidden></section>
   <section class="guia" id="guia" aria-label="Qué hace falta y colores de las tuberías" hidden></section>
   <aside><div class="modos" id="modos"><button type="button" data-m="leccion">Lecciones</button><button type="button" data-m="averia">Averías</button><button type="button" data-m="libre">Libre</button></div><div id="panel"></div></aside>
@@ -1865,6 +1867,7 @@ if (typeof NexellDatos === "undefined") {
  *      funda: aislamiento, dos líneas finas con rayado;
  *      sentido: flechas fijas hacia donde va; vel (celdas por segundo): además se ve correr lo que lleva (agua, refrigerante); sin vel, nada
  *      se mueve; apagado: atenuado, no pasa nada por él; resalte: luz suave alrededor (cable con tensión);
+ *      conducto: color claro de relleno: se dibuja como conducto de aire, dos líneas finas con el aire por dentro (necesita grosor);
  *      borde: ancho que añade el borde blanco (0,2 celdas; menos, si van muchos juntos); encima: true, pasa por encima de las piezas
  *   fondo(ctx), encima(ctx)                 opcionales, por debajo y por encima de todo, en las coordenadas de la vista
  *   marco(estado) → [x0, y0, x1, y1]        opcional, en celdas (y hacia arriba): lo que «Todo» debe dejar siempre a la vista (un armario)
@@ -1906,9 +1909,20 @@ if (typeof NexellDatos === "undefined") {
     const enPx = !d.grosor, g = d.grosor || d.px || 1.8, u = enPx ? 20 : 1;     // u: lo que mide una celda en la unidad del grosor
     const pl = (c, w, mas) => `<polyline points="${puntos(r)}" fill="none" stroke="${c}" stroke-width="${r3(w)}" stroke-linejoin="round"${enPx ? ' vector-effect="non-scaling-stroke"' : ""}${mas || ""}/>`;
     const corre = d.sentido && d.vel > 0 ? pl("#fff", g * 0.5, ` stroke-dasharray="${0.35 * u} ${1.25 * u}" class="corre" style="--t:${r3(1.6 / d.vel)}s;--d:${-1.6 * u * d.sentido}"`) : "";
+    if (d.conducto) {                                                          // dos paredes finas; por dentro, el aire
+      const cu = pl(d.color, g) + pl(d.conducto, g - 0.1), aire = d.sentido && d.vel > 0 ? pl(d.color, 0.05, ` stroke-dasharray=".5 .5" class="corre" style="--t:${r3(1 / d.vel)}s;--d:${-d.sentido}"`) : "";
+      return pl(sel ? "#8CC4EA" : "#fff", g + (sel ? 0.34 : 0.16)) + (d.apagado ? `<g opacity=".45">${cu}</g>` : cu + aire + (d.sentido ? flechas(r, d.sentido, d.color, d.flecha) : ""));
+    }
     const borde = d.borde !== undefined ? d.borde : (d.resalte ? 0.1 : 0.2) * u, funda = d.funda ? 0.42 * u : 0;
     return (d.resalte && !d.apagado && !sel ? pl(d.color, g + 0.36 * u, ' stroke-opacity=".2"') : "") + pl(sel ? "#8CC4EA" : "#fff", g + (sel ? 0.34 * u : borde) + funda) + (funda ? pl(TINTA, g + funda) + pl("#fff", g + funda - (enPx ? 1.4 : 0.07)) + pl("url(#cadA)", g + funda - (enPx ? 1.4 : 0.07)) : "")
       + (d.apagado ? `<g opacity=".4">${pl(d.color, g)}</g>` : pl(d.color, g) + corre + (d.sentido ? flechas(r, d.sentido, d.color, d.flecha) : ""));
+  }
+
+  /** Derivación de conductos: quita las paredes que se cruzan y cierra los lados por los que no sale ninguno. */
+  function teConducto({ d, lados }) {
+    const h = d.grosor / 2, w = h - 0.05, L = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([x, y]) => !lados.some((l) => l[0] === x && l[1] === y));
+    return `<g${d.apagado ? ' opacity=".45"' : ""}><rect x="${r3(-h - 0.01)}" y="${r3(-h - 0.01)}" width="${r3(2 * h + 0.02)}" height="${r3(2 * h + 0.02)}" fill="${d.conducto}"/>`
+      + L.map(([x, y]) => `<path d="M${r3(x * (h - 0.025) - y * h)} ${r3(-y * (h - 0.025) - x * h)}L${r3(x * (h - 0.025) + y * h)} ${r3(-y * (h - 0.025) + x * h)}" stroke="${d.color}" stroke-width=".05"/>`).join("") + "</g>";
   }
 
   function crear(lienzo, { M, Z, dibujos: D }) {
@@ -1935,12 +1949,14 @@ if (typeof NexellDatos === "undefined") {
       if (e) estado = e; if (r !== undefined) rev = r; rutas = rt || Z.trazar(estado); oculto = !!(opc && opc.oculto);
       const ctx = { on: marcha && !oculto, rev, estado }, uso = M.usados(estado);
       const T = estado.tubos.filter((t) => rutas[t.id] && rutas[t.id].length > 1).sort((a, b) => (a.id === sel) - (b.id === sel));
-      const U = { uniones: [], arriba: [] };
-      for (const t of T) { const d = D.tramo(t, ctx), c = d.encima ? "arriba" : "uniones"; U[c].push([t.id, poner(c, t.id, union(t, rutas[t.id], d, t.id === sel), { "data-tubo": t.id })]); }
+      const U = { uniones: [], arriba: [] }, tes = new Map();
+      const llega = (k, d, a, b) => { const i = k.slice(0, k.indexOf(".")); if (!tes.has(i)) tes.set(i, { d, lados: [] }); const x = tes.get(i); x.lados.push([Math.sign(b[0] - a[0]), Math.sign(b[1] - a[1])]); if (!d.apagado) x.d = d; };
+      for (const t of T) { const d = D.tramo(t, ctx), rt = rutas[t.id], c = d.encima ? "arriba" : "uniones"; U[c].push([t.id, poner(c, t.id, union(t, rt, d, t.id === sel), { "data-tubo": t.id })]);
+        if (d.conducto) { llega(t.a, d, rt[0], rt[1]); llega(t.b, d, rt.at(-1), rt.at(-2)); } }
       dejar("uniones", U.uniones); dejar("arriba", U.arriba);
       const P = [...estado.piezas].sort((a, b) => orden(a) - orden(b)), bocas = [];
       dejar("piezas", P.map((p) => {
-        const rot = (p.rot || 0) & 3, dib = p.tipo === "te" ? `<circle r=".13" fill="${TINTA}"/>` : D.pieza[p.tipo] ? D.pieza[p.tipo](p, ctx) : `<text class="recto" font-size=".8" text-anchor="middle">${esc(p.tipo)}</text>`;
+        const rot = (p.rot || 0) & 3, dib = p.tipo === "te" ? tes.has(p.id) ? teConducto(tes.get(p.id)) : `<circle r=".13" fill="${TINTA}"/>` : D.pieza[p.tipo] ? D.pieza[p.tipo](p, ctx) : `<text class="recto" font-size=".8" text-anchor="middle">${esc(p.tipo)}</text>`;
         if (p.tipo !== "te" && D.bocas !== false) for (const [k, q] of Object.entries(M.puertos(p))) { const u = uso.get(p.id + "." + k);
           bocas.push(u ? `<circle cx="${q.x}" cy="${-q.y}" r=".07" fill="${TINTA}"/>` : q.opcional ? `<rect x="${q.x - 0.2}" y="${-q.y - 0.2}" width=".4" height=".4" fill="#fff" stroke="${TINTA}" stroke-width=".05"/>` : `<circle cx="${q.x}" cy="${-q.y}" r=".2" fill="#fff" stroke="#0070BB" stroke-width=".07"/>`); }
         return [p.id, poner("piezas", p.id, dib, { "data-id": p.id, "data-tipo": p.tipo, transform: `translate(${p.x} ${-p.y}) rotate(${-90 * rot})`, style: `--r:${-90 * rot}deg` })];
@@ -2210,7 +2226,7 @@ if (typeof NexellDatos === "undefined") {
   // un montaje de la versión anterior (iba dentro de CLAVE) no se borra hasta que se guarda como obra o se recupera una obra ya guardada
   let viejo = guardado.libre || null;
   function apuntar() { try { localStorage.setItem(CLAVE, JSON.stringify({ hechas: [...hechas], modo, cual, ...(PRAC ? { practica: borrador } : {}), ...(viejo ? { libre: viejo } : {}) })); } catch (e) { /* sin almacenamiento: se sigue igual */ } }
-  function guardar() { if (PRAC && modo === "leccion" && !sol) borrador[R.LECCIONES[cual].id] = E; if (modo === "libre") { libre = E; if (SESION) SESION.cambio(); } apuntar(); }
+  function guardar(abre) { if (PRAC && modo === "leccion" && !sol) borrador[R.LECCIONES[cual].id] = E; if (modo === "libre") { libre = E; if (SESION && !(abre && !viejo)) SESION.cambio(); } apuntar(); }   // abrir un montaje no lo cambia; el de la versión anterior sigue sin guardar
   /* La pared del modo «Libre» se guarda como la obra de cualquier herramienta (carcasa común: Guardar, Guardar y salir, Nueva obra);
      lo que se lleva superado de lecciones y averías se apunta solo. */
   let SESION = null;
@@ -2556,7 +2572,7 @@ if (typeof NexellDatos === "undefined") {
       a.piezas && a.piezas.length > 0 && el("div", { class: "acc" }, txt && boton(txt, () => { const r = Z.arreglar(E, a.auto); if (r.id) sel = null; resalta = []; hacer(r, "Hecho."); }, "pri"), boton("Ver dónde", foco)));
   }
   /** Los avisos que se enseñan ahora; en una avería, ninguno hasta que se pide la causa. */
-  function visibles() { if (modo === "averia" && !verCausa) return []; return rev.avisos.filter((a) => a.grupo === "circuito" || rev.circula).sort((a, b) => (a.grupo > b.grupo) - (a.grupo < b.grupo)); }
+  function visibles() { if (modo === "averia" && !verCausa) return []; return rev.avisos.filter((a) => a.grupo === "circuito" || a.aire || rev.circula).sort((a, b) => (a.grupo > b.grupo) - (a.grupo < b.grupo)); }
   function ficha(c) {
     const f = c.ficha; if (!f) return [];
     return [f.como && el("details", {}, el("summary", {}, "Cómo funciona"), el("p", {}, f.como)), f.mal && el("details", {}, el("summary", {}, "Si se monta mal"), el("ul", { class: "mal" }, f.mal.map(([q, p]) => el("li", {}, el("b", {}, q + " "), p)))),
@@ -2629,7 +2645,7 @@ if (typeof NexellDatos === "undefined") {
     const x = m === "leccion" ? R.LECCIONES[cual] : R.AVERIAS[cual], nada = { piezas: [], tubos: [] };
     E = m === "libre" ? libre || nada : sol ? x.solucion() : PRAC && m === "leccion" ? (valido(borrador[x.id]) ? borrador[x.id] : x.montada ? x.inicio() : x.practica ? x.practica() : nada) : x.inicio();
     clases();
-    familias(); $("panel").parentElement.scrollTop = 0; refrescar(); guardar(); S.encuadrar();
+    familias(); $("panel").parentElement.scrollTop = 0; refrescar(); guardar(true); S.encuadrar();
   }
   /** Con qué se une: el alumno elige el tipo antes de conectar. Con un tramo elegido, cambia el de ese tramo. */
   function clases() {
