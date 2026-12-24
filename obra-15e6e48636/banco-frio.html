@@ -3205,7 +3205,7 @@ if (typeof NexellDatos === "undefined") {
     const D = di / 1000, v = m / dens / (Math.PI * D * D / 4); if (!(mu > 0) || !num(rug)) return { v, dp: null, re: null };
     const re = dens * v * D / (mu * 1e-6); let f = 64 / re;
     if (re > 2300) { let x = 6; for (let i = 0; i < 60; i++) x = -2 * Math.log10(rug / di / 3.7 + 2.51 * x / re); f = 1 / (x * x); }
-    return { v, re, f, dp: L > 0 ? f * L / D * dens * v * v / 2 / 1e5 : 0 };
+    return { v, re, f, dp: L > 0 ? f * L / D * dens * v * v / 2 / 1e5 : null };                // sin longitud no hay caída que dar: pendiente
   }
   return { MARGEN, interna, ciclo, disenar, regimen, presionOptima, comprimir, tubo };
 });
@@ -3217,7 +3217,8 @@ if (typeof NexellDatos === "undefined") {
  *   D descarga · B descarga de la etapa baja, a la botella · I gas de la botella, a la etapa alta · L líquido de alta
  *   K líquido de un condensador a la entrada del siguiente, cuando van en serie
  *   M mezcla de baja, tras la expansión · S aspiración · A aceite · V boca de la válvula de seguridad
- * Tampoco se hace una tubería que se salta varias piezas ya montadas (salta), ni la que deja al revés un recipiente o un separador (reves).
+ * Tampoco se hace una tubería que se salta varias piezas ya montadas (salta), ni la que deja al revés un recipiente o un separador (reves),
+ * ni la que cierra un rodeo por otras piezas (rodeos), mete gas caliente detrás del recipiente (gasSuelto) o pone un capilar en paralelo con una válvula de expansión (dobles).
  * Solo mira a qué va cada boca, no si ya circula: lo que está a medias y lo que va en paralelo no se bloquea. El sentido de las demás piezas y
  * el sitio exacto los avisa motor.js. Lo que ya estaba mal (una avería, un montaje guardado) no impide tocar el resto.
  */
@@ -3310,7 +3311,78 @@ if (typeof NexellDatos === "undefined") {
   }
   /** Las tuberías de un montaje que se saltan varias piezas: [{ t, l }]. */
   const saltos = (e) => e.tubos.flatMap((t) => { const n = { ...e, tubos: e.tubos.filter((x) => x !== t) }, L = tramos(n); if (!L.f(t.a) || !L.f(t.b)) return []; const l = salta(n, t.a, t.b, L); return l ? [{ t, l }] : []; });
-  const lista = (l) => l.map((p) => min(nom(p))).join(", ").replace(/, ([^,]*)$/, " y $1");
+  /** Piezas que el refrigerante no se puede saltar, ni siquiera dando un rodeo por otras. Un regulador o una retención sí llevan a veces una solenoide en paralelo. */
+  const CLAVE = new Set(["recipiente", "filtro", "solenoide", "filtroasp", "sepaceite", "sepasp"]), esLlave = (p) => T(p) === "llave";
+  const VALVULA = ["vet", "vee", "flotador", "flotbaja"];      // la manual en paralelo es la reserva de siempre: va cerrada
+  const TOPE = 4000;
+  /** Caminos por tubería, piezas de paso y válvulas de expansión, de cada boca que da refrigerante a cada una que lo toma. Cada pareja se parte por los puntos
+   *  por los que hay que pasar siempre: así, muchas piezas en paralelo una tras otra no multiplican los caminos. → [[tramo, …] de cada pareja]
+   *  tramo: { l: [piezas de cada camino simple], y, si son demasiados para verlos todos, sin(vale): un camino que solo use piezas que valen, y dentro: las piezas del tramo }. */
+  function caminos(e, L) {
+    const va = new Map(), DOBLE = new Set(["filtro", "filtroasp", "malla", "solenoide", ...Object.keys(VASO)]), da = new Set(), toman = new Set(), o = [];
+    for (const p of e.piezas) {
+      const l = [...enlaces(p).filter((x) => x[2] === IGUAL || T(p) === "retencion"), ...(T(p) === "ila" ? pasos(p) : []), ...(VALVULA.includes(T(p)) ? [["e", "s"]] : [])];
+      for (const [u, v] of l) for (const [i, k] of conFlecha(p) && !DOBLE.has(T(p)) ? [[u, v]] : [[u, v], [v, u]]) { const x = L.f(p.id + "." + i), y = L.f(p.id + "." + k); if (x !== y) { if (!va.has(x)) va.set(x, []); va.get(x).push({ y, p }); } }
+      if (!l.length || VALVULA.includes(T(p))) for (const b of Object.keys(CAT[p.tipo].p)) if (CAT[p.tipo].p[b][4] !== "toma" && b !== "vs" && b !== "ac") { const m = mano(p, b), r = L.f(p.id + "." + b); if (m === 1) da.add(r); if (m === -1) toman.add(r); }
+    }
+    /** El camino más corto de u a v sin pisar los tramos vetados: [{ x: tramo al que llega, p }], o null. */
+    const corto = (u, v, veto, vale = () => true) => { const por = new Map([[u, null]]), cola = [u]; for (const x of cola) { if (x === v) { const l = []; for (let y = v; por.get(y); y = por.get(y).de) l.unshift({ x: y, p: por.get(y).p }); return l; } for (const w of va.get(x) || []) if (!por.has(w.y) && !veto.has(w.y) && vale(w.p)) { por.set(w.y, { de: x, p: w.p }); cola.push(w.y); } } return null; };
+    const nada = new Set();
+    for (const u of da) for (const v of toman) {
+      if (u === v) continue; const guia = corto(u, v, nada); if (!guia || guia.length < 1) continue;
+      const fijos = [u, ...guia.slice(0, -1).map((g) => g.x).filter((x) => !corto(u, v, new Set([x]))), v], tr = [];
+      for (let i = 0; i + 1 < fijos.length; i++) {
+        const a = fijos[i], b = fijos[i + 1], veto = new Set(fijos.filter((x) => x !== a && x !== b)), l = [], vis = new Set([a]), pila = []; let n = 0;
+        const anda = (x) => { if (++n > TOPE) return; if (x === b) { l.push([...pila]); return; } for (const w of va.get(x) || []) if (!vis.has(w.y) && !veto.has(w.y)) { vis.add(w.y); pila.push(w.p); anda(w.y); pila.pop(); vis.delete(w.y); } };
+        anda(a);
+        if (n <= TOPE) { tr.push({ l }); continue; }
+        const dentro = new Set(); for (const [x, ws] of va) for (const w of ws) if (corto(a, x, veto) && corto(w.y, b, veto)) dentro.add(w.p);
+        tr.push({ l, dentro: [...dentro], sin: (vale) => { const c = corto(a, b, veto, vale); return c && c.map((g) => g.p); } });
+      }
+      o.push(tr);
+    }
+    return o;
+  }
+  /** Rodeos: piezas clave de un camino que otro camino, con el mismo principio y el mismo fin y sin ninguna de ese tipo, deja de lado. Sigue la red entera, no solo la tubería nueva.
+   *  pasa: por qué piezas se cuenta el rodeo. De entrada, por todas menos las llaves de mano: un rodeo con llave es de servicio y vale si está cerrada (lo mira motor.js). Las piezas comunes a los dos caminos no cuentan.
+   *  → [{ p, por: lo que tiene de más el rodeo más corto, cierres: las válvulas de los rodeos que llevan llave }] */
+  function rodeos(e, pasa = (p) => !esLlave(p), L = tramos(e)) {
+    if (!e.piezas.some((p) => CLAVE.has(T(p)))) return []; const o = new Map();
+    const apunta = (p, por, i) => { if (!por.every(pasa)) return; let y = o.get(p.id); if (!y) o.set(p.id, y = { p, por, i, cierres: new Set() }); if (por.length < y.por.length) y.por = por; y.i = Math.min(y.i, i); if (por.some(esLlave)) por.forEach((x) => { if (CAT[x.tipo].valvula) y.cierres.add(x); }); };
+    for (const tr of caminos(e, L)) {
+      const libre = (t, f) => t.l.some((c) => !c.some((x) => T(x) === f)) || !!t.sin && !!t.sin((x) => T(x) !== f);      // ¿se puede cruzar el tramo sin pasar por una pieza de ese tipo?
+      tr.forEach((t, k) => {
+        const ps = new Set([...t.l.flat(), ...(t.dentro || [])].filter((p) => CLAVE.has(T(p)) && p.tipo !== "solasp"));
+        for (const f of new Set([...ps].map(T))) {
+          if (!tr.every((x) => libre(x, f))) continue; const otros = t.l.filter((c) => !c.some((x) => T(x) === f));
+          for (const q of t.l) q.forEach((p, i) => { if (T(p) === f && ps.has(p)) for (const c of otros) apunta(p, c.filter((x) => !q.includes(x)), 1000 * k + i); });
+          if (t.sin) { const c = t.sin((x) => T(x) !== f && pasa(x)); if (c) for (const p of ps) if (T(p) === f) apunta(p, c, 1000 * k); }
+        }
+      });
+    }
+    return [...o.values()].sort((a, b) => a.i - b.i);
+  }
+  /** Reguladores de recipiente que meten el gas caliente detrás de él, camino de una expansión. */
+  function gasSuelto(e, L = tramos(e)) {
+    return e.piezas.filter((p) => ["kvd", "nrd"].includes(T(p)) && alcance(e, L, L.f(p.id + ".s"), (q) => !VASO[T(q)] && enlaces(q).some((x) => x[2] === IGUAL)).some((w) => VASO.recipiente.toma.includes(T(w.p)) && w.b === "e" || T(w.p) === "recipiente" && w.b === "s"));
+  }
+  const noSuelto = (p) => ({ titulo: `${nom(p)}: su salida va antes del recipiente`, porque: "Ahí metería gas caliente en la línea de líquido, camino de la válvula de expansión.", arreglo: destino({ p, b: "s" }), cita: OFICIO, piezas: [p.id] });
+  const PIERDE = { recipiente: "Se salta el recipiente: puede llegar gas a la válvula de expansión.", filtro: "Parte del líquido iría sin filtrar ni secar.", solenoide: "Cuando la solenoide cierre, el líquido seguiría pasando por el otro lado.", filtroasp: "Parte del gas llegaría al compresor sin filtrar.", sepaceite: "Parte del gas se llevaría el aceite a la instalación.", sepasp: "Por ahí le puede llegar líquido al compresor." };
+  const noRodea = (l) => ({ titulo: `Quedaría un camino que se salta ${l.length > 1 ? l.length + " piezas" : "una pieza"}: ${lista(l)}`, porque: PIERDE[T(l.find((p) => T(p) === "solenoide") || l[0])], arreglo: "Quita ese ramal o pon en él las mismas piezas. Si es para cambiarlas sin parar, hazlo con una llave de corte y déjala cerrada.", cita: OFICIO, piezas: l.map((p) => p.id) });
+  /** Capilares en paralelo con una válvula de expansión: comparten el líquido de entrada y la salida al evaporador. */
+  function dobles(e, pasa = () => true, L = tramos(e)) {
+    const VAL = [...VALVULA, "vem"], sigue = (p) => pasa(p) && T(p) !== "retencion" && enlaces(p).some((x) => x[2] === IGUAL);
+    return e.piezas.filter((p) => T(p) === "capilar").flatMap((p) => { const [a, b] = ["e", "s"].map((k) => alcance(e, L, L.f(p.id + "." + k), sigue)), ve = (o, w, k) => o.some((x) => x.p === w && x.b === k), v = e.piezas.find((w) => VAL.includes(T(w)) && (ve(a, w, "e") && ve(b, w, "s") || ve(b, w, "e") && ve(a, w, "s"))); return v ? [{ p, v }] : []; });
+  }
+  const noDoble = ({ p, v }) => ({ titulo: `${nom(p)} en paralelo con ${min(nom(v))}`, porque: "El capilar no cierra ni regula: el líquido seguiría entrando por él y la válvula ya no mandaría en el evaporador.", arreglo: "Deja solo uno de los dos en cada evaporador.", cita: OFICIO, piezas: [p.id, v.id] });
+  /** Lo que «ahora» se rodea o se duplica y «antes» no. */
+  function desvio(antes, ahora) {
+    const r1 = rodeos(ahora); if (r1.length) { const r0 = new Set(rodeos(antes).map((x) => x.p.id)), l = r1.map((x) => x.p).filter((p) => !r0.has(p.id)); if (l.length) return noRodea(l); }
+    const d1 = dobles(ahora); if (d1.length) { const d0 = new Set(dobles(antes).map((x) => x.p.id)), x = d1.find((y) => !d0.has(y.p.id)); if (x) return noDoble(x); }
+    const g1 = gasSuelto(ahora); if (g1.length) { const g0 = new Set(gasSuelto(antes).map((x) => x.id)), x = g1.find((y) => !g0.has(y.id)); if (x) return noSuelto(x); }
+    return null;
+  }
+  const lista = (l) => { const n = new Map(); for (const p of l) n.set(min(nom(p)), (n.get(min(nom(p))) || 0) + 1); return [...n].map(([t, k]) => (k > 1 ? `${t} (${k})` : t)).join(", ").replace(/, ([^,]*)$/, " y $1"); };
   const noSalta = (l) => ({ titulo: `Esa tubería se salta ${l.length} piezas: ${lista(l)}`, porque: "El refrigerante va por donde menos le cuesta: pasaría de largo, sin entrar en ellas.", arreglo: "No hace falta: ya están unidas a través de esas piezas. Si querías añadir otra rama, sácala detrás de ellas.", cita: OFICIO, piezas: l.map((p) => p.id) });
   /** Recipiente y separadores conectados al revés: lo que les entra está en la salida, o al contrario, y el otro lado no lo desmiente. */
   function reves(e, L = tramos(e)) {
@@ -3385,7 +3457,7 @@ if (typeof NexellDatos === "undefined") {
     const ya = new Set(puenteadas(e, f)), q = puenteadas(n, tramos(n).f).find((id) => !ya.has(id));
     if (!q) {
       const l = salta(e, a, b, L); if (l) return noSalta(l);
-      const r0 = reves(e, L), r = [...reves(n)].find((id) => !r0.has(id)); return r ? alReves(e.piezas.find((z) => z.id === r)) : null;
+      const r0 = reves(e, L), r = [...reves(n)].find((id) => !r0.has(id)); return r ? alReves(e.piezas.find((z) => z.id === r)) : desvio(e, n);
     }
     const p = e.piezas.find((z) => z.id === q);
     return { titulo: `${nom(p)}: esa tubería se la salta`, porque: "Su entrada y su salida quedarían en la misma tubería. Todo pasaría de largo, sin entrar en la pieza.", arreglo: `Une su entrada a un lado y su salida al otro. ${CAT[p.tipo].d}`, cita: OFICIO, piezas: [q] };
@@ -3400,9 +3472,13 @@ if (typeof NexellDatos === "undefined") {
     const l = (malo || llega.find((x) => x.l.length) || { l: [] }).l, va = l.length && l.length < 4 ? principal(l) : null;
     return { titulo: `${nom(p)}: no va ${va ? "en " + LLEVA[va] : "ahí"}`, porque: `${CAT[p.tipo].q} ${va && malo ? `Por esa tubería va ${LLEVA[va]}, y no es lo que necesita.` : "En esa tubería se cruzarían dos cosas distintas."}`, arreglo: `Su sitio: ${min(CAT[p.tipo].d)}`, cita: OFICIO };
   }
+  function malDesvio(e) {
+    const no = desvio({ ...e, tubos: [] }, e); if (!no) return null; const t = e.tubos.find((x) => !desvio({ ...e, tubos: [] }, { ...e, tubos: e.tubos.filter((y) => y !== x) }));
+    return { ...no, tubo: t ? t.id : null, arreglo: no.arreglo.replace("Quita ese ramal o pon en él", "O pon en ese ramal") };
+  }
   /** La unión imposible que trae un montaje ya hecho, o null: { tubo, titulo, porque, arreglo }. */
   function imposible(e) {
-    const L = lineas(e, false, sinTomas); if (!L.mal && !puenteadas(e, L.f).length) { const x = saltos(e)[0]; return x ? { ...noSalta(x.l), tubo: x.t.id, titulo: `Una tubería se salta ${x.l.length} piezas: ${lista(x.l)}`, porque: "El refrigerante va por donde menos le cuesta: pasa de largo, sin entrar en ellas.", arreglo: "Quita esa tubería." } : null; }
+    const L = lineas(e, false, sinTomas); if (!L.mal && !puenteadas(e, L.f).length) { const x = saltos(e)[0]; return x ? { ...noSalta(x.l), tubo: x.t.id, titulo: `Una tubería se salta ${x.l.length} piezas: ${lista(x.l)}`, porque: "El refrigerante va por donde menos le cuesta: pasa de largo, sin entrar en ellas.", arreglo: "Quita esa tubería." } : malDesvio(e); }
     let n = { ...e, tubos: [] };
     for (const t of e.tubos) { const no = impide(n, t.a, t.b, sinTomas); if (no) return { ...no, tubo: t.id, piezas: [...new Set([...(no.piezas || []), idDe(t.a), idDe(t.b)])], titulo: no.titulo.replace(/^No se puede unir (.*) con (?=«)/, "$1 no puede ir con ") }; n = { ...n, tubos: [...n.tubos, t] }; }
     return null;
@@ -3410,11 +3486,13 @@ if (typeof NexellDatos === "undefined") {
   /** Tuberías cuyo tipo elegido no es el de su línea. */
   const TUBO = { D: ["descarga", "DBV"], L: ["líquido", "LKV"], M: ["líquido y vapor", "MV"], S: ["aspiración", "SIV"], A: ["aceite", "A"] };
   const tiposDe = (l) => Object.keys(TUBO).filter((k) => cruza([...TUBO[k][1]].filter((x) => x !== "V"), l));
+  /** A la entrada de un condensador solo le llega líquido (K) si por esa línea se ve la salida de otro. Con una derivación suelta aún no se sabe. */
+  const deOtro = (e, L, r) => L.g.get(r).every((k) => { const p = e.piezas.find((z) => z.id === idDe(k)); return T(p) === "te" || CON === DESTINO[T(p)]; }) || alcance(e, L, r, (p) => enlaces(p).some((x) => x[2] === IGUAL)).some((w) => CON === DESTINO[T(w.p)] && w.b === "s");
   function tiposMal(e) {
     let L = lineas(e); const pz = new Map(e.piezas.map((p) => [p.id, p])), o = [], n = L.mal ? sano(e) : e; if (L.mal) L = lineas(n);      // un fallo en otra parte no quita de mirar lo que está bien
     for (const t of n.tubos) {
       if (!TUBO[t.clase] || [t.a, t.b].some((k) => CAT[pz.get(idDe(k)).tipo].p[bDe(k)][4] === "toma")) continue;
-      const c = tiposDe(L.D.get(L.f(t.a))); if (c.length && !c.includes(t.clase)) o.push({ t, va: c.length === 1 ? c[0] : null, c, clave: c.join("") + t.clase, L });
+      const r = L.f(t.a), l = L.D.get(r), c = tiposDe(l.includes("K") && !deOtro(n, L, r) ? l.filter((x) => x !== "K") : l); if (c.length && !c.includes(t.clase)) o.push({ t, va: c.length === 1 ? c[0] : null, c, clave: c.join("") + t.clase, L });
     }
     return o;
   }
@@ -3436,6 +3514,7 @@ if (typeof NexellDatos === "undefined") {
     }
     const s0 = saltos(antes).map((x) => x.l.map((p) => p.id).join()), s1 = saltos(ahora).find((x) => !s0.includes(x.l.map((p) => p.id).join())); if (s1) return noSalta(s1.l);
     const r0 = reves(antes), r1 = [...reves(ahora)].find((id) => !r0.has(id)); if (r1) return alReves(ahora.piezas.find((p) => p.id === r1));
+    const dv = desvio(antes, ahora); if (dv) return dv;
     // ya estaba mal si es la misma tubería, o un trozo de la que se acaba de partir con una derivación o una pieza
     const mal = tiposMal(antes), habia = new Set(antes.piezas.map((p) => p.id)), fin = (t) => [t.a, t.b].sort().join(), siguen = new Set(ahora.tubos.map(fin)), eran = new Set(antes.tubos.map(fin));
     const deAntes = (y) => mal.some((w) => w.clave === y.clave && (eran.has(fin(y.t)) ? fin(w.t) === fin(y.t) : !siguen.has(fin(w.t)) && [y.t.a, y.t.b].every((k) => k === w.t.a || k === w.t.b || !habia.has(idDe(k))))), malos = tiposMal(ahora).filter((y) => !deAntes(y)), misma = (y) => antes.tubos.some((t) => fin(t) === fin(y.t) && t.clase === y.t.clase), x = malos.find((y) => !misma(y)) || malos[0]; if (!x) return null;
@@ -3443,11 +3522,11 @@ if (typeof NexellDatos === "undefined") {
     if (!x.va) return { rotulo: "Tubería equivocada", titulo: `Ahí no va tubería de ${TUBO[x.t.clase][0]}`, porque: x.t.clase === "A" ? "Por ahí pasa refrigerante. El aceite vuelve del separador al compresor por su propia tubería." : `${rot(testigos(ahora, x.t.a, x.L)[0] || { p: ahora.piezas.find((p) => p.id === idDe(x.t.a)), b: bDe(x.t.a) })} no lleva eso.`, arreglo: `Elige ${cual} y vuelve a unir. Si querías otra cosa, mira a qué boca vas.`, cita: OFICIO };
     if (misma(x)) return { rotulo: "Tubería equivocada", titulo: `Antes hay que cambiar otra tubería: la que va de ${punta(x.t.a)} a ${punta(x.t.b)}`, porque: `Con esta unión, por ella pasaría ${LLEVA[x.va]}, y está puesta de ${TUBO[x.t.clase][0]}.`, arreglo: `Tócala, cámbiala a ${cual} y vuelve a unir.`, cita: OFICIO };
     const w = testigos(ahora, x.t.a, x.L)[0];
-    return { rotulo: "Tubería equivocada", titulo: `Ahí va tubería de ${TUBO[x.va][0]}, no de ${TUBO[x.t.clase][0]}`, porque: PASA[x.va] + (w ? ` Lo marca ${rot(w)}.` : ""), arreglo: `Elige «${NOMBRE[x.va]}» y vuelve a unir. Si querías otra cosa, mira a qué boca vas.`, cita: OFICIO };
+    return { rotulo: "Tubería equivocada", titulo: `Ahí va tubería de ${TUBO[x.va][0]}, no de ${TUBO[x.t.clase][0]}`, porque: PASA[x.va] + (w ? ` Lo marca ${rot(w)}.` : ""), arreglo: `Elige «${NOMBRE[x.va]}» y vuelve a unir. ${x.t.clase === "L" && x.L.D.get(x.L.f(x.t.a)).includes("K") ? "Si es un segundo condensador en serie, une antes la salida del primero." : "Si querías otra cosa, mira a qué boca vas."}`, cita: OFICIO };
   }
   const NOMBRE = { D: "Descarga", L: "Líquido", M: "Líquido y vapor", S: "Aspiración", A: "Aceite" };
   const PASA = { D: "Por ahí pasa el gas caliente que sale del compresor.", L: "Por ahí pasa líquido, camino de la válvula de expansión.", M: "Está detrás de la válvula de expansión: lleva líquido y vapor fríos.", S: "Por ahí vuelve el vapor frío al compresor.", A: "Por ahí vuelve el aceite al compresor. No lleva refrigerante." };
-  return { ADMITE, DESTINO, TODO, admite, enlaces, tramos, lineas, impide, impidePieza, propia, nuevas, repinta, reves, saltos, tiposMal, imposible };
+  return { ADMITE, DESTINO, TODO, admite, enlaces, tramos, lineas, impide, impidePieza, propia, nuevas, repinta, reves, saltos, caminos, rodeos, dobles, gasSuelto, lista, PIERDE, tiposMal, imposible };
 });
 
 /* NEXELLdox — banco de pruebas de frío: qué está conectado, por dónde va el refrigerante, en qué estado y qué falta.
@@ -3659,7 +3738,10 @@ if (typeof NexellDatos === "undefined") {
     for (const p of estado.piezas) if (["filtro", "filtroasp", "malla"].includes(T(p))) { const x = q(ab, p, "e>s"); if (x < 0) decir("aviso", "circuito", "FILTRO_REVES", [p.id], "El filtro está al revés", "Suelta la suciedad que ha retenido.", "Dale la vuelta.", null, { op: "invertir", id: p.id }); }
     const cerradas = estado.piezas.filter((p) => (CAT[p.tipo].valvula || CAT[p.tipo].cierra) && !abierta(p) && (T(p) === "llave" ? q(ab, p, "e>s") : q(ab, p, "e>s") > 0));
     const quieta = (p, t, cls) => rastrear(ab, clave(p, "s"), 1, (e) => e.clase === cls).size && [...rastrear(ab, clave(p, "s"), 1, (e) => e.clase === cls), ...rastrear(ab, clave(p, "e"), -1, (e) => e.clase === cls)].some(([id, k]) => k === cls && !q(c, pz.get(id), t));
-    for (const p of cerradas) if (!corte.ids.has(p.id)) decir("aviso", "circuito", "CERRADA", [p.id], `${nom(p)}: cerrada`, "Lo que hay detrás no recibe refrigerante." + (quieta(p, "e>s", "cond") && conds.some((k) => q(c, k, "e>s")) ? " Con menos condensador en servicio, la presión de alta sube." : quieta(p, "asp>desc", "compresor") && comps.some((k) => q(c, k, "asp>desc")) ? " Ese compresor tiene que estar parado: la cuenta es con los demás." : ""), "Ábrela.", null, { op: "abrir", id: p.id });
+    // un rodeo de servicio (llave de mano en paralelo con un filtro, una solenoide…) va cerrado: abierto, el refrigerante se salta esas piezas
+    const llaves = estado.piezas.filter((p) => T(p) === "llave"), servicio = new Set(llaves.length ? B.rodeos(estado, () => true).flatMap((x) => [...x.cierres].map((p) => p.id)) : []), abiertos = servicio.size ? B.rodeos(estado, (p) => !(CAT[p.tipo].valvula || CAT[p.tipo].cierra) || abierta(p)).filter((x) => x.por.some((p) => T(p) === "llave")) : [];
+    for (const v of llaves) { const l = abiertos.filter((x) => x.por.find((p) => T(p) === "llave") === v).map((x) => x.p); if (l.length) decir(l.every((p) => /^filtro/.test(T(p))) ? "aviso" : "error", "montaje", "RODEO_ABIERTO", [v.id, ...l.map((p) => p.id)], `${nom(v)} abierta: el refrigerante se salta ${l.length > 1 ? l.length + " piezas" : "una pieza"}, ${B.lista(l)}`, B.PIERDE[T(l.find((p) => T(p) === "solenoide") || l[0])], "Ciérrala. Ese rodeo solo se abre mientras cambias la pieza.", null, { op: "dato", id: v.id, datos: { abierta: false }, t: "Cerrarla" }); }
+    for (const p of cerradas) if (!corte.ids.has(p.id) && !(servicio.has(p.id) && ciclo(c))) decir("aviso", "circuito", "CERRADA", [p.id], `${nom(p)}: cerrada`, "Lo que hay detrás no recibe refrigerante." + (quieta(p, "e>s", "cond") && conds.some((k) => q(c, k, "e>s")) ? " Con menos condensador en servicio, la presión de alta sube." : quieta(p, "asp>desc", "compresor") && comps.some((k) => q(c, k, "asp>desc")) ? " Ese compresor tiene que estar parado: la cuenta es con los demás." : ""), "Ábrela.", null, { op: "abrir", id: p.id });
     for (const [id, m] of retorno) if (m === "reves") decir("error", "circuito", "RETORNO_REVES", [id], "El retorno del desescarche está al revés", "Mete líquido a alta presión en el evaporador sin pasar por la válvula de expansión.", "Dale la vuelta: la flecha va del evaporador a la línea de líquido.", null, { op: "invertir", id });
     const activos = evs.filter((p) => q(c, p, "e>s") > 0 && fa[clave(p, "e")] === "M"), hayCond = conds.some((p) => q(c, p, "e>s") > 0);
     // una unión imposible (de un montaje guardado o de un ejercicio que empieza mal): no hay caudal que valga
@@ -3858,9 +3940,10 @@ if (typeof NexellDatos === "undefined") {
     }
     const lim = F && dis && !dis.error ? limites(estado, F, dd, conds.filter((p) => q(ab, p, "e>s")), normas, comps.some((p) => q(ab, p, "asp>desc") > 0 && toma("seguridad", clave(p, "desc"), todo))) : null;
     if (res && !res.parado) medir(res, dis, F, dd, hoy, camaras, lim, girando, ls, conds.filter((p) => q(ab, p, "e>s")), evs, decir, prot, normas, { piezas: estado.piezas.filter(usadaC), comps: girando.filter((p) => q(c, p, "asp>desc") > 0), etapa, junto: (z, p) => descarga(clave(z, "desc")) === descarga(clave(p, "t")), des: corte.des, mandos: actua || dis.datos, tdesc: de("tdesc").filter((p) => uso.has(clave(p, "t")) && girando.some((z) => q(c, z, "asp>desc") > 0 && ahora(clave(z, "desc"), clave(p, "t")) && descarga(clave(z, "desc")) === descarga(clave(p, "t")))), dinamicos: new Set(girando.filter((p) => CAT[p.tipo].dinamico).map((p) => p.id)), ila: de("ila").map((p) => p.id), corte: girando.some((p) => corteDescarga(ab, p) || !toma("seguridad", clave(p, "desc"), fija)), fuera: de("kvp").filter((p) => q(ab, p, "e>s") > 0), ab });
+    for (const p of lim && num(lim.psA) ? conds : []) if (num(p.ps) && p.ps > 0 && p.ps < lim.psA && q(ab, p, "e>s")) decir("error", "montaje", "PS_BAJA", [p.id], `La placa se queda corta: ${uno(p.ps)} bar`, `Con ${dd.ref} y ${dd.tamb} °C en la calle, la parte de alta tiene que aguantar al menos ${uno(lim.psA)} bar.`, "Pon equipos con más presión admisible o usa un refrigerante de menos presión.", RSIF.ps);
     const dispara = alta && lim && num(lim.hpMax) && alta - P.ATM > lim.hpMax && prot.alta;                    // no hay número, pero es seguro que pasa del ajuste
-    if (dispara) decir("error", "funcionamiento", "SALTA_ALTA", comps.map((p) => p.id), "Salta el presostato de alta: el compresor se para", `La alta pasaría de ${uno(alta - P.ATM)} bar y el presostato no puede ir por encima de ${uno(lim.hpMax)} bar.`, "Limpia el condensador, dale aire o elige uno mayor. No subas el presostato.", RSIF.psSup);
-    else if (alta && lim && num(lim.psA) && alta - P.ATM > lim.psA && !prot.alta) decir("error", "funcionamiento", "SOBRE_PS", conds.filter((p) => q(ab, p, "e>s")).map((p) => p.id), `La alta pasaría de ${uno(alta - P.ATM)} bar`, `La norma exige que los equipos aguanten al menos ${uno(lim.psA)} bar, y no hay presostato que pare el compresor.`, "Pon el presostato de alta y corrige la causa.", RSIF.ps);
+    if (dispara) decir("error", "funcionamiento", "SALTA_ALTA", comps.map((p) => p.id), tituloAlta(lim), `La alta pasaría de ${uno(alta - P.ATM)} bar y el presostato no puede ir por encima de ${uno(lim.hpMax)} bar ${dePS(lim)}.`, "Limpia el condensador, dale aire o elige uno mayor. No subas el presostato.", RSIF.psSup);
+    else if (alta && lim && num(lim.ps) && alta - P.ATM > lim.ps && !prot.alta) decir("error", "funcionamiento", "SOBRE_PS", conds.filter((p) => q(ab, p, "e>s")).map((p) => p.id), `La alta pasaría de ${uno(alta - P.ATM)} bar`, `${aguanta(lim)} Y no hay presostato que pare el compresor.`, "Pon el presostato de alta y corrige la causa.", RSIF.ps);
     // si otro error ya explica esa misma pieza, con uno basta
     if (imp && !av.some((a) => a.nivel === "error" && a.tema !== "proteccion" && a.codigo !== "CLASE" && a.piezas.some((id) => imp.piezas.includes(id)))) decir("error", "circuito", "IMPOSIBLE", imp.piezas.filter((id) => T(pz.get(id)) !== "te"), imp.titulo, imp.porque, "Quita esa tubería. " + imp.arreglo);
     const errores = av.filter((a) => a.nivel === "error").length, cruce = res && res.mb > 1e-9 ? cruza : null, pesoC = (p) => capDe(p) / comps.filter((z) => q(c, z, "asp>desc") > 0 && (etapa[z.id] || "") === (etapa[p.id] || "")).reduce((t, z) => t + capDe(z), 0), nodos = res && !res.parado ? termo(estado, c, fa, res, F, pesoC, cruce, etapa) : { nodo: {}, m: {} };
@@ -3922,20 +4005,26 @@ if (typeof NexellDatos === "undefined") {
     return l;
   }
 
+  /** De dónde sale la PS: de la placa, o supuesta si no se ha escrito. */
+  const coma = (x) => x.toFixed(1).replace(".", ","), dePS = (l) => `(${l.alivio ? "0,9 × " : ""}PS${l.supuesta ? "; sin la de la placa, se supone la mínima de la norma" : " de la placa"})`;
+  const tituloAlta = (l) => "Salta el presostato de alta: el compresor se para" + (l.supuesta ? " (con una presión admisible supuesta)" : "");
+  const aguanta = (l) => (l.supuesta ? `Sin el dato de la placa se supone la mínima de la norma: ${coma(l.ps)} bar.` : `La placa admite ${coma(l.ps)} bar.`);
   /** PS mínima por sector (IF-06 apdo. 1.2 tabla 1), en bar relativos, con líquido saturado (punto de burbuja). normas = rsif/if_06_presiones */
   function limites(estado, F, dd, conds, normas, alivio) {
     if (!normas || !conds.length) return null; const t = normas.tabla_1_temperaturas_diseno_C, i = t.limite_superior_C.findIndex((x) => dd.tamb <= x); if (i < 0) return { pendiente: "La tabla 1 de la IF-06 llega a 55 °C de ambiente." };
     const ta = (conds.some((p) => T(p) === "condensador") ? t.alta_aire : t.alta_evaporativo)[i], tb = t.baja_interior[i], g = (x) => { const p = F.pDiseno(x); return num(p) ? p - P.ATM : null; }, psA = g(ta), psB = g(tb), k = normas.tabla_2_relaciones_PS;
+    // la PS de la placa manda; sin ella se supone la mínima de la norma. Con varios condensadores, la menor
+    const placas = conds.map((p) => (num(p.ps) && p.ps > 0 ? p.ps : null)), v = placas.map((x) => (x === null ? psA : x)), ps = v.includes(null) ? null : Math.min(...v), supuesta = ps === null || !placas.includes(ps);
     const f = alivio ? k.limitador_con_alivio_max : k.limitador_sin_alivio_max;
-    return { ta, tb, psA, psB, supercritico: F.pDiseno(ta) === "supercritico", columna: t.columnas[i], alivio, factor: f, hpMax: psA === null ? null : psA * f, svMax: psA };
+    return { ta, tb, psA, psB, supercritico: F.pDiseno(ta) === "supercritico", columna: t.columnas[i], alivio, factor: f, ps, supuesta, hpMax: ps === null ? null : ps * f, svMax: ps };
   }
 
   /** Lo que se deduce de los números. Todo compara magnitudes calculadas con su límite citado. */
   function medir(r, dis, F, dd, hoy, camaras, lim, comps, ls, conds, evs, decir, prot, normas, mas) {
     const pid = (t) => mas.piezas.filter((p) => T(p) === t).map((p) => p.id), pa = r.pAlta - P.ATM, pb = r.pBaja - P.ATM, idc = comps.map((p) => p.id), f1 = (x, n) => x.toFixed(n === undefined ? 1 : n).replace(".", ",");
-    if (lim && lim.hpMax !== null && pa > lim.hpMax && prot.alta) { r.para = "alta"; decir("error", "funcionamiento", "SALTA_ALTA", idc, "Salta el presostato de alta: el compresor se para", `La alta llega a ${f1(pa)} bar y el presostato no puede ir por encima de ${f1(lim.hpMax)} bar (${lim.alivio ? "0,9 × " : ""}PS, suponiendo la PS mínima que exige la norma; manda la de la placa).`, "Limpia el condensador, dale aire o elige uno mayor. No subas el presostato.", RSIF.psSup); }
-    else if (lim && lim.psA !== null && pa > lim.psA) decir("error", "funcionamiento", "SOBRE_PS", conds.map((p) => p.id), `Presión de alta por encima de lo permitido: ${f1(pa)} bar`, `La norma exige que los equipos aguanten al menos ${f1(lim.psA)} bar. Salvo que la placa diga más, se ha pasado, y no hay presostato que pare el compresor.`, "Pon el presostato de alta y corrige la causa.", RSIF.ps);
-    if (lim && lim.psA === null) decir("aviso", "funcionamiento", "PS_PENDIENTE", [], "Presión máxima admisible: pendiente", lim.supercritico ? `A la temperatura de diseño del RSIF (${lim.ta} °C) este refrigerante está por encima de su punto crítico: no hay presión de saturación.` : "Falta la presión de saturación a la temperatura de diseño del RSIF.", "Se fija con el fabricante de los equipos.", RSIF.ps);
+    if (lim && lim.hpMax !== null && pa > lim.hpMax && prot.alta) { r.para = "alta"; decir("error", "funcionamiento", "SALTA_ALTA", idc, tituloAlta(lim), `La alta llega a ${f1(pa)} bar y el presostato no puede ir por encima de ${f1(lim.hpMax)} bar ${dePS(lim)}.`, "Limpia el condensador, dale aire o elige uno mayor. No subas el presostato.", RSIF.psSup); }
+    else if (lim && lim.ps !== null && pa > lim.ps) decir("error", "funcionamiento", "SOBRE_PS", conds.map((p) => p.id), `Presión de alta por encima de lo permitido: ${f1(pa)} bar`, `${aguanta(lim)} Y no hay presostato que pare el compresor.`, "Pon el presostato de alta y corrige la causa.", RSIF.ps);
+    if (lim && lim.ps === null) decir("aviso", "funcionamiento", "PS_PENDIENTE", [], "Presión máxima admisible: pendiente", lim.supercritico ? `A la temperatura de diseño del RSIF (${lim.ta} °C) este refrigerante está por encima de su punto crítico: no hay presión de saturación.` : "Falta la presión de saturación a la temperatura de diseño del RSIF.", "Escribe la de la placa en la ficha del condensador.", RSIF.ps);
     if (pb < 0) decir("aviso", "funcionamiento", "VACIO", idc, `La baja está en vacío: ${f1(pb, 2)} bar`, "Por una fuga no sale gas: entra aire y humedad.", "Vigila las juntas de baja y purga los incondensables, o usa un refrigerante de más presión.");
     const n = comps.length, lm = Math.max(...comps.map(ls)), pasan = comps.filter((p) => !mas.dinamicos.has(p.id) && ls(p) > ((normas && normas.compresor_alivio_l_s) || { valor: 25 }).valor).map((p) => p.id);   // el límite es por compresor
     if (pasan.length) {
@@ -4771,8 +4860,8 @@ if (typeof NexellDatos === "undefined") {
       case "termostato": { const ev = NxBanco.estado.piezas.filter((e) => M.T(e) === "evaporador"); return ev.length > 1 ? [{ k: "cam", t: "Manda en", v: x.cam || "", opciones: [["", "Todas las cámaras"], ...camaras(ev)] }] : []; }
       case "botella": case "botella_c": return [x.tipo === "botella_c" && c("acerca", "Acercamiento del serpentín", "K", p.acerca, 1, 20, "Cuánto queda el líquido por encima de la intermedia. " + EJ), c("tm", "Temperatura intermedia", "°C", x.tm, -60, 30, "Vacía: se reparte por igual el trabajo de las dos etapas")].filter(Boolean);
       case "desesc": { const ev = NxBanco.estado.piezas.filter((e) => M.gasDe(NxBanco.estado, e.id).length); return ev.length ? [{ k: "cam", t: "Desescarcha", v: M.camDe(NxBanco.estado, x) || "", opciones: camaras(ev) }] : []; }
-      case "condensador": return [c("dt", "Salto con el aire", "K", p.dt, 3, 25, EJ), c("sc", "Subenfriamiento", "K", p.sc, 0, 15, EJ)];
-      case "condevap": return [c("dt", "Salto con el aire húmedo", "K", p.dt, 3, 25, EJ), c("dep", "Calle: seca menos húmeda", "K", p.dep, 0, 25, "Dato del ejercicio: mídelo o míralo en el clima de tu obra"), c("sc", "Subenfriamiento", "K", p.sc, 0, 15, EJ)];
+      case "condensador": return [c("dt", "Salto con el aire", "K", p.dt, 3, 25, EJ), c("sc", "Subenfriamiento", "K", p.sc, 0, 15, EJ), c("ps", "Presión admisible de la placa (PS)", "bar", x.ps, 1, 200, "La menor de los equipos de alta. Vacía: se supone la mínima de la norma")];
+      case "condevap": return [c("dt", "Salto con el aire húmedo", "K", p.dt, 3, 25, EJ), c("dep", "Calle: seca menos húmeda", "K", p.dep, 0, 25, "Dato del ejercicio: mídelo o míralo en el clima de tu obra"), c("sc", "Subenfriamiento", "K", p.sc, 0, 15, EJ), c("ps", "Presión admisible de la placa (PS)", "bar", x.ps, 1, 200, "La menor de los equipos de alta. Vacía: se supone la mínima de la norma")];
       case "evaporador": return [c("t", "Cámara", "°C", p.t, -35, 20), c("q", "Potencia", "kW", p.q, 0.2, 2000), c("dt", "Salto con el aire", "K", p.dt, 2, 20, EJ), x.tipo !== "inundado" && c("sh", "Recalentamiento", "K", p.sh, 1, 25, EJ)].filter(Boolean);
       case "ila": return [c("eps", "Eficacia", "", p.eps, 0.05, 0.95, EJ)];
       default: return [];
@@ -4804,7 +4893,7 @@ if (typeof NexellDatos === "undefined") {
     if (M.T(x) === "evaporador") { const d = (r.des || []).find((z) => z.id === x.id); if (d) return [["Desescarchando", f1(d.q) + " kW", "calor que suelta el gas al condensar dentro"], ["Condensa a", f1(r.tc) + " °C"], ["Hielo que funde", f1(d.q / FUSION * 3600, 0) + " kg/h", "si todo ese calor llega al hielo"]]; const e = r.ev.find((z) => z.id === x.id); return e ? [["Frío", f1(e.q) + " kW"], ["Evapora a", f1(e.te) + " °C"], ["Entra con", f1((e.ent.x || 0) * 100, 0) + " % de vapor"], ["Sale a", f1(e.sal.t) + " °C"]] : []; }
     if (M.EXP.has(M.T(x))) { const a = N("e"), b = N("s"); return a && b ? [["Entra", pt(a).join(" · ")], ["Sale", pt(b).join(" · ")]] : []; }
     if (r.dos && (x.tipo === "seguridad" || x.tipo === "psa") && N("t") && Math.abs(N("t").p / r.dos.pm - 1) < 0.01) return [["Ajuste máximo", "Pendiente", "lo fija la presión máxima de la placa de la botella"]];
-    if (x.tipo === "seguridad" || x.tipo === "psa" || x.tipo === "psd") { const l = rev.lim; return l && l.hpMax ? [x.tipo !== "seguridad" ? [x.tipo === "psd" ? "Alta, ajuste máximo" : "Ajuste máximo", f1(l.hpMax) + " bar", `${l.alivio ? "0,9 × " : ""}la presión admisible mínima de la norma; manda la placa`] : ["Ajuste máximo", f1(l.svMax) + " bar", "con la presión admisible mínima; manda la placa"]] : [["Ajuste máximo", "Pendiente", "lo fija la placa de los equipos"]]; }
+    if (x.tipo === "seguridad" || x.tipo === "psa" || x.tipo === "psd") { const l = rev.lim; return l && l.hpMax ? [x.tipo !== "seguridad" ? [x.tipo === "psd" ? "Alta, ajuste máximo" : "Ajuste máximo", f1(l.hpMax) + " bar", (l.alivio ? "0,9 × " : "") + (l.supuesta ? "la presión admisible mínima de la norma; escribe la de la placa en el condensador" : "la presión admisible de la placa")] : ["Ajuste máximo", f1(l.svMax) + " bar", l.supuesta ? "se supone la mínima de la norma; escribe la de la placa en el condensador" : "la presión admisible de la placa"]] : [["Ajuste máximo", "Pendiente", "lo fija la placa de los equipos"]]; }
     const e = N("s") || N("ls"); return e ? [["A la salida", pt(e).join(" · ")]] : [];
   }
   function etiquetas(rev, e, rutas) {
