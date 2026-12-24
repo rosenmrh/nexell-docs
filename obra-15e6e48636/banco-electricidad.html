@@ -3093,7 +3093,7 @@ if (typeof NexellDatos === "undefined") {
       const Q = RL[p.tipo];
       if (Q && Q.fuentes) for (const [a, b, v, o] of Q.fuentes(p, d)) { const i = N(p, a), j = N(p, b); G(i, j, 1 / o); br[i] += v / o; br[j] -= v / o; }
       if (Q && Q.sella) Q.sella({ p, d, N: (k) => N(p, k), G, R, suma, nuevo, br, bi });
-      if (CAT[p.tipo].motor) {
+      if (CAT[p.tipo].motor && !(d && d.fuera)) {                                     // fuera: para saber cuánto pone cada motor en la caída
         const ext = p.tipo === "mrb" ? rotor(E, dyn, p) : undefined, L = MQ.conecta(p, (k) => N(p, k), nuevo, (d && d.n) || 0, frecuencia(E, dyn, p), ext);
         for (const { bob, M } of L) bob.forEach((l, i) => bob.forEach((h, j) => { const [r, q] = M[i][j]; for (const [ia, ib, wi] of l) for (const [ja, jb, wj] of h) { const w = wi * wj; suma(ia, ja, r * w, q * w); suma(ia, jb, -r * w, -q * w); suma(ib, ja, -r * w, -q * w); suma(ib, jb, r * w, q * w); } }));
         if (ext < 1e5 && d && d.i2) ["K", "L", "M"].forEach((k, i) => { br[N(p, k)] += d.i2 * Math.cos(TAU * i / 3); bi[N(p, k)] -= d.i2 * Math.sin(TAU * i / 3); });   // la corriente del rotor, para verla en sus cables
@@ -3116,8 +3116,9 @@ if (typeof NexellDatos === "undefined") {
   const polos = (s, p) => contactos(p, {}).filter(([a]) => !(clase(p) === "pia" && a[0] === "N") && (p.tipo !== "rt" || +a < 90)).map(([a]) => s.amperios("con:" + p.id + ":" + a));
 
   // ---- simulación en el tiempo
+  const DIA = 60;                                                                     // s que dura un día en el banco
   function crear(E0) {
-    let E = E0, t = 0, conRed = true, S = null, sucio = true; const dyn = new Map(), diario = [], frio = { T: 8, baja: 3, alta: 12 }, HORA0 = 19.5, DIA = 60;   // el frío y las horas del banco: un día pasa en 60 s
+    let E = E0, t = 0, conRed = true, S = null, sucio = true; const dyn = new Map(), diario = [], frio = { T: 8, baja: 3, alta: 12 }, HORA0 = 19.5;   // el frío y las horas del banco: un día pasa en 60 s
     const D = (id) => { let d = dyn.get(id); if (!d) dyn.set(id, d = {}); return d; };
     const nota = (tipo, id, txt, x) => { diario.push({ t, tipo, id, txt, ...(x || {}) }); if (diario.length > 200) diario.shift(); };
     const calc = () => { S = red(E, dyn, conRed); sucio = false; return S; };
@@ -3196,7 +3197,7 @@ if (typeof NexellDatos === "undefined") {
       apagon(v) { conRed = !v; sucio = true; nota("red", null, v ? "Se va la luz" : "Vuelve la luz"); }, get conRed() { return conRed; }, get t() { return t; }, get S() { return S; }, get E() { return E; } };
   }
   const bornes = (p) => Object.entries(CAT[p.tipo].b).map(([k, b]) => ({ id: p.id + "." + k, k, x: b[0], lado: b[1], rotulo: b[2], clase: b[3] }));
-  return { T, CAT, PLACAS, MQ, RL, tramos, consumos, rotor, esMotor: (p) => !!CAT[p.tipo].motor, OBRA, RA, FAMILIAS: Object.values(F), U0, UL, PASO, GAMMA, R_CONTACTO, red, crear, contactos, barras, consumo, largo, rcable, obra, enSub, fuga, polos, idDe, borneDe, pieza, clase, bornes };
+  return { T, CAT, PLACAS, MQ, RL, tramos, consumos, rotor, esMotor: (p) => !!CAT[p.tipo].motor, OBRA, RA, FAMILIAS: Object.values(F), U0, UL, PASO, DIA, GAMMA, R_CONTACTO, red, crear, contactos, barras, consumo, largo, rcable, obra, enSub, fuga, polos, idDe, borneDe, pieza, clase, bornes };
 });
 
 /* NEXELLdox — banco de baja tensión: ficha de cada aparato (formato de comun/FORMATO.md): dónde va, cómo funciona, qué pasa si
@@ -3511,17 +3512,54 @@ if (typeof NexellDatos === "undefined") {
 
   // ---- color y sección que se proponen al unir dos bornes
   /** De qué es un borne: L1, L2, L3, N, PE… siguiendo cables y contactos desde la llegada (sin pasar por los receptores). */
-  /** quita(p) = true: se supone abierto ese aparato. quita === true: todos. */
+  /** quita(p, a, b) = true: se supone abierto ese contacto del aparato. quita === true: todos. */
   function origenes(e, quita, marcas) {
     const padre = new Map(), f = (x) => { let y = x; while (padre.get(y) !== y) y = padre.get(y); padre.set(x, y); return y; }, une = (a, b) => { if (padre.has(a) && padre.has(b)) padre.set(f(a), f(b)); };
     for (const p of e.piezas) for (const k of Object.keys(CAT[p.tipo].b)) padre.set(p.id + "." + k, p.id + "." + k);
     for (const p of e.piezas) for (const g of B.barras(p)) for (const k of g) une(p.id + "." + g[0], p.id + "." + k);
     for (const t of e.tubos) if (!t.cortado) une(t.a, t.b);
-    if (quita !== true) for (const p of e.piezas) if (!quita || !quita(p)) for (const [a, b] of B.contactos(p, {}, true)) une(p.id + "." + a, p.id + "." + b);
+    if (quita !== true) for (const p of e.piezas) for (const [a, b] of B.contactos(p, {}, true)) if (!quita || !quita(p, a, b)) une(p.id + "." + a, p.id + "." + b);
     const de = new Map(), pon = (k, v) => { if (!padre.has(k)) return; const r = f(k); if (!de.has(r)) de.set(r, new Set()); de.get(r).add(v); };
     for (const p of e.piezas) { if (p.tipo === "red1" || p.tipo === "red3") for (const k of ["L1", "L2", "L3", "N"]) pon(p.id + "." + k, k); if (p.tipo === "tierra") pon(p.id + ".PE_1", "PE"); }
     for (const [k, v] of marcas || []) pon(k, v);
     const nada = new Set(); return (k) => (padre.has(k) && de.get(f(k))) || nada;
+  }
+  /** Como origenes, pero solo por recorridos que pueden darse de verdad: cada aparato en una única posición a la vez (un conmutado no une sus dos salidas) y los
+   *  cabezales con su contactor. fijo: { id: "reposo" o "accionado" } deja ese aparato en esa posición. Devuelve borne → conjunto de fases y N. */
+  function alcanza(e, quita, fijo) {
+    const ady = new Map(), une = (a, b, pide) => { for (const [x, y] of [[a, b], [b, a]]) { if (!ady.has(x)) ady.set(x, []); ady.get(x).push([y, pide]); } }, de = new Map(), hecho = new Map();
+    // contactores que un enclavamiento mecánico no deja entrar con ese (el mismo criterio del simulador)
+    const junto = (q, k) => k.tipo === "km" && k.y === q.y && Math.abs(q.x - k.x) < 3.4, traba = new Map(); for (const q of e.piezas) if (q.tipo === "enc") { const l = e.piezas.filter((k) => junto(q, k)); for (const k of l) traba.set(k.id, [...(traba.get(k.id) || []), ...l.filter((x) => x !== k).map((x) => x.id)]); }
+    for (const p of e.piezas) {
+      for (const g of B.barras(p)) for (const k of g) if (k !== g[0]) une(`${p.id}.${g[0]}`, `${p.id}.${k}`, {});
+      const ya = B.contactos(p, {}), km = CAT[p.tipo].encima && debajo(e, p);
+      for (const [a, b] of B.contactos(p, {}, true)) {
+        if (quita && quita(p, a, b)) continue;
+        // tres posiciones: 1, 0 y 2 en el selector; estrella, pausa y triángulo en su temporizador
+        const pose = p.tipo === "sel3" ? a : p.tipo === "kyd" ? b : (ya.find(([x, y]) => x === a && y === b) || [])[2] ? "reposo" : "accionado", pide = {};
+        if (p.tipo !== "rt" || +a > 90) pide[p.id] = pose;          // los polos de un relé térmico no se abren nunca: valen en las dos posiciones
+        if (km && (p.tipo === "cab4" || pose === (p.tipo === "cabt" ? "accionado" : "reposo"))) pide[km.id] = pose;          // el de conexión tarda en accionarse y el de desconexión, en volver al reposo
+        for (const id of Object.keys(pide)) if (pide[id] === "accionado") for (const x of traba.get(id) || []) pide[x] = "reposo";
+        if (!Object.keys(pide).some((id) => fijo && fijo[id] && pide[id] !== fijo[id])) une(`${p.id}.${a}`, `${p.id}.${b}`, pide);
+      }
+      if (p.tipo === "red1" || p.tipo === "red3") for (const k of ["L1", "L2", "L3", "N"]) de.set(`${p.id}.${k}`, k);
+    }
+    for (const t of e.tubos) if (!t.cortado) une(t.a, t.b, {});
+    // solo hace falta recordar la posición de los aparatos que pueden pedirse en más de una
+    const poses = new Map(); for (const l of ady.values()) for (const [, pide] of l) for (const id in pide) poses.set(id, (poses.get(id) || new Set()).add(pide[id]));
+    return (k) => {
+      if (hecho.has(k)) return hecho.get(k); const r = new Set(), vistos = new Map([[k, [{}]]]), cola = [[k, {}]]; hecho.set(k, r);
+      for (let i = 0; i < cola.length; i++) {
+        const [x, en] = cola[i]; if (de.has(x)) { r.add(de.get(x)); continue; }
+        for (const [y, pide] of ady.get(x) || []) {
+          const ids = Object.keys(pide).filter((id) => poses.get(id).size > 1); if (ids.some((id) => en[id] && en[id] !== pide[id])) continue;
+          const n = { ...en }; for (const id of ids) n[id] = pide[id];
+          // si ya se ha llegado ahí exigiendo lo mismo o menos, volver con más condiciones no abre ningún camino nuevo
+          const ya = vistos.get(y) || []; if (ya.some((v) => Object.keys(v).every((id) => v[id] === n[id]))) continue; ya.push(n); vistos.set(y, ya); cola.push([y, n]);
+        }
+      }
+      return r;
+    };
   }
   /** Como origenes, para saber de qué color va cada cable. Un contacto conmutado con la fase en un lado y el neutro en el otro no los une: nunca están cerrados los dos a la vez. */
   function origenesColor(e) {
@@ -3687,7 +3725,7 @@ if (typeof NexellDatos === "undefined") {
   function moverExtremo(e, id, lado, d) { const t = e.tubos.find((x) => x.id === id); if (t.peine) return { error: "Un peine es una sola pieza: quítalo entero y vuelve a ponerlo." }; if (!d.boca) return no(); const r = unir(borrarTubo(e, id), t[lado === "a" ? "b" : "a"], d.boca); if (!r.estado) return r; const n = r.estado.tubos[r.estado.tubos.length - 1]; n.s = t.s; n.c = t.c; n.id = id; return r; }
   const pasarPor = () => ({ error: "Los cables van siempre por la canaleta. Para cambiarlo de sitio, quítalo y tira otro." });
   const Z = { ANCHO, ALTO, trazar, camino, ocupacion: () => new Uint8Array(ANCHO * ALTO), ocupada: () => false, cabe, hueco, poner, conPieza, conTubo, unir, unirATubo: no, intercalar: no, colgar: no, invertir: (e) => e, moverExtremo, pasarPor, borrar, borrarTubo, boca, copia };
-  return { cabezal, debajo, PEINE, PEINABLES, tira, peines, peinar, cabePeine, conPeine, M, Z, CUADRO, SUB, BANDEJA, SEC, COLORES, PUNTA, DESVIO, H_DIN, origenes, origenesColor, marca, colorDe, seccionDe, aguasArriba, uniones, caidaDe, caidaVivienda, delRotor, variosMotores, llegada, alto, esMando, cargados, seccionPE, seccionVivienda, deCampo, limiteDetras };
+  return { cabezal, debajo, PEINE, PEINABLES, tira, peines, peinar, cabePeine, conPeine, M, Z, CUADRO, SUB, BANDEJA, SEC, COLORES, PUNTA, DESVIO, H_DIN, origenes, alcanza, origenesColor, marca, colorDe, seccionDe, aguasArriba, uniones, caidaDe, caidaVivienda, delRotor, variosMotores, llegada, alto, esMando, cargados, seccionPE, seccionVivienda, deCampo, limiteDetras };
 });
 
 /* NEXELLdox — banco de baja tensión: revisa el montaje como lo haría un buen encargado: lo mira y lo prueba.
@@ -3976,8 +4014,9 @@ if (typeof NexellDatos === "undefined") {
     // en una vivienda la caída no depende de lo que haya enchufado: va con la intensidad nominal del magnetotérmico (ITC-BT-25, apdo. 3)
     const conCalibre = new Map(); if (O.uso === "vivienda") for (const p of fijos) { const q = C.caidaVivienda(E, p); if (!q) continue; conCalibre.set(p.id, q); resumen.fijos[p.id] = { u: 0, caida: q.c, lim: q.lim }; anota(p, q.c, q.lim, q.i); }
     const sinTermico = { ...E, piezas: E.piezas.map((p) => (p.tipo === "rt" ? { ...p, ir: Infinity } : p)) };
-    /** Caída hasta un motor en marcha. En una vivienda se lleva a la intensidad nominal de su magnetotérmico: por los mismos cables, es proporcional. */
-    const caeMotor = (p, q, c, k) => { const i = O.uso === "vivienda" ? C.aguasArriba(sinTermico, p.id + "." + k) : 0, sube = i > q.i; q.caida = sube ? c * i / q.i : c; anota(p, q.caida, O.uso === "vivienda" ? T.caida.vivienda : T.caida.otros, sube ? i : 0); };
+    /** Caída hasta un motor en marcha, cp con cada motor a la intensidad de su placa. En una vivienda se lleva a la nominal de su magnetotérmico: por
+     *  los mismos cables, es proporcional. */
+    const caeMotor = (p, q, c, cp, k) => { const cal = O.uso === "vivienda" ? C.aguasArriba(sinTermico, p.id + "." + k) : 0, i = Math.max(q.i, cal, MQ.placa(p, q.modo).in); q.caida = cal === i ? c * i / q.i : cp; anota(p, q.caida, O.uso === "vivienda" ? T.caida.vivienda : T.caida.otros, cal === i ? cal : 0); };
     /** Caída hasta cada aparato fijo en un instante. */
     const cae = (S, todos) => { for (const p of fijos) { if (conCalibre.has(p.id) || (p.on === false && !todos)) continue; const u = S.tension(p.id + ".L", p.id + ".N"), r = resumen.fijos[p.id] = resumen.fijos[p.id] || { u: 0 };
       if (u > 0.5 * B.U0 && u < 1.1 * B.U0) { const f = faseDe(o(p.id + ".L"))[0], u0 = f ? S.tension(llegada.id + "." + f, llegada.id + ".N") : B.U0, c = 100 * (u0 - u) / B.U0; r.lim = O.uso !== "vivienda" ? T.caida[CAT[p.tipo].carga] : p.tipo === "ve" ? T.caida.recarga : T.caida.vivienda; r.caida = Math.max(r.caida || 0, c); anota(p, c, r.lim); } } };
@@ -4024,7 +4063,7 @@ if (typeof NexellDatos === "undefined") {
       const oS = C.origenes(E, (p) => p.id === g.id, orden24), vivo = (k) => oS(k).size > 0, v = new Set(salidas(g).filter((k) => !vivo(k)).flatMap((k) => [...alcanza(k, g.id, null, vivo)]));
       const l = [...v].filter(esMeta).map((k) => pz.get(idDe(k))); return l.some((p) => !mandados.some((m) => m.id === p.id) && !esMotor(p)) || (espera && !hay("kn") && l.length > 0);
     };
-    const cerr = (s) => { atento(s); return mandados.filter((k) => metido(s, k)).map((k) => k.id); };
+    const entrados = new Set(), cerr = (s) => { atento(s); const l = mandados.filter((k) => metido(s, k)).map((k) => k.id); for (const id of l) entrados.add(id); return l; };
     /** Corriente de línea de un motor: la de los bornes por los que entra, sumando los que van a la misma fase. */
     const linea = (p, S) => {
       const m = S.mot.get(p.id); if (p.tipo === "motor") {                                    // los bornes que están a la misma tensión son la misma fase: se suman (en estrella, el punto común da cero)
@@ -4045,9 +4084,34 @@ if (typeof NexellDatos === "undefined") {
     };
     /** Motores cuya corriente pasa por ese térmico. */
     const guarda = (t) => { const oX = sin((y) => y.id === t.id); return motores.filter((p) => ext(p).some((k) => faseDe(o(p.id + "." + k)).length !== faseDe(oX(p.id + "." + k)).length)).map((p) => p.id); };
+    // contactores que dan paso a un motor: con uno quitado, a un lado de algún polo hay fase y al otro está el motor. Vale en serie, en paralelo y mezclados
+    const danPaso = (e, p, lista, abierto) => { const marcas = ext(p).map((k) => [p.id + "." + k, "motor"]); return lista.filter((k) => { const x = C.origenes(e, (q, a, b) => q.id === k.id || (!!abierto && abierto(q, a, b)), marcas), es = (a, b) => faseDe(x(`${k.id}.${a}`)).length && x(`${k.id}.${b}`).has("motor"); return [["1", "2"], ["3", "4"], ["5", "6"]].some(([a, b]) => es(a, b) || es(b, a)); }); };
     const vfs = P.piezas.filter((p) => p.tipo === "vf"), conSel = [];
+    // motores parados a los que les queda alguna fase por un contactor que sigue dentro: en reposo, tras cada paro y tras cada disparo del térmico
+    // lo que hay que esperar para que entre todo lo que entra con retraso. Un intermitente entra y sale: se mira durante su ciclo entero, cada vez que cambia algún contacto
+    // los temporizadores pueden ir encadenados: se suman
+    const te = P.piezas.filter((p) => ["kt", "kyd", "ktd", "kti", "minu", "cabt", "cabd", "ss", "vf"].includes(p.tipo)).reduce((a, p) => a + (p.t || 0) + (p.on_t || 0) + 0.1, 0);
+    // varios intermitentes: hasta que se repite su ciclo conjunto (mínimo común múltiplo, en décimas), con un tope de diez minutos
+    const mcd = (a, b) => (b ? mcd(b, a % b) : a), ktis = P.piezas.filter((p) => p.tipo === "kti").map((p) => Math.max(1, Math.round(10 * (p.t + p.on_t)))), junto = ktis.length > 1 ? Math.min(600, ktis.reduce((a, b) => a * b / mcd(a, b)) / 10) : 0;
+    // lo que se vigila tras un paro o un disparo del térmico: todo lo anterior y, con reloj o crepuscular, el día entero
+    const plazo = te + junto + (hay("hor") || hay("crep") ? B.DIA : 0);
+    const vigila = (s, tras, seg) => { const firma = () => { cerr(s); return P.piezas.map((p) => B.contactos(p, s.dyn(p.id)).map((x) => (x[2] ? 1 : 0)).join("")).join(); }; const anduvo = new Set(), mira1 = () => { for (const p of motores) if ((s.S.mot.get(p.id) || { i: [0] }).i.some((i) => i > 0.05)) anduvo.add(p.id); }; mira1(); retiene(s, tras, anduvo); let c = firma(); for (let k = Math.ceil(seg / 0.2); k > 0; k--) { s.correr(0.2); mira1(); const d = firma(); if (d !== c) { c = d; retiene(s, tras, anduvo); } } };
+    // las resistencias y el autotransformador siguen dejando pasar la fase; un variador parado, no
+    const retenidos = new Map(), retiene = (s, tras, anduvo) => {
+      if (rota) return; const fuera = tras === "termico" ? [] : s.diario.filter((x) => x.tipo === "disparo").map((x) => x.id), abierto = (p, a, b) => ![...B.contactos(p, s.dyn(p.id)), ...(p.tipo === "vf" ? [] : B.tramos(p, s.dyn(p.id)))].some(([x, y, c]) => x === a && y === b && c), q = C.origenes(s.E, abierto);
+      // una protección que ha saltado en el camino del motor o en su mando ya se explica por su lado; la de otro circuito no quita nada
+      const oF = fuera.length ? sin((y) => fuera.includes(y.id)) : o, igual = (b) => [...o(b)].join() === [...oF(b)].join(); if (fuera.length && !kms.every((k) => igual(k.id + ".A1") && igual(k.id + ".A2"))) return;
+      for (const p of motores) { if ((s.S.mot.get(p.id) || { i: [0] }).i.some((i) => i > 0.05) || !ext(p).every((b) => igual(p.id + "." + b))) continue; const f = [...new Set(ext(p).flatMap((k) => faseDe(q(p.id + "." + k))))]; if (!f.length || ((tras === "marcha" || (anduvo && anduvo.has(p.id) && Math.abs(s.dyn(p.id).n || 0) > 0.05)) && p.tipo !== "m1" && f.length > 2)) continue;          // en marcha, o girando porque ha arrancado solo mientras se vigila, un motor con sus tres fases puede estar entre dos pasos del arranque
+        // se abren juntos todos los que siguen dentro: si la fase desaparece, la sostienen ellos
+        const dentro = kms.filter((k) => metido(s, pz.get(k.id))), x = C.origenes(s.E, (y, a, b) => abierto(y, a, b) || dentro.includes(pz.get(y.id))); if (ext(p).every((b) => faseDe(x(p.id + "." + b)).length === faseDe(q(p.id + "." + b)).length)) continue;
+        const paso = danPaso(s.E, p, dentro, abierto), por = paso.length ? paso : dentro;
+        const v = retenidos.get(p.id) || { fases: new Set(), por: new Set(), tras: new Set() }; f.forEach((x) => v.fases.add(x)); por.forEach((k) => v.por.add(k.id)); v.tras.add(tras); retenidos.set(p.id, v); }
+    };
     if (llegada && (motores.some((p) => vivos[p.id]) || kms.some((p) => vivos[p.id]))) {
-      const girando = (s) => motores.some((p) => (s.S.mot.get(p.id) || { i: [0] }).i.some((i) => i > 0.05)), rev0 = B.crear(P); rev0.correr(0.4); mira(rev0, "reposo"); const base = new Set(cerr(rev0));
+      const girando = (s) => motores.some((p) => (s.S.mot.get(p.id) || { i: [0] }).i.some((i) => i > 0.05)), rev0 = B.crear(P); rev0.correr(0.4); mira(rev0, "reposo"); retiene(rev0, "reposo"); if (te) { const lento = B.crear(P); lento.correr(0.1); vigila(lento, "reposo", te + junto + 0.5); }
+      // con un reloj o un crepuscular, el día entero sin tocar nada
+      if (hay("hor") || hay("crep")) { const dia = B.crear(P); dia.correr(0.1); vigila(dia, "marcha", B.DIA); }
+      const base = new Set(cerr(rev0));
       // contactores que cierran por este gesto: los que ya estaban dentro no cuentan
       const suyos = (s, ya) => cerr(s).filter((k) => !(ya || base).has(k));
       const nivel = (s, g, ya, corre) => { if (hay("kn") && (!g || g.tipo !== "marcha")) for (let k = 0; k < 90 && !suyos(s, ya).length; k++) corre(0.1); };
@@ -4055,15 +4119,24 @@ if (typeof NexellDatos === "undefined") {
       const contando = (s) => P.piezas.filter((p) => p.t && CAT[p.tipo].b.A1 && p.tipo !== "km" && s.S.tension(p.id + ".A1", p.id + ".A2") > 0.7 * B.U0).map((p) => p.id);
       const retardo = (s, g, ya, antes, corre) => { if (g.tipo !== "marcha" || suyos(s, ya).length) return; pulsa(s, g, true); corre(0.1); if (contando(s).some((id) => !antes.includes(id))) for (let k = 0; k < 10 * (tk + 1) && !suyos(s, ya).length && contando(s).length; k++) corre(0.1); };
       const hazlo = (s, g) => { pulsa(s, g, true); s.correr(0.2); if (g.tipo === "marcha" && !g.mantiene) pulsa(s, g, false); s.correr(0.06); };
-      const caenMotores = (s, m) => { for (const p of motores) if (!hayVf && m[p.id].anda && m[p.id].i > 0.05) { if (p.tipo === "m1") { const u = s.S.tension(p.id + ".U1", p.id + ".U2"), f = faseDe(o(p.id + ".U1"))[0] || faseDe(o(p.id + ".U2"))[0], c = 100 * ((f ? s.S.tension(llegada.id + "." + f, llegada.id + ".N") : B.U0) - u) / B.U0; if (u > 0.5 * B.U0) caeMotor(p, m[p.id], c, "U1"); continue; } const ks = linea3(p, m[p.id].modo), V = (a, b) => s.S.tension(a, b) || 0, um = Math.max(...ks.map((k, i) => V(`${p.id}.${k}`, `${p.id}.${ks[(i + 1) % 3]}`))); if (um <= 0.5 * B.UL) continue;
-          // cada borne del motor cuelga de la fase de la llegada que tiene más cerca: así valen también los dos sentidos de una inversión
-          const fs = ks.map((k) => FASES.reduce((a, f) => (V(`${p.id}.${k}`, `${llegada.id}.${f}`) < V(`${p.id}.${k}`, `${llegada.id}.${a}`) ? f : a))); if (new Set(fs).size < 3) continue;
-          caeMotor(p, m[p.id], 100 * Math.max(...ks.map((k, i) => V(`${llegada.id}.${fs[i]}`, `${llegada.id}.${fs[(i + 1) % 3]}`) - V(`${p.id}.${k}`, `${p.id}.${ks[(i + 1) % 3]}`))) / B.UL, ks[0]); } };
+      // el motor simulado trabaja por debajo de su plena carga: la caída se mide con los que giran a la velocidad de su placa, donde toman su intensidad y su cos φ
+      const aPlena = (s, m, sin1) => B.red(s.E, new Map(s.E.piezas.map((p) => { const d = s.dyn(p.id); if (p.id === sin1) return [p.id, { ...d, fuera: true }]; if (!esMotor(p) || !(m[p.id] || {}).anda) return [p.id, d]; const q = MQ.placa(p, m[p.id].modo); return [p.id, { ...d, n: Math.sign(d.n) * q.sinc * (1 - q.sn) }]; })), true);
+      const caenMotores = (sim, sm, todos) => { if (hayVf || !motores.some((p) => sm[p.id].anda)) return; const s = { S: aPlena(sim, sm) }, m = Object.fromEntries(motores.map((p) => [p.id, { anda: sm[p.id].anda, modo: sm[p.id].modo, i: linea(p, s.S) }])); cae(s.S, todos); midenMotores(s, m, (id) => aPlena(sim, sm, id)); for (const p of motores) if (m[p.id].caida !== undefined) sm[p.id].caida = m[p.id].caida; };
+      /** Caída hasta los bornes de un motor en una red resuelta, en %, y el borne que se mira. null si no le llega su tensión. */
+      const caidaEn = (p, modo, S) => { const V = (a, b) => S.tension(a, b) || 0;
+        if (p.tipo === "m1") { const u = V(p.id + ".U1", p.id + ".U2"), f = faseDe(o(p.id + ".U1"))[0] || faseDe(o(p.id + ".U2"))[0]; return u > 0.5 * B.U0 ? { k: "U1", c: 100 * ((f ? V(llegada.id + "." + f, llegada.id + ".N") : B.U0) - u) / B.U0 } : null; }
+        const ks = linea3(p, modo), um = Math.max(...ks.map((k, i) => V(`${p.id}.${k}`, `${p.id}.${ks[(i + 1) % 3]}`))); if (um <= 0.5 * B.UL) return null;
+        // cada borne del motor cuelga de la fase de la llegada que tiene más cerca: así valen también los dos sentidos de una inversión
+        const fs = ks.map((k) => FASES.reduce((a, f) => (V(`${p.id}.${k}`, `${llegada.id}.${f}`) < V(`${p.id}.${k}`, `${llegada.id}.${a}`) ? f : a))); if (new Set(fs).size < 3) return null;
+        return { k: ks[0], c: 100 * Math.max(...ks.map((k, i) => V(`${llegada.id}.${fs[i]}`, `${llegada.id}.${fs[(i + 1) % 3]}`) - V(`${p.id}.${k}`, `${p.id}.${ks[(i + 1) % 3]}`))) / B.UL }; };
+      // cada motor pone su parte de la caída: la que desaparece al quitarlo. Solo esa parte se lleva a la intensidad de su placa; la de las demás cargas se queda como está
+      const midenMotores = (s, m, sinUno) => { const andan = motores.filter((p) => m[p.id].anda && m[p.id].i > 0.05), falta = andan.map((x) => ({ r: MQ.placa(x, m[x.id].modo).in / m[x.id].i - 1, x })).filter((y) => y.r > 1e-3).map((y) => ({ ...y, S: sinUno(y.x.id) }));
+        for (const p of andan) { const h = caidaEn(p, m[p.id].modo, s.S); if (!h) continue; caeMotor(p, m[p.id], h.c, falta.reduce((a, y) => { const z = caidaEn(p, m[p.id].modo, y.S); return a + (z ? (h.c - z.c) * y.r : 0); }, h.c), h.k); } };
       const prueba = (g, previos) => {
         const s = B.crear(P), pre = { m: {} }; if (g) s.correr(0.1); else { anda(s, pre, 0.1); nivel(s, null, new Set(), (t) => anda(s, pre, t)); } for (const x of previos) hazlo(s, x); const ya = new Set(cerr(s)), habia = girando(s), cuenta = contando(s); if (g) { pulsa(s, g, true); anda(s, pre, 0.1); }
         if (g) { nivel(s, g, ya, (t) => anda(s, pre, t)); retardo(s, g, ya, cuenta, (t) => anda(s, pre, t)); }      // en automático hay que esperar a que baje el nivel
         const r = { gesto: g && g.clave, previos: previos.map((x) => x.id), entra: g ? suyos(s, ya) : cerr(s), pasos: [], m: {} };
-        if (g && !r.entra.length && (habia || !girando(s))) { mira(s, "pulsar"); return Object.assign(r, { nada: true }); }
+        if (g && !r.entra.length && (habia || !girando(s))) { mira(s, "pulsar"); retiene(s, "marcha"); return Object.assign(r, { nada: true }); }
         if (!g && !girando(s) && !base.size) { mira(s, "reposo"); return null; }
         for (const p of motores) { const m = s.S.mot.get(p.id); r.m[p.id] = { ...pre.m[p.id], i0: m.i.slice(), u0: Math.max(...m.u), pico: 0 }; }
         anda(s, r, 0.3); if (g && g.tipo === "marcha") pulsa(s, g, false); anda(s, r, 0.1); r.sigue = g ? suyos(s, ya) : cerr(s);
@@ -4075,17 +4148,19 @@ if (typeof NexellDatos === "undefined") {
         if (enApagado && motores.some((p) => r.m[p.id].anda)) {
           const f = B.crear(lleno(P)); f.correr(0.1); for (const x of previos) hazlo(f, x); if (g) { pulsa(f, g, true); f.correr(0.4); if (g.tipo === "marcha") pulsa(f, g, false); } f.correr(fin);
           const m = {}; for (const p of motores) m[p.id] = { anda: !!f.dyn(p.id).giro && !f.dyn(p.id).quemado, i: linea(p, f.S), modo: f.S.mot.get(p.id).modo };
-          if (motores.some((p) => m[p.id].anda !== r.m[p.id].anda || m[p.id].modo !== r.m[p.id].modo)) aMedias = true; else { cae(f.S, true); caenMotores(f, m); for (const p of motores) if (m[p.id].caida > (r.m[p.id].caida || 0)) r.m[p.id].caida = m[p.id].caida; }
+          if (motores.some((p) => m[p.id].anda !== r.m[p.id].anda || m[p.id].modo !== r.m[p.id].modo)) aMedias = true; else { cae(f.S, true); caenMotores(f, m, true); for (const p of motores) if (m[p.id].caida > (r.m[p.id].caida || 0)) r.m[p.id].caida = m[p.id].caida; }
         }
         const F = lee(s.S); for (const [id, si] of Object.entries(F)) if (si && luces[id]) luces[id].enciende = true;
         r.polos = {}; for (const p of P.piezas) if (p.tipo === "rt" || p.tipo === "gm") r.polos[p.id] = Math.max(...B.polos(s.S, p));
-        r.fin = cerr(s); mira(s, "marcha"); r.salta = s.diario.filter((x) => x.tipo === "disparo");
+        r.fin = cerr(s); mira(s, "marcha"); retiene(s, "marcha"); r.salta = s.diario.filter((x) => x.tipo === "disparo");
         if (r.fin.length || Object.values(r.m).some((q) => q.anda)) { const nd = s.diario.length; s.apagon(true); s.correr(6); s.apagon(false); s.correr(1.2); if (hay("kn")) for (let k = 0; k < 90 && !girando(s); k++) s.correr(0.1); r.rearranca = girando(s); r.solos = motores.filter((p) => (s.S.mot.get(p.id) || { i: [0] }).i.some((i) => i > 0.05)).map((p) => p.id); s.diario.length = Math.min(nd, s.diario.length); }
         // cada paro y cada térmico, por separado: ¿suelta algo?
         if (r.sigue.length) {
-          const s2 = B.crear(P), da = () => { s2.correr(0.06); for (const x of previos) hazlo(s2, x); if (g) { const ya = new Set(cerr(s2)), cuenta = contando(s2); hazlo(s2, g); nivel(s2, g, ya, s2.correr); retardo(s2, g, ya, cuenta, s2.correr); if (g.tipo === "marcha") pulsa(s2, g, false); s2.correr(0.06); } else { s2.correr(0.1); nivel(s2, null, new Set(), s2.correr); } }, vivo = (id) => (s2.S.mot.get(id) || { i: [0] }).i.some((i) => i > 0.05), limpia = () => { if (g && g.tipo !== "marcha") pulsa(s2, g, false); s2.correr(0.1); }; r.para = []; r.termico = {};
-          for (const x of paros) { da(); const antes = cerr(s2); if (!antes.length) break; pulsa(s2, x, true); s2.correr(0.1); if (antes.some((k) => !metido(s2, pz.get(k)))) r.para.push(x.id); limpia(); pulsa(s2, x, false); s2.correr(0.06); }
-          for (const x of P.piezas.filter((p) => p.tipo === "rt")) { da(); const suyo = guarda(x).filter(vivo); if (!suyo.length) { limpia(); continue; } s2.dyn(x.id).disparo = "ter"; s2.sync(s2.E); s2.correr(0.12); atento(s2); r.termico[x.id] = !suyo.some(vivo) || suyo.every((m) => !vivo(m) || vfs.some((v) => guarda(v).includes(m) && !metido(s2, v))); delete s2.dyn(x.id).disparo; limpia(); s2.sync(s2.E); }
+          let s2 = B.crear(P); const da = () => { s2.correr(0.06); for (const x of previos) hazlo(s2, x); if (g) { const ya = new Set(cerr(s2)), cuenta = contando(s2); hazlo(s2, g); nivel(s2, g, ya, s2.correr); retardo(s2, g, ya, cuenta, s2.correr); if (g.tipo === "marcha") pulsa(s2, g, false); s2.correr(0.06); } else { s2.correr(0.1); nivel(s2, null, new Set(), s2.correr); } }, vivo = (id) => (s2.S.mot.get(id) || { i: [0] }).i.some((i) => i > 0.05), limpia = () => { if (g && g.tipo !== "marcha") pulsa(s2, g, false); s2.correr(0.1); }; r.para = []; r.termico = {};
+          for (const x of paros) { da(); const antes = cerr(s2); if (!antes.length) break; pulsa(s2, x, true); s2.correr(0.1); if (antes.some((k) => !metido(s2, pz.get(k)))) { r.para.push(x.id); retiene(s2, "paro"); } limpia(); pulsa(s2, x, false); s2.correr(0.06); if (r.para.includes(x.id)) retiene(s2, "paro"); }
+          for (const x of P.piezas.filter((p) => p.tipo === "rt")) { da(); const suyo = guarda(x).filter(vivo); if (!suyo.length) { limpia(); continue; } s2.dyn(x.id).disparo = "ter"; s2.sync(s2.E); s2.correr(0.12); atento(s2); r.termico[x.id] = !suyo.some(vivo) || suyo.every((m) => !vivo(m) || vfs.some((v) => guarda(v).includes(m) && !metido(s2, v))); retiene(s2, "termico"); delete s2.dyn(x.id).disparo; limpia(); s2.sync(s2.E); }
+          // con temporizadores, un contactor puede entrar más tarde y no soltar: lo mismo, con los tiempos ya cumplidos
+          if (plazo) for (const x of [...paros, ...P.piezas.filter((p) => p.tipo === "rt")]) { s2 = B.crear(P); da(); s2.correr(te + 0.3); const antes = cerr(s2); if (x.tipo === "rt") { if (!guarda(x).some(vivo)) continue; s2.dyn(x.id).disparo = "ter"; s2.sync(s2.E); s2.correr(0.12); vigila(s2, "termico", plazo); continue; } pulsa(s2, x, true); s2.correr(0.1); const suelta = antes.some((k) => !metido(s2, pz.get(k))); if (suelta) vigila(s2, "paro", plazo); limpia(); pulsa(s2, x, false); s2.correr(0.06); if (suelta) vigila(s2, "paro", plazo); }
         }
         return r;
       };
@@ -4243,8 +4318,46 @@ if (typeof NexellDatos === "undefined") {
     const sinN = rota || tiene("NEUTRO_CORTADO") ? [] : fijos.filter((p) => { const [a, b] = ["L", "N"].map((k) => o(p.id + "." + k)); return !a.size !== !b.size; });
     const bajo = sinN.length ? sinN : saltos.size || quemados.size ? [] : fijos.filter((p) => p.on !== false && !(dep(p) && (espera || kms.length)) && resumen.fijos[p.id].u < 0.8 * B.U0);
     if (bajo.length && !rota) di("SIN_VUELTA", { grupo: "circuito", titulo: bajo.length > 1 ? `Hay ${bajo.length} aparatos que no funcionan: ${bajo.map(nom).join(", ")}` : `${nom(bajo[0])}: no funciona`, porque: o(bajo[0].id + ".N").has("N") ? "El camino de la fase se queda abierto en alguna posición." : "Le llega la fase, pero falta el camino de vuelta por el neutro.", arreglo: o(bajo[0].id + ".N").has("N") ? "Sigue la fase desde el magnetotérmico hasta su borne L." : "Une su borne N con el neutro que sale del magnetotérmico.", cita: null, piezas: bajo.map((p) => p.id) });
+    // una fase que llega al motor aunque se quiten los polos de todos los contactores: directa, o por otro contacto (auxiliar, pulsador, relé). Es lo que el contactor no corta
+    if (!rota && kms.length) {
+      const polo = (p, x) => p.tipo === "km" && +x < 7, llega = (q, p) => ext(p).map((k) => faseDe(q(p.id + "." + k)));
+      const parado = C.origenes(E, (p, x, y) => (p.tipo === "km" && +x < 7) || !(B.contactos(p, {}).find(([a, b]) => a === x && b === y) || [])[2]);      // y con los demás contactos en reposo
+      // un contactor que recibe mando y no gobierna nada útil: ni un receptor ni otra bobina que sí lo haga. Un piloto solo señala
+      // el variador cuenta por su alimentación y por las órdenes que recibe de su borne de 24 V
+      const m24 = vfs.map((v) => [v.id + ".24", "24 " + v.id]), oV = (f) => C.origenes(E, f, m24), oC = oV(), usa = [...rec.filter((p) => p.tipo !== "piloto"), ...vfs], entra = (p) => (p.tipo === "vf" ? ["L1", "L2", "L3", ...Object.keys(CAT.vf.b).filter((b) => /^S\d/.test(b))].map((b) => p.id + "." + b) : activos(p));
+      const manda = new Map(rec.filter((k) => CAT[k.tipo].b.A1).map((k) => { const oX = oV((q) => q.id === k.id); return [k.id, usa.filter((p) => p.id !== k.id && entra(p).some((b) => [...oC(b)].join() !== [...oX(b)].join())).map((p) => p.id)]; }));
+      const util = new Set(usa.filter((p) => !manda.has(p.id)).map((p) => p.id)); for (let n = -1; n !== util.size;) { n = util.size; for (const [id, l] of manda) if (l.some((x) => util.has(x))) util.add(id); }
+      // dos contactores en paralelo se tapan uno a otro: antes de darlos por ociosos se quitan todos a la vez
+      const nada = kms.filter((k) => vivos[k.id] && !util.has(k.id)), oJ = nada.length > 1 ? oV((q) => nada.includes(q)) : oC;
+      const ocioso = nada.length > 1 && usa.some((p) => util.has(p.id) && entra(p).some((b) => [...oC(b)].join() !== [...oJ(b)].join())) ? [] : nada;
+      // los contactores que no se han visto entrar (un termostato, un mando que hoy no llega), todos los demás en reposo: qué grupos pueden cerrarse sin que nadie arranque el motor. Los que comparten bobina entran juntos
+      const hilo = C.origenes(E, () => true, kms.flatMap((k) => ["A1", "A2"].map((b) => [`${k.id}.${b}`, `${k.id}.${b}`]))), juntos = new Map();
+      for (const k of kms) if (!entrados.has(k.id)) { const a = ["A1", "A2"].map((b) => [...hilo(`${k.id}.${b}`)].sort().join()).sort().join("|"); juntos.set(a, [...(juntos.get(a) || []), k]); }
+      const grupos = [...juntos.values()], conj = grupos.length > 5 ? [...grupos, grupos.flat()] : [...Array(2 ** grupos.length - 1)].map((_, i) => grupos.filter((_, k) => (i + 1) >> k & 1).flat());
+      const solos = conj.map((l) => {
+        const pon = (d) => Object.fromEntries(kms.map((k) => [k.id, d.has(k) ? "accionado" : "reposo"])), d = new Set();
+        for (let n = -1; n !== d.size;) { n = d.size; const q = C.alcanza(E, null, pon(d)); for (const k of l) if (!d.has(k)) { const a = q(k.id + ".A1"), b = q(k.id + ".A2"); if ((faseDe(a).length || faseDe(b).length) && new Set([...a, ...b]).size > 1) d.add(k); } }
+        return d.size === l.length ? { l, q: C.alcanza(E, null, pon(d)) } : null; }).filter(Boolean);
+      for (const p of motores) {
+        const con = llega(o, p), corta = danPaso(E, p, kms), queda = llega(C.alcanza(E, polo, Object.fromEntries(corta.map((k) => [k.id, "reposo"]))), p), ret = retenidos.get(p.id);
+        if (!queda.some((f) => f.length)) {
+          // cada fase pasa por algún contactor, pero no todos sueltan al parar
+          // y uno que no se ha visto entrar y que, al cerrar por su cuenta, le daría una fase suelta
+          const suelto = solos.map(({ l, q }) => ({ l, f: [...new Set(llega(q, p).flat())], n: ext(p).some((k) => q(p.id + "." + k).has("N")) })).find((x) => x.f.length && (p.tipo === "m1" ? !x.n && x.f.length < 2 : x.f.length < 3));
+          const v = ret || (suelto && { fases: new Set(suelto.f), por: new Set(suelto.l.filter((k) => corta.includes(k)).map((k) => k.id)), tras: new Set() });
+          if (v) {
+            const F = [...v.fases].sort(), l = [...v.por].map((k) => nom(pz.get(k))).join(" y "), rt = v.tras.has("termico"), queda = rt || v.tras.has("paro") || v.tras.has("reposo"), una = F.length > 1 ? "más de una fase" : "una fase";
+            di("FASE_SIN_CORTE", { titulo: queda ? `${nom(p)}: parado, le sigue llegando ${una}` : `${nom(p)}: le llega ${una} sin que nadie lo arranque`, sintoma: queda ? "Pulsas paro y el motor se queda con tensión en sus bornes. Quien los toque se puede electrocutar." : `Con el motor parado, basta que entre ${l} para que haya tensión en sus bornes. Quien los toque se puede electrocutar.`, porque: `${F.join(", ").replace(/, (?=[^,]*$)/, " y ")} ${F.length > 1 ? "llegan" : "llega"} al motor por ${l}, ${queda ? "que sigue dentro con el motor parado" : "que tiene su propio mando y no lo arranca"}.${rt ? " Tampoco suelta cuando salta el relé térmico." : ""}`, arreglo: `Quita del motor los cables que pasan por ${l}, o haz que su bobina se corte con el mismo paro y el mismo térmico.`, cita: rt ? "47_proteccion" : null, piezas: [p.id, ...v.por] });
+          }
+          continue;
+        }
+        const depende = con.some((f, n) => f.some((x) => !queda[n].includes(x))); if (!depende && !ocioso.length) continue;
+        const F = [...new Set(queda.flat())].sort(), viva = llega(parado, p).some((f) => f.length), suyos = depende ? corta : ocioso, conRt = E.piezas.some((q) => q.tipo === "rt" && guarda(q).includes(p.id));
+        di("FASE_SIN_CORTE", { titulo: depende ? `${nom(p)}: le llega ${F.length > 1 ? "más de una fase" : "una fase"} sin pasar por el contactor` : `${nom(ocioso[0])} no corta nada: el motor está conectado directo`, sintoma: viva ? "Pulsas paro y el motor se queda con tensión en sus bornes. Quien los toque se puede electrocutar." : "Con el contactor abierto, basta que se cierre ese otro contacto para que el motor reciba tensión.", porque: `${F.join(", ").replace(/, (?=[^,]*$)/, " y ")} ${F.length > 1 ? "llegan" : "llega"} al motor por un camino que no abre ningún polo del contactor: un cable directo u otro contacto.${conRt ? " El relé térmico solo abre el mando del contactor, así que tampoco la corta." : ""}`, arreglo: "Sigue esa fase desde la protección: tiene que entrar por un polo de potencia del contactor (1, 3 o 5) y salir por el de enfrente (2, 4 o 6). Quita cualquier otro cable que la lleve al motor.", cita: conRt ? "47_proteccion" : null, piezas: [p.id, ...suyos.map((k) => k.id)] });
+      }
+    }
     // un motor monofásico con un solo hilo útil en su bobina principal: a un lado le llega algo y al otro nada, o lo mismo
-    if (!rota) for (const p of motores.filter((q) => q.tipo === "m1" && unidas.has(q.id))) { const [a, b] = ["U1", "U2"].map((k) => [...o(p.id + "." + k)].filter((x) => x !== "PE")), falta = a.length ? "U2" : "U1"; if (!a.length !== !b.length) di("SIN_VUELTA", { grupo: "circuito", titulo: `${nom(p)}: no funciona, le falta ${(a.length ? a : b).some((x) => x !== "N") ? "la vuelta" : "la fase"}`, sintoma: "Das marcha, el contactor entra y el motor ni zumba.", porque: `A su bobina principal, U1-U2, solo le llega corriente por un lado. El borne ${falta} no está unido a la ${(a.length ? a : b).some((x) => x !== "N") ? "vuelta por el neutro" : "fase"}: por una bobina con una sola punta conectada no pasa nada.`, arreglo: `Lleva ${falta} a la salida del térmico o del contactor que le toca.`, cita: null, piezas: [p.id] }); }
+    if (!rota) for (const p of motores.filter((q) => q.tipo === "m1" && unidas.has(q.id))) { const [a, b] = ["U1", "U2"].map((k) => [...o(p.id + "." + k)].filter((x) => x !== "PE")), falta = a.length ? "U2" : "U1"; if (a.length === 1 && a[0] !== "N" && a.join() === b.join()) di("SIN_VUELTA", { grupo: "circuito", titulo: `${nom(p)}: no funciona, le llega la misma fase por los dos lados`, sintoma: "Das marcha, el contactor entra y el motor ni zumba.", porque: `Las dos puntas de su bobina principal, U1 y U2, reciben ${a[0]}. Entre las dos no hay tensión, y sin tensión no pasa corriente.`, arreglo: "Deja la fase en U1 y lleva U2 a la salida del neutro: la del térmico o la del contactor que le toca.", cita: null, piezas: [p.id] }); if (!a.length !== !b.length) di("SIN_VUELTA", { grupo: "circuito", titulo: `${nom(p)}: no funciona, le falta ${(a.length ? a : b).some((x) => x !== "N") ? "la vuelta" : "la fase"}`, sintoma: "Das marcha, el contactor entra y el motor ni zumba.", porque: `A su bobina principal, U1-U2, solo le llega corriente por un lado. El borne ${falta} no está unido a la ${(a.length ? a : b).some((x) => x !== "N") ? "vuelta por el neutro" : "fase"}: por una bobina con una sola punta conectada no pasa nada.`, arreglo: `Lleva ${falta} a la salida del térmico o del contactor que le toca.`, cita: null, piezas: [p.id] }); }
 
     const andan = Object.values(resumen.motores).filter((m) => m.anda).length, lucen = fijos.filter((p) => resumen.fijos[p.id].u > 0.8 * B.U0).length + (uso.length ? 0 : encendido.size);
     const orden = { error: 0, aviso: 1 }; avisos.sort((a, b) => orden[a.nivel] - orden[b.nivel]);
@@ -4748,7 +4861,7 @@ if (typeof NexellDatos === "undefined") {
       if (["conm", "cruz"].includes(p.tipo)) for (const [x, y] of p.tipo === "conm" ? [["1", "2"]] : [["1", "2"], ["3", "4"]]) if (cruce(p.id + "." + x, p.id + "." + y)) return r("CONTACTO", `${N(p)} dejaría de mandar`, `Unirías ${R(p, x)} con ${R(p, y)}, sus dos hilos puente: esté como esté la palanca, la corriente pasa igual.`, "Cada hilo puente va por su lado: del borne de un mecanismo al borne que le toca del siguiente.");
       if (["pia", "id", "gm"].includes(B.clase(p))) continue; const s = reales(p, B.contactos(p, {}, true)).find(([x, y]) => cruce(p.id + "." + x, p.id + "." + y)); if (!s) continue;
       const potencia = p.tipo === "km" && +s[0] < 7;
-      return r("CONTACTO", `Ese cable se salta ${potencia ? "el contactor " + N(p) : "un contacto de " + N(p)}`, `Une lo que hay antes y después de ${R(p, s[0])} y ${R(p, s[1])}, los dos lados del mismo contacto. ${potencia ? "Ese conductor ya no pasa por el contactor: con la máquina parada sigue llegando tensión." : "La corriente pasa por el cable, esté el contacto abierto o cerrado: ese aparato deja de mandar."}`, `El único camino tiene que ser por dentro de ${N(p)}: por un lado del contacto llega y por el otro sigue hacia el siguiente aparato.`);
+      return r("CONTACTO", `Ese cable se salta ${potencia ? "el contactor " + N(p) : "un contacto de " + N(p)}`, `Une por fuera ${R(p, s[0])} con ${R(p, s[1])}, los dos lados del mismo contacto. ${potencia ? "Ese conductor ya no pasa por el contactor: con la máquina parada sigue llegando tensión." : "La corriente pasa por el cable, esté el contacto abierto o cerrado: ese aparato deja de mandar."}`, `El único camino tiene que ser por dentro de ${N(p)}: por un lado del contacto llega y por el otro sigue hacia el siguiente aparato.`);
     }
     // una protección alimentada desde su propia salida, por otro polo: la corriente pasa dos veces por ella
     for (const p of new Set([...GA, ...GB].map((x) => x.p))) {
@@ -5979,7 +6092,7 @@ if (typeof NexellDatos === "undefined") {
     return o;
   }
 
-  const PERS = ["SIN_DIF", "SIN_TIERRA", "DIF_MA", "TIERRA_ALTA", "NEUTRO_DIF", "DIF_UNIDOS", "PE_APARATO", "PE_SERIE", "PE_NEUTRO", "FASE_TIERRA", "POLARIDAD", "NEUTRO_CORTADO", "NEUTRO_IGA", "NEUTRO_PIA", "SIN_BORNE", "AV_MASA", "AV_MUDO", "AV_NP"], CAB = ["SECCION", "SECCION_DI", "SECCION_MOTOR", "SECCION_N", "SECCION_PE", "SECCION_VIV", "CALIBRE", "SIN_PIA", "SIN_IGA", "FUERA_IGA", "SOBRECARGA", "PDC_JUSTO"];
+  const PERS = ["SIN_DIF", "SIN_TIERRA", "DIF_MA", "TIERRA_ALTA", "NEUTRO_DIF", "DIF_UNIDOS", "PE_APARATO", "PE_SERIE", "PE_NEUTRO", "FASE_TIERRA", "FASE_SIN_CORTE", "POLARIDAD", "NEUTRO_CORTADO", "NEUTRO_IGA", "NEUTRO_PIA", "SIN_BORNE", "AV_MASA", "AV_MUDO", "AV_NP"], CAB = ["SECCION", "SECCION_DI", "SECCION_MOTOR", "SECCION_N", "SECCION_PE", "SECCION_VIV", "CALIBRE", "SIN_PIA", "SIN_IGA", "FUERA_IGA", "SOBRECARGA", "PDC_JUSTO"];
   NxPantalla.montar({
     M, Z, retos: { LECCIONES: L.LECCIONES, AVERIAS: L.AVERIAS, ejemplo: estrena(L.ejemplo) }, dibujos: NxBtPlanos(B, C).vista(VIVO), practica: true, clave: "nexell.bancobt.v1", seccion, instrumentos: MEDIDAS,
     revisar: (e) => { E = e; const r = repasado(e); apunta(e, r); return r; }, abiertas: B.FAMILIAS.slice(0, 2), fijas: new Set(Object.keys(CAT)), rotuladas: new Set(), get tramo() { return elPeine ? FI.PEINE : FI.CABLE; }, acciones, campos, lecturas, puentes: true, accionesTramo: true,
