@@ -3,7 +3,7 @@
 // los archivos hechos.
 import { loadPyodide } from "./pyodide.mjs";
 
-const VERSION = "87e8e821fb15";
+const VERSION = "b464f0bb15d6";
 let listo = null;
 const avisa = (texto) => postMessage({ progreso: texto });
 
