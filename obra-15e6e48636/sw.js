@@ -7,12 +7,12 @@
  *  - Ningún dato de la obra pasa por aquí: las obras siguen en el almacenamiento del navegador de cada herramienta.
  */
 "use strict";
-const VERSION = "9e1f0566f83e";
+const VERSION = "8dd2ccde5cfd";
 const BASE = "/obra-15e6e48636/";
 const PAGINAS = ["app/", "logo-nexell-h.png", "aviso-legal", "politica-privacidad", "esquema-hidraulico-lienzo", "instalapp/estilo.css", "instalapp/cabecera.svg", "asistente-instalacion-electrica", "asistente-instalacion-termica", "calculadora-seccion-cable", "esquema-unifilar", "esquema-hidraulico", "banco-electricidad", "banco-hidraulico", "banco-frio"];
 const MOTOR = ["motor/LICENCIAS.txt", "motor/generador.zip", "motor/pyodide-lock.json", "motor/pyodide.asm.mjs", "motor/pyodide.asm.wasm", "motor/pyodide.mjs", "motor/python_stdlib.zip", "motor/trabajador.mjs"];
 const CACHE = "instalapp-" + VERSION;
-const CACHE_MOTOR = "instalapp-motor-9c81abdcb93b";   // cambia solo si cambia el motor
+const CACHE_MOTOR = "instalapp-motor-d49b3292307a";   // cambia solo si cambia el motor
 // al guardar, siempre del servidor: la caché del navegador podría dar la versión anterior
 const nueva = (p) => new Request(BASE + p, { cache: "reload" });
 
