@@ -2222,7 +2222,7 @@ if (typeof NexellDatos === "undefined") {
   if (S.plano) { for (const b of document.querySelectorAll(".vista [data-v]")) b.remove(); $("lienzo").setAttribute("aria-label", "Montaje en plano. Arrastra el fondo para desplazarte y usa la rueda para acercar. Con una pieza elegida: flechas para moverla, R para girarla, Supr para borrarla."); }
   let sol = false, clase = cfg.clases ? cfg.clases.lista[0][0] : null;       // sol: se enseña la solución de la lección. clase: con qué se une ahora (ida, retorno, fase…)
   const borrador = guardado.practica && typeof guardado.practica === "object" ? guardado.practica : {};   // lo que lleva hecho el alumno en cada lección
-  const solo = () => PRAC && !(modo === "averia" && verCausa);              // nada se conecta solo
+  const solo = () => PRAC && !(modo === "averia" && verCausa);              // nada se conecta solo (aislar no es conectar)
 
   // un montaje de la versión anterior (iba dentro de CLAVE) no se borra hasta que se guarda como obra o se recupera una obra ya guardada
   let viejo = guardado.libre || null;
@@ -2570,7 +2570,7 @@ if (typeof NexellDatos === "undefined") {
   const linea = (t, x, k) => x && el("p", { class: k || null }, t && el("b", {}, t + " "), x);
   function tarjetaAviso(a, n) {
     const foco = () => { sel = null; resalta = a.piezas; pintarSel(); };
-    const txt = Z.arreglar && a.auto && !solo() && (a.auto.t || { toma: "Ponerlo por mí", intercalar: "Ponerlo por mí", abrir: "Abrirla", invertir: "Darle la vuelta" }[a.auto.op]);
+    const txt = Z.arreglar && a.auto && (!solo() || a.auto.op === "coquilla") && (a.auto.t || { toma: "Ponerlo por mí", intercalar: "Ponerlo por mí", abrir: "Abrirla", invertir: "Darle la vuelta" }[a.auto.op]);
     return el("div", { class: "av " + a.nivel, id: n ? "av" + n : null }, el("h3", { "data-n": n || "" }, a.titulo), linea("Qué notarás:", a.sintoma, "sint"), linea(a.sintoma ? "Por qué:" : "", a.porque), linea(a.porque ? "Solución:" : "", a.arreglo),
       a.pasos && el("ol", {}, a.pasos.map((p) => el("li", {}, p))), a.cita && norma(a.cita, a.literal),
       a.piezas && a.piezas.length > 0 && el("div", { class: "acc" }, txt && boton(txt, () => { const r = Z.arreglar(E, a.auto); if (r.id) sel = null; resalta = []; hacer(r, "Hecho."); }, "pri"), boton("Ver dónde", foco)));
