@@ -34,23 +34,21 @@
     }
     </script>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
-        :root { --nexell-blue: #1F3B4D; --nexell-blue-dark: #162A36; --nexell-green: #69BE28; --nexell-gray: #6C7A86; --nexell-light: #F4F7F9; --nexell-white: #FFFFFF; }
+        :root { --nexell-blue: #1F3B4D; --nexell-blue-dark: #162A36; --nexell-green: #2E6B0F; --nexell-gray: #545454; --nexell-light: #F4F7F9; --nexell-white: #FFFFFF; }
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; color: var(--nexell-blue); line-height: 1.6; background: var(--nexell-white); }
+        body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; color: var(--nexell-blue); line-height: 1.6; background: var(--nexell-white); }
 
         nav { position: fixed; top: 0; width: 100%; z-index: 100; background: #FFFFFF; border-bottom: 1px solid #DEE2E6; padding: 0.5rem 2rem; display: flex; justify-content: space-between; align-items: center; }
         .nav-brand { display: flex; align-items: center; text-decoration: none; }
         .nav-brand img { height: 120px; width: auto; object-fit: contain; }
         .nav-cta-btn { background: var(--nexell-green); color: white; padding: 0.5rem 1.2rem; border-radius: 4px; font-weight: 600; font-size: 0.9rem; text-decoration: none; transition: background 0.2s; }
         .nav-tools-link { color: var(--nexell-green); font-weight: 700; text-decoration: none; margin-left: auto; margin-right: 1rem; font-size: 0.92rem; white-space: nowrap; }
-        .nav-cta-btn:hover { background: #5AA522; }
+        .nav-cta-btn:hover { background: #24560C; }
 
         .breadcrumb { padding: 6.5rem 2rem 0; background: var(--nexell-light); }
         .breadcrumb-inner { max-width: 1100px; margin: 0 auto; font-size: 0.85rem; color: var(--nexell-gray); }
-        .breadcrumb-inner a { color: #69BE28; text-decoration: none; }
+        .breadcrumb-inner a { color: #2E6B0F; text-decoration: none; }
         .breadcrumb-inner a:hover { text-decoration: underline; }
 
         .page-header { background: var(--nexell-light); padding: 2rem 2rem 3rem; text-align: center; }
@@ -67,7 +65,7 @@
         .content-block p { color: var(--nexell-gray); margin-bottom: 1rem; font-size: 0.95rem; }
         .content-block ul { color: var(--nexell-gray); margin: 0.5rem 0 1.5rem 1.5rem; font-size: 0.95rem; }
         .content-block ul li { margin-bottom: 0.4rem; }
-        .content-block a { color: #69BE28; }
+        .content-block a { color: #2E6B0F; }
 
         .legal-table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; font-size: 0.9rem; }
         .legal-table th { background: var(--nexell-blue); color: white; padding: 0.8rem 1rem; text-align: left; font-weight: 600; }
@@ -84,15 +82,11 @@
         .highlight-box h4 { font-size: 1rem; font-weight: 700; color: var(--nexell-blue); margin-bottom: 0.3rem; }
         .highlight-box p { margin-bottom: 0.5rem; font-size: 0.9rem; }
 
-        .checkbox-demo { background: var(--nexell-light); border-radius: 10px; padding: 1.5rem 2rem; margin: 1rem 0; }
-        .checkbox-demo label { display: flex; align-items: flex-start; gap: 0.7rem; font-size: 0.9rem; color: var(--nexell-gray); cursor: default; margin-bottom: 0.8rem; }
-        .checkbox-demo input[type="checkbox"] { margin-top: 3px; accent-color: var(--nexell-blue); }
-        .checkbox-demo .required-tag { background: var(--nexell-blue); color: white; font-size: 0.7rem; padding: 1px 6px; border-radius: 3px; font-weight: 600; }
-        .checkbox-demo .optional-tag { background: #69BE28; color: white; font-size: 0.7rem; padding: 1px 6px; border-radius: 3px; font-weight: 600; }
 
         footer { background: #141C24; color: rgba(255,255,255,0.5); padding: 2.5rem 2rem; text-align: center; font-size: 0.85rem; }
         footer a { color: rgba(255,255,255,0.7); text-decoration: none; transition: color 0.2s; }
-        footer a:hover { color: var(--nexell-green); }
+        footer a:hover { color: #FFFFFF; }
+        .content-block a, .breadcrumb-inner a { text-decoration: underline !important; }
         .legal-links { margin-top: 1rem; display: flex; justify-content: center; gap: 1.5rem; flex-wrap: wrap; }
         .legal-links a { color: rgba(255,255,255,0.6); text-decoration: none; font-size: 0.8rem; transition: color 0.2s; }
         .legal-links a:hover { color: rgba(255,255,255,0.9); }
@@ -119,7 +113,7 @@
             box-shadow: 0 4px 15px rgba(105,190,40,0.3);
             text-decoration: none; transition: all 0.3s;
         }
-        .whatsapp-float:hover { background: #5AA522; transform: scale(1.1); }
+        .whatsapp-float:hover { background: #24560C; transform: scale(1.1); }
         .whatsapp-float svg { width: 32px; height: 32px; fill: white; }
         .mobile-call-bar {
             display: none;
@@ -297,23 +291,6 @@
     <p>Puedes cambiar tu elección en cualquier momento: <a href="#cookies" onclick="if(window.ndxCookies){ndxCookies();}return false;">configurar cookies</a>. La base jurídica es tu consentimiento (artículo 22.2 de la LSSI y artículo 6.1.a del RGPD).</p>
 
     <h2>10. Formularios y consentimiento</h2>
-    <p>Los formularios del Sitio Web incorporan las siguientes casillas de aceptación (<strong>no premarcadas</strong>, conforme al Art. 7 RGPD):</p>
-
-    <div class="checkbox-demo">
-        <label>
-            <input type="checkbox" disabled>
-            <span><span class="required-tag">OBLIGATORIA</span> He leído y acepto la <a href="/obra-15e6e48636/politica-privacidad">Política de Privacidad</a> y las Condiciones de Servicio.</span>
-        </label>
-        <label>
-            <input type="checkbox" disabled>
-            <span><span class="optional-tag">OPCIONAL</span> Deseo recibir información sobre servicios de Nexell.</span>
-        </label>
-    </div>
-
-    <p>Además de la casilla de aceptación, los formularios incluyen campos marcados como obligatorios (*): <strong>Nombre / Empresa</strong>, <strong>Teléfono</strong> y <strong>Email</strong>. Estos campos son necesarios para poder atender la solicitud y contactar con el usuario.</p>
-    <p>La primera casilla es <strong>requerida</strong> para el envío del formulario. Base legal: consentimiento (Art. 6.1.a RGPD) para solicitudes de contacto; ejecución contractual (Art. 6.1.b) cuando derive en contratación.</p>
-    <p>La segunda casilla es <strong>opcional</strong> y no requerida para el envío. Base legal: consentimiento explícito (Art. 6.1.a RGPD). Aplicable tanto a particulares como a profesionales que aún no son clientes.</p>
-    <p>Estas casillas se aplican de forma idéntica a todos los usuarios del formulario, independientemente de que sean particulares (B2C) o profesionales (B2B), garantizando el mismo nivel de protección.</p>
     <p>El usuario garantiza que los datos personales facilitados son veraces y se compromete a comunicar cualquier modificación de los mismos.</p>
 
     <h2>11. Uso de herramientas de inteligencia artificial</h2>
