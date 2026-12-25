@@ -7,7 +7,9 @@
 <title>Asistente de NEXELL INSTALACIONES</title>
 <!-- Página del asistente de IA para particulares (fase A3/A4). La rellena scripts/build_asistente_ia_pagina.py:
      https://wwhbnkhdgmcrqtppdyai.supabase.co/functions/v1/asistente-ia (función Edge asistente-ia), 0x4AAAAAAHASm4yM5pVfccdl (clave pública de Cloudflare) y
-      (null sin canal de contacto que funcione: entonces no hay botón). Todo lo que llega del servidor se escribe con textContent: nunca como HTML. -->
+      (null sin canal de contacto que funcione: entonces no hay botón). También mete dentro la
+     detección de peligro (supabase/functions/asistente-ia/riesgo.js) y la ficha de llaves de corte, para avisar sin
+     depender del servidor. Todo lo que llega del servidor se escribe con textContent: nunca como HTML. -->
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <style>
 :root{--ink:#0F2436;--blue:#0070BB;--mut:#545454;--line:#E3E7EB;--bg:#F5F7F9;--green:#86C61E;--gdark:#4f7a10;
@@ -28,6 +30,8 @@ textarea:focus,button:focus,a:focus{outline:3px solid var(--blue);outline-offset
 button{font:inherit;background:var(--ink);color:#fff;border:1px solid var(--ink);padding:10px 18px;cursor:pointer}
 button[disabled]{opacity:.55;cursor:wait}
 .privacidad{color:var(--mut);font-size:14px;margin:12px 0 0}
+.linea112{background:#fff;border:1px solid var(--line);border-left:4px solid var(--aviso);padding:10px 14px;margin:0 0 16px;font-weight:700}
+.linea112 a{font-weight:400;font-size:14px;color:var(--blue)}
 #respuesta{margin-top:20px}
 .tarjeta{background:#fff;border:1px solid var(--line);border-left:4px solid var(--green);padding:16px;margin-bottom:12px}
 .tarjeta.aviso{border-left-color:var(--aviso)}
@@ -45,6 +49,9 @@ button[disabled]{opacity:.55;cursor:wait}
   <p class="entrada">Uso, mantenimiento y normas de la electricidad, la calefacción, el aire acondicionado y el agua de tu casa.
     Cada respuesta sale de una ficha revisada y te dice en qué norma se apoya.</p>
 
+  <p id="linea112" class="linea112">Si hueles a gas, ves humo o fuego, alguien recibe una descarga eléctrica o notáis dolor de cabeza o náuseas cerca de una caldera, estufa o calentador, llama al 112.
+    <a href="https://www.comunidad.madrid/transparencia/sites/default/files/plan/document/acuerdo_de_30_de_abril_de_2019.pdf#page=108" rel="noopener" target="_blank">Fuente: Comunidad de Madrid, Plan Territorial de Protección Civil, anexo VI</a></p>
+
   <form id="formulario" novalidate>
     <label for="pregunta">¿Qué equipo tienes en casa y qué te pasa?</label>
     <textarea id="pregunta" name="pregunta" maxlength="1000" required
@@ -54,8 +61,9 @@ button[disabled]{opacity:.55;cursor:wait}
       <span id="cuenta" class="cuenta">0 de 1000 caracteres</span>
       <button id="enviar" type="submit">Preguntar</button>
     </div>
-    <p id="privacidad" class="privacidad">No guardamos tus preguntas. No escribas tu nombre, tu dirección ni tu teléfono.
-      Puedes hacer hasta 10 preguntas al día.</p>
+    <p id="privacidad" class="privacidad">Responde una inteligencia artificial (Claude, de Anthropic) que elige entre fichas revisadas.
+      Tu pregunta se envía a Anthropic, en Estados Unidos, que la conserva 30 días, o hasta 2 años si su sistema la marca por posible uso indebido; nosotros no la guardamos.
+      No escribas tu nombre, tu dirección ni tu teléfono. Puedes hacer hasta 10 preguntas al día.</p>
   </form>
 
   <section id="respuesta" aria-live="polite"></section>
@@ -67,6 +75,383 @@ button[disabled]{opacity:.55;cursor:wait}
 (function () {
   "use strict";
   var FUNCION = "https://wwhbnkhdgmcrqtppdyai.supabase.co/functions/v1/asistente-ia";
+  // Detección de peligro y avisos fijos (riesgo.js, el mismo código que el servidor).
+  
+const PDF_CM =
+  "https://www.comunidad.madrid/transparencia/sites/default/files/plan/document/acuerdo_de_30_de_abril_de_2019.pdf";
+const TABLA = "proteccion_civil/avisos_seguridad_hogar";
+
+function citaCM(clave, paginaPdf, paginaBocm) {
+  return {
+    texto: `Comunidad de Madrid, Plan Territorial de Protección Civil, anexo VI (BOCM 14/05/2019, pág. ${paginaBocm})`,
+    url: `${PDF_CM}#page=${paginaPdf}`,
+    tabla: TABLA,
+    puntero: `/citas/${clave}/literal`,
+  };
+}
+
+const CITA_112 = citaCM("cm_emergencia_112", 108, 190);
+
+const AVISOS = {
+  gas: {
+    tipo: "seguridad_gas",
+    texto:
+      "Si notas olor a gas: cierra la llave de paso del gas, ventila abriendo puertas y ventanas, " +
+      "no toques interruptores ni aparatos eléctricos y no enciendas llamas. Llama al servicio de urgencias " +
+      "de tu distribuidora o al 112 y no intentes reparar la fuga.",
+    citas: [
+      {
+        texto: "Ministerio de Derechos Sociales, Consumo y Agenda 2030, «¿Qué debo hacer si noto olor a gas en casa?»",
+        url: "https://www.dsca.gob.es/es/consumo/preguntas-frecuentes/que-debo-hacer-si-noto-olor-gas-casa",
+        tabla: TABLA,
+        puntero: "/citas/dsca_olor_gas/literal",
+      },
+      citaCM("cm_olor_gas", 137, 219),
+    ],
+  },
+  monoxido: {
+    tipo: "seguridad_monoxido",
+    texto:
+      "Puede ser monóxido de carbono: no se ve ni huele y es muy tóxico. Cierra la llave del gas, abre las ventanas " +
+      "y sal al exterior hasta que se ventile la vivienda. Llama al 112. No vuelvas a usar el aparato hasta que lo " +
+      "revise un técnico.",
+    citas: [citaCM("cm_monoxido", 138, 220), CITA_112],
+  },
+  incendio: {
+    tipo: "seguridad_incendio",
+    texto:
+      "Si hay fuego o humo, llama al 112. Si puedes hacerlo sin riesgo, corta la corriente eléctrica y el gas. " +
+      "No eches agua si puede alcanzar la instalación eléctrica. Si no puedes apagarlo, sal de la vivienda, " +
+      "cierra las puertas al salir y no uses el ascensor.",
+    citas: [citaCM("cm_incendio", 140, 222)],
+  },
+  electrico: {
+    tipo: "seguridad_electrica",
+    texto:
+      "No toques la instalación ni el aparato, y no toques nada eléctrico si hay agua o el suelo está mojado. " +
+      "Si hay fuego o una persona afectada, llama al 112. Las reparaciones de la instalación eléctrica las tiene " +
+      "que hacer una empresa instaladora.",
+    citas: [
+      citaCM("cm_electricidad", 136, 218),
+      citaCM("cm_mojados", 137, 219),
+      CITA_112,
+      {
+        texto: "REBT, art. 20",
+        url: "https://www.boe.es/buscar/act.php?id=BOE-A-2002-18099",
+        tabla: "rebt/rebt_titular_inspecciones",
+        puntero: "/art_20/texto",
+      },
+    ],
+  },
+  general: {
+    tipo: "seguridad",
+    texto: "Si hay peligro para alguien, llama al 112.",
+    citas: [CITA_112],
+  },
+};
+
+const LINEA_112 = {
+  texto:
+    "Si hueles a gas, ves humo o fuego, alguien recibe una descarga eléctrica o notáis dolor de cabeza o náuseas " +
+    "cerca de una caldera, estufa o calentador, llama al 112.",
+  citas: [CITA_112, citaCM("cm_monoxido", 138, 220)],
+};
+
+
+/** Minúsculas, sin tildes (la ñ queda en n) y solo letras y cifras separadas por un espacio. */
+function normalizar(t) {
+  return String(t)
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+const LEXICO = (
+  "gas butano propano bombona bombonas huele huelo olor oler olido apesta tufo fuga fugas escape escapa monoxido " +
+  "carbono detector alarma caldera calentador estufa brasero chimenea humo humea humareda incendio incendiado fuego " +
+  "llama llamas arde ardiendo quemado quemada quemados quemando chamuscado derretido derretida derritio fundido " +
+  "chispa chispas chispazo chispazos chisporrotea calambre calambrazo descarga descargas electrocutado electrocutada " +
+  "corriente enchufe enchufes clavija regleta alargador cable cables cuadro interruptor diferencial pelado pelados " +
+  "pelada inundado inundada inundacion tuberia tuberias caneria canerias latiguillo latiguillos grifo grifos " +
+  "reventado reventada revento reventon roto rota rotos mojado mojada mojados gotea chorrea chorreando gotera goteras " +
+  "petado petada peto desbordado desbordada borbotones mareo mareado mareada mareos nauseas vomitos"
+).split(" ");
+const LEXICO_SET = new Set(LEXICO);
+const LEJANAS = new Set((
+  "monoxido carbono incendio incendiado chispazo chispazos calambre calambrazo electrocutado electrocutada " +
+  "descarga descargas inundado inundada inundacion reventado reventada derretido derretida chamuscado butano " +
+  "propano ardiendo latiguillo latiguillos tuberia tuberias caneria canerias detector humareda chisporrotea"
+).split(" "));
+const CORRIENTES = new Set("alambre alambres descargar descargo descargue cargada tuberias calambres detectar detectado".split(" "));
+
+function clave(w) {
+  return w
+    .replace(/ch/g, "\x01")
+    .replace(/h/g, "")
+    .replace(/\x01/g, "ch")
+    .replace(/v/g, "b")
+    .replace(/w/g, "b")
+    .replace(/ll/g, "y")
+    .replace(/qu/g, "k")
+    .replace(/c(?=[ei])/g, "s")
+    .replace(/g(?=[ei])/g, "j")
+    .replace(/c/g, "k")
+    .replace(/[zx]/g, "s")
+    .replace(/(.)\1+/g, "$1");
+}
+
+const POR_CLAVE = new Map();
+for (const w of LEXICO) if (!POR_CLAVE.has(clave(w))) POR_CLAVE.set(clave(w), w);
+const LEJANAS_CLAVE = [...LEJANAS].map((w) => [clave(w), w]);
+
+/** ¿a y b a una sola edición (cambiar, quitar, añadir o intercambiar dos letras seguidas)? */
+function unaLetra(a, b) {
+  if (a === b) return false;
+  const la = a.length, lb = b.length;
+  if (Math.abs(la - lb) > 1) return false;
+  if (la === lb) {
+    const d = [];
+    for (let i = 0; i < la; i++) if (a[i] !== b[i]) d.push(i);
+    if (d.length === 1) return true;
+    return d.length === 2 && d[1] === d[0] + 1 && a[d[0]] === b[d[1]] && a[d[1]] === b[d[0]];
+  }
+  const [c, l] = la < lb ? [a, b] : [b, a];
+  for (let i = 0; i < l.length; i++) if (l.slice(0, i) + l.slice(i + 1) === c) return true;
+  return false;
+}
+
+function corregirPalabra(w) {
+  if (w.length < 4 || LEXICO_SET.has(w) || CORRIENTES.has(w) || /\d/.test(w)) return w;
+  for (const v of [w, w.replace(/ao$/, "ado").replace(/aos$/, "ados"), w.replace(/io$/, "ido")]) {
+    const k = clave(v);
+    if (POR_CLAVE.has(k)) return POR_CLAVE.get(k);
+  }
+  if (w.length >= 6) {
+    const k = clave(w);
+    for (const [kl, l] of LEJANAS_CLAVE) if (unaLetra(k, kl)) return l;
+  }
+  return w;
+}
+
+/** Texto normalizado con las faltas de ortografía de las palabras de peligro corregidas. */
+function corregir(t) {
+  return t.split(" ").map(corregirPalabra).join(" ");
+}
+
+const _cache = new Map();
+function re(fuente) {
+  let r = _cache.get(fuente);
+  if (!r) {
+    r = new RegExp(fuente);
+    _cache.set(fuente, r);
+  }
+  return r;
+}
+
+/** `a` y `b` (alternativas de palabras) con como mucho `n` palabras entre ellas, en cualquier orden. */
+function cerca(t, a, b, n = 4) {
+  const hueco = `(?: [a-z0-9]+){0,${n}} `;
+  return re(`\\b(?:${a})\\b${hueco}(?:${b})\\b`).test(t) || re(`\\b(?:${b})\\b${hueco}(?:${a})\\b`).test(t);
+}
+
+function hay(t, fuente) {
+  return re(`\\b(?:${fuente})\\b`).test(t);
+}
+
+
+const GAS = "gas+|gaz|agas|butano|propano|bombonas?";
+const OLOR =
+  "(?:h|g)?uel[eo]n?|hule|oler|olor|olores|olia|oliamos|oliendo|olido|olio|aroma|noto|nota|notar|notado|notamos|" +
+  "se nota|apesta|apestando|peste|pestazo|tufo";
+const ESCAPE = "fugas?|escapa|escapando|escape|silba|silbando|explot[a-z]*|abiert[oa]|saliendo|salia|salido";
+const PERDIDA = "petad[oa]|peto|pierde|pierda|perdiera|perdiendo|perdido|rajad[oa]|raja|rot[oa]|agujerad[oa]|pinchad[oa]|agrietad[oa]|soltado|suelt[oa]|desconectad[oa]";
+
+const APARATO_COMBUSTION = "calderas?|calentador(?:es)?|estufas?|brasero|braseros|chimeneas?|calefactor|hornillo";
+const SINTOMA =
+  "mare[a-z]*|me encuentro (?:fatal|mal|muy mal)|nos encontramos (?:fatal|mal)|me siento (?:fatal|mal|muy mal)|nos sentimos mal|dolor de cabeza|duele la cabeza|nauseas?|ganas de vomitar|vomit[a-z]*|desmay[a-z]*|somnolencia|aturdid[oa]";
+const HUMO = "humos?|humea|humeando|umo|humareda";
+
+const PIEZA =
+  "enchufes?|clavijas?|regletas?|alargador(?:es)?|ladron(?:es)?|cables?|cableado|cuadro|cuadros|interruptor(?:es)?|" +
+  "automaticos?|diferencial(?:es)?|toma de corriente|base de enchufe|portalamparas|fusibles?|plomos|contador|" +
+  "cargador(?:es)?|lamparas?|plafon(?:es)?|focos?|caja de registro|caja de empalmes|mecanismos?|cuadro de luz";
+const PIEZA_CALOR =
+  "enchufes?|clavijas?|regletas?|alargador(?:es)?|ladron(?:es)?|cables?|cableado|cuadro|cuadros|interruptor(?:es)?|" +
+  "automaticos?|diferencial(?:es)?|toma de corriente|base de enchufe|portalamparas|fusibles?|plomos|contador|" +
+  "cargador(?:es)?|caja de registro|caja de empalmes|mecanismos?|tomas?";
+const CALOR_VERBO =
+  "se calienta|se calientan|se esta calentando|se estan calentando|calentandose|se ha calentado|quemando|se quema|" +
+  "se quemo|se derrite|derretid[oa]s?|derritio|se ha fundido|fundid[oa]s?|ardiendo";
+const CALOR_ADJ = "calientes?|quema|queman|arde|arden|ardiendo|que arde|abrasa|quemad[oa]s?|quemao|chamuscad[oa]s?|socarrad[oa]s?|ennegrecid[oa]s?|derretid[oa]s?";
+const QUEMADO = "quemad[oa]s?|quemao|chamuscad[oa]s?|socarrad[oa]s?|ennegrecid[oa]s?";
+const AGUA_TOCA =
+  "mojad[oa]s?|mojao|moja|mojando|gotea|goteando|gotera|goteras|chorrea|chorreando|lluvia en|lluvia sobre|entra lluvia|" +
+  "llueve dentro|llueve en|llueve sobre|fugas? de agua|llen[a-z]* de agua|" +
+  "cae agua|caido agua|cayendo agua|entra agua|entrado agua|entrando agua|inundad[oa]s?|encharcad[oa]s?|charcos?";
+const CONTACTO_AGUA = AGUA_TOCA + "|h?inundacion|h?inund[a-z]*|entrando|ha entrado|alcanzad[oa]|alcanza|alcanzando|ha llegado|llega|llegando|sumergid[oa]s?|en (?:el )?agua|dentro del agua|bajo el agua|debajo del agua|bajo agua|metid[oa]s? en (?:el )?agua|en remojo|flotando|agua en|agua sobre|agua encima|agua por|agua dentro|agua llega|agua cerca|al lado";
+const ELECTRODOMESTICO =
+  "lavadoras?|secadoras?|lavavajillas|neveras?|frigorificos?|hornos?|microondas|vitroceramica|placa|termos?|" +
+  "aparatos?|electrodomesticos?|televisor|tele|ordenador|plancha|secador|tostadora|campana|radiador electrico";
+const TUBO = "tuberias?|tubos?|canerias?|latiguillos?|grifos?|bajantes?|llaves? de paso";
+
+
+function esGas(t) {
+  let s = t.replace(/\b(?:fugas?|pierde|perdiendo|gotea|sale|escapa|perdida) (?:de |el |mucha |un poco de )?agua\b/g, " ");
+  const FUERTE = "(?:h|g)?uel[eo]n?|hule|oler|olor|olia|oliendo|olido|olio|aroma|apesta|apestando|peste|pestazo|tufo|fugas?|escap[a-z]*|silba|silbando|explot[a-z]*";
+  if (!hay(s, FUERTE)) {
+    s = s
+      .replace(/\b(?:no|ni) (?:hay|tengo|tenemos|tiene|llega) (?:\w+ )?gas+\b/g, " ")
+      .replace(/\bsin gas\b/g, " ")
+      .replace(/\bgas+ (?:natural )?(?:en|por|a) (?:mi |la |el |nuestra |nuestro |esta |este )?(?:calle|zona|barrio|urbanizacion|pueblo|municipio)\b/g, " ");
+  }
+  const danoGas =
+    (cerca(s, PERDIDA, "butano|propano|bombonas?|goma|manguera|regulador|tubo|tubos|tuberias?|canerias?|acometida", 4) ||
+     cerca(s, "cort[a-z]*|romp[a-z]*|rot[oa]s?|roto|partid[oa]s?|parti[oa]|rajad[oa]s?|pic[a-z]*|taladr[a-z]*|perfor[a-z]*|agujere[a-z]*|golpe[a-z]*|doblad[oa]|aplastad[oa]|arrancad[oa]|serrad[oa]|sierra", "tuberias?|tubos?|canerias?|goma|manguera|acometida|contador", 4) ||
+     re("\\b(?:pierde|pierda|perdiera|perdiendo|sale|saliendo|se sale|se esta saliendo|escapa|escapando) (?:el )?gas+\\b").test(s)) && hay(s, GAS);
+  if (hay(s, "precios?|facturas?|tarifas?|subido|bajado|comercializadora|contratar|contrato|cuesta|coste|cuanto|darme de alta|dar de alta|bono") && !hay(s, FUERTE) && !danoGas) return false;
+  if (cerca(s, OLOR, GAS, 4)) return true;
+  if (cerca(s, ESCAPE, GAS, 4)) return true;
+  if (cerca(s, PERDIDA, "butano|propano|bombonas?|goma|manguera|regulador|tubo|tubos|tuberias?|canerias?|acometida", 4) && hay(s, GAS)) return true;
+  if (cerca(s, "cort[a-z]*|romp[a-z]*|rot[oa]s?|roto|partid[oa]s?|parti[oa]|rajad[oa]s?|pic[a-z]*|taladr[a-z]*|perfor[a-z]*|agujere[a-z]*|golpe[a-z]*|doblad[oa]|aplastad[oa]|arrancad[oa]|serrad[oa]|sierra", "tuberias?|tubos?|canerias?|goma|manguera|acometida|contador", 4) && hay(s, GAS)) return true;
+  if (re("\\b(?:pierde|pierda|perdiera|perdiendo|sale|saliendo|se sale|se esta saliendo|escapa|escapando) (?:el )?gas+\\b").test(s)) return true;
+  if (re("\\b(?:hay|haya|habra|creo que hay) (?:\\w+ )?gas+\\b").test(s)) return true;
+  if (hay(s, "huevos? podridos?")) return true;
+  if (cerca(s, "escarcha|escarchad[oa]|hielo|helad[oa]|congelad[oa]", "bombonas?|regulador|valvula|llave|goma|manguera|butano|propano", 5)) return true;
+  if (hay(s, "sin llama|sin encender") && hay(s, "fogon(?:es)?|hornillo|quemador(?:es)?|cocina|fuego|llave|gas+")) return true;
+  return false;
+}
+
+function sinEvacuacionNormal(t) {
+  const salida = hay(t, APARATO_COMBUSTION) && !hay(t, "aire acondicionado|split|climatizador|bomba de calor|extractor|campana|ventilacion|enchufes?|cables?")
+    ? "chimenea|salida de humos|conducto de humos|tubo de salida(?: de humos)?|tubo de humos|tubo|conducto|fuera"
+    : "chimenea|salida de humos|conducto de humos|tubo de salida de humos|tubo de humos";
+  return t
+    .replace(re(`\\b(?:echa|echan|sale|salen|saliendo|salga|tira|tiran|expulsa|el|los|un poco de|mucho)? ?(?:humos?|umo|vapor|vaho) (?:que )?(?:sale |salen |saliendo |va |se va )?por (?:la |su |el )?(?:${salida})\\b`, "g"), " ")
+    .replace(/\b(?:la |su )?salida de humos\b/g, " salida ")
+    .replace(/\b(?:el )?tubo de (?:salida de )?humos\b/g, " tubo ");
+}
+
+function esMonoxido(t) {
+  const INTOX = "intoxicacion|intoxicad[oa]s?|intoxicando|intoxicamos|intoxicado";
+  const MONO = "monoxido|co|carbono";
+  const SUCESO = "pitar|sonar|saltar|pita|pitan|pitando|pitado|suena|suenan|sonando|sonado|salta|saltado|saltando|disparad[oa]|dispara|avisa|avisando|parpadea|pitido|pitidos|creo|sospecho|igual hay|puede que haya|me he|nos hemos|" + INTOX;
+  if (hay(t, MONO) && hay(t, SUCESO)) return true;
+  if (re("\\b(?:hay|haya|habra|tenemos|tengo) (?:\\w+ )?(?:monoxido|co)\\b").test(t) && !hay(t, "detector|detectores|sensor|alarma")) return true;
+  if (hay(t, INTOX) && hay(t, "monoxido|co|gas+|" + APARATO_COMBUSTION)) return true;
+  if (cerca(t, SINTOMA, APARATO_COMBUSTION + "|gas+", 6)) return true;
+  if (cerca(t, "llamas?", "amarill[oa]s?|naranjas?|anaranjad[oa]s?|roj[oa]s?|crepita[a-z]*", 4)) return true;
+  if (cerca(t, "llamas?|fuego", "no (?:es|esta|sale|son|estan|salen|se ve) azul(?:es)?", 5)) return true;
+  if (hay(t, "revoca|revoco|revocando") && hay(t, HUMO + "|gases|" + APARATO_COMBUSTION)) return true;
+  if (cerca(t, "manchas? negras?|ennegrecid[oa]s?|hollin|tiznad[oa]s?", APARATO_COMBUSTION, 5)) return true;
+  if (cerca(t, "tapad[oa]s?|tapar|tapo|tape|bloquead[oa]s?|tapia[a-z]*", "rejillas?", 4)) return true;
+  if (cerca(sinEvacuacionNormal(t), HUMO, APARATO_COMBUSTION, 4)) return true;
+  return false;
+}
+
+const ARDE_OBJETO = PIEZA_CALOR + "|" + ELECTRODOMESTICO + "|casa|cocina|piso|habitacion|salon|cortinas?|sofa|colchon|sarten|aceite|basura|papelera|coche|garaje|trastero";
+const ARDE_CALOR = "radiador(?:es)?|toallero|agua|ducha|grifo|radiante|calefaccion";
+function ardeEnLlamas(u) {
+  const p = u.split(" ");
+  const es = (w, x) => re(`^(?:${x})$`).test(w);
+  for (let i = 0; i < p.length; i++) {
+    if (!es(p[i], "arde|arden|ardiendo")) continue;
+    let obj = 99, cal = 99;
+    for (let j = Math.max(0, i - 5); j <= Math.min(p.length - 1, i + 5); j++) {
+      const d = Math.abs(i - j);
+      if (es(p[j], ARDE_OBJETO) && d < obj) obj = d;
+      if (es(p[j], ARDE_CALOR) && d < cal) cal = d;
+    }
+    if (obj <= 5 && obj <= cal) return true;
+  }
+  return false;
+}
+
+function esIncendio(t) {
+  const s = sinEvacuacionNormal(t)
+    .replace(/\bprueba de humos?\b/g, " ")
+    .replace(/\b(?:a )?fuego (?:lento|alto|medio|bajo|maximo|minimo|vivo)\b/g, " ");
+  const sinDetector = hay(s, "pita|pitan|pitar|pitando|suena|suenan|sonar|sonando|salta|saltado|saltar|disparad[oa]")
+    ? s
+    : s.replace(/\b(?:detector(?:es)?|alarmas?|sensor(?:es)?) de (?:humos?|incendios?)\b/g, " ");
+  const u = sinDetector.replace(/\b(?:el |los |al )?fuegos? (?:de la cocina|de gas|encendidos?)\b/g, " ");
+  if (hay(u, "fuego|fuegos|incendio|incendios|incendiad[oa]|incendiando|humea|humeando|humareda|ardio")) return true;
+  if (ardeEnLlamas(u)) return true;
+  if (hay(u, "prendido fuego|prendio fuego|se ha prendido|se prendio|se esta prendiendo|se esta quemando|se estan quemando|se ha quemado la casa|se ha quemado el piso")) return true;
+  if (re("\\b(?:hay|salen|salir|saliendo|veo|vemos|con|en) llamas\\b|\\bllamas (?:en|del|de la|saliendo|por)\\b").test(u)) return true;
+  if (cerca(u, "llamas?|llamarada|llamaradas", PIEZA_CALOR + "|electrodomesticos?|televisor|tele|ordenador|cargador|bateria|patinete", 4)) return true;
+  if (re("\\b(?:hay|sale|salen|saliendo|salir|echa|echan|echando|huele a|olor a|lleno de|llena de|mucho|sale mucho) (?:mucho |un poco de )?(?:humo|umo)s?\\b").test(u)) return true;
+  if (re("\\b(?:humo|umo)s? (?:en|del|de la|de los|por|negro|blanco)\\b").test(u)) return true;
+  return hay(u, "humos?|incendios?") && hay(u, "pita|pitan|pitar|pitando|suena|suenan|sonar|sonando|salta|saltado|saltar|disparad[oa]");
+}
+
+function esElectrico(t) {
+  if (hay(t, "estatica") && !hay(t, "no es|no sera|no creo|puede ser|sera|seguro que") &&
+      !hay(t, PIEZA + "|" + ELECTRODOMESTICO + "|grifo|ducha|radiador|toallero|chispas?|chispazos?|humo|quemad[oa]|olor")) return false;
+  if (hay(t, "chisp[a-z]*|xisp[a-z]*|chispazos?|chisporrote[a-z]*")) return true;
+  if (hay(t, "calambr[a-z]*|garramp[a-z]*|latigazo|latigazos|electrocut[a-z]*|electrocucion|descargas? electric[a-z]*")) return true;
+  if (re("\\b(?:da|dado|dio|daba|dando|ha dado|pega|pegado|pego) (?:\\w+ )?(?:la )?(?:corriente|descarga|calambre)\\b").test(t)) return true;
+  if (re("\\b(?:me|le|nos|te|les) (?:ha |han )?(?:dado|dio|da|pego|pegado) (?:una |un )?(?:descarga|calambrazo|chispazo)\\b").test(t)) return true;
+  if (cerca(t, "dedos?|metido|meter|mete|metio|tocado|toco|chupado", "enchufes?|cables?|toma de corriente", 4)) return true;
+  if (cerca(t, CALOR_VERBO, PIEZA_CALOR, 5)) return true;
+  if (re(`\\b(?:${PIEZA_CALOR})\\b(?: [a-z0-9]+){0,6} (?:${CALOR_ADJ})\\b`).test(t)) return true;
+  if (re(`\\b(?:esta|estan|se pone|se ponen|se ha puesto|se han puesto|noto|toco) (?:muy |super |demasiado |bastante )?(?:caliente|calientes|ardiendo|quemando|quemad[oa]s?) (?:el |la |los |las |un |una )?(?:${PIEZA_CALOR})\\b`).test(t)) return true;
+  if (re(`\\b(?:${PIEZA_CALOR})\\b(?: [a-z0-9]+){0,4} (?:puesto|quedado|esta|estan|se ve|se ven|tiene) (?:muy |todo |toda )?negr[oa]s?\\b`).test(t)) return true;
+  if (hay(t, "cosquille[a-z]*|hormigue[a-z]*|corrientazo") && hay(t, "corriente|electric[a-z]*|enchufes?|grifo|ducha|" + ELECTRODOMESTICO)) return true;
+  if (cerca(t, QUEMADO, PIEZA_CALOR, 5)) return true;
+  const APARATO_QUEMA = ELECTRODOMESTICO.replace("|vitroceramica|placa", "");
+  const COMIDA = "comida|tostadas?|pan|pizza|arroz|bizcocho|asado|carne|pollo|pescado|guiso|cena|almuerzo|desayuno|galletas?|tarta|palomitas";
+  const VQUEMA = QUEMADO + "|quemo|quema";
+  if (!hay(t, "vitro[a-z]*|placa") &&
+      (re(`\\b(?:${VQUEMA})\\b(?: (?:el|la|los|las|mi|un|una|nuestro|nuestra))? (?:${APARATO_QUEMA})\\b`).test(t) ||
+       re(`\\b(?:${APARATO_QUEMA})\\b(?: [a-z]+){0,2} (?:${QUEMADO})\\b`).test(t) ||
+       (cerca(t, VQUEMA, APARATO_QUEMA, 4) && !cerca(t, VQUEMA, COMIDA, 3)))) return true;
+  if (cerca(t, "manchas? negras?|manchas? marron(?:es)?|manchas? oscuras?|tiznad[oa]s?|hollin", PIEZA_CALOR, 5)) return true;
+  if (cerca(t, OLOR, "quemad[oa]|quemao|chamuscad[oa]|plastico|goma quemada|cables?", 4)) return true;
+  if (cerca(t, "pelad[oa]s?|suelt[oa]s?|colgando|al aire|desnud[oa]s?|cortad[oa]s?|cobre|mordid[oa]|mordido", "cables?|hilos?", 3)) return true;
+  if (cerca(t, "zumb[a-z]*|ruido|crepita[a-z]*|chasquid[oa]s?", PIEZA, 5)) return true;
+  if (cerca(t, "explot[a-z]*|peto|petado|reventad[oa]|revento", PIEZA, 4)) return true;
+  if (cerca(t, CONTACTO_AGUA, PIEZA + "|bombillas?|enchufad[oa]s?", 6) && hay(t, "agua|mojad[oa]s?|mojao|moja|mojando|gotea|goteando|gotera|goteras|chorrea|chorreando|lluvia|llueve|inundad[oa]s?|h?inundacion|h?inund[a-z]*|sumergid[oa]s?|encharcad[oa]s?|charcos?")) return true;
+  if (cerca(t, AGUA_TOCA, "luz|luces|electric[a-z]*|electrodomesticos?", 6)) return true;
+  const tAgua = t.replace(/\b(?:termos?|calentador(?:es)?|depositos?|calderas?|bombas?|tuberias?|grifos?|tomas?|contador(?:es)?|filtros?|descalcificador(?:es)?|purificador(?:es)?|dispensador(?:es)?|fuente) (?:de|del) agua(?: caliente)?\b/g, " aparato ");
+  if (cerca(tAgua, "agua|aguas|empapad[oa]s?|empapa|empapando|sumergid[oa]s?|mojad[oa]s?|moja|mojando|charcos?|gotea|goteando|chorrea|chorreando|h?inund[a-z]*|lluvia|salpica[a-z]*|encharcad[oa]s?", PIEZA + "|bombillas?|enchufad[oa]s?", 4)) return true;
+  if (cerca(t, "muy caliente|muy calientes|derretid[oa]s?|se ha derretido|se derrite|derritio|ardiendo|arde|arden|chamuscad[oa]s?|humo|humea|humeando|explot[a-z]*|revent[a-z]*|chispas?", "bombillas?|lamparas?|portalamparas|plafon(?:es)?|focos?", 4)) return true;
+  return false;
+}
+
+function esAgua(t) {
+  if (hay(t, "cuanto cuesta|cuanto vale|cuanto cobra[a-z]*|precios?|presupuestos?|coste|cuesta") &&
+      !hay(t, "h?inund[a-z]*|roturas?|se ha roto|se han roto|se rompio|se ha reventado|ha reventado|reventado|se ha soltado|se ha picado|se ha partido|esta rot[oa]|no para|no deja de|chorros?|borbotones|muchisima agua|mucha agua|techo|vecino|desborda[a-z]*|reventon|ahora|urgente")) return false;
+  if (hay(t, "h?inund[a-z]*|reventon|desborda[a-z]*")) return true;
+  if (cerca(t, "rot[oa]s?|roturas?|romp[a-z]*|revent[a-z]*|picad[oa]s?|rajad[oa]s?|estall[a-z]*|partid[oa]s?|roto|petad[oa]s?|peto|soltad[oa]s?|suelt[oa]|desenganchad[oa]", TUBO, 4)) return true;
+  if (cerca(t, "revent[a-z]*|estall[a-z]*", "termos?|calderas?|calentador(?:es)?|depositos?|cisternas?|lavadora", 4)) return true;
+  if (re("\\bno (?:para|paro|deja) (?:de salir )?(?:el )?agua\\b|\\bno para de salir agua\\b").test(t)) return true;
+  if (re("\\bno (?:puedo|consigo|se puede|podemos|logro) (?:cortar|cerrar|parar) (?:el )?agua\\b").test(t)) return true;
+  if (re("\\bagua a (?:chorros?|presion|borbotones)\\b|\\ba (?:chorros?|borbotones|mares|cubos)\\b|\\bborbotones\\b").test(t)) return true;
+  if (cerca(t, "techo|techos|pared|paredes|tejado|lampara|plafon", "chorrea|chorreando|chorreaba|cae agua|cayendo agua|sale agua|saliendo agua|lleno de agua|empapad[oa]", 4)) return true;
+  if (cerca(t, "agua", "techo|pared|vecino|vecinos|piso de arriba", 3) && hay(t, "cae|caer|cayendo|sale|saliendo|entra|entrando|chorrea|chorreando")) return true;
+  if (re("\\b(?:sale|saliendo|salir|pierde|perdiendo|tira|tirando) (?:muchisima|mucha|demasiada|un monton de|litros de) agua\\b").test(t)) return true;
+  if (re("\\bagua por tod[oa]s? (?:el |la |las |los )?\\w+|\\blleno de agua\\b|\\bllena de agua\\b|\\bcharco (?:enorme|grande|gigante|inmenso)\\b").test(t)) return true;
+  if (re("\\bfuga de agua (?:muy )?(?:grande|enorme|importante|gorda)\\b").test(t)) return true;
+  if (re("\\bse (?:sale|esta saliendo) el agua del (?:vater|bater|inodoro|wc|retrete)\\b").test(t)) return true;
+  return false;
+}
+
+/** Peligro para las personas en la pregunta, o null. Primero lo más grave: gas, monóxido, fuego, electricidad, agua. */
+function riesgo(pregunta) {
+  const t = corregir(normalizar(String(pregunta).slice(0, 4000)));
+  if (!t) return null;
+  if (esGas(t)) return "gas";
+  if (esMonoxido(t)) return "monoxido";
+  if (esIncendio(t)) return "incendio";
+  if (esElectrico(t)) return "electrico";
+  if (esAgua(t)) return "agua";
+  return null;
+}
+  var FICHA_AGUA = {"respuesta_corta": "El Código Técnico pide que las instalaciones hechas con él tengan una llave de paso dentro de la vivienda, en un lugar accesible; una llave de corte en cada derivación a los cuartos húmedos (baño, cocina), tanto para el agua fría como para la caliente; y una llave de corte individual en cada grifo, cisterna, calentador, acumulador o caldera. Si tu casa es anterior, puede que no las tenga todas. Si tienes una fuga, cierra la llave más cercana que corte el agua de esa zona o la llave de paso, y llama a un profesional.", "citas": [{"texto": "Código Técnico de la Edificación, DB-HS, sección HS 4 «Suministro de agua», apdo. 3.2.1.3, pág. 86", "url": "https://www.codigotecnico.org/pdf/Documentos/HS/DBHS.pdf"}, {"texto": "Código Técnico de la Edificación, DB-HS, sección HS 4 «Suministro de agua», apdo. 3.2.1.3, pág. 86", "url": "https://www.codigotecnico.org/pdf/Documentos/HS/DBHS.pdf"}, {"texto": "Código Técnico de la Edificación, DB-HS, sección HS 4 «Suministro de agua», apdo. 3.2.1.3, pág. 86", "url": "https://www.codigotecnico.org/pdf/Documentos/HS/DBHS.pdf"}]};
+  var ENLACE_AGUA = "Esto es lo que puedes hacer tú y cuándo llamar a un profesional:";
+  var ESPERA_MS = 30000;
   var PRESUPUESTO = null;
   var DERIVAR = {
     presupuesto: PRESUPUESTO ? { texto: "Pedir presupuesto", url: PRESUPUESTO } : null,
@@ -94,48 +479,93 @@ button[disabled]{opacity:.55;cursor:wait}
 
   var CAIDO = { tipo: "error", enlace: "El asistente no está disponible ahora. Inténtalo más tarde.", bloques: [], derivar: "presupuesto" };
 
+  function listaCitas(citas) {
+    var ul = el("ul", "citas");
+    citas.forEach(function (c) {
+      var li = el("li");
+      var u = urlSegura(c && c.url);
+      if (u) { var a = el("a", null, String(c.texto || "")); a.href = u; a.rel = "noopener"; a.target = "_blank"; li.appendChild(a); }
+      else li.textContent = String((c && c.texto) || "");
+      ul.appendChild(li);
+    });
+    return ul;
+  }
+
+  function tarjetaAviso(texto, citas) {
+    var t = el("div", "tarjeta aviso");
+    t.setAttribute("role", "alert");
+    t.appendChild(el("p", null, String(texto)));
+    if (Array.isArray(citas) && citas.length) t.appendChild(listaCitas(citas));
+    return t;
+  }
+
+  // Aviso hecho en la propia página, sin servidor: vale aunque falle la comprobación contra robots, el límite diario
+  // o la conexión.
+  function avisoLocal(tipo) {
+    if (tipo === "agua") {
+      return { tipo: "seguridad_agua", enlace: ENLACE_AGUA, derivar: null,
+        bloques: FICHA_AGUA ? [{ texto: FICHA_AGUA.respuesta_corta, citas: FICHA_AGUA.citas }] : [] };
+    }
+    var a = AVISOS[tipo];
+    return { tipo: a.tipo, enlace: a.texto, bloques: [], derivar: "seguridad", citas: a.citas };
+  }
+
+  // En el móvil la respuesta queda por debajo de la pantalla: se baja hasta ella y se le pasa el foco.
+  function mostrar(n) {
+    n.setAttribute("tabindex", "-1");
+    try { n.focus({ preventScroll: true }); } catch (e) { n.focus(); }
+    if (n.scrollIntoView) n.scrollIntoView({ block: "start" });
+  }
+
   function pintar(r) {
     if (!r || typeof r.enlace !== "string" || !r.enlace) r = CAIDO;
     salida.textContent = "";
-    var aviso = r.tipo === "seguridad_gas" || r.tipo === "seguridad_electrica" || r.tipo === "seguridad_agua" || r.tipo === "error" || r.tipo === "limite";
+    var tipo = String(r.tipo || "");
+    // Si el modelo ve peligro, la página avisa además del 112 (segunda red).
+    // Solo cuando lo dice el modelo (r.peligro), no cuando una ficha deriva a seguridad.
+    if (r.peligro === true && tipo === "fichas") salida.appendChild(tarjetaAviso(AVISOS.general.texto, AVISOS.general.citas));
+    var aviso = tipo.indexOf("seguridad") === 0 || tipo === "error" || tipo === "limite";
     var t = el("div", "tarjeta" + (aviso ? " aviso" : ""));
     if (aviso) t.setAttribute("role", "alert");
     t.appendChild(el("p", null, String(r.enlace || "")));
+    if (Array.isArray(r.citas) && r.citas.length) t.appendChild(listaCitas(r.citas));
     (Array.isArray(r.bloques) ? r.bloques : []).forEach(function (b) {
       t.appendChild(el("p", null, String(b.texto || "")));
       var citas = Array.isArray(b.citas) ? b.citas : [];
-      if (citas.length) {
-        var ul = el("ul", "citas");
-        citas.forEach(function (c) {
-          var li = el("li");
-          var u = urlSegura(c.url);
-          if (u) { var a = el("a", null, String(c.texto || "")); a.href = u; a.rel = "noopener"; a.target = "_blank"; li.appendChild(a); }
-          else li.textContent = String(c.texto || "");
-          ul.appendChild(li);
-        });
-        t.appendChild(ul);
-      }
+      if (citas.length) t.appendChild(listaCitas(citas));
     });
+    // Sin respuesta, error o límite: el 112 también aquí, por si la pregunta era una emergencia que no se reconoció.
+    if (tipo === "sin_respuesta" || tipo === "error" || tipo === "limite") {
+      t.appendChild(el("p", null, LINEA_112.texto));
+      t.appendChild(listaCitas(LINEA_112.citas));
+    }
     var d = DERIVAR[r.derivar];
     if (d) { var a = el("a", "derivar", d.texto); a.href = d.url; t.appendChild(a); }
     salida.appendChild(t);
+    mostrar(salida.firstChild);
   }
 
   form.addEventListener("submit", function (ev) {
     ev.preventDefault();
     var pregunta = area.value.trim();
     if (!pregunta) { pintar({ tipo: "error", enlace: "Escribe tu pregunta.", bloques: [], derivar: null }); return; }
+    var peligro = riesgo(pregunta);
+    if (peligro) { pintar(avisoLocal(peligro)); return; }
     var token = window.turnstile ? window.turnstile.getResponse() : "";
     boton.disabled = true;
     boton.textContent = "Buscando…";
+    var corte = window.AbortController ? new AbortController() : null;
+    var reloj = setTimeout(function () { if (corte) corte.abort(); }, ESPERA_MS);
     fetch(FUNCION, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ pregunta: pregunta, turnstile: token || "" })
+      body: JSON.stringify({ pregunta: pregunta, turnstile: token || "" }),
+      signal: corte ? corte.signal : undefined
     }).then(function (res) { return res.json(); })
       .then(pintar)
       .catch(function () { pintar(CAIDO); })
       .then(function () {
+        clearTimeout(reloj);
         boton.disabled = false;
         boton.textContent = "Preguntar";
         if (window.turnstile) window.turnstile.reset();
