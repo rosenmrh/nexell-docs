@@ -7,7 +7,7 @@
 <title>Asistente de NEXELL INSTALACIONES</title>
 <!-- Página del asistente de IA para particulares (fase A3/A4). La rellena scripts/build_asistente_ia_pagina.py:
      https://wwhbnkhdgmcrqtppdyai.supabase.co/functions/v1/asistente-ia (función Edge asistente-ia), 0x4AAAAAAHASm4yM5pVfccdl (clave pública de Cloudflare) y
-     ./#nx-contacto. Todo lo que llega del servidor se escribe con textContent: nunca como HTML. -->
+      (null sin canal de contacto que funcione: entonces no hay botón). Todo lo que llega del servidor se escribe con textContent: nunca como HTML. -->
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <style>
 :root{--ink:#0F2436;--blue:#0070BB;--mut:#545454;--line:#E3E7EB;--bg:#F5F7F9;--green:#86C61E;--gdark:#4f7a10;
@@ -67,9 +67,9 @@ button[disabled]{opacity:.55;cursor:wait}
 (function () {
   "use strict";
   var FUNCION = "https://wwhbnkhdgmcrqtppdyai.supabase.co/functions/v1/asistente-ia";
-  var PRESUPUESTO = "./#nx-contacto";
+  var PRESUPUESTO = null;
   var DERIVAR = {
-    presupuesto: { texto: "Pedir presupuesto", url: PRESUPUESTO },
+    presupuesto: PRESUPUESTO ? { texto: "Pedir presupuesto", url: PRESUPUESTO } : null,
     calculadora: { texto: "Abrir la calculadora de cables", url: "calculadora-seccion-cable.html" },
     seguridad: null
   };
@@ -92,7 +92,7 @@ button[disabled]{opacity:.55;cursor:wait}
     try { var x = new URL(u, location.href); return x.protocol === "https:" ? x.href : null; } catch (e) { return null; }
   }
 
-  var CAIDO = { tipo: "error", enlace: "El asistente no está disponible ahora. Si lo necesitas, pide presupuesto.", bloques: [], derivar: "presupuesto" };
+  var CAIDO = { tipo: "error", enlace: "El asistente no está disponible ahora. Inténtalo más tarde.", bloques: [], derivar: "presupuesto" };
 
   function pintar(r) {
     if (!r || typeof r.enlace !== "string" || !r.enlace) r = CAIDO;
