@@ -3,8 +3,8 @@
 // los archivos hechos.
 import { loadPyodide } from "./pyodide.mjs";
 
-const VERSION = "334ef36f594d";
-const TAMANOS = {"generador.zip": 10374659, "pyodide.asm.wasm": 9597892, "python_stdlib.zip": 2545550};   // bytes de cada archivo grande, para decir por dónde va la descarga
+const VERSION = "079b87560da6";
+const TAMANOS = {"generador.zip": 10385078, "pyodide.asm.wasm": 9597892, "python_stdlib.zip": 2545550};   // bytes de cada archivo grande, para decir por dónde va la descarga
 let listo = null;
 const avisa = (texto) => postMessage({ progreso: texto });
 

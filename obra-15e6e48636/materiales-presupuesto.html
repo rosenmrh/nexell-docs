@@ -49,9 +49,10 @@ textarea{width:100%;padding:5px 6px;border:1px solid #C5CED6;font:inherit;font-s
 table.pt{width:100%;border-collapse:collapse;table-layout:fixed}
 .pt th{background:#F5F7F9;font-size:10px;text-transform:uppercase;letter-spacing:.03em;color:var(--mut);font-weight:600;text-align:left;padding:4px;border-bottom:1px solid var(--line)}
 .pt td{padding:3px 4px;border-bottom:1px solid #ECEFF2;vertical-align:middle}
-.pt th:nth-child(2){width:84px}.pt th:nth-child(3){width:44px}.pt th:nth-child(4){width:104px}.pt th:nth-child(5){width:96px}.pt th:nth-child(6){width:30px}
+.pt th:nth-child(2){width:84px}.pt th:nth-child(3){width:70px}.pt th:nth-child(4){width:104px}.pt th:nth-child(5){width:96px}.pt th:nth-child(6){width:30px}
 .pt .n{text-align:right}.pt td.imp{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
 .pt small{display:block;color:var(--mut);font-size:10.5px;line-height:1.35;overflow-wrap:anywhere}
+.pt small .mal{color:var(--red)}
 .pt small button{border:0;background:none;color:#005A96;font:inherit;text-decoration:underline;cursor:pointer;padding:0}
 .pt tr.fuera td{opacity:.55}.pt tr.fuera td:first-child b{text-decoration:line-through}
 .pt td b{font-weight:500;overflow-wrap:anywhere}
@@ -63,7 +64,7 @@ a.sbtn{display:inline-flex;align-items:center;text-decoration:none}
 .print-only{display:none}
 @media (max-width:1180px){.app{grid-template-columns:280px minmax(0,1fr);height:auto}.col.right{grid-column:1/-1}}
 @media (max-width:760px){.app{grid-template-columns:1fr}
-  .pt thead{display:none}.pt tr:not(.cap){display:grid;grid-template-columns:minmax(0,1fr) 54px minmax(0,1fr) minmax(0,1fr) 28px;gap:2px 6px;padding:6px 0;border-bottom:1px solid var(--line);align-items:center}
+  .pt thead{display:none}.pt tr:not(.cap){display:grid;grid-template-columns:minmax(0,1fr) 62px minmax(0,1fr) minmax(0,1fr) 28px;gap:2px 6px;padding:6px 0;border-bottom:1px solid var(--line);align-items:center}
   .pt tr:not(.cap) td{border:none;padding:0}.pt tr:not(.cap) td:first-child{grid-column:1/-1}.pt tr.cap{display:flex;justify-content:space-between;background:#EAF0F4}.pt tr.cap th{border:0}}
 @page{size:A4;margin:14mm 14mm 16mm}
 @media print{
@@ -283,11 +284,11 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
   const PAUSA_AUTOGUARDADO = 1200;                     // ms sin escribir antes de guardar solo
   // los huecos de las herramientas que forman una obra (el editor hidráulico, al llegar, añade aquí el suyo)
   const CLAVES_OBRA = ["nexell.termico.obra", "nexell.electrico.obra", "nexell.unifilar.obra", "nexell.hidraulico.obra",
-    "nexell.presupuesto.obra", "nexell.foto_cuadro.obra"];
+    "nexell.presupuesto.obra", "nexell.foto_cuadro.obra", "nexell.foto_instalacion.obra"];
   const ACTIVA = "nexell.obra.activa";                 // titular, dirección, estancias y esquema comunes (nexell_obra.js)
   const INDICE = "nexell.obras.indice", ACTUAL = "nexell.obras.actual", PREF = "nexell.obras.";
   const NOMBRE_HERR = { "nexell.termico.obra": "térmico", "nexell.electrico.obra": "eléctrico", "nexell.unifilar.obra": "unifilar",
-    "nexell.hidraulico.obra": "hidráulico", "nexell.presupuesto.obra": "presupuesto", "nexell.foto_cuadro.obra": "foto del cuadro" };
+    "nexell.hidraulico.obra": "hidráulico", "nexell.presupuesto.obra": "presupuesto", "nexell.foto_cuadro.obra": "foto del cuadro", "nexell.foto_instalacion.obra": "foto de la instalación" };
 
   // ---------- «Mis obras»: archivo de obras en este navegador ----------
   function alm() { try { const a = window.localStorage; a.getItem(INDICE); return a; } catch (e) { return null; } }
@@ -698,7 +699,7 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
  *     guardar; el editor del unifilar lo abre desde el menú. La ficha va tal cual la hace el asistente: aquí no se lee ni
  *     se cambia. materiales = [{ cap, concepto, ud, cantidad | null, nota, porDefinir, supuesto, supuestoCantidad }], la lista de ese mismo cálculo: la abre
  *     «Materiales y presupuesto»; cantidad null = pendiente, nunca cero)
- *     termica: { fecha, materiales } }   (25/12/2026: la lista del asistente térmico, con la misma forma y para lo mismo)
+ *     termica: { fecha, materiales, intervencion: "nueva_construccion" | "reforma" (sin elegir, no va) } }   (25/12/2026: la lista del asistente térmico, con la misma forma y para lo mismo)
  *   uso = equivalencia de NOMBRE entre los tipos de cada herramienta (CRITERIO NEXELL: no es norma ni da ningún número;
  *   cada herramienta aplica después su propia norma, ITC-BT-25 o RITE/CTE). «tipo» y «de» guardan el tipo exacto de la
  *   herramienta que lo escribió, para que vuelva tal cual a ella. m2 = superficie escrita; nunca una longitud.
@@ -746,7 +747,7 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
   const fechaISO = (x) => { const f = txt(x); return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/.test(f) && !isNaN(Date.parse(f)) ? f : ""; };
   function limpiarTermica(t) {
     const m = t && typeof t === "object" ? limpiarMateriales(t.materiales) : null;
-    return m ? { fecha: fechaISO(t.fecha), materiales: m } : null;
+    return m ? { fecha: fechaISO(t.fecha), materiales: m, ...(["nueva_construccion", "reforma"].includes(t.intervencion) ? { intervencion: t.intervencion } : {}) } : null;
   }
   // El esquema unifilar que deja el asistente eléctrico: solo si trae su ficha (objeto) y cabe; nada se deduce de ella
   function limpiarUnifilar(u) {
@@ -1397,7 +1398,7 @@ if (typeof NexellDatos === "undefined") {
  *   - el.nxTexto lee y pone lo escrito tal cual (para guardar «1.500» sin aclarar y recuperarlo con su nota);
  *   - el.validity.badInput dice si lo escrito no es un número, y el campo se marca con aria-invalid.
  * Un punto con tres cifras detrás puede ser de miles: «1.500» se leía 1,5 sin avisar (auditoría 22/12, punto 33). Ahora no
- * se toma por número y una nota bajo el campo pregunta cuál de los dos es. «0.125» y «20.5» no dejan duda y valen.
+ * se toma por número y una nota bajo el campo pregunta cuál de los dos es. «0.125», «20.5» y «1.234,5» no dejan duda y valen.
  */
 (function (root) {
   "use strict";
@@ -1409,6 +1410,7 @@ if (typeof NexellDatos === "undefined") {
     t = String(t == null ? "" : t).trim();
     if (t === "") return "";
     if (MILES.test(t)) return null;
+    if (/^[-+]?[1-9]\d{0,2}(\.\d{3})+,\d+$/.test(t)) return t.replace(/\./g, "").replace(",", ".");   // puntos de miles y coma decimal
     return RE.test(t) ? t.replace(",", ".") : null;
   }
   const api = { normaliza, esMiles };
@@ -1730,7 +1732,7 @@ if (typeof NexellDatos === "undefined") {
 
 <script>
 const EXTRA = {"iva": {"_fuente": "Ley 37/1992, de 28 de diciembre, del Impuesto sobre el Valor Añadido: arts. 84.Uno.2.º f), 90.Uno y 91.Uno (2.10.º y 3.1.º). Texto consolidado BOE-A-1992-28740", "opciones": {"general": {"tipo_pct": 21, "cita": "Ley 37/1992, art. 90.Uno", "literal": "Uno. El impuesto se exigirá al tipo del 21 por ciento, salvo lo dispuesto en el artículo siguiente."}, "renovacion": {"tipo_pct": 10, "cita": "Ley 37/1992, art. 91.Uno.2.10.º", "literal": "Uno. Se aplicará el tipo del 10 por ciento a las operaciones siguientes: 10.º Las ejecuciones de obra de renovación y reparación realizadas en edificios o partes de los mismos destinados a viviendas, cuando se cumplan los siguientes requisitos: a) Que el destinatario sea persona física, no actúe como empresario o profesional y utilice la vivienda a que se refieren las obras para su uso particular. No obstante lo dispuesto en el párrafo anterior, también se comprenderán en este número las citadas ejecuciones de obra cuando su destinatario sea una comunidad de propietarios o cuando se trate de viviendas destinadas a su arrendamiento como vivienda habitual, cualquiera que sea la condición del arrendador. La aplicación del tipo reducido queda condicionada a que el importe de la contraprestación de las ejecuciones de obras haya sido satisfecho mediante tarjeta de crédito o débito, transferencia bancaria, cheque nominativo o ingreso en cuentas en entidades de crédito a favor de los sujetos pasivos que las realicen. b) Que la construcción o rehabilitación de la vivienda a que se refieren las obras haya concluido al menos dos años antes del inicio de estas últimas. c) Que la persona que realice las obras no aporte materiales para su ejecución o, en el caso de que los aporte, su coste no exceda del 40 por ciento de la base imponible de la operación.", "materiales_max_pct": 40, "antiguedad_min_anios": 2}, "obra_nueva": {"tipo_pct": 10, "cita": "Ley 37/1992, art. 91.Uno.3.1.º", "literal": "Uno. Se aplicará el tipo del 10 por ciento a las operaciones siguientes: 1.º Las ejecuciones de obras, con o sin aportación de materiales, consecuencia de contratos directamente formalizados entre el promotor y el contratista que tengan por objeto la construcción o rehabilitación de edificaciones o partes de las mismas destinadas principalmente a viviendas, incluidos los locales, anejos, garajes, instalaciones y servicios complementarios en ellos situados. Se considerarán destinadas principalmente a viviendas, las edificaciones en las que al menos el 50 por ciento de la superficie construida se destine a dicha utilización."}, "inversion": {"tipo_pct": null, "cita": "Ley 37/1992, art. 84.Uno.2.º f)", "literal": "2.º Los empresarios o profesionales para quienes se realicen las operaciones sujetas al Impuesto en los supuestos que se indican a continuación: f) Cuando se trate de ejecuciones de obra, con o sin aportación de materiales, así como las cesiones de personal para su realización, consecuencia de contratos directamente formalizados entre el promotor y el contratista que tengan por objeto la urbanización de terrenos o la construcción o rehabilitación de edificaciones. Lo establecido en el párrafo anterior será también de aplicación cuando los destinatarios de las operaciones sean a su vez el contratista principal u otros subcontratistas en las condiciones señaladas."}}}};
-const META = {"source_commit": "d1811177", "pagina": "materiales-presupuesto.html"};
+const META = {"source_commit": "27124ab5", "pagina": "materiales-presupuesto.html"};
 </script>
 <script>
 /* NEXELLdox — motor de «Materiales y presupuesto» (NexellApp, 24/12/2026). Sin pantalla: solo cuentas y datos.
@@ -1759,6 +1761,8 @@ const META = {"source_commit": "d1811177", "pagina": "materiales-presupuesto.htm
     ["emisores", "Emisores"], ["linea_frigorifica", "Línea frigorífica"], ["chimeneas", "Chimeneas"], ["ventilacion", "Ventilación"], ["regulacion", "Regulación y control"],
     ["otros", "Otros materiales"],
     ["mano_obra", "Mano de obra"], ["tramites", "Legalización y trámites"]];
+  /** De qué lista es una línea guardada por su clave («partida|concepto»). */
+  const listaDeClave = (k) => (["punto_medida", "derivaciones", "instalacion_interior", "puesta_tierra"].includes(String(k).split("|")[0]) ? "unifilar" : "termica");
   const SIN_MATERIAL = ["mano_obra", "tramites"];
   const UDS = ["ud", "m", "h", "m²", "kg"];
 
@@ -1777,6 +1781,19 @@ const META = {"source_commit": "d1811177", "pagina": "materiales-presupuesto.htm
     const d = (m[2] || "").replace(/0+$/, "");
     if (d.length > dec) return null;
     return BigInt((m[1] || "0") + d.padEnd(dec, "0"));
+  }
+  /** Por qué no vale lo escrito en un precio o una cantidad, para decirlo junto a su casilla; "" si vale o está vacío.
+   *  «!» delante = el campo no lo ha entendido (con puntos de miles sin aclarar ya lo pregunta el propio campo). */
+  function motivo(txt, que) {
+    const t = String(txt == null ? "" : txt).trim(), dec = que === "precio" ? DEC_PRECIO : DEC_CANT, El = que === "precio" ? "El precio" : "La cantidad";
+    if (!t) return "";
+    if (t.startsWith("!")) return /^![-+]?[1-9]\d{0,2}(\.\d{3})+$/.test(t) ? "" : `${El} no es un número. Escríbe${que === "precio" ? "lo" : "la"} así: 1234,50.`;
+    const n = aEntero(t, dec);
+    if (n === 0n) return que === "precio" ? "Con precio 0 la línea queda pendiente. Si no la cobras, quítala." : "Con cantidad 0 la línea queda pendiente. Si no la pones, quítala.";
+    if (n !== null) return "";
+    if (/^-/.test(t)) return `${El} no puede ser negativ${que === "precio" ? "o" : "a"}.`;
+    if (/^\+?\d{13,}/.test(t)) return `${El} es demasiado grande.`;
+    return `${El} admite hasta ${dec} decimales.`;
   }
   const divide = (a, b) => (2n * a + b) / (2n * b);                         // la mitad, hacia arriba (a ≥ 0)
   /** Entero en 10^-dec → texto español: 123456 céntimos → «1.234,56». `min` = decimales que siempre se ven. */
@@ -1800,7 +1817,7 @@ const META = {"source_commit": "d1811177", "pagina": "materiales-presupuesto.htm
     return { filas: {}, propias: [
       { id: "mo", cap: "mano_obra", concepto: "Mano de obra de la instalación", ud: "h", cantidad: "", precio: "" },
       { id: "leg", cap: "tramites", concepto: "Legalización: certificado, memoria técnica y tramitación", ud: "ud", cantidad: "1", precio: "" }],
-      iva: "general", merma: "0", numero: "", fecha: fecha || hoy(), validez: "30", notas: "", detalle: true, vista: null, para: null };
+      iva: "general", merma: "0", numero: "", fecha: fecha || hoy(), validez: "30", notas: "", detalle: true, vista: null, lista: {}, con: [], para: null };
   }
   const T = (v, n) => (typeof v === "string" ? v.slice(0, n) : typeof v === "number" && isFinite(v) ? String(v) : "");
   /** Lo guardado, revisado campo a campo: lo que no se entiende vuelve a su valor de partida. */
@@ -1830,6 +1847,10 @@ const META = {"source_commit": "d1811177", "pagina": "materiales-presupuesto.htm
     if (/^\d{4}-\d{2}-\d{2}$/.test(e.fecha)) r.fecha = e.fecha;
     r.detalle = e.detalle !== false;
     if (e.vista && typeof e.vista === "object") r.vista = e.vista;
+    // qué listas ha tenido este presupuesto (uno guardado antes de apuntarlo: las que estaban en la última lista vista)
+    r.con = ["unifilar", "termica"].filter((k) => (Array.isArray(e.con) ? e.con.includes(k) : Object.keys(r.vista || {}).some((c) => listaDeClave(c) === k)));
+    // de dónde sale la lista cuando hay cálculo y esquema dibujado; sin elegir, del asistente
+    if (e.lista && typeof e.lista === "object") for (const k of ["unifilar", "termica"]) if (e.lista[k] === "dibujo") r.lista[k] = "dibujo";
     // para quién se hizo (titular y dirección de la obra), para avisar si la obra cambia de cliente o de vivienda (G1)
     if (e.para && typeof e.para === "object" && typeof e.para.huella === "string") r.para = { huella: e.para.huella.slice(0, 1000), texto: T(e.para.texto, 400) };
     return r;
@@ -2020,8 +2041,254 @@ const META = {"source_commit": "d1811177", "pagina": "materiales-presupuesto.htm
     return r;
   }
 
-  return { CLAVE, CLAVE_TARIFA, FORMATO, DEC_PRECIO, DEC_CANT, CAPITULOS, SIN_MATERIAL, UDS, MAX_CSV, MAX_TARIFA, COLUMNAS, aEntero, aTexto, aCampo, euros, normal, claveFila, hoy,
+  return { CLAVE, CLAVE_TARIFA, FORMATO, DEC_PRECIO, DEC_CANT, CAPITULOS, SIN_MATERIAL, UDS, MAX_CSV, MAX_TARIFA, COLUMNAS, aEntero, motivo, aTexto, aCampo, euros, normal, claveFila, hoy,
     nuevo, limpiar, ponTarifa, cambiaMaterial, foto, cambios, calcular, limpiaTarifa, buscaTarifa, aTarifa, csv, leerCSV };
+});
+
+/* NEXELLdox — materiales de los esquemas dibujados (editor unifilar y esquema hidráulico) para «Materiales y presupuesto»
+ * (25/12/2026). Sin pantalla. Misma forma de línea que las listas de los asistentes (nexell_obra.js).
+ *   - cuenta los aparatos dibujados y los metros escritos; lo que el esquema no dice va sin cantidad («Pendiente»);
+ *   - un aparato al que le falta un dato (calibre, sección, curva…) va «por definir»: nunca se completa aquí;
+ *   - los nombres son los de los asistentes, para que el precio ya puesto a una línea sirva al cambiar de lista;
+ *   - el esquema y el asistente son la misma instalación: `unir…` da una sola lista, nunca la suma de las dos. */
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) module.exports = factory();
+  else root.NexellMaterialesDibujo = factory();
+})(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+  const pos = (x) => typeof x === "number" && isFinite(x) && x > 0;
+  const n = (x) => String(x).replace(".", ",");
+  const clave = (f) => f.cap + "|" + f.concepto.normalize("NFKC").toLowerCase().replace(/\s+/g, " ").trim();   // = claveFila del presupuesto
+  function hoja() {
+    const filas = [], por = new Map();
+    const pon = (f) => {   // una línea por clave: el presupuesto guarda el precio y la cantidad con ella
+      const ya = por.get(clave(f)), nota = f.nota;
+      if (!ya) { por.set(clave(f), f); filas.push(f); return; }
+      ya.cantidad = ya.cantidad === null || f.cantidad === null ? null : Math.round((ya.cantidad + f.cantidad) * 100) / 100;
+      if (nota && !(ya.nota || "").includes(nota)) ya.nota = [ya.nota, nota].filter(Boolean).join(" ");
+      if (f.supuesto && !ya.supuesto) ya.supuesto = f.supuesto;
+      if (f.porDefinir) ya.porDefinir = true;
+    };
+    const fila = (cap, concepto, ud, cantidad, nota, porDefinir, supuesto) =>
+      pon({ cap, concepto, ud, cantidad: pos(cantidad) ? cantidad : null, ...(nota ? { nota } : {}), ...(porDefinir ? { porDefinir: true } : {}), ...(supuesto ? { supuesto } : {}) });
+    return { filas, fila, pon };
+  }
+
+  // ---------- editor unifilar ----------
+  const INT = "instalacion_interior", DER = "derivaciones", TIE = "puesta_tierra", CAJA = "punto_medida";
+  // ITC-BT-16 apdo. 1 (RD 1053/2014): con contador de telegestión en una centralización no hace falta el hilo de mando de la ITC-BT-15 apdo. 3
+  const SIN_MANDO = "sin hilo de mando: contador de la centralización con telegestión (ITC-BT-16 apdo. 1), por confirmar";
+  const PE_APARTE = "Es el conductor de protección de la derivación individual.";
+  const polos = (U, mono) => (U === 400 ? "4P" : U === 230 ? mono || "2P" : null);
+  /** Polos del diferencial y de su cabecera: los del grupo, no los del cuadro (= unGrupos, unifilar/modelo.js): 2 si todos sus
+   *  circuitos van a la misma fase; 4 si hay de 400 V o de varias fases. Si no se sabe, o lo escrito no los protege, null. */
+  function polosGrupo(g, U) {
+    const cs = g.circuitos, fases = new Set(cs.map((c) => c.fase || "")), sin = cs.some((c) => c.U !== 230 && c.U !== 400);
+    const m = U === 230 ? 2 : U !== 400 ? null : cs.some((c) => c.U === 400) || fases.size - (fases.has("") ? 1 : 0) > 1 ? 4
+      : !sin && (cs.length === 1 || (fases.size === 1 && !fases.has(""))) ? 2 : null;
+    if (pos(g.polos)) return (g.polos === 2 || g.polos === 4) && !(m > g.polos) && !(U === 230 && g.polos !== 2) ? g.polos + "P" : null;
+    return m && m + "P";
+  }
+  /** Cable de un circuito: = cableCircuito del asistente eléctrico (lo compara una prueba en el navegador). */
+  function cable(c, calc) {
+    const k = c.U === 400 ? 5 : 3, s = n(c.s), multi = calc.metodo === "B2" || calc.metodo === "C", ais = calc.ais === "XLPE" ? "XLPE/EPR" : "PVC";
+    if (c.irve) return multi ? [1, `Cable multiconductor no propagador del incendio y con baja emisión de humos ${k}G${s} mm²`] : [k, `Cable H07Z1-K (AS) ${s} mm²`];
+    if (multi) return [1, `Cable multiconductor ${ais} ${k}G${s} mm²`];
+    return [k, calc.ais === "XLPE" ? `Cable unipolar XLPE/EPR ${s} mm²` : `Cable H07V-K ${s} mm²`];
+  }
+  /* x = { tension, iga, cgp, comun (caja, contadores y tierra del edificio), central (contador en una centralización), hilo: de mando, "si" | "no" (lo dice el instalador) | "" (sin decir), calc: { metodo, ais }, di: { s, pe, material, inst: "B1|PVC"…, L, tubo },
+   *   tierra: { tipos: ["picas"…], n, le }, fv: bool, mando: bool, mandos: [{ concepto, nota, porDefinir, supuesto }] | null (unMaterialesMando),
+   *   cuadros: [{ id, general: bool, tension, ig, sob: { polos, tipo } | null, curva, grupos: [{ arriba, in, sens, clase, polos, cab,
+   *     circuitos: [{ U, fase, In, s, L, tubo, irve, material }] }] }] }; un número que falta o no vale, null */
+  function listaUnifilar(x) {
+    const { filas, fila } = hoja(), circs = x.cuadros.flatMap((q) => q.grupos.flatMap((g) => g.circuitos));
+    if (!circs.some((c) => pos(c.In) || pos(c.s) || pos(c.L)) && !pos(x.iga)) return [];      // hoja en blanco
+    if (!x.comun && !/^N\/?A$/i.test(x.cgp || "")) fila(CAJA, `Caja de protección y medida / CGP${x.cgp ? `: ${x.cgp}` : ""}`, "ud", 1, "Modelo según la distribuidora.", !x.cgp);
+    // derivación individual
+    const d = x.di, k = x.tension === 400 ? 5 : 3, [met, ais] = (d.inst || "").split("|"), falta = "Escribe los metros de tu obra.", L = pos(d.L) ? d.L : null;
+    if (pos(d.s) && met && d.material === "Cu" && x.tension) {
+      const multi = met === "B2" || met === "A2", tipo = multi ? (ais === "XLPE" ? "RZ1-K 0,6/1 kV" : "multiconductor 0,6/1 kV") : ais === "XLPE" ? "RZ1-K 0,6/1 kV" : "H07Z1-K (AS)";
+      // el conductor de protección tiene su propia sección (= unifilar/modelo.js): igual a la fase, en la misma línea; si no, aparte
+      const metros = (y) => L && Math.round(y * L * 100) / 100, sinPe = "Falta la sección del conductor de protección: escríbela en el editor unifilar.";
+      const lleva = !x.central || x.hilo === "si", sinMando = lleva || x.hilo === "no" ? "" : SIN_MANDO;
+      if (d.pe === d.s) fila(DER, `Cable ${tipo} ${multi ? k + "G" : ""}${n(d.s)} mm²`, "m", metros(multi ? 1 : k), L ? "" : falta, false, sinMando);
+      else if (multi) fila(DER, `Cable ${tipo} ${k - 1}x${n(d.s)}${pos(d.pe) ? ` + 1G${n(d.pe)}` : ""} mm²`, "m", L, pos(d.pe) ? (L ? "" : falta) : sinPe, !pos(d.pe), sinMando);
+      else {
+        fila(DER, `Cable ${tipo} ${n(d.s)} mm²`, "m", metros(k - 1), L ? "" : falta, false, sinMando);
+        if (pos(d.pe)) fila(DER, `Cable ${tipo} ${n(d.pe)} mm²`, "m", L, PE_APARTE + (L ? "" : " " + falta));
+        else fila(DER, "Conductor de protección de la derivación individual (sección pendiente)", "m", L, sinPe, true);
+      }
+      if (lleva) fila(DER, `Cable ${met === "ENT" ? "RZ1-K 0,6/1 kV" : "H07Z1-K (AS)"} 1,5 mm² rojo (hilo de mando)`, "m", L, L ? "" : falta);
+      fila(DER, pos(d.tubo) ? `Tubo Ø ${d.tubo} mm` : "Tubo (diámetro pendiente)", "m", L, L ? "" : falta, !pos(d.tubo));
+    } else fila(DER, "Cable y tubo de la derivación individual", "m", null, "Falta la sección, el material o cómo va instalada: elígelo en el editor unifilar.", true);
+    // cuadros
+    const vista = "Complétalo en el editor unifilar.", sinTubo = [], sinDato = [];
+    for (const q of x.cuadros) {
+      const p = polos(q.tension);
+      fila(INT, q.general ? "Caja del cuadro general" : `Caja del cuadro secundario ${q.id}`, "ud", 1, "El tamaño, según los módulos que ocupan los aparatos.");
+      if (q.general) fila(INT, `Interruptor general automático${p ? " " + p : ""}${pos(q.ig) ? ` ${n(q.ig)} A` : ""}`, "ud", 1, p && pos(q.ig) ? "" : vista, !(p && pos(q.ig)));
+      else { const y = polos(q.tension, "1P+N"); fila(INT, `Interruptor general de corte en carga${y ? " " + y : ""}${pos(q.ig) ? ` ${n(q.ig)} A` : ""} (cuadro secundario ${q.id})`, "ud", 1, y && pos(q.ig) ? "" : vista, !(y && pos(q.ig))); }
+      if (q.sob) { const y = { 2: "1P+N", 4: "3P+N" }[q.sob.polos] || (pos(q.sob.polos) ? q.sob.polos + "P" : "");
+        fila(INT, `Protector contra sobretensiones${y ? " " + y : ""}${q.sob.tipo ? ` tipo ${q.sob.tipo.replace(/T/g, "")}` : ""}`, "ud", 1, y && q.sob.tipo ? "" : vista, !(y && q.sob.tipo)); }
+      for (const g of q.grupos) {
+        if (!g.circuitos.length) continue;
+        if (!g.arriba) {
+          const y = polosGrupo(g, q.tension), bien = y && pos(g.in) && pos(g.sens) && g.clase;
+          fila(INT, `Interruptor diferencial${y ? " " + y : ""}${pos(g.in) ? ` ${n(g.in)} A` : ""}${pos(g.sens) ? ` ${n(g.sens)} mA` : ""}${g.clase ? ` clase ${g.clase}` : ""}`, "ud", 1, bien ? "" : vista, !bien);
+          if (pos(g.cab)) fila(INT, `Interruptor automático${y ? " " + y : ""} ${n(g.cab)} A (cabecera de diferencial)`, "ud", 1, y ? "" : vista, !y);
+        }
+        for (const c of g.circuitos) {
+          const y = polos(c.U, "1P+N"), bien = y && pos(c.In) && q.curva;
+          if (c.irve) fila(INT, `Punto de recarga de vehículo eléctrico${y ? (c.U === 400 ? " trifásico" : " monofásico") : ""}${pos(c.In) ? `, circuito de ${n(c.In)} A` : ""}`, "ud", 1, y && pos(c.In) ? "El modelo lo eliges tú." : vista, !(y && pos(c.In)));
+          fila(INT, `Interruptor automático${y ? " " + y : ""}${pos(c.In) ? ` ${n(c.In)} A` : ""}${q.curva ? ` curva ${q.curva}` : ""}`, "ud", 1, bien ? "" : "Falta el calibre, la tensión o la curva: complétalo en el editor unifilar.", !bien);
+          if (!pos(c.s) || !pos(c.L) || !y) { sinDato.push((q.general ? "" : q.id + "-") + c.nombre); continue; }
+          const [m, con] = cable(c, x.calc), al = /^al/i.test(c.material || "");   // los nombres de cable() son de cobre
+          fila(INT, al ? `Cable de aluminio ${m === 1 ? `multiconductor ${c.U === 400 ? 5 : 3}G` : ""}${n(c.s)} mm²` : con, "m", Math.round(m * c.L * 100) / 100, al ? "Elige el tipo de cable de aluminio." : "", al);
+          if (pos(c.tubo)) fila(INT, `Tubo Ø ${n(c.tubo)} mm`, "m", c.L);
+          else if (x.calc.metodo !== "C") sinTubo.push(c.L);
+        }
+      }
+    }
+    if (sinTubo.length) fila(INT, "Tubo de los circuitos (diámetro pendiente)", "m", Math.round(sinTubo.reduce((a, v) => a + v, 0) * 100) / 100, "El diámetro sale de las medidas del cable elegido.", true);
+    if (sinDato.length) fila(INT, "Cable y tubo de circuitos sin longitud o sección", "m", null, `Escríbela en el editor unifilar: ${sinDato.join(", ")}.`.slice(0, 290), true);
+    if (x.fv) fila(INT, "Equipos de la instalación fotovoltaica", "ud", null, "Módulos, inversores, baterías y protecciones de la hoja de generación.", true);
+    for (const m of x.mandos || []) fila(INT, m.concepto, "ud", 1, m.nota, m.porDefinir, m.supuesto);
+    if (x.mando && !(x.mandos || []).length) fila(INT, "Aparatos de maniobra de motores y bombas", "ud", null, "Los de las hojas de potencia y maniobra.", true);
+    // puesta a tierra: la del edificio no es de esta obra
+    if (!x.comun) {
+      const N = { picas: "Pica de puesta a tierra", placas: "Placa de puesta a tierra", mallas: "Malla de puesta a tierra" }, t = x.tierra, l = t.tipos.filter((y) => N[y]);
+      if (!l.length) fila(TIE, "Electrodo de puesta a tierra", "ud", null, "Falta elegir picas, placas o mallas.", true);
+      for (const y of l) fila(TIE, N[y], "ud", l.length === 1 && Number.isInteger(t.n) ? t.n : null, l.length > 1 ? "Hay varios tipos: escribe cuántos de cada uno." : "");
+      fila(TIE, pos(t.le) ? `Cable de cobre desnudo ${n(t.le)} mm² (línea de enlace con tierra)` : "Línea de enlace con tierra (sección pendiente)", "m", null, falta, !pos(t.le));
+      fila(TIE, "Borne principal de tierra con dispositivo de medida", "ud", 1);
+    }
+    return filas;
+  }
+  // lo que el esquema unifilar dibuja: esas líneas salen de él; las demás (mecanismos, cajas…), del asistente
+  const DEL_UNIFILAR = /^(Interruptor (general|diferencial|automático)|Protector contra|Cable |Tubo |Caja del cuadro |Punto de recarga |Guardamotor |Contactor |Arrancador |Variador |Relé |Transformador de mando|Fuente de alimentación del mando|Protección del mando|Pulsador de (paro|rearme)|Selector Manual|Permiso del mando|Aparatos de maniobra)/;
+  /** La base de recarga del asistente frente a los puntos que dibuja el esquema: si no son los mismos, manda lo dibujado y se dice. */
+  function recarga(f, puntos) {
+    if (puntos === f.cantidad) return f;
+    const dice = `el asistente eléctrico cuenta ${n(f.cantidad)} y el esquema dibuja ${puntos || "ninguno"}`;
+    return { ...f, cantidad: puntos || f.cantidad, nota: `${f.nota ? f.nota + " " : ""}Puntos de recarga: ${dice}. Revisa la cantidad.`, supuesto: `${dice}, cantidad por confirmar`, supuestoCantidad: true };
+  }
+  /** Una sola lista eléctrica: aparatos y cables del esquema; mecanismos, y los metros que solo sabe el asistente, de él. */
+  function unirElectrico(asis, dib) {
+    if (!dib.length) return asis;
+    if (!asis.length) return dib;
+    const a = new Map(asis.map((f) => [clave(f), f])), sello = ({ cap, concepto, ud, cantidad }, y) => ({ cap, concepto, ud, cantidad, ...(y.nota ? { nota: y.nota } : {}), ...(y.supuesto ? { supuesto: y.supuesto } : {}) });
+    // curva de los automáticos sin elegir en el esquema: la del asistente, con su aviso si es supuesta
+    const pias = asis.filter((f) => / A curva \S+$/.test(f.concepto)), curvas = [...new Set(pias.map((f) => f.concepto.split(" curva ").pop()))];
+    const { filas: out, pon } = hoja();
+    // el asistente cuenta la protección con la sección de la fase: si el esquema la lleva aparte, sus metros de cable no sirven
+    const aparte = dib.some((f) => f.cap === DER && (/^Conductor de protección/.test(f.concepto) || (f.nota || "").includes(PE_APARTE)));
+    const suyo = (f) => !(aparte && f.cap === DER && /^Cable .* mm²$/.test(f.concepto));
+    const base = asis.some((x) => /^Base .* recarga de VE/.test(x.concepto));   // vivienda: la recarga ya está entre los mecanismos
+    const puntos = dib.filter((f) => /^Punto de recarga /.test(f.concepto)).reduce((t, f) => t + f.cantidad, 0);
+    dib.filter((f) => ((f.cap !== CAJA && f.cap !== TIE) || asis.some((x) => x.cap === f.cap)) && !(base && /^Punto de recarga /.test(f.concepto))).map((f) => {   // sin esa partida en el asistente: es del edificio
+      const y = a.get(clave(f));
+      if (y) return f.cantidad === null && !f.porDefinir && y.cantidad !== null && suyo(f) ? { ...f, ...y } : f.porDefinir && !y.porDefinir ? sello(f, y) : f;
+      if (f.porDefinir && curvas.length === 1 && /^Interruptor automático (4P|1P\+N) [\d,]+ A$/.test(f.concepto)) return sello({ ...f, concepto: `${f.concepto} curva ${curvas[0]}` }, pias[0]);
+      // el combinado del asistente es el mismo aparato que el tipo 2 del esquema
+      const sob = /^Protector contra sobretensiones (\S+) tipo 2$/.exec(f.concepto), m = sob && asis.find((z) => z.concepto.startsWith(`Protector contra sobretensiones combinado ${sob[1]} `));
+      return m ? { ...f, concepto: m.concepto } : f;
+    }).forEach((f) => pon({ ...f }));   // al completar la curva, dos líneas pueden quedar con el mismo nombre
+    const dentro = new Set(out.map(clave));
+    for (const f of asis) if (f.cap === INT && f.ud === "ud" && !DEL_UNIFILAR.test(f.concepto) && !dentro.has(clave(f))) out.push(/^Base .* recarga de VE/.test(f.concepto) ? recarga(f, puntos) : f);
+    return out;
+  }
+
+  // ---------- esquema hidráulico ----------
+  const HID = "distribucion_agua", ACS = "acs", GEN = "generadores", EMI = "emisores";
+  // pieza del lienzo → [partida, concepto (el del asistente térmico, o su principio), definido: el nombre ya dice qué se compra]
+  const PIEZA = {
+    aerotermia: [GEN, "Bomba de calor"], caldera: [GEN, "Caldera"], enfriadora: [GEN, "Enfriadora de agua"],
+    radiador: [EMI, "Radiadores"], suelo: [EMI, "Tubo de suelo radiante"], fancoil: [EMI, "Fan-coils"],
+    circuladora: [HID, "Bomba de circulación"], v3: [HID, "Válvula de 3 vías"], v3r: [HID, "Válvula de 3 vías"], mezcla: [HID, "Válvula mezcladora"],
+    vcontrol: [HID, "Válvula de control de 2 vías"], colector: [HID, "Colector"], corte: [HID, "Llave de corte"], retencion: [HID, "Válvula antirretorno"],
+    filtro: [HID, "Filtro de agua"], filtrom: [HID, "Filtro magnético con malla"], seguridad: [HID, "Válvula de seguridad"], vaso: [HID, "Vaso de expansión"],
+    purga: [HID, "Purgador"], purgam: [HID, "Purgador manual"], vaciado: [HID, "Válvula de vaciado"],
+    llenado: [HID, "Llenado con válvula de cierre, filtro, contador, desconector, presostato y válvula de alivio"],
+    manometro: [HID, "Manómetro"], tpres: [HID, "Toma de presión"], inercia: [HID, "Depósito de inercia"], aguja: [HID, "Separador hidráulico"],
+    placas: [HID, "Intercambiador de placas"], inter: [ACS, "Interacumulador de agua caliente"], gseg: [ACS, "Grupo de seguridad del depósito de agua caliente"],
+    vasoacs: [ACS, "Vaso de expansión de agua caliente"], recir: [ACS, "Bomba de recirculación de agua caliente"],
+  };
+  // no son una compra de esta lista: uniones y la fontanería del agua sanitaria
+  const FUERA = new Set(["te", "acometida", "grifo", "ducha", "lavabo"]);
+  const SUELO = [["Colector de suelo radiante", "ud"], ["Placa aislante de suelo radiante", "ud"]];
+  const TUBERIA = "Tubería", UNIONES = "Uniones y soportes";
+  /** Lo dibujado: cada pieza una unidad, salvo los emisores (un símbolo es una zona, no un aparato). */
+  function listaHidraulica(e) {
+    const { filas, fila } = hoja(), piezas = ((e && e.piezas) || []).filter((p) => p && !FUERA.has(p.tipo));
+    if (!piezas.length) return [];
+    const acs = piezas.some((p) => p.tipo === "inter");
+    for (const p of piezas) {
+      let [cap, con] = PIEZA[p.tipo] || ["otros", `Pieza del esquema: ${p.tipo}`];
+      if (/^v3r?$/.test(p.tipo) && acs) cap = ACS;
+      if (p.tipo === "corte" && /^corte-/.test(p.de || "")) con = "Válvula de zona";
+      if (cap === EMI) {
+        fila(cap, con, p.tipo === "suelo" ? "m" : "ud", null, p.tipo === "suelo" ? "Escribe los metros de tu obra." : "Escribe cuántos pones y su modelo.", true);
+        if (p.tipo === "suelo") SUELO.forEach(([c, ud]) => fila(cap, c, ud, null, "Escribe lo de tu obra.", true));
+      } else fila(cap, con, "ud", 1, p.bomba ? "Lleva la bomba de circulación incorporada." : "", true);
+    }
+    if (((e && e.tubos) || []).length) fila(HID, TUBERIA, "m", null, "El esquema no tiene medidas: escribe el material, el diámetro y los metros.", true);
+    fila(HID, UNIONES, "ud", null, "El esquema no los cuenta: escribe los tuyos o quita la línea.", true);
+    return filas;
+  }
+  const DIBUJADAS = [...new Set(Object.values(PIEZA).filter(([c]) => c === HID || c === ACS).map(([, c]) => c).concat("Válvula de zona"))].filter((c) => c !== "Colector");
+  // «Purgador DN 15» es el «Purgador» del dibujo; «Purgador manual» y «Vaso … de agua caliente», no
+  const esDe = (con, f) => { if (!f.concepto.startsWith(con)) return false;
+    return !DIBUJADAS.some((c) => c.length > con.length && c.startsWith(con) && f.concepto.startsWith(c)); };
+  /** Una sola lista térmica: las piezas hidráulicas, las del dibujo; modelos, tuberías, aislamiento y lo que no se dibuja,
+   *  del asistente. Si el asistente ya da las mismas unidades, quedan sus líneas, que llevan modelo, litros y diámetro.
+   *  intervencion: la del asistente térmico (nexell_obra.js); si no consta, solo es nueva si el asistente contó piezas de la instalación. */
+  function unirTermico(asis, dib, intervencion) {
+    if (!dib.length) return asis;
+    if (!asis.length) return dib;
+    const fuera = new Set(), nuevas = [], notas = new Map(), dudas = [], gen = asis.filter((f) => f.cap === GEN);
+    const nota = (f, t) => notas.set(f, [f.nota, t].filter(Boolean).join(" "));
+    const ficha = gen.map((f) => f.nota || "").join(" "), LLEVA = { "Vaso de expansión": "vaso de expansión", "Válvula de seguridad": "válvula de seguridad", "Interacumulador de agua caliente": "depósito de agua caliente" };
+    const suma = (l) => (l.some((f) => f.cantidad === null) ? null : l.reduce((a, f) => a + f.cantidad, 0));
+    const dibujados = dib.filter((f) => f.cap === GEN).reduce((a, f) => a + f.cantidad, 0);
+    if (gen.length && suma(gen) !== null && suma(gen) !== dibujados) {
+      nota(gen[0], `En el esquema dibujado ${dibujados ? `hay ${dibujados} ${dibujados === 1 ? "generador" : "generadores"}` : "no hay ningún generador"}: revisa cuántos pones.`);
+      dudas.push(`el asistente térmico cuenta ${n(suma(gen))} y el esquema ${dibujados ? `dibuja ${dibujados}` : "no dibuja ninguno"}, cantidad por confirmar`);
+    }
+    // otro tipo de generador en cada sitio (caldera dibujada y bomba de calor calculada): se dice, no se elige
+    const tipoGen = (f) => Object.values(PIEZA).filter(([c]) => c === GEN).map(([, c]) => c).find((c) => f.concepto.startsWith(c)), calcGen = gen.map(tipoGen);
+    const distinto = dib.filter((f) => f.cap === GEN && !calcGen.includes(tipoGen(f)));
+    if (gen.length && calcGen.every(Boolean) && distinto.length) {
+      const otro = distinto.map((f) => f.concepto.toLowerCase()).join(", ");
+      nota(gen[0], `En el esquema dibujado hay otro generador (${otro}): revisa cuál pones.`);
+      dudas.push(`el esquema dibuja otro generador (${otro}), por confirmar`);
+    }
+    // en una reforma no consta cuáles de las piezas dibujadas son nuevas, aunque el asistente solo cambie el generador
+    const reforma = intervencion ? intervencion !== "nueva_construccion" : !asis.some((x) => (x.cap === HID || x.cap === ACS) && x.cantidad !== null);
+    for (const f of dib) {
+      if (f.cap === GEN) { if (!gen.length) nuevas.push(f); continue; }
+      const iguales = asis.filter((x) => (x.cap === f.cap || (/^Válvula de 3 vías/.test(f.concepto) && (x.cap === ACS || x.cap === HID))) && x.ud === f.ud && esDe(f.concepto, x)), hay = suma(iguales);
+      if (f.concepto === TUBERIA) { if (!asis.some((x) => x.cap === HID && x.ud === "m" && x.concepto.startsWith(TUBERIA))) nuevas.push(f); continue; }
+      if (f.concepto === UNIONES) { if (!asis.some((x) => /uniones y soportes$/.test(x.concepto))) nuevas.push(f); continue; }
+      if (f.cap === EMI) { if (!iguales.length) nuevas.push({ ...f, nota: "Está en el esquema dibujado y no en el asistente térmico: escribe cuánto pones o quita la línea." }); continue; }
+      if (iguales.length && hay === f.cantidad) continue;
+      if (iguales.length && hay === null) { nota(iguales[0], `En el esquema dibujado: ${f.cantidad}.`); continue; }   // reforma, o sin saber si lo trae el generador
+      iguales.forEach((x) => fuera.add(x));
+      const ya = !iguales.length && LLEVA[f.concepto] && ficha.includes(LLEVA[f.concepto]);
+      nuevas.push(ya ? { ...f, cantidad: null, nota: "El generador ya lleva uno: escribe los que pones aparte o quita la línea." }
+        : reforma ? { ...f, cantidad: null, nota: `En el esquema dibujado: ${f.cantidad}. En una reforma, escribe solo lo que pones nuevo.` } : f);
+    }
+    // una pieza quitada del dibujo tampoco se presupuesta (los colectores se dibujan como derivaciones: no cuentan)
+    const llaves = dib.some((f) => f.concepto === "Llave de corte");
+    for (const x of asis) if ((x.cap === HID || x.cap === ACS) && x.ud === "ud" && !fuera.has(x)) {
+      const c = DIBUJADAS.find((y) => esDe(y, x));
+      if (c && !dib.some((f) => f.concepto === c)) fuera.add(x);
+    }
+    return asis.filter((f) => !fuera.has(f)).map((f) => ({ ...f, ...(notas.has(f) ? { nota: notas.get(f) } : {}),
+      // la duda llega también al papel: se imprimen los supuestos, no las notas; sin recortar, para que no se pierda ninguno (Codex, PR 389)
+      ...(f === gen[0] && dudas.length ? { supuesto: [...dudas, f.supuesto].filter(Boolean).join("; "), ...(!distinto.length && !f.supuesto ? { supuestoCantidad: true } : {}) } : {}),
+      ...(llaves && /^Llaves de corte, uniones/.test(f.concepto) ? { concepto: UNIONES } : {}) })).concat(nuevas);
+  }
+  return { listaUnifilar, unirElectrico, listaHidraulica, unirTermico, PIEZA, FUERA };
 });
 
 </script>
@@ -2035,6 +2302,11 @@ const fechaES = (f) => (/^\d{4}-\d{2}-\d{2}$/.test(f || "") ? f.split("-").rever
 const PEND = '<span class="b pend">Pendiente</span>';
 // direcciones relativas: la página puede estar montada en una subcarpeta
 const ASIS = [["unifilar", "eléctrico", "asistente-instalacion-electrica", "Instalación eléctrica de baja tensión"], ["termica", "térmico", "asistente-instalacion-termica", "Instalación térmica"]];
+// los esquemas dibujados de esta misma obra (web/materiales_dibujo.js)
+const D = NexellMaterialesDibujo, DIB = {
+  unifilar: { clave: "nexell.unifilar.obra", href: "esquema-unifilar", nombre: "esquema unifilar", lista: (d) => d.materiales, unir: D.unirElectrico,
+    cajetin: (d) => (d.E && d.E.datos) || {} },
+  termica: { clave: "nexell.hidraulico.obra", href: "esquema-hidraulico-lienzo", nombre: "esquema hidráulico", lista: D.listaHidraulica, unir: D.unirTermico, cajetin: () => ({}) } };
 const IVA_TXT = { general: "21 % · general", renovacion: "10 % · reforma o reparación de vivienda", obra_nueva: "10 % · vivienda nueva, contratada por el promotor",
   inversion: "Sin IVA · lo declara el cliente (inversión del sujeto pasivo)" };
 const IVA_NOTA = {
@@ -2055,8 +2327,36 @@ function guardaTarifa(t) {
   try { localStorage.setItem(P.CLAVE_TARIFA, JSON.stringify({ formato: P.FORMATO, actualizado: new Date().toISOString(), materiales: t })); TARIFA = t; return true; }
   catch (e) { return false; }
 }
-const listaDe = (k) => (OBRA && OBRA[k] && OBRA[k].materiales) || [];
-function leeObra() { OBRA = NexellObra.leer(); MAT = ASIS.flatMap(([k]) => listaDe(k)); }
+const delAsis = (k) => (OBRA && OBRA[k] && OBRA[k].materiales) || [];
+let DIBUJO = {};
+function leeDibujo(k) {
+  const vacio = { hay: false, lista: [], fecha: "", titular: "", dir: "", mun: "" }, c = DIB[k], txt = (v) => (typeof v === "string" ? v.trim() : "");
+  try {
+    const o = JSON.parse(localStorage.getItem(c.clave) || "null");
+    if (!o || o.formato !== P.FORMATO || !o.datos) return vacio;
+    const u = NexellObra.normalizar({ termica: { materiales: c.lista(o.datos) } }).termica;   // la misma revisión que la lista de un asistente
+    const t = c.cajetin(o.datos);
+    return { hay: true, lista: u ? u.materiales : [], fecha: o.guardado, titular: txt(t.tit), dir: txt(t.dir), mun: txt(t.mun) };
+  } catch (e) { return vacio; }
+}
+const NORM = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+// la dirección de la obra como la escribe el cajetín del editor (= unDireccion, unifilar/modelo.js)
+const dirCajetin = (e) => [e.tipo_via, e.via, e.numero, ...[["bloque", "BL."], ["escalera", "ESC."], ["piso", "PISO"], ["puerta", "PTA."]].filter(([k]) => e[k]).map(([k, n]) => `${n} ${e[k]}`)].filter(Boolean).join(" ");
+// un esquema con otro titular o en otra dirección es de otra instalación: no entra solo en este presupuesto. Devuelve en qué
+// se diferencia, o "" (lo que falta en uno de los dos no se compara)
+function ajeno(k) {
+  const d = DIBUJO[k], e = (OBRA && OBRA.emplazamiento) || {}, otro = (a, b) => !!(NORM(a) && NORM(b) && NORM(a) !== NORM(b));
+  if (otro(d.titular, cliente().nombre)) return `es de otro titular (${d.titular})`;
+  return (e.via && otro(d.dir, dirCajetin(e))) || otro(d.mun, e.localidad) ? `es de otra dirección (${[d.dir, d.mun].filter(Boolean).join(", ")})` : "";
+}
+// elegido el esquema, se sigue usando aunque se haya vaciado: la lista del asistente no vuelve sola
+const usaDibujo = (k) => DIBUJO[k].hay && (E.lista[k] === "dibujo" || (DIBUJO[k].lista.length > 0 && !delAsis(k).length && !ajeno(k)));
+const listaDe = (k) => (!usaDibujo(k) ? delAsis(k) : ajeno(k) || !DIBUJO[k].lista.length ? DIBUJO[k].lista : DIB[k].unir(delAsis(k), DIBUJO[k].lista, OBRA && OBRA[k] && OBRA[k].intervencion));
+// una lista que ya estaba en este presupuesto y que la obra ha perdido (otra dirección u otro titular, un esquema vaciado): no es que
+// haya cambiado el cálculo. Hasta que vuelva o el instalador siga sin ella, el papel es un borrador
+const conLista = () => ASIS.map(([k]) => k).filter((k) => listaDe(k).length);
+const perdidas = () => ASIS.filter(([k]) => E.con.includes(k) && !listaDe(k).length);
+function leeObra() { OBRA = NexellObra.leer(); DIBUJO = Object.fromEntries(ASIS.map(([k]) => [k, leeDibujo(k)])); MAT = ASIS.flatMap(([k]) => listaDe(k)); }
 // Para quién es: titular (NIF y nombre) y vivienda (vía, número, bloque, portal, escalera, piso, puerta, C. P.). Si la obra
 // cambia de cliente o de vivienda sin «Nueva obra», el presupuesto lo dice y se imprime como borrador hasta que el
 // instalador lo confirme (prueba de expedientes completos, 25/12/2026, G1: salía a nombre de otra clienta con el número,
@@ -2082,12 +2382,22 @@ const otraDireccion = () => !otroCliente() && difiere(4, 99);
 // ---------- pantalla ----------
 function pintaObra() {
   const t = OBRA && NexellObra.resumen(OBRA);
-  const cuando = (k) => (OBRA[k].fecha ? " guardado el " + new Date(OBRA[k].fecha).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" }) : "");
+  const cuando = (f) => (f ? " guardado el " + new Date(f).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" }) : "");
+  const origen = ([k, n]) => {
+    const a = delAsis(k).length > 0, d = DIBUJO[k], c = DIB[k];
+    const ver = d.lista.length || usaDibujo(k), aj = ver && ajeno(k);
+    if (!a && !ver) return "";
+    const otro = (aj ? `<p class="hint"><b>El ${c.nombre} ${esc(aj)}.</b></p>` : "") + (d.lista.length || !ver ? "" : `<p class="hint"><b>El ${c.nombre} está vacío y no da materiales.</b>${a ? " Complétalo o elige el asistente." : " Complétalo."}</p>`);
+    if (!a && !aj && d.lista.length) return `<p class="hint">Materiales del ${c.nombre}${esc(cuando(d.fecha))}.</p>`;
+    return (a ? `<p class="hint">Materiales del cálculo ${n}${esc(cuando(OBRA[k].fecha))}.</p>` : "") + (ver
+      ? `${otro}<label class="f" for="l-${k}">Lista (${n}) según</label><select id="l-${k}" data-lista="${k}"><option value="">${a ? "El asistente" : "Ninguno"}</option><option value="dibujo"${usaDibujo(k) ? " selected" : ""}>El ${c.nombre}</option></select><p class="hint">Esquema${esc(cuando(d.fecha))}.</p>` : "");
+  };
   $("obra").innerHTML = (t ? `<p><b>${esc(t)}</b></p>` : `<p>${PEND} Titular y dirección: se escriben en el asistente.</p>`)
-    + ASIS.filter(([k]) => listaDe(k).length).map(([k, n]) => `<p class="hint">Materiales del cálculo ${n}${esc(cuando(k))}.</p>`).join("")
+    + ASIS.map(origen).join("")
     + `<div class="acc">${enlaces()}</div>`;
 }
-const enlaces = () => ASIS.map(([k, n, href]) => `<a class="sbtn" href="${href}" data-ir>${listaDe(k).length ? `Cambiar el cálculo ${n}` : `Abrir el asistente ${n}`}</a>`).join(" ");
+const enlaces = () => ASIS.map(([k, n, href]) => `<a class="sbtn" href="${href}" data-ir>${delAsis(k).length ? `Cambiar el cálculo ${n}` : `Abrir el asistente ${n}`}</a>`)
+  .concat(ASIS.filter(([k]) => DIBUJO[k].lista.length || usaDibujo(k)).map(([k]) => `<a class="sbtn" href="${DIB[k].href}" data-ir>Cambiar el ${DIB[k].nombre}</a>`)).join(" ");
 // lo que no se entiende se guarda con «!» delante: nunca cuenta como vacío ni como un número
 const lee = (el) => (el.nxTexto != null && el.validity.badInput ? "!" + el.nxTexto : el.value);
 const numCampo = (v) => (String(v).startsWith("!") ? "" : esc(v));
@@ -2095,8 +2405,7 @@ function pintaFila(l) {
   const a = esc(l.clave), t = P.buscaTarifa(TARIFA, l.concepto, l.ud), notas = [];
   if (l.nota) notas.push(esc(l.nota));
   if (l.aMano && !l.propia) notas.push(`${l.cambiada ? "<b>El cálculo ha cambiado.</b> " : ""}${l.calc === null ? "Cantidad escrita por ti." : `Cantidad tuya; el cálculo da ${esc(P.aTexto(l.calc, 2, 0))} ${esc(l.ud)}. <button type="button" data-calc="${a}">Usar la del cálculo</button>`}`);
-  if (l.precioTxt && !l.precioTxt.startsWith("!") && P.aEntero(l.precioTxt, 4) === null) notas.push("El precio admite hasta 4 decimales.");
-  if (l.aMano && l.cantidadTxt && !l.cantidadTxt.startsWith("!") && P.aEntero(l.cantidadTxt, 2) === null) notas.push("La cantidad admite hasta 2 decimales.");
+  for (const m of [P.motivo(l.precioTxt, "precio"), l.aMano ? P.motivo(l.cantidadTxt, "cantidad") : ""]) if (m) notas.push(`<b class="mal">${m}</b>`);
   if (l.precio !== null && (l.origen === "tarifa" || l.fecha !== P.hoy())) notas.push(l.origen === "tarifa" ? `Precio de tu tarifa${l.fecha ? " del " + fechaES(l.fecha) : ""}` : `Precio escrito${l.fecha ? " el " + fechaES(l.fecha) : ""}`);
   if (t && t.pvp) notas.push(`Referencia de catálogo: ${esc(P.aTexto(P.aEntero(t.pvp, 4), 4, 2))} €${t.pvp_fecha ? " (" + esc(fechaES(t.pvp_fecha) || t.pvp_fecha) + ")" : " (sin fecha)"}`);
   const nombre = l.original
@@ -2117,7 +2426,7 @@ function pintaFila(l) {
 const importe = (l) => (l.excluida ? "—" : l.importe === null ? PEND : P.euros(l.importe));
 const totalCap = (c) => (c.total !== null ? P.euros(c.total) : c.conocido ? `${P.euros(c.conocido)} + pendiente` : "Pendiente");
 function pintaTabla() {
-  $("tabla").innerHTML = (MAT.length ? "" : `<div class="vacio">Esta obra aún no tiene materiales calculados. Haz la instalación en el asistente eléctrico o en el térmico, pulsa «Guardar» y la lista aparece aquí sola. También puedes añadir las líneas a mano.<br>${enlaces()}</div>`)
+  $("tabla").innerHTML = (MAT.length ? "" : `<div class="vacio">Esta obra aún no tiene materiales calculados. Haz la instalación en el asistente eléctrico o en el térmico, o dibuja su esquema, pulsa «Guardar» y la lista aparece aquí sola. También puedes añadir las líneas a mano.<br>${enlaces()}</div>`)
     + `<table class="pt"><thead><tr><th>Concepto</th><th class="n">Cantidad</th><th>Ud.</th><th class="n">Precio sin IVA</th><th class="n">Importe</th><th></th></tr></thead><tbody>`
     + R.capitulos.map((c) => `<tr class="cap"><th colspan="4" scope="colgroup">${esc(c.nombre)}</th><th colspan="2" class="imp" data-cap="${c.id}">${totalCap(c)}</th></tr>${c.lineas.map(pintaFila).join("")}`).join("")
     + `</tbody></table>`;
@@ -2132,9 +2441,16 @@ function pintaResumen() {
     .map(([v, t]) => `<div class="kpi"><b class="mono">${esc(v)}</b><span>${t}</span></div>`).join("");
 }
 function pintaAvisos() {
-  const l = [], n = (x) => R.pendientes.filter((p) => p.falta.includes(x)).length;
+  const l = [], n = (x) => R.pendientes.filter((p) => p.falta.includes(x)).length, hay = (k, t) => listaDe(k).filter((m) => t.test(m.concepto) && R.lineas.some((x) => x.clave === P.claveFila(m) && !x.excluida));
+  perdidas().forEach(([, nom]) => l.push(["e", `Falta la lista de materiales del cálculo ${nom}: mientras falte, se imprime como borrador.`]));
+  // el equipo del térmico y las tomas de clima del eléctrico pueden ser la misma instalación: lo sabe quien la hace
+  const eq = hay("termica", /./).filter((m) => m.cap === "generadores"), tomas = hay("unifilar", /^Toma de (calefacción|aire acondicionado)/);
+  if (eq.length && tomas.length) l.push(["i", `El presupuesto lleva el equipo del térmico (${esc(eq[0].concepto)}) y también ${tomas.map((m) => `${esc(m.cantidad === null ? "" : String(m.cantidad) + " × ")}«${esc(m.concepto)}»`).join(" y ")} del eléctrico. Si ese equipo sustituye a los aparatos de esas tomas, quítalas con «×».`]);
+  // el tipo del 10 % depende de condiciones que solo sabe el instalador: se ofrece, no se aplica
+  const ins = (((OBRA || {}).unifilar || {}).ficha || {}).instalacion || {};
+  if (E.iva === "general" && ins.actuacion && !/^nueva$/i.test(ins.actuacion) && /VIVIENDA/i.test(ins.tipo || "")) l.push(["i", `Obra en una vivienda ya hecha: puede ir al ${IVAS.renovacion.tipo_pct} % de IVA (${esc(IVAS.renovacion.cita)}). Elige «${IVA_TXT.renovacion}» para ver las condiciones.`]);
   if (!R.lineas.some((x) => !x.excluida)) l.push(["w", "El presupuesto no tiene ninguna línea."]);
-  if (R.lineas.some((x) => /^!/.test(x.precioTxt) || /^!/.test(x.cantidadTxt))) l.push(["e", "Hay un precio o una cantidad que no es un número."]);
+  if (R.lineas.some((x) => /^!/.test(x.precioTxt) || /^!/.test(x.cantidadTxt))) l.push(["e", "Hay un precio o una cantidad que no se entiende: mira la nota de su línea."]);
   if (n("precio")) l.push(["w", `${n("precio") === 1 ? "Falta 1 precio" : `Faltan ${n("precio")} precios`}. Mientras falten, el total queda pendiente y se imprime como borrador.`]);
   if (n("material")) l.push(["w", `Sin definir: ${R.pendientes.filter((p) => p.falta.includes("material")).map((p) => esc(p.concepto || "línea sin nombre")).join("; ")}. Escribe el material, complétalo en el asistente o quita la línea.`]);
   if (n("cantidad")) l.push(["w", `Sin cantidad: ${R.pendientes.filter((p) => p.falta.includes("cantidad")).map((p) => esc(p.concepto || "línea sin nombre")).join("; ")}.`]);
@@ -2155,6 +2471,12 @@ function pintaCambios() {
     ? `<div class="nx-obra-aviso" role="status" id="otraDireccion">La dirección de la obra ha cambiado desde este presupuesto: antes <b>${esc(E.para.texto || "otra")}</b>, ahora <b>${esc(NexellObra.resumen(OBRA))}</b>. Revisa el número y las notas. <button type="button" class="sbtn" id="bMismoCliente">Entendido</button></div>`
     : otroCliente()
     ? `<div class="nx-obra-aviso" role="alert" id="otroCliente">Este presupuesto se hizo para <b>${esc(E.para.texto || "otra obra")}</b> y la obra ahora es de <b>${esc(NexellObra.resumen(OBRA) || "otro titular")}</b>. Si es otro cliente u otra vivienda, cambia el número, las notas y los precios antes de enviarlo (la próxima vez, empieza con «Nueva obra»). Hasta que lo confirmes se imprime como borrador. <button type="button" class="sbtn" id="bMismoCliente">Revisado: es para esta obra</button></div>` : "";
+  const falta = perdidas();
+  if (falta.length) {
+    const n = falta.map(([, x]) => x).join(" ni el ");
+    $("cambios").innerHTML = para + `<div class="nx-obra-aviso" role="alert"><b>Falta la lista de materiales del cálculo ${n}.</b> Estaba en este presupuesto y la obra ya no la tiene; tus precios siguen guardados. Suele pasar al cambiar la dirección o el titular en una sola herramienta: abre ${falta.map(([, x, href]) => `el <a href="${href}" data-ir>asistente ${x}</a>`).join(" y ")}, comprueba esos datos y pulsa «Guardar». <button type="button" class="sbtn" id="bVisto">Seguir sin ella</button></div>`;
+    return;
+  }
   $("cambios").innerHTML = para + (t.length ? `<div class="nx-obra-aviso" role="status">El cálculo ha cambiado y la lista ya está al día. ${t.map(([n, l]) => `<b>${n}:</b> ${l.map(esc).join("; ")}.`).join(" ")} <button type="button" class="sbtn" id="bVisto">Entendido</button></div>` : "");
 }
 function pintaTarifa() {
@@ -2193,6 +2515,11 @@ function cliente() {
   return { nombre: [t.nombre, t.apellido1, t.apellido2].filter(Boolean).join(" "), nif: t.nif || "",
     dir: [[e.tipo_via, e.via, e.numero].filter(Boolean).join(" "), ...extra, [e.cp, e.localidad].filter(Boolean).join(" "), e.provincia].filter(Boolean).join(", ") };
 }
+// nombre de los archivos, como los impresos del asistente: dirección y titular (= lgReferencia); sin ellos, «obra»
+function nombreDoc(que) {
+  const e = (OBRA && OBRA.emplazamiento) || {}, ref = [[e.tipo_via, e.via, e.numero].filter(Boolean).join(" "), cliente().nombre].filter(Boolean).join(" - ").slice(0, 80).trim() || "obra";
+  return `${que} - ${ref}`.replace(/[\\/:*?"<>|]/g, "-");
+}
 const empresa = () => { try { return NexellEmpresa.leer() || {}; } catch (e) { return {}; } };
 function faltaEmpresa() {
   const e = empresa().empresa || {};
@@ -2212,7 +2539,7 @@ function pintaImpreso() {
   // un supuesto del cálculo no sale como un hecho: va en el papel, también si solo se imprimen las partidas (CLAUDE.md, 4 y 7)
   const sup = caps.flatMap((k) => k.lineas).filter((l) => l.supuesto).map((l) => `${l.concepto}: ${l.supuesto}.`);
   const iva = !R.iva ? ["IVA", "Pendiente"] : R.iva.tipo_pct == null ? [`IVA: inversión del sujeto pasivo (${esc(R.iva.cita)})`, "—"] : [`IVA ${R.iva.tipo_pct} %`, P.euros(R.cuota)];
-  $("impr").innerHTML = `<div class="doc">${otroCliente() ? '<div class="borrador">BORRADOR: la obra ha cambiado de titular</div>' : R.completo ? "" : '<div class="borrador">BORRADOR: hay precios o cantidades pendientes</div>'}
+  $("impr").innerHTML = `<div class="doc">${otroCliente() ? '<div class="borrador">BORRADOR: la obra ha cambiado de titular</div>' : perdidas().length ? '<div class="borrador">BORRADOR: falta una lista de materiales</div>' : R.completo ? "" : '<div class="borrador">BORRADOR: hay precios o cantidades pendientes</div>'}
     <header><div>${em.logo ? `<img src="${esc(em.logo)}" alt="">` : ""}<b>${falta(e.razon_social)}</b><br>NIF ${falta(e.nif)}<br>${dirE ? esc(dirE) : "Dirección PENDIENTE"}${e.telefono || e.movil || e.correo ? "<br>" + [e.telefono || e.movil, e.correo].filter(Boolean).map(esc).join(" · ") : ""}</div>
     <div class="der"><h1>Presupuesto</h1>${E.numero.trim() ? `Nº ${esc(E.numero)}<br>` : ""}Fecha: ${falta(fechaES(E.fecha))}${val ? `<br>Válido ${val} días` : ""}</div></header>
     <div class="cli"><b>Cliente:</b> ${falta(c.nombre)}${c.nif ? ` · NIF ${esc(c.nif)}` : ""}<br><b>Obra:</b> ${falta(c.dir)}${trabajo ? `<br><b>Trabajo:</b> ${esc(trabajo)}` : ""}</div>
@@ -2272,8 +2599,14 @@ $("anade").addEventListener("click", (ev) => {
   SESION.cambio(); pintaTodo();
   document.querySelector(`[data-fila="propia:${id}"]`).focus();
 });
+$("obra").addEventListener("change", (ev) => {
+  const k = ev.target.dataset.lista; if (!k) return;
+  if (ev.target.value) E.lista[k] = "dibujo"; else delete E.lista[k];
+  leeObra(); E.vista = P.foto(MAT); P.ponTarifa(E, MAT, TARIFA); SESION.cambio(); pintaTodo();
+  const s = $("l-" + k); if (s) s.focus();   // con el esquema vacío, al elegir el asistente ya no hay nada que elegir
+});
 $("cambios").addEventListener("click", (ev) => {
-  if (ev.target.id === "bVisto") { E.vista = P.foto(MAT); SESION.cambio(); pintaCambios(); }
+  if (ev.target.id === "bVisto") { E.vista = P.foto(MAT); E.con = conLista(); SESION.cambio(); pintaTodo(); }
   if (ev.target.id === "bMismoCliente") { E.para = { huella: huella(OBRA), texto: NexellObra.resumen(OBRA) }; SESION.cambio(); pintaCambios(); pintaCuentas(); }
 });
 for (const k of ["numero", "fecha", "validez", "merma", "notas", "iva"]) $("p-" + k).addEventListener("input", (ev) => { E[k] = lee(ev.target); SESION.cambio(); pintaCuentas(); });
@@ -2304,7 +2637,7 @@ $("bLista").addEventListener("click", () => {
     filas.push({ ...t, concepto: l.concepto, ud: l.ud, precio: "", fecha: "" });   // sin tus precios: se puede mandar al proveedor, y al volver no llevan el aumento dos veces
   }
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([P.csv(filas)], { type: "text/csv;charset=utf-8" })); a.download = "lista-de-precios.csv";
+  a.href = URL.createObjectURL(new Blob([P.csv(filas)], { type: "text/csv;charset=utf-8" })); a.download = nombreDoc("Lista de precios") + ".csv";
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 });
 $("bTrae").addEventListener("click", () => $("fTarifa").click());
@@ -2336,6 +2669,10 @@ $("fTarifa").addEventListener("change", async (ev) => {
 const otraObra = () => { const id = SESION.obra; try { return id !== null && localStorage.getItem("nexell.obras.actual") !== id; } catch (e) { return false; } };
 function bloquea() { $("bImprimir").disabled = true; $("impr").innerHTML = "<p>En otra pestaña se ha abierto otra obra. Recarga esta página antes de imprimir.</p>"; }
 $("bImprimir").addEventListener("click", () => { if (otraObra()) return bloquea(); pintaCuentas(); window.print(); });
+// el PDF toma el nombre del título de la página: mientras se imprime, el del presupuesto de esta obra
+const TITULO = document.title;
+window.addEventListener("beforeprint", () => { if (!otraObra()) document.title = nombreDoc(E.numero.trim() ? `Presupuesto ${E.numero.trim()}` : "Presupuesto"); });
+window.addEventListener("afterprint", () => { document.title = TITULO; });
 document.addEventListener("click", (ev) => { const a = ev.target.closest("a[data-ir]"); if (a) { ev.preventDefault(); SESION.pedirSalida(a.getAttribute("href")); } });
 
 // ---------- al abrir ----------
@@ -2343,6 +2680,7 @@ function alDia() {   // lista y tarifa de ahora; los precios de la tarifa solo e
   const antes = JSON.stringify(E);
   leeObra(); TARIFA = leeTarifa();
   if (MAT.length && !E.vista) E.vista = P.foto(MAT);
+  E.con = ASIS.map(([k]) => k).filter((k) => E.con.includes(k) || listaDe(k).length);
   // también con solo líneas a mano: el presupuesto es de esta obra en cuanto tiene titular o dirección (Codex PR 447)
   if (!(E.para && E.para.huella) && huella(OBRA)) E.para = { huella: huella(OBRA), texto: NexellObra.resumen(OBRA) };   // la primera vez: es para esta obra
   // lo que se completa después sin contradecir nada entra en la huella: si luego cambia, también se avisa (Codex PR 447)
@@ -2362,7 +2700,7 @@ pintaDatos(); alDia();
 let espera = null;
 window.addEventListener("storage", (ev) => {
   if (otraObra()) return bloquea();
-  if (ev.key !== NexellObra.CLAVE && ev.key !== P.CLAVE_TARIFA) return;
+  if (![NexellObra.CLAVE, P.CLAVE_TARIFA, ...Object.values(DIB).map((d) => d.clave)].includes(ev.key)) return;
   // abrir otra obra cambia varias claves, y llegan de una en una: la activa antes que la señal de que es otra obra
   clearTimeout(espera);
   espera = setTimeout(() => { if (otraObra() || (OBRA && !NexellObra.leer())) bloquea(); else alDia(); }, 300);

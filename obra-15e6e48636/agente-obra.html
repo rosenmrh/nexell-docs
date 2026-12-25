@@ -221,11 +221,11 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
   const FORMATO = 1;
   const PAUSA_AUTOGUARDADO = 1200;
   const CLAVES_OBRA = ["nexell.termico.obra", "nexell.electrico.obra", "nexell.unifilar.obra", "nexell.hidraulico.obra",
-    "nexell.presupuesto.obra", "nexell.foto_cuadro.obra"];
+    "nexell.presupuesto.obra", "nexell.foto_cuadro.obra", "nexell.foto_instalacion.obra"];
   const ACTIVA = "nexell.obra.activa";
   const INDICE = "nexell.obras.indice", ACTUAL = "nexell.obras.actual", PREF = "nexell.obras.";
   const NOMBRE_HERR = { "nexell.termico.obra": "térmico", "nexell.electrico.obra": "eléctrico", "nexell.unifilar.obra": "unifilar",
-    "nexell.hidraulico.obra": "hidráulico", "nexell.presupuesto.obra": "presupuesto", "nexell.foto_cuadro.obra": "foto del cuadro" };
+    "nexell.hidraulico.obra": "hidráulico", "nexell.presupuesto.obra": "presupuesto", "nexell.foto_cuadro.obra": "foto del cuadro", "nexell.foto_instalacion.obra": "foto de la instalación" };
   function alm() { try { const a = window.localStorage; a.getItem(INDICE); return a; } catch (e) { return null; } }
   function indice(a) {
     try { const l = JSON.parse(a.getItem(INDICE) || "[]"); return Array.isArray(l) ? l.filter((x) => x && typeof x.id === "string") : []; }
@@ -597,7 +597,7 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
   const fechaISO = (x) => { const f = txt(x); return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/.test(f) && !isNaN(Date.parse(f)) ? f : ""; };
   function limpiarTermica(t) {
     const m = t && typeof t === "object" ? limpiarMateriales(t.materiales) : null;
-    return m ? { fecha: fechaISO(t.fecha), materiales: m } : null;
+    return m ? { fecha: fechaISO(t.fecha), materiales: m, ...(["nueva_construccion", "reforma"].includes(t.intervencion) ? { intervencion: t.intervencion } : {}) } : null;
   }
   function limpiarUnifilar(u) {
     if (!u || typeof u !== "object" || !u.ficha || typeof u.ficha !== "object" || Array.isArray(u.ficha)) return null;
@@ -1149,6 +1149,7 @@ if (typeof NexellDatos === "undefined") {
     t = String(t == null ? "" : t).trim();
     if (t === "") return "";
     if (MILES.test(t)) return null;
+    if (/^[-+]?[1-9]\d{0,2}(\.\d{3})+,\d+$/.test(t)) return t.replace(/\./g, "").replace(",", ".");
     return RE.test(t) ? t.replace(",", ".") : null;
   }
   const api = { normaliza, esMiles };
