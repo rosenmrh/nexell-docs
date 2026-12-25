@@ -82,7 +82,7 @@ a.tarjeta:hover, a.tarjeta:focus-visible { border-color:var(--azul); outline:non
 .formulario input, .formulario select { font:inherit; font-size:16px; padding:11px 12px; border:1px solid #C9D1D8;
   border-radius:4px; background:#FFFFFF; color:var(--mid); width:100%; min-width:0; }
 .formulario label.casilla { flex-direction:row; align-items:flex-start; gap:10px; font-weight:400; color:var(--gris); }
-.formulario label.casilla input { width:auto; margin-top:3px; }
+.formulario label.casilla input { flex:none; width:24px; height:24px; margin:0; }
 .formulario .boton { justify-self:start; font-size:16px; padding:14px 22px; }
 .aviso { font-size:14px; line-height:1.5; color:var(--gris); margin:0; }
 #resultado { font-size:15px; font-weight:600; margin:0; }

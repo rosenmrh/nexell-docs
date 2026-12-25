@@ -112,29 +112,39 @@ html{scroll-behavior:smooth}section[id]{scroll-margin-top:12px}
   </section>
   <footer style="padding:24px 72px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;font-size:13px;color:#545454"><span>NEXELL · Herramientas para instaladores</span><span><a href="/obra-15e6e48636/aviso-legal" style="color:inherit">Aviso legal</a> · <a href="/obra-15e6e48636/politica-privacidad" style="color:inherit">Privacidad</a> · <button type="button" class="nx-abrir-contacto" style="background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer">Contacto</button> · <button type="button" class="nx-abrir-contacto" data-servicio="2" style="background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer">Colaboradores</button></span></footer>
 </div>
-<dialog id="nx-contacto" class="nx-dlg" aria-labelledby="nx-contacto-titulo">
+<dialog id="nx-contacto" class="nx-dlg" aria-labelledby="nx-contacto-titulo" aria-describedby="nx-contacto-pruebas">
   <form class="nx-form" method="dialog" novalidate>
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px"><div><h2 id="nx-contacto-titulo" style="margin:0;font-size:26px;letter-spacing:-.01em;color:#0F2436">Contacto</h2><p style="margin:6px 0 0;font-size:15px;color:#545454">Dudas con las herramientas, fallos o propuestas de colaboración.</p></div><button type="button" class="nx-cerrar" aria-label="Cerrar" style="border:0;background:none;font-size:28px;line-height:1;color:#545454;cursor:pointer">×</button></div>
+    <p id="nx-contacto-pruebas" style="margin:0;padding:12px 14px;border-radius:4px;background:#FFF4E0;font-size:15px;line-height:1.5;color:#0F2436"><b>Formulario en pruebas: todavía no envía.</b> Puedes probarlo, pero tu mensaje no nos llegará.</p>
     <div class="nx-rejilla">
-      <label style="font-size:14px;font-weight:600;color:#0F2436;display:flex;flex-direction:column;gap:6px">Nombre<input name="nombre" autocomplete="name" required style="font:inherit;font-size:16px;padding:11px 12px;border:1px solid #C9D1D8;border-radius:4px;background:#FFFFFF;color:#0F2436"></label>
+      <label style="font-size:14px;font-weight:600;color:#0F2436;display:flex;flex-direction:column;gap:6px"><span>Nombre <span style="font-weight:400;color:#545454">(obligatorio)</span></span><input name="nombre" autocomplete="name" required style="font:inherit;font-size:16px;padding:11px 12px;border:1px solid #C9D1D8;border-radius:4px;background:#FFFFFF;color:#0F2436"></label>
+      <p style="margin:0;font-size:14px;color:#545454;grid-column:1/-1">Déjanos un teléfono o un correo para poder responderte.</p>
       <label style="font-size:14px;font-weight:600;color:#0F2436;display:flex;flex-direction:column;gap:6px">Teléfono<input name="telefono" type="tel" autocomplete="tel" inputmode="tel" style="font:inherit;font-size:16px;padding:11px 12px;border:1px solid #C9D1D8;border-radius:4px;background:#FFFFFF;color:#0F2436"></label>
       <label style="font-size:14px;font-weight:600;color:#0F2436;display:flex;flex-direction:column;gap:6px">Correo electrónico<input name="correo" type="email" autocomplete="email" style="font:inherit;font-size:16px;padding:11px 12px;border:1px solid #C9D1D8;border-radius:4px;background:#FFFFFF;color:#0F2436"></label>
       <label style="font-size:14px;font-weight:600;color:#0F2436;display:flex;flex-direction:column;gap:6px">Municipio<input name="municipio" autocomplete="address-level2" style="font:inherit;font-size:16px;padding:11px 12px;border:1px solid #C9D1D8;border-radius:4px;background:#FFFFFF;color:#0F2436"></label>
-      <label style="font-size:14px;font-weight:600;color:#0F2436;display:flex;flex-direction:column;gap:6px;grid-column:1/-1">Qué necesitas<select name="servicio" required style="font:inherit;font-size:16px;padding:11px 12px;border:1px solid #C9D1D8;border-radius:4px;background:#FFFFFF;color:#0F2436"><option value="">Elige una opción</option><option>Ayuda con una herramienta</option><option>Quiero colaborar (instaladores y empresas)</option><option>Soy proveedor o fabricante</option><option>Otra consulta</option></select></label>
-      <label style="font-size:14px;font-weight:600;color:#0F2436;display:flex;flex-direction:column;gap:6px;grid-column:1/-1">Tu mensaje<textarea name="mensaje" rows="4" required style="font:inherit;font-size:16px;padding:11px 12px;border:1px solid #C9D1D8;border-radius:4px;background:#FFFFFF;color:#0F2436;resize:vertical"></textarea></label>
+      <label style="font-size:14px;font-weight:600;color:#0F2436;display:flex;flex-direction:column;gap:6px;grid-column:1/-1"><span>Qué necesitas <span style="font-weight:400;color:#545454">(obligatorio)</span></span><select name="servicio" required style="font:inherit;font-size:16px;padding:11px 12px;border:1px solid #C9D1D8;border-radius:4px;background:#FFFFFF;color:#0F2436"><option value="">Elige una opción</option><option>Ayuda con una herramienta</option><option>Quiero colaborar (instaladores y empresas)</option><option>Soy proveedor o fabricante</option><option>Otra consulta</option></select></label>
+      <label style="font-size:14px;font-weight:600;color:#0F2436;display:flex;flex-direction:column;gap:6px;grid-column:1/-1"><span>Tu mensaje <span style="font-weight:400;color:#545454">(obligatorio)</span></span><textarea name="mensaje" rows="4" required style="font:inherit;font-size:16px;padding:11px 12px;border:1px solid #C9D1D8;border-radius:4px;background:#FFFFFF;color:#0F2436;resize:vertical"></textarea></label>
     </div>
     <p style="margin:0;font-size:13px;color:#545454">Usaremos estos datos solo para responder a tu consulta.</p>
-    <p class="nx-aviso" role="status" style="margin:0;font-size:14px;color:#B3261E"></p>
-    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button type="submit" style="background:#0F2436;color:#FFFFFF;padding:14px 22px;border:0;border-radius:4px;font:inherit;font-size:16px;font-weight:600;cursor:pointer">Enviar</button><span style="font-size:14px;color:#545454">Pide al menos un teléfono o un correo para responderte.</span></div>
+    <p class="nx-aviso" id="nx-contacto-aviso" role="status" style="margin:0;font-size:14px;color:#B3261E"></p>
+    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button type="submit" style="background:#0F2436;color:#FFFFFF;padding:14px 22px;border:0;border-radius:4px;font:inherit;font-size:16px;font-weight:600;cursor:pointer">Enviar</button></div>
   </form>
 </dialog>
 <script>
 (function () {
   var d = document.getElementById("nx-contacto"), f = d.querySelector("form"), aviso = d.querySelector(".nx-aviso");
-  document.querySelectorAll(".nx-abrir-contacto").forEach(function (b) { b.addEventListener("click", function () { aviso.textContent = ""; aviso.style.color = "#B3261E"; if (b.dataset.servicio) f.elements.servicio.selectedIndex = +b.dataset.servicio; d.showModal(); }); });
+  function limpia() {
+    aviso.textContent = ""; aviso.style.color = "#B3261E";
+    f.querySelectorAll("[aria-invalid]").forEach(function (c) { c.removeAttribute("aria-invalid"); c.removeAttribute("aria-describedby"); });
+  }
+  function falla(campo, texto) {
+    var c = f.elements[campo]; aviso.textContent = texto;
+    c.setAttribute("aria-invalid", "true"); c.setAttribute("aria-describedby", "nx-contacto-aviso"); c.focus();
+  }
+  document.querySelectorAll(".nx-abrir-contacto").forEach(function (b) { b.addEventListener("click", function () { limpia(); if (b.dataset.servicio) f.elements.servicio.selectedIndex = +b.dataset.servicio; d.showModal(); }); });
   // «Más preguntas»: sin página propia todavía, la pregunta va al formulario con su servicio ya elegido
   document.querySelectorAll(".nx-preguntar").forEach(function (b) { b.addEventListener("click", function () {
-    var m = f.elements.mensaje; aviso.textContent = ""; aviso.style.color = "#B3261E"; f.elements.servicio.selectedIndex = +b.dataset.servicio;
+    var m = f.elements.mensaje; limpia(); f.elements.servicio.selectedIndex = +b.dataset.servicio;
     if (!m.value.trim() || m.value === m.dataset.pregunta) { m.value = b.lastChild.textContent.trim(); m.dataset.pregunta = m.value; }
     d.showModal(); }); });
   d.querySelector(".nx-cerrar").addEventListener("click", function () { d.close(); });
@@ -144,12 +154,16 @@ html{scroll-behavior:smooth}section[id]{scroll-margin-top:12px}
   f.addEventListener("submit", function (e) {
     e.preventDefault();
     var v = function (n) { return f.elements[n].value.trim(); };
-    if (!v("nombre") || !v("servicio") || !v("mensaje")) { aviso.textContent = "Rellena nombre, qué necesitas y tu mensaje."; return; }
-    if (!v("telefono") && !v("correo")) { aviso.textContent = "Déjanos un teléfono o un correo para responderte."; return; }
-    if (v("telefono") && !/^\+?\d{9,15}$/.test(v("telefono").replace(/[\s.()-]/g, ""))) { aviso.textContent = "Revisa el teléfono: faltan cifras o hay letras."; return; }
-    if (v("correo") && !f.elements.correo.checkValidity()) { aviso.textContent = "Revisa el correo electrónico."; return; }
+    limpia();
+    // el error dice qué casilla es y lleva el foco a ella
+    if (!v("nombre")) return falla("nombre", "Escribe tu nombre.");
+    if (!v("telefono") && !v("correo")) return falla("telefono", "Déjanos un teléfono o un correo para poder responderte.");
+    if (v("telefono") && !/^\+?\d{9,15}$/.test(v("telefono").replace(/[\s.()-]/g, ""))) return falla("telefono", "El teléfono debe tener entre 9 y 15 cifras, sin letras.");
+    if (v("correo") && !f.elements.correo.checkValidity()) return falla("correo", "El correo no está completo: revisa que lleve @ y un dominio, por ejemplo nombre@empresa.es.");
+    if (!v("servicio")) return falla("servicio", "Elige qué necesitas.");
+    if (!v("mensaje")) return falla("mensaje", "Escribe tu mensaje.");
     aviso.style.color = "#545454";
-    aviso.textContent = "Formulario en pruebas: todavía no envía. Mientras tanto, escríbenos por WhatsApp.";
+    aviso.textContent = "Todo está bien relleno, pero no se ha enviado nada: el formulario está en pruebas.";
   });
 })();
 </script>
