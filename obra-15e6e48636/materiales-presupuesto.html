@@ -343,6 +343,12 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     for (const k of CLAVES_OBRA) a.removeItem(k);
     a.removeItem(ACTIVA); a.removeItem(ACTUAL);
   }
+  /** ¿Está vacía la obra abierta en todas las herramientas? (ninguna ha guardado nada ni hay datos comunes de la obra) */
+  function obraVacia() {
+    const a = alm();
+    if (!a) return true;
+    return CLAVES_OBRA.every((k) => a.getItem(k) === null) && a.getItem(ACTIVA) === null;
+  }
   /** Otra obra vacía en todas las herramientas; la de ahora queda en «Mis obras». false si no se pudo archivar. */
   function nuevaObra() {
     const a = alm();
@@ -548,7 +554,10 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     el.guardar.addEventListener("click", () => { guardar(); });
     el.guardarSalir.addEventListener("click", () => { if (guardar()) ir(inicio); });   // el de la cabecera siempre va al inicio (Codex PR 252)
     if (el.nueva) el.nueva.addEventListener("click", () => {
-      if (!sucio && !guardadoEn) return;                    // ya es una obra nueva y vacía
+      // ya es una obra nueva y vacía: nada en esta herramienta y, si es parte de la obra común, tampoco en las demás.
+      // (Antes bastaba con esta herramienta: con la obra solo en el térmico, «Nueva obra» del eléctrico no hacía nada y los
+      // datos del cliente nuevo caían en la obra anterior; prueba de instalador nuevo, 25/12/2026.)
+      if (!sucio && !guardadoEn && (!op.obra || obraVacia())) return;
       if (sucio && auto()) guardar();
       abrir("nueva", op.obra ? "¿Empezar otra obra? Esta queda guardada en «Mis obras» y todas las herramientas empiezan otra vacía."
         : "¿Empezar otra obra? Se borra la obra guardada en este navegador" + (sucio ? " y los cambios sin guardar." : "."));
@@ -1608,7 +1617,7 @@ if (typeof NexellDatos === "undefined") {
 
 <script>
 const EXTRA = {"iva": {"_fuente": "Ley 37/1992, de 28 de diciembre, del Impuesto sobre el Valor Añadido: arts. 84.Uno.2.º f), 90.Uno y 91.Uno (2.10.º y 3.1.º). Texto consolidado BOE-A-1992-28740", "opciones": {"general": {"tipo_pct": 21, "cita": "Ley 37/1992, art. 90.Uno", "literal": "Uno. El impuesto se exigirá al tipo del 21 por ciento, salvo lo dispuesto en el artículo siguiente."}, "renovacion": {"tipo_pct": 10, "cita": "Ley 37/1992, art. 91.Uno.2.10.º", "literal": "Uno. Se aplicará el tipo del 10 por ciento a las operaciones siguientes: 10.º Las ejecuciones de obra de renovación y reparación realizadas en edificios o partes de los mismos destinados a viviendas, cuando se cumplan los siguientes requisitos: a) Que el destinatario sea persona física, no actúe como empresario o profesional y utilice la vivienda a que se refieren las obras para su uso particular. No obstante lo dispuesto en el párrafo anterior, también se comprenderán en este número las citadas ejecuciones de obra cuando su destinatario sea una comunidad de propietarios o cuando se trate de viviendas destinadas a su arrendamiento como vivienda habitual, cualquiera que sea la condición del arrendador. La aplicación del tipo reducido queda condicionada a que el importe de la contraprestación de las ejecuciones de obras haya sido satisfecho mediante tarjeta de crédito o débito, transferencia bancaria, cheque nominativo o ingreso en cuentas en entidades de crédito a favor de los sujetos pasivos que las realicen. b) Que la construcción o rehabilitación de la vivienda a que se refieren las obras haya concluido al menos dos años antes del inicio de estas últimas. c) Que la persona que realice las obras no aporte materiales para su ejecución o, en el caso de que los aporte, su coste no exceda del 40 por ciento de la base imponible de la operación.", "materiales_max_pct": 40, "antiguedad_min_anios": 2}, "obra_nueva": {"tipo_pct": 10, "cita": "Ley 37/1992, art. 91.Uno.3.1.º", "literal": "Uno. Se aplicará el tipo del 10 por ciento a las operaciones siguientes: 1.º Las ejecuciones de obras, con o sin aportación de materiales, consecuencia de contratos directamente formalizados entre el promotor y el contratista que tengan por objeto la construcción o rehabilitación de edificaciones o partes de las mismas destinadas principalmente a viviendas, incluidos los locales, anejos, garajes, instalaciones y servicios complementarios en ellos situados. Se considerarán destinadas principalmente a viviendas, las edificaciones en las que al menos el 50 por ciento de la superficie construida se destine a dicha utilización."}, "inversion": {"tipo_pct": null, "cita": "Ley 37/1992, art. 84.Uno.2.º f)", "literal": "2.º Los empresarios o profesionales para quienes se realicen las operaciones sujetas al Impuesto en los supuestos que se indican a continuación: f) Cuando se trate de ejecuciones de obra, con o sin aportación de materiales, así como las cesiones de personal para su realización, consecuencia de contratos directamente formalizados entre el promotor y el contratista que tengan por objeto la urbanización de terrenos o la construcción o rehabilitación de edificaciones. Lo establecido en el párrafo anterior será también de aplicación cuando los destinatarios de las operaciones sean a su vez el contratista principal u otros subcontratistas en las condiciones señaladas."}}}};
-const META = {"source_commit": "19e024af", "pagina": "materiales-presupuesto.html"};
+const META = {"source_commit": "c97b86c4", "pagina": "materiales-presupuesto.html"};
 </script>
 <script>
 /* NEXELLdox — motor de «Materiales y presupuesto» (NexellApp, 24/12/2026). Sin pantalla: solo cuentas y datos.
