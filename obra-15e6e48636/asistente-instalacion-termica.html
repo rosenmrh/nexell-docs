@@ -12421,6 +12421,12 @@ var NexellImpresos = (function () {
       obraId = null; guardadoEn = null; sucio = false; otra = false; pintar();
       return true;
     }
+    function reabrir(id) {
+      if (sucio && !guardar()) return false;
+      if (otraObra() || !abrirObra(id)) return false;
+      obraId = actualAhora(); otra = false; lleno = false;
+      return recuperar();
+    }
     function ir(url) { saliendo = true; window.location.href = url; }
     let modo = null;
     function abrir(m, texto) {
@@ -12493,7 +12499,7 @@ var NexellImpresos = (function () {
     if (op.obra) montarObras(el, () => !sucio || guardar());
     else { const b = document.getElementById("bObras"); if (b) b.hidden = true; }
     const obraDeEstaPestana = () => { if (!op.obra) return null; otraObra(); return obraId; };
-    return { cambio, guardar, recuperar, pedirSalida, apartar, get sucio() { return sucio; }, get guardadoEn() { return guardadoEn; }, get obra() { return obraDeEstaPestana(); } };
+    return { cambio, guardar, recuperar, pedirSalida, apartar, reabrir, get sucio() { return sucio; }, get guardadoEn() { return guardadoEn; }, get obra() { return obraDeEstaPestana(); } };
   }
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   function montarObras(el, antes) {
@@ -13157,6 +13163,7 @@ if (typeof NexellDatos === "undefined") {
   }
   api.ambiguos = () => Object.fromEntries(ambiguos);
   api.ponAmbiguos = (o) => { ambiguos.clear(); Object.entries(o || {}).forEach(([k, t]) => ambiguos.set(k, String(t))); };
+  api.recordado = (el) => (fijo(el) ? undefined : ambiguos.get(sitio(el)));
   api.olvidaFila = (fila) => fila.querySelectorAll("input").forEach((el) => ambiguos.delete(sitio(el)));
   api.mueveLongitudes = (id) => {
     const antes = [...ambiguos]; ambiguos.clear();

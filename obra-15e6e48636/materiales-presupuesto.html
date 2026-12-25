@@ -544,6 +544,13 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
       obraId = null; guardadoEn = null; sucio = false; otra = false; pintar();
       return true;
     }
+    /** Vuelve a la obra `id` de «Mis obras» sin recargar (deshacer un `apartar`). La de ahora se guarda antes. false = no se pudo. */
+    function reabrir(id) {
+      if (sucio && !guardar()) return false;
+      if (otraObra() || !abrirObra(id)) return false;
+      obraId = actualAhora(); otra = false; lleno = false;
+      return recuperar();
+    }
     function ir(url) { saliendo = true; window.location.href = url; }
     // Salir: sin cambios pendientes, directamente; con cambios, «Guardar y salir», «Salir sin guardar» o «Cancelar».
     // Obra nueva: sustituye a la guardada (un solo hueco por herramienta hasta las cuentas): «Empezar otra» o «Cancelar».
@@ -628,7 +635,7 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     // la obra de «Mis obras» que tiene esta pestaña (null: aún ninguna, o la herramienta no es de obra). Lo que una
     // herramienta pasa a otra lleva este id, para que una pestaña antigua no escriba en la obra que hay abierta ahora.
     const obraDeEstaPestana = () => { if (!op.obra) return null; otraObra(); return obraId; };
-    return { cambio, guardar, recuperar, pedirSalida, apartar, get sucio() { return sucio; }, get guardadoEn() { return guardadoEn; }, get obra() { return obraDeEstaPestana(); } };
+    return { cambio, guardar, recuperar, pedirSalida, apartar, reabrir, get sucio() { return sucio; }, get guardadoEn() { return guardadoEn; }, get obra() { return obraDeEstaPestana(); } };
   }
 
   // ---------- ventana «Mis obras» (botón #bObras de la cabecera) ----------
@@ -1435,6 +1442,8 @@ if (typeof NexellDatos === "undefined") {
   }
   api.ambiguos = () => Object.fromEntries(ambiguos);
   api.ponAmbiguos = (o) => { ambiguos.clear(); Object.entries(o || {}).forEach(([k, t]) => ambiguos.set(k, String(t))); };
+  // lo escrito sin aclarar en la casilla que ocupa ese sitio (undefined: nada)
+  api.recordado = (el) => (fijo(el) ? undefined : ambiguos.get(sitio(el)));
   api.olvidaFila = (fila) => fila.querySelectorAll("input").forEach((el) => ambiguos.delete(sitio(el)));
   // los circuitos de un local cambian de número al quitar uno: lo escrito en sus metros sigue a su circuito
   api.mueveLongitudes = (id) => {
@@ -1710,7 +1719,7 @@ if (typeof NexellDatos === "undefined") {
 
 <script>
 const EXTRA = {"iva": {"_fuente": "Ley 37/1992, de 28 de diciembre, del Impuesto sobre el Valor Añadido: arts. 84.Uno.2.º f), 90.Uno y 91.Uno (2.10.º y 3.1.º). Texto consolidado BOE-A-1992-28740", "opciones": {"general": {"tipo_pct": 21, "cita": "Ley 37/1992, art. 90.Uno", "literal": "Uno. El impuesto se exigirá al tipo del 21 por ciento, salvo lo dispuesto en el artículo siguiente."}, "renovacion": {"tipo_pct": 10, "cita": "Ley 37/1992, art. 91.Uno.2.10.º", "literal": "Uno. Se aplicará el tipo del 10 por ciento a las operaciones siguientes: 10.º Las ejecuciones de obra de renovación y reparación realizadas en edificios o partes de los mismos destinados a viviendas, cuando se cumplan los siguientes requisitos: a) Que el destinatario sea persona física, no actúe como empresario o profesional y utilice la vivienda a que se refieren las obras para su uso particular. No obstante lo dispuesto en el párrafo anterior, también se comprenderán en este número las citadas ejecuciones de obra cuando su destinatario sea una comunidad de propietarios o cuando se trate de viviendas destinadas a su arrendamiento como vivienda habitual, cualquiera que sea la condición del arrendador. La aplicación del tipo reducido queda condicionada a que el importe de la contraprestación de las ejecuciones de obras haya sido satisfecho mediante tarjeta de crédito o débito, transferencia bancaria, cheque nominativo o ingreso en cuentas en entidades de crédito a favor de los sujetos pasivos que las realicen. b) Que la construcción o rehabilitación de la vivienda a que se refieren las obras haya concluido al menos dos años antes del inicio de estas últimas. c) Que la persona que realice las obras no aporte materiales para su ejecución o, en el caso de que los aporte, su coste no exceda del 40 por ciento de la base imponible de la operación.", "materiales_max_pct": 40, "antiguedad_min_anios": 2}, "obra_nueva": {"tipo_pct": 10, "cita": "Ley 37/1992, art. 91.Uno.3.1.º", "literal": "Uno. Se aplicará el tipo del 10 por ciento a las operaciones siguientes: 1.º Las ejecuciones de obras, con o sin aportación de materiales, consecuencia de contratos directamente formalizados entre el promotor y el contratista que tengan por objeto la construcción o rehabilitación de edificaciones o partes de las mismas destinadas principalmente a viviendas, incluidos los locales, anejos, garajes, instalaciones y servicios complementarios en ellos situados. Se considerarán destinadas principalmente a viviendas, las edificaciones en las que al menos el 50 por ciento de la superficie construida se destine a dicha utilización."}, "inversion": {"tipo_pct": null, "cita": "Ley 37/1992, art. 84.Uno.2.º f)", "literal": "2.º Los empresarios o profesionales para quienes se realicen las operaciones sujetas al Impuesto en los supuestos que se indican a continuación: f) Cuando se trate de ejecuciones de obra, con o sin aportación de materiales, así como las cesiones de personal para su realización, consecuencia de contratos directamente formalizados entre el promotor y el contratista que tengan por objeto la urbanización de terrenos o la construcción o rehabilitación de edificaciones. Lo establecido en el párrafo anterior será también de aplicación cuando los destinatarios de las operaciones sean a su vez el contratista principal u otros subcontratistas en las condiciones señaladas."}}}};
-const META = {"source_commit": "448989a", "pagina": "materiales-presupuesto.html"};
+const META = {"source_commit": "5ea9625", "pagina": "materiales-presupuesto.html"};
 </script>
 <script>
 /* NEXELLdox — motor de «Materiales y presupuesto» (NexellApp, 24/12/2026). Sin pantalla: solo cuentas y datos.
