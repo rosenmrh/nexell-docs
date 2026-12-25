@@ -424,6 +424,29 @@ details summary{cursor:pointer;font-size:13px;color:var(--acc);padding:4px 0}det
     return `${dd(d.getDate())}/${dd(d.getMonth() + 1)}/${d.getFullYear()} ${dd(d.getHours())}:${dd(d.getMinutes())}`;
   }
 
+  /* NexellApp (23/12/2026): si la herramienta se abrió desde el lanzador de la aplicación, el logotipo (Inicio) y
+   * «Guardar y salir» vuelven al lanzador, no a la portada. El lanzador apunta su dirección en la pestaña
+   * (sessionStorage, LANZADOR) y la pestaña sigue «dentro de la app» mientras se pasa de una herramienta a otra
+   * (térmico → esquema hidráulico) o se recarga. Si se llega a la herramienta desde cualquier otra página (la portada),
+   * la marca se borra y el Inicio es el de siempre. Devuelve la dirección del lanzador o null. */
+  const LANZADOR = "nexell.lanzador";
+  function lanzadorDeEstaPestana(loc, referente, almacen) {
+    let d = null;
+    try { d = JSON.parse(almacen.getItem(LANZADOR) || "null"); } catch (e) { return null; }
+    if (!d || typeof d.url !== "string" || !Array.isArray(d.paginas)) return null;
+    let ref = null;
+    try { ref = referente ? new URL(referente) : null; } catch (e) { ref = null; }
+    const aqui = loc.pathname;
+    const dentro = ref
+      ? ref.origin === loc.origin && (ref.pathname === d.url || d.paginas.indexOf(ref.pathname) >= 0)
+      : d.paginas.indexOf(aqui) >= 0 || d.url === aqui;
+    try {
+      if (!dentro) { almacen.removeItem(LANZADOR); return null; }
+      if (d.paginas.indexOf(aqui) < 0) { d.paginas.push(aqui); almacen.setItem(LANZADOR, JSON.stringify(d)); }
+    } catch (e) { /* sin almacenamiento: se usa igualmente */ }
+    return d.url;
+  }
+
   /* op = {
    *   clave: nombre del hueco en el navegador (uno por herramienta),
    *   leer(): lo que se guarda (datos serializables),
@@ -434,6 +457,11 @@ details summary{cursor:pointer;font-size:13px;color:var(--acc);padding:4px 0}det
    * } */
   function crear(op) {
     const doc = document, el = op.el;
+    let inicio = op.inicio;
+    try {
+      const lz = lanzadorDeEstaPestana(window.location, doc.referrer, window.sessionStorage);
+      if (lz) { inicio = lz; el.inicio.setAttribute("href", lz); el.inicio.title = "Inicio: vuelve a la aplicación (si hay cambios sin guardar, pregunta antes de salir)"; }
+    } catch (e) { /* sin sessionStorage: el Inicio de siempre */ }
     let sucio = false, guardadoEn = null, cargando = false, saliendo = false, destino = null, fallo = false, otra = false, noRecuperada = false, lleno = false;
     let almacen = null;
     try { almacen = window.localStorage; almacen.getItem(op.clave); } catch (e) { almacen = null; }
@@ -550,9 +578,9 @@ details summary{cursor:pointer;font-size:13px;color:var(--acc);padding:4px 0}det
       abrir("salir", "Tienes cambios sin guardar en esta obra. ¿Qué quieres hacer?");
     }
 
-    el.inicio.addEventListener("click", (ev) => { ev.preventDefault(); pedirSalida(op.inicio); });
+    el.inicio.addEventListener("click", (ev) => { ev.preventDefault(); pedirSalida(inicio); });
     el.guardar.addEventListener("click", () => { guardar(); });
-    el.guardarSalir.addEventListener("click", () => { if (guardar()) ir(op.inicio); });   // el de la cabecera siempre va al inicio (Codex PR 252)
+    el.guardarSalir.addEventListener("click", () => { if (guardar()) ir(inicio); });   // el de la cabecera siempre va al inicio (Codex PR 252)
     if (el.nueva) el.nueva.addEventListener("click", () => {
       if (!sucio && !guardadoEn) return;                    // ya es una obra nueva y vacía
       if (sucio && auto()) guardar();
@@ -651,7 +679,7 @@ details summary{cursor:pointer;font-size:13px;color:var(--acc);padding:4px 0}det
     b.addEventListener("click", () => { pintarLista(antes() ? "" : "Los últimos cambios de esta obra no se han podido guardar todavía."); if (typeof d.showModal === "function") d.showModal(); else d.setAttribute("open", ""); });
   }
 
-  return { VERSION, FORMATO, CLAVES_OBRA, crear, hora, archivar, obras, nuevaObra, abrirObra, borrarObra };
+  return { VERSION, FORMATO, CLAVES_OBRA, LANZADOR, crear, hora, archivar, obras, nuevaObra, abrirObra, borrarObra, lanzadorDeEstaPestana };
 });
 
 /* NEXELLdox — la obra activa, común a todas las herramientas (D-40; TASK-UX-RELLENO P1, 19/12/2026).
