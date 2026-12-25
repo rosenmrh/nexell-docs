@@ -270,7 +270,7 @@ const PERDIDA = "petad[oa]|peto|pierde|pierda|perdiera|perdiendo|perdido|rajad[o
 
 const APARATO_COMBUSTION = "calderas?|calentador(?:es)?|estufas?|brasero|braseros|chimeneas?|calefactor|hornillo";
 const SINTOMA =
-  "mare[a-z]*|me encuentro (?:fatal|mal|muy mal)|nos encontramos (?:fatal|mal)|me siento (?:fatal|mal|muy mal)|nos sentimos mal|dolor de cabeza|duele la cabeza|nauseas?|ganas de vomitar|vomit[a-z]*|desmay[a-z]*|somnolencia|aturdid[oa]";
+  "mare[a-z]*|me encuentro (?:fatal|mal|muy mal)|nos encontramos (?:fatal|mal)|me siento (?:fatal|mal|muy mal)|nos sentimos mal|dolor de cabeza|duele la cabeza|nauseas?|ganas de vomitar|vomit[a-z]*|desmay[a-z]*|somnolencia|somnolient[oa]s?|adormilad[oa]s?|mucho sueno|tanto sueno|tengo sueno|entrando sueno|dando sueno|me duermo|me estoy durmiendo|aturdid[oa]";
 const HUMO = "humos?|humea|humeando|umo|humareda";
 
 const PIEZA =
@@ -287,7 +287,7 @@ const CALOR_VERBO =
 const CALOR_ADJ = "calientes?|quema|queman|arde|arden|ardiendo|que arde|abrasa|quemad[oa]s?|quemao|chamuscad[oa]s?|socarrad[oa]s?|ennegrecid[oa]s?|derretid[oa]s?";
 const QUEMADO = "quemad[oa]s?|quemao|chamuscad[oa]s?|socarrad[oa]s?|ennegrecid[oa]s?";
 const AGUA_TOCA =
-  "mojad[oa]s?|mojao|moja|mojando|gotea|goteando|gotera|goteras|chorrea|chorreando|lluvia en|lluvia sobre|entra lluvia|" +
+  "mojad[oa]s?|mojao|moja|mojo|mojaron|mojando|gotea|goteando|gotera|goteras|chorrea|chorreando|lluvia en|lluvia sobre|entra lluvia|" +
   "llueve dentro|llueve en|llueve sobre|fugas? de agua|llen[a-z]* de agua|" +
   "cae agua|caido agua|cayendo agua|entra agua|entrado agua|entrando agua|inundad[oa]s?|encharcad[oa]s?|charcos?";
 const CONTACTO_AGUA = AGUA_TOCA + "|h?inundacion|h?inund[a-z]*|entrando|ha entrado|alcanzad[oa]|alcanza|alcanzando|ha llegado|llega|llegando|sumergid[oa]s?|en (?:el )?agua|dentro del agua|bajo el agua|debajo del agua|bajo agua|metid[oa]s? en (?:el )?agua|en remojo|flotando|agua en|agua sobre|agua encima|agua por|agua dentro|agua llega|agua cerca|al lado";
@@ -311,6 +311,7 @@ function esGas(t) {
      cerca(s, "cort[a-z]*|romp[a-z]*|rot[oa]s?|roto|partid[oa]s?|parti[oa]|rajad[oa]s?|pic[a-z]*|taladr[a-z]*|perfor[a-z]*|agujere[a-z]*|golpe[a-z]*|doblad[oa]|aplastad[oa]|arrancad[oa]|serrad[oa]|sierra", "tuberias?|tubos?|canerias?|goma|manguera|acometida|contador", 4) ||
      re("\\b(?:pierde|pierda|perdiera|perdiendo|sale|saliendo|se sale|se esta saliendo|escapa|escapando) (?:el )?gas+\\b").test(s)) && hay(s, GAS);
   if (hay(s, "precios?|facturas?|tarifas?|subido|bajado|comercializadora|contratar|contrato|cuesta|coste|cuanto|darme de alta|dar de alta|bono") && !hay(s, FUERTE) && !danoGas) return false;
+  if (re("^(?:por que |sabes si |es verdad que |es cierto que )?(?:el )?gas+ (?:natural |butano |propano |ciudad )?tiene (?:olor|algun olor)$|^(?:a que|como) huele (?:el )?gas+(?: natural| butano| propano)?$|^que olor tiene (?:el )?gas+(?: natural| butano| propano)?$").test(s)) return false;
   if (cerca(s, OLOR, GAS, 4)) return true;
   if (cerca(s, ESCAPE, GAS, 4)) return true;
   if (cerca(s, PERDIDA, "butano|propano|bombonas?|goma|manguera|regulador|tubo|tubos|tuberias?|canerias?|acometida", 4) && hay(s, GAS)) return true;
@@ -318,6 +319,11 @@ function esGas(t) {
   if (re("\\b(?:pierde|pierda|perdiera|perdiendo|sale|saliendo|se sale|se esta saliendo|escapa|escapando) (?:el )?gas+\\b").test(s)) return true;
   if (re("\\b(?:hay|haya|habra|creo que hay) (?:\\w+ )?gas+\\b").test(s)) return true;
   if (hay(s, "huevos? podridos?")) return true;
+  const CONDUCCION = "goma|manguera|regulador|tubos?|tuberias?|latiguillos?";
+  const DANO = "cortes?|rajas?|agujeros?|grietas?|fisuras?|pinchazos?|poros?";
+  if (hay(s, GAS) && (re(`\\b(?:${CONDUCCION})\\b(?: [a-z]+){0,4} (?:tiene|tienen|tenia|con) (?:(?:un|una|unos|unas|algun|alguna) )?(?:\\w+ )?(?:${DANO})\\b`).test(s) ||
+      re(`\\b(?:${DANO}) (?:en|de) (?:(?:la|el|los|las) )?(?:${CONDUCCION})\\b`).test(s))) return true;
+  if (hay(s, "f+s+|p?s{3,}t?|silbidos?|silba|silban|siseos?|sise[a-z]*|soplidos?") && hay(s, GAS)) return true;
   if (cerca(s, "escarcha|escarchad[oa]|hielo|helad[oa]|congelad[oa]", "bombonas?|regulador|valvula|llave|goma|manguera|butano|propano", 5)) return true;
   if (hay(s, "sin llama|sin encender") && hay(s, "fogon(?:es)?|hornillo|quemador(?:es)?|cocina|fuego|llave|gas+")) return true;
   return false;
@@ -338,6 +344,7 @@ function esMonoxido(t) {
   const MONO = "monoxido|co|carbono";
   const SUCESO = "pitar|sonar|saltar|pita|pitan|pitando|pitado|suena|suenan|sonando|sonado|salta|saltado|saltando|disparad[oa]|dispara|avisa|avisando|parpadea|pitido|pitidos|creo|sospecho|igual hay|puede que haya|me he|nos hemos|" + INTOX;
   if (hay(t, MONO) && hay(t, SUCESO)) return true;
+  if (re("^(?:(?:la|el|mi|una|un) )?(?:alarmas?|detector(?:es)?|sensor(?:es)?) (?:de |del )?(?:co|monoxido)(?: de carbono)?$").test(t)) return true;
   if (re("\\b(?:hay|haya|habra|tenemos|tengo) (?:\\w+ )?(?:monoxido|co)\\b").test(t) && !hay(t, "detector|detectores|sensor|alarma")) return true;
   if (hay(t, INTOX) && hay(t, "monoxido|co|gas+|" + APARATO_COMBUSTION)) return true;
   if (cerca(t, SINTOMA, APARATO_COMBUSTION + "|gas+", 6)) return true;
@@ -345,7 +352,13 @@ function esMonoxido(t) {
   if (cerca(t, "llamas?|fuego", "no (?:es|esta|sale|son|estan|salen|se ve) azul(?:es)?", 5)) return true;
   if (hay(t, "revoca|revoco|revocando") && hay(t, HUMO + "|gases|" + APARATO_COMBUSTION)) return true;
   if (cerca(t, "manchas? negras?|ennegrecid[oa]s?|hollin|tiznad[oa]s?", APARATO_COMBUSTION, 5)) return true;
-  if (cerca(t, "tapad[oa]s?|tapar|tapo|tape|bloquead[oa]s?|tapia[a-z]*", "rejillas?", 4)) return true;
+  const tRej = hay(t, APARATO_COMBUSTION + "|" + GAS) ? t :
+    t.replace(new RegExp("\\brejillas? (?:del|de la|de los|de las) (?:aire acondicionado|split|splits|climatizador|bomba de calor|aerotermia|maquina del aire acondicionado|conductos? del aire acondicionado)\\b", "g"), "aparato_aire");
+  if (cerca(tRej, "tapad[oa]s?|tapar|tapo|tape|bloquead[oa]s?|tapia[a-z]*", "rejillas?", 4)) return true;
+  const SUP = "pared|paredes|techo|techos|azulejos?|campana|mueble|muebles";
+  if (cerca(t, APARATO_COMBUSTION, SUP, 6) &&
+      (re(`\\b(?:${SUP})\\b(?: (?:esta|estan|se ha puesto|se han puesto|se pone|se ponen|ha quedado|queda|se queda|se quedan|toda|todo|todas|muy|encima|arriba))* (?:negr[oa]s?|negruzc[oa]s?|ennegrecid[oa]s?)\\b`).test(t) ||
+       re(`\\b(?:deja|dejan|ha dejado|pone|ponen|ha puesto|ennegrece|ennegrecen|ha ennegrecido|tizna|mancha de negro)\\b(?: (?:la|el|los|las|toda|todo|mi|nuestra))*(?: (?:${SUP}))?(?: (?:negr[oa]s?|negruzc[oa]s?))?\\b`).test(t) && hay(t, "negr[oa]s?|negruzc[oa]s?|ennegrec[a-z]*|tizna[a-z]*"))) return true;
   if (cerca(sinEvacuacionNormal(t), HUMO, APARATO_COMBUSTION, 4)) return true;
   return false;
 }
@@ -394,6 +407,12 @@ function esElectrico(t) {
   if (re("\\b(?:da|dado|dio|daba|dando|ha dado|pega|pegado|pego) (?:\\w+ )?(?:la )?(?:corriente|descarga|calambre)\\b").test(t)) return true;
   if (re("\\b(?:me|le|nos|te|les) (?:ha |han )?(?:dado|dio|da|pego|pegado) (?:una |un )?(?:descarga|calambrazo|chispazo)\\b").test(t)) return true;
   if (cerca(t, "dedos?|metido|meter|mete|metio|tocado|toco|chupado", "enchufes?|cables?|toma de corriente", 4)) return true;
+  const PEGA = "pegad[oa]s?|pegao|enganchad[oa]s?|enganchao|agarrad[oa]s?";
+  const ELEC_DESTINO = PIEZA + "|" + ELECTRODOMESTICO + "|corriente";
+  if (!re(`^(?:(?:el|la|los|las|mi|un|una) )?(?:${ELEC_DESTINO})\\b`).test(t) &&
+      (re(`\\b(?:quedad[oa]s?|quedao|queda|quedo|quedan|quedaba) (?:\\w+ )?(?:${PEGA}) (?:a|al|con|en) (?:(?:el|la|los|las|un|una|mi) )?(?:\\w+ )?(?:${ELEC_DESTINO})\\b`).test(t) ||
+       (re("\\bno (?:se )?(?:puede|puedo|podia) soltar").test(t) && cerca(t, "soltar", ELEC_DESTINO, 4)))) return true;
+  if (re(`^(?:el |la |los |las |un |una |mi )?(?:${PIEZA_CALOR}) (?:negr[oa]s?|${QUEMADO})$`).test(t)) return true;
   if (cerca(t, CALOR_VERBO, PIEZA_CALOR, 5)) return true;
   if (re(`\\b(?:${PIEZA_CALOR})\\b(?: [a-z0-9]+){0,6} (?:${CALOR_ADJ})\\b`).test(t)) return true;
   if (re(`\\b(?:esta|estan|se pone|se ponen|se ha puesto|se han puesto|noto|toco) (?:muy |super |demasiado |bastante )?(?:caliente|calientes|ardiendo|quemando|quemad[oa]s?) (?:el |la |los |las |un |una )?(?:${PIEZA_CALOR})\\b`).test(t)) return true;
@@ -410,12 +429,13 @@ function esElectrico(t) {
   if (cerca(t, "manchas? negras?|manchas? marron(?:es)?|manchas? oscuras?|tiznad[oa]s?|hollin", PIEZA_CALOR, 5)) return true;
   if (cerca(t, OLOR, "quemad[oa]|quemao|chamuscad[oa]|plastico|goma quemada|cables?", 4)) return true;
   if (cerca(t, "pelad[oa]s?|suelt[oa]s?|colgando|al aire|desnud[oa]s?|cortad[oa]s?|cobre|mordid[oa]|mordido", "cables?|hilos?", 3)) return true;
-  if (cerca(t, "zumb[a-z]*|ruido|crepita[a-z]*|chasquid[oa]s?", PIEZA, 5)) return true;
+  if (cerca(t, "zumb[a-z]*|ruido|crepita[a-z]*|chasquid[oa]s?|suenan? (?:raro|rara|extrano|extrana|fatal)|chasque[a-z]*", PIEZA, 5)) return true;
+  if (re("\\b(?:suena|suenan|sonaba|ruido|sonido|hace|hacen|chisporrotea) (?:\\w+ ){0,4}(?:friera|friendo|fritura)\\b").test(t) && cerca(t, "friera|friendo|fritura", PIEZA, 6)) return true;
   if (cerca(t, "explot[a-z]*|peto|petado|reventad[oa]|revento", PIEZA, 4)) return true;
-  if (cerca(t, CONTACTO_AGUA, PIEZA + "|bombillas?|enchufad[oa]s?", 6) && hay(t, "agua|mojad[oa]s?|mojao|moja|mojando|gotea|goteando|gotera|goteras|chorrea|chorreando|lluvia|llueve|inundad[oa]s?|h?inundacion|h?inund[a-z]*|sumergid[oa]s?|encharcad[oa]s?|charcos?")) return true;
+  if (cerca(t, CONTACTO_AGUA, PIEZA + "|bombillas?|enchufad[oa]s?", 6) && hay(t, "agua|mojad[oa]s?|mojao|moja|mojo|mojaron|mojando|gotea|goteando|gotera|goteras|chorrea|chorreando|lluvia|llueve|inundad[oa]s?|h?inundacion|h?inund[a-z]*|sumergid[oa]s?|encharcad[oa]s?|charcos?")) return true;
   if (cerca(t, AGUA_TOCA, "luz|luces|electric[a-z]*|electrodomesticos?", 6)) return true;
   const tAgua = t.replace(/\b(?:termos?|calentador(?:es)?|depositos?|calderas?|bombas?|tuberias?|grifos?|tomas?|contador(?:es)?|filtros?|descalcificador(?:es)?|purificador(?:es)?|dispensador(?:es)?|fuente) (?:de|del) agua(?: caliente)?\b/g, " aparato ");
-  if (cerca(tAgua, "agua|aguas|empapad[oa]s?|empapa|empapando|sumergid[oa]s?|mojad[oa]s?|moja|mojando|charcos?|gotea|goteando|chorrea|chorreando|h?inund[a-z]*|lluvia|salpica[a-z]*|encharcad[oa]s?", PIEZA + "|bombillas?|enchufad[oa]s?", 4)) return true;
+  if (cerca(tAgua, "agua|aguas|empapad[oa]s?|empapa|empapando|sumergid[oa]s?|mojad[oa]s?|moja|mojando|mojo|mojaron|mojan|mojaba|charcos?|gotea|goteando|chorrea|chorreando|h?inund[a-z]*|lluvia|salpica[a-z]*|encharcad[oa]s?", PIEZA + "|bombillas?|enchufad[oa]s?", 4)) return true;
   if (cerca(t, "muy caliente|muy calientes|derretid[oa]s?|se ha derretido|se derrite|derritio|ardiendo|arde|arden|chamuscad[oa]s?|humo|humea|humeando|explot[a-z]*|revent[a-z]*|chispas?", "bombillas?|lamparas?|portalamparas|plafon(?:es)?|focos?", 4)) return true;
   return false;
 }
@@ -424,17 +444,21 @@ function esAgua(t) {
   if (hay(t, "cuanto cuesta|cuanto vale|cuanto cobra[a-z]*|precios?|presupuestos?|coste|cuesta") &&
       !hay(t, "h?inund[a-z]*|roturas?|se ha roto|se han roto|se rompio|se ha reventado|ha reventado|reventado|se ha soltado|se ha picado|se ha partido|esta rot[oa]|no para|no deja de|chorros?|borbotones|muchisima agua|mucha agua|techo|vecino|desborda[a-z]*|reventon|ahora|urgente")) return false;
   if (hay(t, "h?inund[a-z]*|reventon|desborda[a-z]*")) return true;
-  if (cerca(t, "rot[oa]s?|roturas?|romp[a-z]*|revent[a-z]*|picad[oa]s?|rajad[oa]s?|estall[a-z]*|partid[oa]s?|roto|petad[oa]s?|peto|soltad[oa]s?|suelt[oa]|desenganchad[oa]", TUBO, 4)) return true;
-  if (cerca(t, "revent[a-z]*|estall[a-z]*", "termos?|calderas?|calentador(?:es)?|depositos?|cisternas?|lavadora", 4)) return true;
+  if (cerca(t, "rot[oa]s?|roturas?|romp[a-z]*|revent[a-z]*|picad[oa]s?|rajad[oa]s?|rajo|estall[a-z]*|partid[oa]s?|parti[oa]|partieron|roto|petad[oa]s?|peto|soltad[oa]s?|suelt[oa]|desenganchad[oa]", TUBO, 4)) return true;
+  if (cerca(t, "revent[a-z]*|estall[a-z]*|explot[a-z]*", "termos?|calderas?|calentador(?:es)?|depositos?|cisternas?|lavadora", 4)) return true;
   if (re("\\bno (?:para|paro|deja) (?:de salir )?(?:el )?agua\\b|\\bno para de salir agua\\b").test(t)) return true;
   if (re("\\bno (?:puedo|consigo|se puede|podemos|logro) (?:cortar|cerrar|parar) (?:el )?agua\\b").test(t)) return true;
   if (re("\\bagua a (?:chorros?|presion|borbotones)\\b|\\ba (?:chorros?|borbotones|mares|cubos)\\b|\\bborbotones\\b").test(t)) return true;
   if (cerca(t, "techo|techos|pared|paredes|tejado|lampara|plafon", "chorrea|chorreando|chorreaba|cae agua|cayendo agua|sale agua|saliendo agua|lleno de agua|empapad[oa]", 4)) return true;
   if (cerca(t, "agua", "techo|pared|vecino|vecinos|piso de arriba", 3) && hay(t, "cae|caer|cayendo|sale|saliendo|entra|entrando|chorrea|chorreando")) return true;
   if (re("\\b(?:sale|saliendo|salir|pierde|perdiendo|tira|tirando) (?:muchisima|mucha|demasiada|un monton de|litros de) agua\\b").test(t)) return true;
-  if (re("\\bagua por tod[oa]s? (?:el |la |las |los )?\\w+|\\blleno de agua\\b|\\bllena de agua\\b|\\bcharco (?:enorme|grande|gigante|inmenso)\\b").test(t)) return true;
+  if (re("\\bagua (?:por|desde) (?:el |los )?(?:techo|techos|tejado)\\b|\\bagua del techo\\b").test(t) &&
+      !re("\\b(?:tuberias?|tubos?|canerias?|conducciones?|bajantes?|tomas?) de agua\\b").test(t)) return true;
+  if (re("\\bagua por tod[oa]s?\\b|\\blleno de agua\\b|\\bllena de agua\\b|\\bcharco (?:enorme|grande|gigante|inmenso)\\b").test(t)) return true;
   if (re("\\bfuga de agua (?:muy )?(?:grande|enorme|importante|gorda)\\b").test(t)) return true;
-  if (re("\\bse (?:sale|esta saliendo) el agua del (?:vater|bater|inodoro|wc|retrete)\\b").test(t)) return true;
+  if (re("\\bse (?:me |nos |le )?(?:sale|esta saliendo|salio) el agua del (?:vater|bater|water|inodoro|wc|retrete|lavabo|fregadero|lavadora|lavavajillas|termo|bidet|plato de ducha|banera)\\b").test(t)) return true;
+  if (re("\\b(?:sale|salio|saliendo|cae|cayendo|pierde|perdiendo|gotea|goteando|chorrea|chorreando) (?:\\w+ ){0,3}agua\\b(?: [a-z]+){0,4} (?:y |que )?(?:no para|no deja de|no se para|sin parar)\\b|\\bagua (?:que )?(?:no para|no deja de|no se para|sin parar)\\b").test(t) &&
+      !re("\\bno (?:sale|cae) (?:\\w+ )?agua\\b").test(t)) return true;
   return false;
 }
 
