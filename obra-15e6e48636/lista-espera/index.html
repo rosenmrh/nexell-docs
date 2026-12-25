@@ -52,9 +52,19 @@
   "use strict";
   // Maqueta: hasta que existan el servicio de solicitudes y el texto de privacidad aprobado por Rosen, NO se envía nada.
   var f = document.getElementById("lista"), r = document.getElementById("resultado");
+  var FALTA = { nombre: "Escribe tu nombre.", correo: "Escribe tu correo.", ccaa: "Elige tu comunidad autónoma.",
+    privacidad: "Marca la casilla de privacidad para apuntarte." };
   document.getElementById("apuntarme").addEventListener("click", function () {
-    var bien = Array.prototype.every.call(f.querySelectorAll("input, select"), function (c) { return c.checkValidity(); });
-    if (!bien) { r.textContent = "Faltan datos: nombre, correo, comunidad y la casilla de privacidad."; return; }
+    var campos = Array.prototype.slice.call(f.querySelectorAll("input, select"));
+    campos.forEach(function (c) { c.removeAttribute("aria-invalid"); c.removeAttribute("aria-describedby"); });
+    var mal = campos.find(function (c) {
+      return !c.checkValidity() || (c.name === "nombre" && !c.value.trim());
+    });
+    if (mal) {
+      r.textContent = mal.name === "correo" && mal.value.trim() ? "El correo no está completo: revisa que lleve @ y un dominio, por ejemplo nombre@empresa.es." : FALTA[mal.name];
+      mal.setAttribute("aria-invalid", "true"); mal.setAttribute("aria-describedby", "resultado"); mal.focus();
+      return;
+    }
     r.textContent = "Página en pruebas: no se ha enviado nada.";
   });
 })();
