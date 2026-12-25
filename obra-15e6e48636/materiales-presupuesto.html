@@ -665,6 +665,7 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
  *     guardar; el editor del unifilar lo abre desde el menú. La ficha va tal cual la hace el asistente: aquí no se lee ni
  *     se cambia. materiales = [{ cap, concepto, ud, cantidad | null, nota, porDefinir, supuesto, supuestoCantidad }], la lista de ese mismo cálculo: la abre
  *     «Materiales y presupuesto»; cantidad null = pendiente, nunca cero)
+ *     termica: { fecha, materiales } }   (25/12/2026: la lista del asistente térmico, con la misma forma y para lo mismo)
  *   uso = equivalencia de NOMBRE entre los tipos de cada herramienta (CRITERIO NEXELL: no es norma ni da ningún número;
  *   cada herramienta aplica después su propia norma, ITC-BT-25 o RITE/CTE). «tipo» y «de» guardan el tipo exacto de la
  *   herramienta que lo escribió, para que vuelva tal cual a ella. m2 = superficie escrita; nunca una longitud.
@@ -704,14 +705,21 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     const n = { titular: titularReal ? t : {}, emplazamiento: e, estancias: limpiarEstancias(d && d.estancias) };
     const u = limpiarUnifilar(d && d.unifilar);
     if (u) n.unifilar = u;
+    const q = limpiarTermica(d && d.termica);
+    if (q) n.termica = q;
     return n;
+  }
+  // solo una fecha ISO de verdad (la compara el editor con la de su obra guardada)
+  const fechaISO = (x) => { const f = txt(x); return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/.test(f) && !isNaN(Date.parse(f)) ? f : ""; };
+  function limpiarTermica(t) {
+    const m = t && typeof t === "object" ? limpiarMateriales(t.materiales) : null;
+    return m ? { fecha: fechaISO(t.fecha), materiales: m } : null;
   }
   // El esquema unifilar que deja el asistente eléctrico: solo si trae su ficha (objeto) y cabe; nada se deduce de ella
   function limpiarUnifilar(u) {
     if (!u || typeof u !== "object" || !u.ficha || typeof u.ficha !== "object" || Array.isArray(u.ficha)) return null;
     try { if (JSON.stringify(u.ficha).length > MAX_UNIFILAR) return null; } catch (e) { return null; }
-    const f = txt(u.fecha);   // solo una fecha ISO de verdad (la compara el editor con la de su obra guardada)
-    const r = { ficha: u.ficha, fecha: /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/.test(f) && !isNaN(Date.parse(f)) ? f : "" };
+    const r = { ficha: u.ficha, fecha: fechaISO(u.fecha) };
     if (u.calc && typeof u.calc === "object" && !Array.isArray(u.calc)) r.calc = u.calc;
     const m = limpiarMateriales(u.materiales);
     if (m) r.materiales = m;
@@ -760,7 +768,7 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
       const o = JSON.parse(a.getItem(CLAVE));
       if (!o || o.formato !== FORMATO) return null;
       const n = normalizar(o);
-      if (vacio(n.titular) && vacio(n.emplazamiento) && !n.unifilar) return null;
+      if (vacio(n.titular) && vacio(n.emplazamiento) && !n.unifilar && !n.termica) return null;
       return { formato: FORMATO, actualizado: txt(o.actualizado), desde: txt(o.desde), ...n };
     } catch (e) { return null; }
   }
@@ -780,6 +788,7 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     // guardar la misma obra desde otra herramienta no borra el esquema, pero solo si consta que es la misma: mismo NIF, o
     // la misma dirección escrita en las dos (revisión PR 244: dos titulares sin NIF ni dirección no son la misma obra)
     if (!n.unifilar && previa.unifilar && identificada(n, previa, sinCasilla)) n.unifilar = previa.unifilar;
+    if (!n.termica && previa.termica && identificada(n, previa, sinCasilla)) n.termica = previa.termica;   // y lo mismo la lista del térmico
     if (n.titular.misma_direccion === "no" && previa.titular.direccion) {
       n.titular.direccion = n.titular.direccion || {};
       pon(n.titular.direccion, previa.titular.direccion, sinCasilla.direccion);
@@ -791,8 +800,20 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     const a = almacen();
     let n = normalizar(datos);
     const sinDatos = (o) => vacio(o.titular) && vacio(o.emplazamiento);
-    if (!a || (sinDatos(n) && !n.unifilar)) return false;
+    if (!a) return false;
     const previa = leer();
+    if (sinDatos(n) && !n.unifilar && !n.termica) {
+      // Nada que publicar. Pero si la obra activa tampoco tiene titular ni dirección, la herramienta que declara su lista
+      // vacía retira la suya; la de la otra herramienta se queda (Codex, PR 374: seguían equipos ya quitados)
+      const retira = previa && sinDatos(previa) ? ["unifilar", "termica"].filter((k) => previa[k] && datos && Object.prototype.hasOwnProperty.call(datos, k)) : [];
+      if (!retira.length) return false;
+      for (const k of retira) delete previa[k];
+      try {
+        if (previa.unifilar || previa.termica) a.setItem(CLAVE, JSON.stringify({ ...previa, actualizado: new Date().toISOString() }));
+        else a.removeItem(CLAVE);
+        return true;
+      } catch (e) { return false; }
+    }
     // Sin titular ni dirección solo se publica el esquema (el eléctrico calculado antes de escribir el titular), y solo si
     // no hay una obra activa con titular o dirección: nunca la sustituye ni se le pega (revisión PR 244: sería de otra obra)
     if (sinDatos(n) && previa && !sinDatos(previa)) return false;
@@ -801,12 +822,19 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     const soloEsquema = previa && sinDatos(previa);
     if (previa && (soloEsquema ? previa.desde === desde : mismaObra(n, previa, sinCasilla))) n = conservar(n, previa, sinCasilla);
     // la herramienta que dejó el esquema sin titular lo completa ahora con su titular: sigue siendo su esquema
-    if (soloEsquema && previa.desde === desde && !n.unifilar && previa.unifilar) n.unifilar = previa.unifilar;
+    if (soloEsquema && previa.desde === desde && desde !== "termico" && !n.unifilar && previa.unifilar) n.unifilar = previa.unifilar;
+    // las dos sin titular ni dirección: es la obra que está abierta («Nueva obra» la vacía), así que calcular lo térmico no
+    // borra lo eléctrico ni al revés; en cuanto una lleve titular, valen las reglas de arriba
+    if (soloEsquema && sinDatos(n)) for (const k of ["unifilar", "termica"]) if (!n[k] && previa[k]) n[k] = previa[k];
     // la herramienta que hace el esquema (el eléctrico) siempre dice el suyo, aunque sea ninguno: nunca hereda uno viejo
     // (3.ª revisión PR 244: sin cálculo válido, el esquema anterior no pasa al titular escrito después)
     if (datos && Object.prototype.hasOwnProperty.call(datos, "unifilar")) {
       const propio = limpiarUnifilar(datos.unifilar);
       if (propio) n.unifilar = propio; else delete n.unifilar;
+    }
+    if (datos && Object.prototype.hasOwnProperty.call(datos, "termica")) {   // y el térmico, siempre su lista de ahora
+      const propia = limpiarTermica(datos.termica);
+      if (propia) n.termica = propia; else delete n.termica;
     }
     try { a.setItem(CLAVE, JSON.stringify({ formato: FORMATO, actualizado: new Date().toISOString(), desde, ...n })); return true; }
     catch (e) { return false; }
@@ -1527,7 +1555,7 @@ if (typeof NexellDatos === "undefined") {
         <div><label class="f" for="p-numero">Número</label><input id="p-numero" maxlength="40"></div>
         <div><label class="f" for="p-fecha">Fecha</label><input id="p-fecha" type="date"></div>
         <div><label class="f" for="p-validez">Validez (días)</label><input id="p-validez" type="number" min="1" step="1"></div>
-        <div><label class="f" for="p-merma">Merma de cable y tubo (%)</label><input id="p-merma" type="number" min="0" step="any"></div>
+        <div><label class="f" for="p-merma">Merma de cable y tubería (%)</label><input id="p-merma" type="number" min="0" step="any"></div>
         <div style="grid-column:1/-1"><label class="f" for="p-iva">IVA</label><select id="p-iva"></select></div>
       </div>
       <p class="hint" id="iva-nota"></p>
@@ -1556,6 +1584,7 @@ if (typeof NexellDatos === "undefined") {
       <div class="acc" id="anade">
         <button class="sbtn" type="button" data-nueva="otros">Añadir material</button>
         <button class="sbtn" type="button" data-nueva="mano_obra">Añadir trabajo</button>
+        <button class="sbtn" type="button" id="bSinCantidad" title="Las líneas del cálculo sin cantidad salen del presupuesto; cada una se recupera con su botón" hidden>Quitar las que no tienen cantidad</button>
       </div>
     </section>
   </div>
@@ -1579,13 +1608,13 @@ if (typeof NexellDatos === "undefined") {
 
 <script>
 const EXTRA = {"iva": {"_fuente": "Ley 37/1992, de 28 de diciembre, del Impuesto sobre el Valor Añadido: arts. 84.Uno.2.º f), 90.Uno y 91.Uno (2.10.º y 3.1.º). Texto consolidado BOE-A-1992-28740", "opciones": {"general": {"tipo_pct": 21, "cita": "Ley 37/1992, art. 90.Uno", "literal": "Uno. El impuesto se exigirá al tipo del 21 por ciento, salvo lo dispuesto en el artículo siguiente."}, "renovacion": {"tipo_pct": 10, "cita": "Ley 37/1992, art. 91.Uno.2.10.º", "literal": "Uno. Se aplicará el tipo del 10 por ciento a las operaciones siguientes: 10.º Las ejecuciones de obra de renovación y reparación realizadas en edificios o partes de los mismos destinados a viviendas, cuando se cumplan los siguientes requisitos: a) Que el destinatario sea persona física, no actúe como empresario o profesional y utilice la vivienda a que se refieren las obras para su uso particular. No obstante lo dispuesto en el párrafo anterior, también se comprenderán en este número las citadas ejecuciones de obra cuando su destinatario sea una comunidad de propietarios o cuando se trate de viviendas destinadas a su arrendamiento como vivienda habitual, cualquiera que sea la condición del arrendador. La aplicación del tipo reducido queda condicionada a que el importe de la contraprestación de las ejecuciones de obras haya sido satisfecho mediante tarjeta de crédito o débito, transferencia bancaria, cheque nominativo o ingreso en cuentas en entidades de crédito a favor de los sujetos pasivos que las realicen. b) Que la construcción o rehabilitación de la vivienda a que se refieren las obras haya concluido al menos dos años antes del inicio de estas últimas. c) Que la persona que realice las obras no aporte materiales para su ejecución o, en el caso de que los aporte, su coste no exceda del 40 por ciento de la base imponible de la operación.", "materiales_max_pct": 40, "antiguedad_min_anios": 2}, "obra_nueva": {"tipo_pct": 10, "cita": "Ley 37/1992, art. 91.Uno.3.1.º", "literal": "Uno. Se aplicará el tipo del 10 por ciento a las operaciones siguientes: 1.º Las ejecuciones de obras, con o sin aportación de materiales, consecuencia de contratos directamente formalizados entre el promotor y el contratista que tengan por objeto la construcción o rehabilitación de edificaciones o partes de las mismas destinadas principalmente a viviendas, incluidos los locales, anejos, garajes, instalaciones y servicios complementarios en ellos situados. Se considerarán destinadas principalmente a viviendas, las edificaciones en las que al menos el 50 por ciento de la superficie construida se destine a dicha utilización."}, "inversion": {"tipo_pct": null, "cita": "Ley 37/1992, art. 84.Uno.2.º f)", "literal": "2.º Los empresarios o profesionales para quienes se realicen las operaciones sujetas al Impuesto en los supuestos que se indican a continuación: f) Cuando se trate de ejecuciones de obra, con o sin aportación de materiales, así como las cesiones de personal para su realización, consecuencia de contratos directamente formalizados entre el promotor y el contratista que tengan por objeto la urbanización de terrenos o la construcción o rehabilitación de edificaciones. Lo establecido en el párrafo anterior será también de aplicación cuando los destinatarios de las operaciones sean a su vez el contratista principal u otros subcontratistas en las condiciones señaladas."}}}};
-const META = {"source_commit": "10e8ad6", "pagina": "materiales-presupuesto.html"};
+const META = {"source_commit": "19e024af", "pagina": "materiales-presupuesto.html"};
 </script>
 <script>
 /* NEXELLdox — motor de «Materiales y presupuesto» (NexellApp, 24/12/2026). Sin pantalla: solo cuentas y datos.
  *
- * Entra la lista de materiales que deja el asistente eléctrico en la obra activa (nexell_obra.js, unifilar.materiales) y
- * lo que escribe el instalador; sale el presupuesto con sus importes. Reglas (NEXELL, 10/12/2026):
+ * Entran las listas de materiales que dejan los asistentes eléctrico y térmico en la obra activa (nexell_obra.js,
+ * unifilar.materiales y termica.materiales) y lo que escribe el instalador; sale el presupuesto con sus importes. Reglas (NEXELL, 10/12/2026):
  *   - el precio lo pone el instalador: el de su tarifa o el que escribe. El de catálogo es solo una referencia;
  *   - sin precio (o con precio 0) la línea queda «Pendiente» y el total también. Nunca se rellena con cero;
  *   - el precio de la tarifa se COPIA al presupuesto: cambiar la tarifa después no cambia un presupuesto hecho.
@@ -1602,7 +1631,11 @@ const META = {"source_commit": "10e8ad6", "pagina": "materiales-presupuesto.html
   const MAX_TARIFA = 5000, MAX_CSV = 2000000;
   // Capítulos = partidas del presupuesto de la memoria técnica de diseño (MTD, pág. 2), más el trabajo
   const CAPITULOS = [["punto_medida", "Caja de protección y medida"], ["derivaciones", "Derivación individual"],
-    ["instalacion_interior", "Instalación interior"], ["puesta_tierra", "Puesta a tierra"], ["otros", "Otros materiales"],
+    ["instalacion_interior", "Instalación interior"], ["puesta_tierra", "Puesta a tierra"],
+    // lo que calcula el asistente térmico (web/materiales_termica.js)
+    ["generadores", "Generadores de calor y frío"], ["acs", "Producción de agua caliente"], ["distribucion_agua", "Tuberías y equipos hidráulicos"],
+    ["emisores", "Emisores"], ["linea_frigorifica", "Línea frigorífica"], ["chimeneas", "Chimeneas"], ["ventilacion", "Ventilación"], ["regulacion", "Regulación y control"],
+    ["otros", "Otros materiales"],
     ["mano_obra", "Mano de obra"], ["tramites", "Legalización y trámites"]];
   const SIN_MATERIAL = ["mano_obra", "tramites"];
   const UDS = ["ud", "m", "h", "m²", "kg"];
@@ -1875,7 +1908,9 @@ const LOGO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAjAAAAEnCAMAAACAFInj
 const P = NexellPresupuesto, $ = (id) => document.getElementById(id), IVAS = EXTRA.iva.opciones;
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const fechaES = (f) => (/^\d{4}-\d{2}-\d{2}$/.test(f || "") ? f.split("-").reverse().join("/") : "");
-const PEND = '<span class="b pend">Pendiente</span>', ELEC = "/asistente-instalacion-electrica";
+const PEND = '<span class="b pend">Pendiente</span>';
+// direcciones relativas: la página puede estar montada en una subcarpeta
+const ASIS = [["unifilar", "eléctrico", "asistente-instalacion-electrica", "Instalación eléctrica de baja tensión"], ["termica", "térmico", "asistente-instalacion-termica", "Instalación térmica"]];
 const IVA_TXT = { general: "21 % · general", renovacion: "10 % · reforma o reparación de vivienda", obra_nueva: "10 % · vivienda nueva, contratada por el promotor",
   inversion: "Sin IVA · lo declara el cliente (inversión del sujeto pasivo)" };
 const IVA_NOTA = {
@@ -1896,16 +1931,18 @@ function guardaTarifa(t) {
   try { localStorage.setItem(P.CLAVE_TARIFA, JSON.stringify({ formato: P.FORMATO, actualizado: new Date().toISOString(), materiales: t })); TARIFA = t; return true; }
   catch (e) { return false; }
 }
-function leeObra() { OBRA = NexellObra.leer(); MAT = (OBRA && OBRA.unifilar && OBRA.unifilar.materiales) || []; }
+const listaDe = (k) => (OBRA && OBRA[k] && OBRA[k].materiales) || [];
+function leeObra() { OBRA = NexellObra.leer(); MAT = ASIS.flatMap(([k]) => listaDe(k)); }
 
 // ---------- pantalla ----------
 function pintaObra() {
-  const t = OBRA && NexellObra.resumen(OBRA), u = OBRA && OBRA.unifilar;
-  const cuando = u && u.fecha ? new Date(u.fecha).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" }) : "";
-  $("obra").innerHTML = (t ? `<p><b>${esc(t)}</b></p>` : `<p>${PEND} Titular y dirección: se escriben en el asistente eléctrico.</p>`)
-    + (MAT.length ? `<p class="hint">Materiales del cálculo eléctrico${cuando ? " guardado el " + esc(cuando) : ""}.</p>` : "")
-    + `<div class="acc"><a class="sbtn" href="${ELEC}" data-ir>${MAT.length ? "Cambiar la obra o el cálculo" : "Abrir el asistente eléctrico"}</a></div>`;
+  const t = OBRA && NexellObra.resumen(OBRA);
+  const cuando = (k) => (OBRA[k].fecha ? " guardado el " + new Date(OBRA[k].fecha).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" }) : "");
+  $("obra").innerHTML = (t ? `<p><b>${esc(t)}</b></p>` : `<p>${PEND} Titular y dirección: se escriben en el asistente.</p>`)
+    + ASIS.filter(([k]) => listaDe(k).length).map(([k, n]) => `<p class="hint">Materiales del cálculo ${n}${esc(cuando(k))}.</p>`).join("")
+    + `<div class="acc">${enlaces()}</div>`;
 }
+const enlaces = () => ASIS.map(([k, n, href]) => `<a class="sbtn" href="${href}" data-ir>${listaDe(k).length ? `Cambiar el cálculo ${n}` : `Abrir el asistente ${n}`}</a>`).join(" ");
 // lo que no se entiende se guarda con «!» delante: nunca cuenta como vacío ni como un número
 const lee = (el) => (el.nxTexto != null && el.validity.badInput ? "!" + el.nxTexto : el.value);
 const numCampo = (v) => (String(v).startsWith("!") ? "" : esc(v));
@@ -1935,7 +1972,7 @@ function pintaFila(l) {
 const importe = (l) => (l.excluida ? "—" : l.importe === null ? PEND : P.euros(l.importe));
 const totalCap = (c) => (c.total !== null ? P.euros(c.total) : c.conocido ? `${P.euros(c.conocido)} + pendiente` : "Pendiente");
 function pintaTabla() {
-  $("tabla").innerHTML = (MAT.length ? "" : `<div class="vacio">Esta obra aún no tiene materiales calculados. Haz la instalación en el asistente eléctrico, pulsa «Guardar» y la lista aparece aquí sola. También puedes añadir las líneas a mano.<br><a class="sbtn" href="${ELEC}" data-ir>Abrir el asistente eléctrico</a></div>`)
+  $("tabla").innerHTML = (MAT.length ? "" : `<div class="vacio">Esta obra aún no tiene materiales calculados. Haz la instalación en el asistente eléctrico o en el térmico, pulsa «Guardar» y la lista aparece aquí sola. También puedes añadir las líneas a mano.<br>${enlaces()}</div>`)
     + `<table class="pt"><thead><tr><th>Concepto</th><th class="n">Cantidad</th><th>Ud.</th><th class="n">Precio sin IVA</th><th class="n">Importe</th><th></th></tr></thead><tbody>`
     + R.capitulos.map((c) => `<tr class="cap"><th colspan="4" scope="colgroup">${esc(c.nombre)}</th><th colspan="2" class="imp" data-cap="${c.id}">${totalCap(c)}</th></tr>${c.lineas.map(pintaFila).join("")}`).join("")
     + `</tbody></table>`;
@@ -1954,21 +1991,21 @@ function pintaAvisos() {
   if (!R.lineas.some((x) => !x.excluida)) l.push(["w", "El presupuesto no tiene ninguna línea."]);
   if (R.lineas.some((x) => /^!/.test(x.precioTxt) || /^!/.test(x.cantidadTxt))) l.push(["e", "Hay un precio o una cantidad que no es un número."]);
   if (n("precio")) l.push(["w", `${n("precio") === 1 ? "Falta 1 precio" : `Faltan ${n("precio")} precios`}. Mientras falten, el total queda pendiente y se imprime como borrador.`]);
-  if (n("material")) l.push(["w", `Sin definir: ${R.pendientes.filter((p) => p.falta.includes("material")).map((p) => esc(p.concepto || "línea sin nombre")).join("; ")}. Escribe el material, complétalo en el asistente eléctrico o quita la línea.`]);
+  if (n("material")) l.push(["w", `Sin definir: ${R.pendientes.filter((p) => p.falta.includes("material")).map((p) => esc(p.concepto || "línea sin nombre")).join("; ")}. Escribe el material, complétalo en el asistente o quita la línea.`]);
   if (n("cantidad")) l.push(["w", `Sin cantidad: ${R.pendientes.filter((p) => p.falta.includes("cantidad")).map((p) => esc(p.concepto || "línea sin nombre")).join("; ")}.`]);
   if (P.aEntero(E.merma || "0", 2) === null) l.push(["e", "La merma no es un número."]);
   const m = R.limite;
   if (m && m.estado === "supera") l.push(["e", `Tus materiales son el ${m.pct} % de la base y con el 10 % de IVA su coste no puede pasar del ${m.max} % (${esc(R.iva.cita)}, letra c). Aquí se compara tu precio de venta: si su coste de compra tampoco baja de ese límite, aplica el 21 %.`]);
   if (m && m.estado === "cumple") l.push(["ok", `Materiales: ${m.pct} % de la base; el máximo para este IVA es el ${m.max} % (${esc(R.iva.cita)}, letra c).`]);
   if (m && m.estado === "pendiente") l.push(["i", `Con todos los precios se comprueba que los materiales no pasen del ${m.max} % de la base (${esc(R.iva.cita)}, letra c).`]);
-  if (!cliente().nombre) l.push(["w", "Falta el nombre del cliente: se escribe en el asistente eléctrico."]);
+  if (!cliente().nombre) l.push(["w", "Falta el nombre del cliente: se escribe en el asistente."]);
   const f = faltaEmpresa();
   if (f.length) l.push(["w", `Faltan datos de tu empresa: ${f.join(", ")}. Escríbelos en «Mi empresa».`]);
   $("avisos").innerHTML = l.map(([c, t]) => `<li class="${c}">${t}</li>`).join("") || '<li class="ok">Todo completo. Ya puedes imprimirlo.</li>';
 }
 function pintaCambios() {
   const c = P.cambios(E.vista, MAT), t = [["Nuevo", c.nuevas], ["Ya no está", c.quitadas], ["Cambia la cantidad", c.distintas]].filter(([, l]) => l.length);
-  $("cambios").innerHTML = t.length ? `<div class="nx-obra-aviso" role="status">El cálculo eléctrico ha cambiado y la lista ya está al día. ${t.map(([n, l]) => `<b>${n}:</b> ${l.map(esc).join("; ")}.`).join(" ")} <button type="button" class="sbtn" id="bVisto">Entendido</button></div>` : "";
+  $("cambios").innerHTML = t.length ? `<div class="nx-obra-aviso" role="status">El cálculo ha cambiado y la lista ya está al día. ${t.map(([n, l]) => `<b>${n}:</b> ${l.map(esc).join("; ")}.`).join(" ")} <button type="button" class="sbtn" id="bVisto">Entendido</button></div>` : "";
 }
 function pintaTarifa() {
   $("tar-estado").textContent = TARIFA.length ? `${TARIFA.length === 1 ? "1 precio guardado" : TARIFA.length + " precios guardados"}.` : "Aún no tienes precios guardados.";
@@ -1978,6 +2015,9 @@ function pintaDatos() {
   for (const k of ["numero", "fecha", "validez", "merma", "notas", "iva"]) $("p-" + k).value = String(E[k]).startsWith("!") ? "" : E[k];
   $("p-detalle").checked = E.detalle;
 }
+// (l.neta: la medida del cálculo; con una merma que no es un número también queda pendiente lo que sí está medido: Codex, PR 378)
+// en una reforma, el cálculo no sabe qué se conserva: las líneas que el instalador no ha tocado se quitan de una vez
+const sinCantidad = () => R.lineas.filter((l) => !l.propia && !l.excluida && l.neta === null && !l.cantidadTxt && !l.precioTxt && !(l.original && !l.porDefinir));
 function calcula() { R = P.calcular(E, MAT, IVAS); }
 function pintaCuentas() {   // al escribir: solo importes y totales, sin tocar los campos
   calcula();
@@ -1991,6 +2031,7 @@ function pintaCuentas() {   // al escribir: solo importes y totales, sin tocar l
   }
   for (const c of R.capitulos) { const x = document.querySelector(`[data-cap="${c.id}"]`); if (x) x.textContent = totalCap(c); }
   $("iva-nota").textContent = R.iva ? `${IVA_NOTA[E.iva] ? IVA_NOTA[E.iva] + " " : ""}${R.iva.cita}. Península y Baleares.` : "";
+  $("bSinCantidad").hidden = !sinCantidad().length;
   pintaResumen(); pintaAvisos(); pintaImpreso();
 }
 function pintaTodo() { calcula(); pintaObra(); pintaCambios(); pintaTabla(); pintaTarifa(); pintaCuentas(); }
@@ -2017,13 +2058,14 @@ function pintaImpreso() {
       `<tr class="cap"><td colspan="4">${esc(k.nombre)}</td><td class="n">${P.euros(k.total)}</td></tr>` + k.lineas.map((l) =>
         `<tr><td>${falta(l.concepto.trim())}</td><td class="n">${cant(l)}</td><td>${esc(l.ud)}</td><td class="n">${l.precio === null ? "Pendiente" : P.aTexto(l.precio, 4, 2) + " €"}</td><td class="n">${P.euros(l.importe)}</td></tr>`).join("")).join("")}</tbody></table>`
     : `<table><thead><tr><th>Partida</th><th class="n">Importe</th></tr></thead><tbody>${caps.map((k) => `<tr><td>${esc(k.nombre)}</td><td class="n">${P.euros(k.total)}</td></tr>`).join("")}</tbody></table>`;
+  const trabajo = ASIS.filter(([k]) => listaDe(k).length).map(([, , , t]) => t).join(" · ");
   // un supuesto del cálculo no sale como un hecho: va en el papel, también si solo se imprimen las partidas (CLAUDE.md, 4 y 7)
   const sup = caps.flatMap((k) => k.lineas).filter((l) => l.supuesto).map((l) => `${l.concepto}: ${l.supuesto}.`);
   const iva = !R.iva ? ["IVA", "Pendiente"] : R.iva.tipo_pct == null ? [`IVA: inversión del sujeto pasivo (${esc(R.iva.cita)})`, "—"] : [`IVA ${R.iva.tipo_pct} %`, P.euros(R.cuota)];
   $("impr").innerHTML = `<div class="doc">${R.completo ? "" : '<div class="borrador">BORRADOR: hay precios o cantidades pendientes</div>'}
     <header><div>${em.logo ? `<img src="${esc(em.logo)}" alt="">` : ""}<b>${falta(e.razon_social)}</b><br>NIF ${falta(e.nif)}<br>${dirE ? esc(dirE) : "Dirección PENDIENTE"}${e.telefono || e.movil || e.correo ? "<br>" + [e.telefono || e.movil, e.correo].filter(Boolean).map(esc).join(" · ") : ""}</div>
     <div class="der"><h1>Presupuesto</h1>${E.numero.trim() ? `Nº ${esc(E.numero)}<br>` : ""}Fecha: ${falta(fechaES(E.fecha))}${val ? `<br>Válido ${val} días` : ""}</div></header>
-    <div class="cli"><b>Cliente:</b> ${falta(c.nombre)}${c.nif ? ` · NIF ${esc(c.nif)}` : ""}<br><b>Obra:</b> ${falta(c.dir)}<br><b>Trabajo:</b> Instalación eléctrica de baja tensión</div>
+    <div class="cli"><b>Cliente:</b> ${falta(c.nombre)}${c.nif ? ` · NIF ${esc(c.nif)}` : ""}<br><b>Obra:</b> ${falta(c.dir)}${trabajo ? `<br><b>Trabajo:</b> ${esc(trabajo)}` : ""}</div>
     ${cuerpo}<table class="tot"><tbody><tr><td>Base</td><td class="n">${P.euros(R.base)}</td></tr><tr><td>${iva[0]}</td><td class="n">${iva[1]}</td></tr><tr><td>Total</td><td class="n">${P.euros(R.total)}</td></tr></tbody></table>
     ${E.iva === "renovacion" ? `<div class="pie">El IVA del 10 % exige el pago con tarjeta, transferencia, cheque nominativo o ingreso en cuenta (${esc(R.iva.cita)}).</div>` : ""}${sup.length ? `<div class="pie"><b>Supuestos de este presupuesto</b>\n${sup.map(esc).join("\n")}</div>` : ""}${E.notas.trim() ? `<div class="pie"><b>Notas</b>\n${esc(E.notas.trim())}</div>` : ""}
     <div class="firma"><div>Por la empresa</div><div>Conforme, el cliente</div></div></div>`;
@@ -2073,6 +2115,7 @@ $("tabla").addEventListener("click", (ev) => {
   SESION.cambio(); pintaTodo();
 });
 $("anade").addEventListener("click", (ev) => {
+  if (ev.target.id === "bSinCantidad") { sinCantidad().forEach((l) => { filaDe(l.clave).excluida = true; }); SESION.cambio(); return pintaTodo(); }
   const b = ev.target.closest("[data-nueva]"); if (!b) return;
   const id = "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   E.propias.push({ id, cap: b.dataset.nueva, concepto: "", ud: b.dataset.nueva === "mano_obra" ? "h" : "ud", cantidad: "", precio: "" });
