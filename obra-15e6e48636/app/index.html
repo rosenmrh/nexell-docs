@@ -60,7 +60,7 @@
     <a class="herr tarjeta" href="/obra-15e6e48636/banco-frio"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><g stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" fill="none"><path d="M20 4v32M6.1 12l27.8 16M6.1 28l27.8-16"/><path d="M15 6l5 5 5-5M15 34l5-5 5 5M6 19l6.500-2-1.500-6.500M34 21l-6.500 2 1.500 6.500M6 21l6.500 2-1.500 6.500M34 19l-6.500-2 1.500-6.500"/></g></svg></span><b>Banco de frío industrial</b><span class="texto">Ciclo frigorífico, diagrama de Mollier, lecciones y averías.</span><span class="abrir">Abrir →</span></a>
   </div></section>
 </main>
-<footer class="pie">Versión en pruebas 0da8eb229b57 · <a href="/obra-15e6e48636/aviso-legal">Aviso legal</a> ·
+<footer class="pie">Versión en pruebas 728362105e8d · <a href="/obra-15e6e48636/aviso-legal">Aviso legal</a> ·
   <a href="/obra-15e6e48636/politica-privacidad">Privacidad</a></footer>
 </div>
 <script>
@@ -101,13 +101,23 @@
   var preparar = document.getElementById("preparar");
   if (!("serviceWorker" in navigator)) { preparar.hidden = true; return; }
   navigator.serviceWorker.register(BASE + "sw.js", { scope: BASE }).catch(function () { preparar.hidden = true; });
+  // Un archivo por mensaje (sw.js): así una línea lenta no agota el tiempo que el navegador da a cada uno.
+  var guardia = 0;
+  function fin(ok) {
+    clearTimeout(guardia);
+    preparar.textContent = ok ? "Listo para usar sin conexión" : "No se pudo preparar: vuelve a probar con conexión"; preparar.disabled = ok;
+  }
+  function pedir() {
+    clearTimeout(guardia); guardia = setTimeout(fin, 330000, false);   // el trabajador ya no va a contestar
+    navigator.serviceWorker.ready.then(function (r) { r.active.postMessage({ tipo: "preparar", porPartes: true }); });
+  }
   navigator.serviceWorker.addEventListener("message", function (e) {
     var d = e.data || {};
-    if (d.tipo === "preparado") { preparar.textContent = d.ok ? "Listo para usar sin conexión" : "No se pudo preparar: vuelve a probar con conexión"; preparar.disabled = !!d.ok; }
+    if (d.tipo !== "preparado") return;
+    if (d.ok && d.faltan) pedir(); else fin(!!d.ok);
   });
   preparar.addEventListener("click", function () {
-    preparar.disabled = true; preparar.textContent = "Preparando…";
-    navigator.serviceWorker.ready.then(function (r) { r.active.postMessage({ tipo: "preparar" }); });
+    preparar.disabled = true; preparar.textContent = "Preparando…"; pedir();
   });
 })();
 </script>
