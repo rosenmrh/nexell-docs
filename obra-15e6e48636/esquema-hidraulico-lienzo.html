@@ -1388,8 +1388,6 @@ if (typeof NexellDatos === "undefined") {
   }
   return { CAT, puertos, caja, idDe, usados, componentes, cotas };
 } });
-
-
 (function (root, api) {
   if (typeof module === "object" && module.exports) module.exports = api; else root.NxTrazado = api;
 })(typeof self !== "undefined" ? self : this, { crear(M, op) {
@@ -1646,8 +1644,6 @@ if (typeof NexellDatos === "undefined") {
   const conTubo = (e, id, c) => { const n = copia(e); Object.assign(n.tubos.find((t) => t.id === id), c); return n; };
   return { conTubo, moverExtremo, pasarPor, ANCHO, ALTO, trazar, camino, ocupacion, cabe, hueco, poner, conPieza, derivar, unir, unirATubo, borrar, borrarTubo, invertir, intercalar, colgar, boca, copia, ocupada };
 } });
-
-
 (function (root, api) {
   if (typeof module === "object" && module.exports) module.exports = api; else root.NxCad = api;
 })(typeof self !== "undefined" ? self : this, (() => {
@@ -1689,8 +1685,6 @@ if (typeof NexellDatos === "undefined") {
   const tuboV = (x, y0, y1, e, m) => tinta(rc(n(x - e), y0, n(2 * e), n(y1 - y0)), m[1]) + tinta(rc(n(x - e * 0.7), y0, n(e * 0.4), n(y1 - y0)), m[0]) + tinta(rc(n(x + e * 0.55), y0, n(e * 0.45), n(y1 - y0)), m[2]) + f(`M${n(x - e)},${y0}V${y1}M${n(x + e)},${y0}V${y1}`);
   return { MAT, tinta, cilH, cilV, tuboH, tuboV, INK, GR, LETRA, G, F, X, W, R, R2, defs, n, p, g, f, eje, rc, ci, th, tv, br, bv, tq, tx, flecha, aletas, vent, esfera };
 })());
-
-
 (function (root, api) {
   if (typeof module === "object" && module.exports) module.exports = api(require("./cad.js")); else root.NxPlano = api(root.NxCad);
 })(typeof self !== "undefined" ? self : this, ((CAD) => {
@@ -1869,8 +1863,6 @@ if (typeof NexellDatos === "undefined") {
   }
   return { crear, union, flechas };
 }));
-
-
 (function (root, api) {
   if (typeof module === "object" && module.exports) module.exports = api; else root.NxMedir = api;
 })(typeof self !== "undefined" ? self : this, (() => {
@@ -1955,8 +1947,6 @@ if (typeof NexellDatos === "undefined") {
   }
   return { crear };
 })());
-
-
 (function (root) {
   "use strict";
   const TEXTOS = {
@@ -2404,8 +2394,6 @@ if (typeof NexellDatos === "undefined") {
   }
   root.NxPantalla = { montar };
 })(self);
-
-
 (function (root, api) {
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.NexellSimbHid = api;
@@ -5111,8 +5099,6 @@ if (typeof NexellDatos === "undefined") {
 "referencia":"CTE DB-HS, sección HS 4, Apéndice D «Simbología» (RD 314/2006, Suplemento del BOE núm. 74, 28/03/2006, pág. 226), I-27 «PASATUBOS»"
 }
 } }));
-
-
 (function (root, api) {
   if (typeof module === "object" && module.exports) module.exports = api; else root.NxBancoAire = api;
 })(typeof self !== "undefined" ? self : this, (() => {
@@ -5262,8 +5248,6 @@ if (typeof NexellDatos === "undefined") {
   }
   return { CAT, PAPEL, NOMBRE, TERMINAL, FAMILIA: G, DESAGUE, separar, imposibles, clases, PARTIDA, repasar, circular, serie, sistemas, cuentas, sano, papeles, SALE, desagues, bajante, gotea };
 })());
-
-
 (function (root, api) {
   if (typeof module === "object" && module.exports) module.exports = api; else root.NxBancoFrio = api;
 })(typeof self !== "undefined" ? self : this, (() => {
@@ -5315,8 +5299,6 @@ if (typeof NexellDatos === "undefined") {
   const aviso = (a) => ({ ...a, frio: true, titulo: texto(a.titulo), porque: texto(a.porque), arreglo: texto(a.arreglo), ...(a.sintoma ? { sintoma: texto(a.sintoma) } : {}) });
   return { partir, boca, canal, claves, imposibles, aviso, texto };
 })());
-
-
 (function (root, f) {
   if (typeof module === "object" && module.exports) module.exports = f(require("../comun/piezas.js"), require("./aire.js"), require("./frio.js"));
   else root.NxBancoMotor = f(root.NxPiezas, root.NxBancoAire, root.NxBancoFrio);
@@ -6073,8 +6055,6 @@ if (typeof NexellDatos === "undefined") {
   const cotaBoca = (e) => (k) => { const p = e.piezas.find((x) => x.id === idDe(k)); return puertos(p)[k.slice(k.indexOf(".") + 1)].y; };
   return { AIRE, FRIO, AISLAR, cotaBoca, gobierna, base, vale, esV3, viaV3, CAT, PROT, MIXTA_KW, SERVICIO, AGUA, aisla, EMISOR, GENERA, OFICIO, RITE, puertos, caja, circular, calor, componentes, cotas, puntosAltos, revisar, imposibles, admite, usados, idDe };
 });
-
-
 (function (root, f) {
   if (typeof module === "object" && module.exports) module.exports = f(require("./motor.js"), require("../comun/trazado.js"));
   else root.NxBancoTrazado = f(root.NxBancoMotor, root.NxTrazado);
@@ -6166,8 +6146,6 @@ if (typeof NexellDatos === "undefined") {
   }
   return { ...Z, arreglar, completar, admite: M.admite };
 });
-
-
 (function (root, f) {
   if (typeof module === "object" && module.exports) module.exports = f(require("./motor.js"), require("./arreglos.js"));
   else root.NxBancoRetos = f(root.NxBancoMotor, root.NxBancoTrazado);
@@ -6353,8 +6331,6 @@ if (typeof NexellDatos === "undefined") {
   }
   return { LECCIONES, AVERIAS, monta, ejemplo: () => Z.completar(conAcs()) };
 });
-
-
 (function (root, f) {
   if (typeof module === "object" && module.exports) module.exports = f(require("../../simbolos_hidraulicos.js"));
   else root.NxLienzo2D = f(root.NexellSimbHid);
@@ -6607,8 +6583,6 @@ if (typeof NexellDatos === "undefined") {
   }
   return { MAPA, COLOR, C, NO_NORMA, comprobar, dibujar, servicios, crear };
 });
-
-
 (function (root, f) {
   if (typeof module === "object" && module.exports) module.exports = f(require("../banco/hidraulica/motor.js"));
   else root.NxLienzoObra = f(root.NxBancoMotor);
@@ -6645,8 +6619,6 @@ if (typeof NexellDatos === "undefined") {
   }
   return { revisar, POSICION };
 });
-
-
 (function (root, f) {
   if (typeof module === "object" && module.exports) module.exports = f(require("../banco/hidraulica/arreglos.js"), require("../banco/hidraulica/motor.js"));
   else root.NxLienzoDesde = f(root.NxBancoTrazado, root.NxBancoMotor);
@@ -6775,8 +6747,6 @@ if (typeof NexellDatos === "undefined") {
   }
   return { aLienzo, uniones, piezas };
 });
-
-
 (function (root, api) {
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.NexellPlanoHid = api;
@@ -6926,8 +6896,6 @@ const tx = (x, y, s, o) => { o = o || 'font-size="2.6"'; return `<text x="${r2(x
   }
   return Object.freeze({ VERSION: "0.1.0", PAPEL, ORIGEN, leyenda, simbolosDe, hoja });
 })());
-
-
 (function (root, api) {
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.NexellPlanoDxf = api;
@@ -7182,8 +7150,6 @@ const tx = (x, y, s, o) => { o = o || 'font-size="2.6"'; return `<text x="${r2(x
   }
   return Object.freeze({ VERSION: "0.1.0", CAPAS, dxf, bytes, trazosPath, transform });
 })());
-
-
 (function (root, f) {
   if (typeof module === "object" && module.exports) module.exports = f();
   else root.NxLienzoPlano = f();
@@ -7277,8 +7243,6 @@ const tx = (x, y, s, o) => { o = o || 'font-size="2.6"'; return `<text x="${r2(x
   }
   return { avisos, obraDe, hoja, montar };
 });
-
-
 (function () {
   "use strict";
   const M = NxBancoMotor, L = NxLienzo2D, C = L.COLOR;
