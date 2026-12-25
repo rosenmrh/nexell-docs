@@ -194,11 +194,12 @@ html body .app{display:grid;grid-template:minmax(0,1fr) auto auto/236px minmax(0
 .campos .val{display:flex;align-items:center;gap:5px;flex:none}.campos i{font-style:normal;font-size:13px;color:var(--mut)}.campos input{width:74px;height:36px;border:1px solid #B8C2CA;padding:0 7px;font:inherit;text-align:right}.campos select{width:132px;min-height:36px;font-size:14px;margin:0;padding:0 4px}
 .lect{display:grid;grid-template-columns:auto auto;gap:3px 12px;margin:6px 0 8px;font-size:14px}.lect dt{color:var(--mut)}.lect dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
 .globo{max-height:calc(100% - 76px);overflow-y:auto}
+.cat.buscando{display:flex;flex-direction:column}.cat.buscando>*{flex:none}
 .vista{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:6px}
 .vista .b{padding:0 10px;min-width:44px;min-height:44px}.vista .b[aria-pressed=true],#bDat[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
 @media (min-width:901px){.vista{gap:4px}.vista .b{min-height:38px}}   
 .barra{position:absolute;left:12px;top:12px;right:76px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}.barra>*{pointer-events:auto}.barra .b{min-height:44px}
-.globo{position:absolute;z-index:2;width:300px;background:#fff;border:1px solid var(--ink);padding:12px;box-shadow:0 8px 28px rgba(15,36,54,.22);pointer-events:auto}
+.globo{position:absolute;z-index:4;width:300px;background:#fff;border:1px solid var(--ink);padding:12px;box-shadow:0 8px 28px rgba(15,36,54,.22);pointer-events:auto}
 .globo h3{font-size:16px;margin-bottom:3px;padding-right:30px}.globo p{font-size:14px}.globo p+p{margin-top:5px;color:var(--mut)}
 .globo .acc{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.globo .x{position:absolute;right:4px;top:4px;width:36px;height:36px;border:0;background:none;font-size:20px}
 
@@ -253,7 +254,7 @@ details summary{min-height:38px;display:flex;align-items:center;gap:6px}details 
 @media (min-width:1280px) and (max-width:1499px){.aula .nx-cab h1{white-space:normal;flex:0 1 auto;width:min-content;min-width:130px;line-height:1.1}.aula .nx-cab .kpis{gap:3px}}
 @media (min-width:1366px) and (max-width:1499px){.aula .nx-cab h1{min-width:172px}}
 @media (max-width:1599px){.aula .nx-cab h1 small{display:none}}
-@media (min-width:901px){.aula .nx-cab .guardado{min-width:0}.aula .nx-cab{flex-wrap:nowrap;height:auto;padding-top:6px;padding-bottom:6px;gap:10px}.aula .nx-cab .kpis{order:0;flex:0 1 auto;width:auto;margin:0 auto 0 0;flex-wrap:nowrap;overflow-x:auto;height:auto;flex-shrink:1;min-width:0}.aula .nx-cab .kpis .kpi{flex:none!important}.aula .kpi :is(b,span){white-space:nowrap}}
+@media (min-width:901px){.aula .nx-cab .guardado{min-width:0}.aula .nx-cab{flex-wrap:nowrap;height:auto;padding-top:6px;padding-bottom:6px;gap:10px}.aula .nx-cab .kpis{order:0;flex:0 1 auto;width:auto;margin:0 auto 0 0;flex-wrap:nowrap;overflow-x:auto;height:auto;flex-shrink:1;min-width:0}.aula .nx-cab .kpis .kpi{flex:0 1 auto!important;min-width:min-content}.aula .kpi b{white-space:nowrap}.aula .kpi span{white-space:normal;line-height:1.15}}
 @media (min-width:901px){.clases{max-width:calc(100% - 126px)}html body .app{grid-template-rows:minmax(380px,1fr) auto auto;overflow-y:auto}.app>.cat,.app>aside{position:sticky;top:0;max-height:calc(100dvh - 76px)}}
 
 @media (min-width:761px){.aula .nx-cab:has(.guardado.fallo){position:relative;height:auto;padding-bottom:28px}.aula .nx-cab .guardado.fallo{position:absolute;left:14px;right:14px;bottom:5px;text-align:left;white-space:normal}}
@@ -320,11 +321,11 @@ button,summary,.pin{touch-action:manipulation}.fi{touch-action:pan-y}
   const FORMATO = 1;
   const PAUSA_AUTOGUARDADO = 1200;
   const CLAVES_OBRA = ["nexell.termico.obra", "nexell.electrico.obra", "nexell.unifilar.obra", "nexell.hidraulico.obra",
-    "nexell.presupuesto.obra"];
+    "nexell.presupuesto.obra", "nexell.gas.obra", "nexell.foto_cuadro.obra", "nexell.foto_instalacion.obra"];
   const ACTIVA = "nexell.obra.activa";
   const INDICE = "nexell.obras.indice", ACTUAL = "nexell.obras.actual", PREF = "nexell.obras.";
   const NOMBRE_HERR = { "nexell.termico.obra": "térmico", "nexell.electrico.obra": "eléctrico", "nexell.unifilar.obra": "unifilar",
-    "nexell.hidraulico.obra": "hidráulico", "nexell.presupuesto.obra": "presupuesto" };
+    "nexell.hidraulico.obra": "hidráulico", "nexell.presupuesto.obra": "presupuesto", "nexell.gas.obra": "gas", "nexell.foto_cuadro.obra": "foto del cuadro", "nexell.foto_instalacion.obra": "foto de la instalación" };
   function alm() { try { const a = window.localStorage; a.getItem(INDICE); return a; } catch (e) { return null; } }
   function indice(a) {
     try { const l = JSON.parse(a.getItem(INDICE) || "[]"); return Array.isArray(l) ? l.filter((x) => x && typeof x.id === "string") : []; }
@@ -671,7 +672,7 @@ button,summary,.pin{touch-action:manipulation}.fi{touch-action:pan-y}
   const MAX_MATERIALES = 300;
   const MAX_UNIFILAR = 1500000;
   const NOMBRES = { termico: "el asistente térmico", electrico: "el asistente eléctrico", unifilar: "el editor del unifilar",
-    calculadora: "la calculadora de cables" };
+    calculadora: "la calculadora de cables", gas: "el asistente de gas" };
   const txt = (v) => (typeof v === "string" ? v.trim() : typeof v === "number" && isFinite(v) ? String(v) : "");
   function limpiar(o, claves) {
     const r = {};
@@ -696,7 +697,7 @@ button,summary,.pin{touch-action:manipulation}.fi{touch-action:pan-y}
   const fechaISO = (x) => { const f = txt(x); return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/.test(f) && !isNaN(Date.parse(f)) ? f : ""; };
   function limpiarTermica(t) {
     const m = t && typeof t === "object" ? limpiarMateriales(t.materiales) : null;
-    return m ? { fecha: fechaISO(t.fecha), materiales: m } : null;
+    return m ? { fecha: fechaISO(t.fecha), materiales: m, ...(["nueva_construccion", "reforma"].includes(t.intervencion) ? { intervencion: t.intervencion } : {}) } : null;
   }
   function limpiarUnifilar(u) {
     if (!u || typeof u !== "object" || !u.ficha || typeof u.ficha !== "object" || Array.isArray(u.ficha)) return null;
@@ -1092,6 +1093,15 @@ if (typeof NexellDatos === "undefined") {
     ["tecnico", "fax", "Fax", "tel"],
     ["tecnico", "correo", "Correo electrónico", "email"],
   ].map(([g, k, etiqueta, tipo, lista]) => ({ g, k, etiqueta, tipo, lista }));
+  const CAMPOS_GAS = [
+    ["categoria_empresa", "Categoría de gas de la empresa", "select", "categoria_gas"],
+    ["numero_registro", "Nº de registro de empresa de gas", "text"],
+    ["registro_expedido_por", "Registro expedido por", "text"],
+    ["seguro_eur", "Seguro de responsabilidad civil (€ por siniestro)", "text"],
+    ["categoria_instalador", "Categoría de gas del instalador", "select", "categoria_gas"],
+    ["numero_carne", "Nº de carné de instalador de gas", "text"],
+    ["carne_expedido_por", "Carné expedido por", "text"],
+  ].map(([k, etiqueta, tipo, lista]) => ({ g: "gas", k, etiqueta, tipo, lista }));
   const NIFS = { "empresa.nif": "NIF de la empresa", "empresa.instalador_nif": "NIF del instalador" };
   const BASICOS = ["empresa.razon_social", "empresa.nif", "empresa.categoria", "empresa.registro_industrial",
     "empresa.tipo_via", "empresa.via", "empresa.numero", "empresa.cp", "empresa.municipio", "empresa.provincia",
@@ -1106,8 +1116,8 @@ if (typeof NexellDatos === "undefined") {
     return logo.length > MAX_LOGO ? "El logotipo es demasiado grande: usa una imagen de menos de 200 KB." : null;
   }
   function normalizar(d) {
-    const perfil = { empresa: {}, tecnico: {} }, errores = [];
-    for (const c of CAMPOS) {
+    const perfil = { empresa: {}, tecnico: {}, gas: {} }, errores = [];
+    for (const c of CAMPOS.concat(CAMPOS_GAS)) {
       let v = txt(d && d[c.g] && d[c.g][c.k]);
       if (!v) continue;
       const nom = NIFS[c.g + "." + c.k];
@@ -1118,6 +1128,7 @@ if (typeof NexellDatos === "undefined") {
       }
       perfil[c.g][c.k] = v;
     }
+    if (!Object.keys(perfil.gas).length) delete perfil.gas;
     const e = perfil.empresa;
     const completo = [e.instalador_nombre, e.instalador_apellido1, e.instalador_apellido2].filter(Boolean).join(" ");
     if (completo) e.instalador = completo;
@@ -1125,7 +1136,7 @@ if (typeof NexellDatos === "undefined") {
     if (err) errores.push(err); else if (d && d.logo) perfil.logo = d.logo;
     return { perfil, errores };
   }
-  const vacia = (p) => !p || (!Object.keys(p.empresa || {}).length && !Object.keys(p.tecnico || {}).length && !p.logo);
+  const vacia = (p) => !p || (!Object.keys(p.empresa || {}).length && !Object.keys(p.tecnico || {}).length && !Object.keys(p.gas || {}).length && !p.logo);
   function leer() {
     const a = almacen();
     if (!a) return null;
@@ -1138,6 +1149,7 @@ if (typeof NexellDatos === "undefined") {
   }
   function guardar(d) {
     const a = almacen();
+    if (d && !Object.prototype.hasOwnProperty.call(d, "gas")) { const ya = leer(); if (ya && ya.gas) d = { ...d, gas: ya.gas }; }
     const { perfil, errores } = normalizar(d);
     if (errores.length) return { ok: false, errores };
     if (!a) return { ok: false, errores: errores.concat(["Este navegador no deja guardar (¿ventana privada?)."]) };
@@ -1147,14 +1159,15 @@ if (typeof NexellDatos === "undefined") {
       return { ok: true, errores };
     } catch (e) { return { ok: false, errores: errores.concat(["No se ha podido guardar: el navegador no tiene sitio."]) }; }
   }
-  function faltan(p) {
+  function faltan(p, gas) {
     p = p || leer() || { empresa: {}, tecnico: {} };
-    return BASICOS.filter((r) => { const [g, k] = r.split("."); return !(p[g] && p[g][k]); })
-      .map((r) => CAMPOS.find((c) => c.g + "." + c.k === r).etiqueta);
+    const lista = gas ? BASICOS.filter((r) => r !== "empresa.categoria" && r !== "empresa.registro_industrial").concat(CAMPOS_GAS.map((c) => "gas." + c.k)) : BASICOS;
+    return lista.filter((r) => { const [g, k] = r.split("."); return !(p[g] && p[g][k]); })
+      .map((r) => CAMPOS.concat(CAMPOS_GAS).find((c) => c.g + "." + c.k === r).etiqueta);
   }
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  function pintarBoton(b) {
-    const f = faltan();
+  function pintarBoton(b, gas) {
+    const f = faltan(null, gas);
     b.textContent = f.length ? "Rellenar Mi empresa" : "Mi empresa";
     b.title = f.length ? "Datos de tu empresa e instalador, una vez para todas las obras. Faltan: " + f.join(", ") + "."
       : "Datos de tu empresa e instalador, guardados para tus impresos";
@@ -1164,14 +1177,14 @@ if (typeof NexellDatos === "undefined") {
   function montar(op) {
     const b = op && op.boton;
     if (!b || typeof document === "undefined") return null;
-    const listas = (op && op.listas) || {};
+    const listas = (op && op.listas) || {}, gas = !!op.gas, campos = gas ? CAMPOS.concat(CAMPOS_GAS) : CAMPOS;
     const d = document.createElement("dialog");
     d.className = "salir nx-empresa"; d.id = "dlgEmpresa"; d.setAttribute("aria-labelledby", "dlgEmpresaTit");
     let grupoAnt = "";
-    const filas = CAMPOS.map((c) => {
+    const filas = campos.map((c) => {
       const id = `emp-${c.g}-${c.k}`;
       let cab = "";
-      const gr = c.g === "tecnico" ? "Técnico cualificado (solo si firma él la memoria técnica de diseño)"
+      const gr = c.g === "gas" ? "Habilitación de gas" : c.g === "tecnico" ? "Técnico cualificado (solo si firma él la memoria técnica de diseño)"
         : /^instalador/.test(c.k) ? "Instalador habilitado que firma" : "Empresa instaladora";
       if (gr !== grupoAnt) { cab = `<h3>${esc(gr)}</h3>`; grupoAnt = gr; }
       const campo = c.tipo === "select"
@@ -1218,9 +1231,10 @@ if (typeof NexellDatos === "undefined") {
       if (!x) return;
       if (x.dataset.emp === "cancelar") { d.close(); return; }
       const datos = { empresa: {}, tecnico: {}, logo };
+      if (gas) datos.gas = {};
       d.querySelectorAll("[data-g]").forEach((el) => { datos[el.dataset.g][el.dataset.k] = el.value; });
       const r = guardar(datos);
-      pintarBoton(b);
+      pintarBoton(b, gas);
       delete d.querySelector("#emp-errores").dataset.logo;
       if (!r.ok) { d.querySelector("#emp-errores").textContent = r.errores.join(" ") + " No se ha guardado nada: corrígelo y vuelve a pulsar «Guardar mi empresa»."; return; }
       d.close();
@@ -1228,17 +1242,17 @@ if (typeof NexellDatos === "undefined") {
     });
     window.addEventListener("storage", (ev) => {
       if (ev.key !== CLAVE && ev.key !== null) return;
-      pintarBoton(b);
+      pintarBoton(b, gas);
       if (d.open) rellenar();
       try { window.dispatchEvent(new CustomEvent("nexell:empresa")); } catch (e) {  }
     });
     b.addEventListener("click", () => { rellenar(); if (typeof d.showModal === "function") d.showModal(); else d.setAttribute("open", ""); });
-    pintarBoton(b);
+    pintarBoton(b, gas);
     return d;
   }
-  return { CLAVE, FORMATO, CAMPOS, BASICOS, nifError, logoError, normalizar, leer, guardar, faltan, montar };
+  return { CLAVE, FORMATO, CAMPOS, CAMPOS_GAS, BASICOS, nifError, logoError, normalizar, leer, guardar, faltan, montar };
 });
-(function () { const go = () => { const b = document.getElementById("bEmpresa"); if (b && !b.dataset.montado) { b.dataset.montado = "1"; NexellEmpresa.montar({ boton: b, listas: {"tipo_via": ["CALLE", "ACCESO", "ACUEDUCTO", "AERODROMO", "AEROPUERTO", "ALAMEDA", "ALMACEN", "ALTO", "APARTAMENTO", "ARROYO", "AUTOVIA", "AVENIDA", "BAJADA", "BARRANCO", "BARRIADA", "BARRIO", "BASILICA", "BLOQUE", "BULEVAR", "CALLEJA", "CALLEJON", "CAMINO", "CAMPAMENTO", "CANAL", "CANTON", "CAÑADA", "CARRERA", "CARRETERA", "CARRIL", "CERRO", "COLONIA", "COSTANILLA", "CUESTA", "DEHESA", "FINCA", "GLORIETA", "GRAN VIA", "PARAJE", "PARCELA", "PARQUE", "PASADIZO", "PASAJE", "PASEO", "PLAZA", "PLAZUELA", "POBLADO", "POLIGONO", "RINCON", "RINCONADA", "RONDA", "ROTONDA", "SECTOR", "SENDA", "TRASERA", "TRAVESIA", "URBANIZACION", "VEREDA", "VIA"], "categoria": ["Básica", "Especialista"]} }); } }; if (typeof document === "undefined") return; if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go(); })();
+(function () { const go = () => { const b = document.getElementById("bEmpresa"); if (b && !b.dataset.montado) { b.dataset.montado = "1"; NexellEmpresa.montar({ boton: b, gas: !!document.querySelector("[data-nx-gas]"), listas: {"tipo_via": ["CALLE", "ACCESO", "ACUEDUCTO", "AERODROMO", "AEROPUERTO", "ALAMEDA", "ALMACEN", "ALTO", "APARTAMENTO", "ARROYO", "AUTOVIA", "AVENIDA", "BAJADA", "BARRANCO", "BARRIADA", "BARRIO", "BASILICA", "BLOQUE", "BULEVAR", "CALLEJA", "CALLEJON", "CAMINO", "CAMPAMENTO", "CANAL", "CANTON", "CAÑADA", "CARRERA", "CARRETERA", "CARRIL", "CERRO", "COLONIA", "COSTANILLA", "CUESTA", "DEHESA", "FINCA", "GLORIETA", "GRAN VIA", "PARAJE", "PARCELA", "PARQUE", "PASADIZO", "PASAJE", "PASEO", "PLAZA", "PLAZUELA", "POBLADO", "POLIGONO", "RINCON", "RINCONADA", "RONDA", "ROTONDA", "SECTOR", "SENDA", "TRASERA", "TRAVESIA", "URBANIZACION", "VEREDA", "VIA"], "categoria": ["Básica", "Especialista"], "categoria_gas": ["A", "B", "C"]} }); } }; if (typeof document === "undefined") return; if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go(); })();
 (function (root) {
   "use strict";
   const RE = /^[-+]?(\d+([.,]\d*)?|[.,]\d+)$/;
@@ -1248,6 +1262,7 @@ if (typeof NexellDatos === "undefined") {
     t = String(t == null ? "" : t).trim();
     if (t === "") return "";
     if (MILES.test(t)) return null;
+    if (/^[-+]?[1-9]\d{0,2}(\.\d{3})+,\d+$/.test(t)) return t.replace(/\./g, "").replace(",", ".");
     return RE.test(t) ? t.replace(",", ".") : null;
   }
   const api = { normaliza, esMiles };
@@ -6272,7 +6287,7 @@ void main() {
   };
 })(typeof window === "undefined" ? globalThis : window);
 </script>
-<script>const NX_LITERALES={"08_tt": "El esquema TT tiene un punto de alimentación, generalmente el neutro o compensador, conectado directamente a tierra. Las masas de la instalación receptora están conectadas a una toma de tierra separada de la toma de tierra de la alimentación (figura 4).", "17_iga": "– Un interruptor general automático de corte omnipolar, que permita su accionamiento manual y que esté dotado de elementos de protección contra sobrecarga y cortocircuitos. Este interruptor será independiente del interruptor de control de potencia.", "17_dif": "– Un interruptor diferencial general, destinado a la protección contra contactos indirectos de todos los circuitos; salvo que la protección contra contactos indirectos se efectúe mediante otros dispositivos de acuerdo con la ITC-BT-24.", "17_circuitos": "– Dispositivos de corte omnipolar, destinados a la protección contra sobrecargas y cortocircuitos de cada uno de los circuitos interiores de la vivienda o local.", "17_serie": "Si por el tipo o carácter de la instalación se instalase un interruptor diferencial por cada circuito o grupo de circuitos, se podría prescindir del interruptor diferencial general, siempre que queden protegidos todos los circuitos. En el caso de que se instale más de un interruptor diferencial en serie, existirá una selectividad entre ellos.", "17_corte": "El interruptor general automático de corte omnipolar tendrá poder de corte suficiente para la intensidad de cortocircuito que pueda producirse en el punto de su instalación, de 4.500 A como mínimo.", "17_polos": "Los dispositivos de protección contra sobrecargas y cortocircuitos de los circuitos interiores serán de corte omnipolar y tendrán los polos protegidos que corresponda al número de fases del circuito que protegen. Sus características de interrupción estarán de acuerdo con las corrientes admisibles de los conductores del circuito que protegen.", "18_borne": "En toda instalación de puesta a tierra debe preverse un borne principal de tierra, al cual deben unirse los conductores siguientes:", "18_masas": "En el circuito de conexión a tierra, los conductores de protección unirán las masas al conductor de tierra.", "18_aparato": "Ningún aparato deberá ser intercalado en el conductor de protección, aunque para los ensayos podrán utilizarse conexiones desmontables mediante útiles adecuados.", "18_serie": "Las masas de los equipos a unir con los conductores de protección no deben ser conectadas en serie en un circuito de protección, con excepción de las envolventes montadas en fábrica o canalizaciones prefabricadas mencionadas anteriormente.", "19_caida": "La sección de los conductores a utilizar se determinará de forma que la caída de tensión entre el origen de la instalación interior y cualquier punto de utilización sea, salvo lo prescrito en las Instrucciones particulares, menor del 3 % de la tensión nominal para cualquier circuito interior de viviendas, y para otras instalaciones interiores o receptoras, del 3 % para alumbrado y del 5 % para los demás usos. Esta caída de tensión se calculará considerando alimentados todos los aparatos de utilización susceptibles de funcionar simultáneamente. El valor de la caída de tensión podrá compensarse entre la de la instalación interior y la de las derivaciones individuales, de forma que la caída de tensión total sea inferior a la suma de los valores límites especificados para ambas, según el tipo de esquema utilizado.", "19_neutro_seccion": "En instalaciones interiores, para tener en cuenta las corrientes armónicas debidas cargas no lineales y posibles desequilibrios, salvo justificación por cálculo, la sección del conductor neutro será como mínimo igual a la de las fases.", "19_colores": "Los conductores de la instalación deben ser fácilmente identificables, especialmente por lo que respecta al conductor neutro y al conductor de protección. Esta identificación se realizará por los colores que presenten sus aislamientos. Cuando exista conductor neutro en la instalación o se prevea para un conductor de fase su pase posterior a conductor neutro, se identificarán éstos por el color azul claro. Al conductor de protección se le identificará por el color verde-amarillo. Todos los conductores de fase, o en su caso, aquellos para los que no se prevea su pase posterior a neutro, se identificarán por los colores marrón o negro.", "19_gris": "Cuando se considere necesario identificar tres fases diferentes, se utilizará también el color gris.", "19_pe": "Se aplicará lo indicado en la Norma UNE 20.460-5-54 en su apartado 543. Como ejemplo, para los conductores de protección que estén constituidos por el mismo metal que los conductores de fase o polares, tendrán una sección mínima igual a la fijada en la tabla 2, en función de la sección de los conductores de fase o polares de la instalación; en caso de que sean de distinto material, la sección se determinará de forma que presente una conductividad equivalente a la que resulta de aplicar la tabla 2.", "19_division": "Las instalaciones se subdividirán de forma que las perturbaciones originadas por averías que puedan producirse en un punto de ellas, afecten solamente a ciertas partes de la instalación, por ejemplo a un sector del edificio, a un piso, a un solo local, etc., para lo cual los dispositivos de protección de cada circuito estarán adecuadamente coordinados y serán selectivos con los dispositivos generales de protección que les precedan.", "19_equilibrio": "Para que se mantenga el mayor equilibrio posible en la carga de los conductores que forman parte de una instalación, se procurará que aquella quede repartida entre sus fases o conductores polares.", "19_neutro": "El conductor neutro o compensador no podrá ser interrumpido salvo cuando el corte se establezca por interruptores omnipolares.", "19_aislamiento": "Las instalaciones deberán presentar una resistencia de aislamiento al menos igual a los valores indicados en la tabla siguiente:", "19_conexiones": "En ningún caso se permitirá la unión de conductores mediante conexiones y/o derivaciones por simple retorcimiento o arrollamiento entre sí de los conductores, sino que deberá realizarse siempre utilizando bornes de conexión montados individualmente o constituyendo bloques o regletas de conexión; puede permitirse asimismo, la utilización de bridas de conexión. Siempre deberán realizarse en el interior de cajas de empalme y/o de derivación salvo en los casos indicados en el apartado 3.1 de la ITC-BT-21. Si se trata de conductores de varios alambres cableados, las conexiones se realizarán de forma que la corriente se reparta por todos los alambres componentes y si el sistema adoptado es de tornillo de apriete entre una arandela metálica bajo su cabeza y una superficie metálica, los conductores de sección superior a 6 mm2 deberán conectarse por medio de terminales adecuados, de forma que las conexiones no queden sometidas a esfuerzos mecánicos.", "22_todo": "Todo circuito estará protegido contra los efectos de las sobreintensidades que puedan presentarse en el mismo, para lo cual la interrupción de este circuito se realizará en un tiempo conveniente o estará dimensionado para las sobreintensidades previsibles.", "22_sobrecarga": "a) Protección contra sobrecargas. El límite de intensidad de corriente admisible en un conductor ha de quedar en todo caso garantizada por el dispositivo de protección utilizado.", "22_corto": "b) Protección contra cortocircuitos. En el origen de todo circuito se establecerá un dispositivo de protección contra cortocircuitos cuya capacidad de corte estará de acuerdo con la intensidad de cortocircuito que pueda presentarse en el punto de su conexión. Se admite, no obstante, que cuando se trate de circuitos derivados de uno principal, cada uno de estos circuitos derivados disponga de protección contra sobrecargas, mientras que un solo dispositivo general pueda asegurar la protección contra cortocircuitos para todos los circuitos derivados.", "24_complementaria": "El empleo de dispositivos de corriente diferencial-residual, cuyo valor de corriente diferencial asignada de funcionamiento sea inferior o igual a 30 mA, se reconoce como medida de protección complementaria en caso de fallo de otra medida de protección contra los contactos directos o en caso de imprudencia de los usuarios.", "24_limite": "La tensión límite convencional es igual a 50 V, valor eficaz en corriente alterna, en condiciones normales. En ciertas condiciones pueden especificarse valores menos elevados, como por ejemplo, 24 V para las instalaciones de alumbrado público contempladas en la ITC-BT-09, apartado 10.", "24_masas": "Todas las masas de los equipos eléctricos protegidos por un mismo dispositivo de protección, deben ser interconectadas y unidas por un conductor de protección a una misma toma de tierra. Si varios dispositivos de protección van montados en serie, esta prescripción se aplica por separado a las masas protegidas por cada dispositivo.", "24_tt": "Se cumplirá la siguiente condición: RA x Ia ≤ U donde: RA es la suma de las resistencias de la toma de tierra y de los conductores de protección de masas. Ia es la corriente que asegura el funcionamiento automático del dispositivo de protección. Cuando el dispositivo de protección es un dispositivo de corriente diferencial-residual es la corriente diferencial-residual asignada. U es la tensión de contacto límite convencional (50, 24V u otras, según los casos).", "24_selectivo": "Con miras a la selectividad pueden instalarse dispositivos de corriente diferencial-residual temporizada (por ejemplo del tipo «S») en serie con dispositivos de protección diferencial-residual de tipo general, con un tiempo de funcionamiento como máximo igual a 1 s.", "25_iga": "– Un interruptor general automático de corte omnipolar con accionamiento manual, de intensidad nominal mínima de 25 A y dispositivos de protección contra sobrecargas y cortocircuitos. El interruptor general es independiente del interruptor para el control de potencia (ICP) y no puede ser sustituido por éste.", "25_dif": "– Uno o varios interruptores diferenciales que garanticen la protección contra contactos indirectos de todos los circuitos, con una intensidad diferencial-residual máxima de 30 mA e intensidad asignada superior o igual que la del interruptor general. Cuando se usen interruptores diferenciales en serie, habrá que garantizar que todos los circuitos quedan protegidos frente a intensidades diferenciales-residuales de 30 mA como máximo, pudiéndose instalar otros diferenciales de intensidad superior a 30 mA en serie, siempre que se cumpla lo anterior.", "44_masas": "Las partes metálicas accesibles de los receptores de alumbrado que no sean de Clase II o Clase III, deberán conectarse de manera fiable y permanente al conductor de protección del circuito. Se entiende como accesibles aquellas partes incluidas dentro del volumen de accesibilidad definido en la ITC-BT-24.", "47_conductores": "Los conductores de conexión que alimentan a un solo motor deben estar dimensionados para una intensidad del 125 % de la intensidad a plena carga del motor. En los motores de rotor devanado, los conductores que conectan el rotor con el dispositivo de arranque –conductores secundarios– deben estar dimensionados, asimismo, para el 125 % de la intensidad a plena carga del rotor. Si el motor es para servicio intermitente, los conductores secundarios pueden ser de menor sección según el tiempo de funcionamiento continuado, pero en ningún caso tendrán una sección inferior a la que corresponde al 85 % de la intensidad a plena carga en el rotor.", "47_varios": "Los conductores de conexión que alimentan a varios motores, deben estar dimensionados para una intensidad no inferior a la suma del 125 % de la intensidad a plena carga del motor de mayor potencia, más la intensidad a plena carga de todos los demás.", "47_proteccion": "Los motores deben estar protegidos contra cortocircuitos y contra sobrecargas en todas sus fases, debiendo esta última protección ser de tal naturaleza que cubra, en los motores trifásicos, el riesgo de la falta de tensión en una de sus fases.", "47_estrella": "En el caso de motores con arrancador estrella-triángulo, se asegurará la protección, tanto para la conexión en estrella como en triángulo. Las características de los dispositivos de protección deben estar de acuerdo con las de los motores a proteger y con las condiciones de servicio previstas para estos, debiendo seguirse las indicaciones dadas por el fabricante de los mismos.", "47_tension": "Los motores deben estar protegidos contra la falta de tensión por un dispositivo de corte automático de la alimentación, cuando el arranque espontáneo del motor, como consecuencia del restablecimiento de la tensión, pueda provocar accidentes, o perjudicar el motor, de acuerdo con la norma UNE 20.460-4-45.", "47_auto": "Cuando el motor arranque automáticamente en condiciones preestablecidas, no se exigirá el dispositivo de protección contra la falta de tensión, pero debe quedar excluida la posibilidad de un accidente en caso de arranque espontáneo. Si el motor tuviera que llevar dispositivos limitadores de la potencia absorbida en el arranque, es obligatorio, para quedar incluidos en la anterior excepción, que los dispositivos de arranque vuelvan automáticamente a la posición inicial al originarse una falta de tensión y parada del motor.", "47_reostatos": "Los reóstatos de arranque y regulación de velocidad y las resistencias adicionales de los motores, se colocarán de modo que estén separados de los muros cinco centímetros como mínimo.", "25_cinco": "Tanto para la electrificación básica como para la elevada, se colocará, como mínimo, un interruptor diferencial de las características indicadas en el apartado 2.1 por cada cinco circuitos instalados.", "25_c13": "En el circuito C13, se colocará un interruptor diferencial exclusivo para éste con las características especificadas en la (ITC) BT-52. En aparcamientos o estacionamientos colectivos en edificios o conjuntos inmobiliarios en régimen de propiedad horizontal, el circuito C13 quedará sustituido por los esquemas de conexión correspondientes instalados en las zonas comunes según establece la (ITC) BT-52.", "25_caida": "Los conductores serán de cobre y su sección será como mínimo la indicada en la Tabla 1, y además estará condicionada a que la caída de tensión sea como máximo el 3 %. Esta caída de tensión se calculará para una intensidad de funcionamiento del circuito igual a la intensidad nominal del interruptor automático de dicho circuito y para una distancia correspondiente a la del punto de utilización mas alejado del origen de la instalación interior. El valor de la caída de tensión podrá compensarse entre la de la instalación interior y la de las derivaciones individuales, de forma que la caída de tensión total sea inferior a la suma de los valores límite especificados para ambas, según el tipo de esquema utilizado.", "52_caida": "La caída de tensión máxima admisible en cualquier circuito desde su origen hasta el punto de recarga no será superior al 5 %. Los conductores utilizados serán generalmente de cobre y su sección no será inferior a 2,5 mm2, aunque podrán ser de aluminio en instalaciones distintas de las viviendas o aparcamientos colectivos en edificios de viviendas, en cuyo caso la sección mínima será de 4 mm2. Siempre que se utilicen conductores de aluminio, sus conexiones deberán realizarse utilizando las técnicas apropiadas que eviten el deterioro del conductor debido a la aparición de potenciales peligrosos, originados por pares galvánicos entre metales distintos.", "43_descarga": "Cuando se instalen condensadores y la conexión de éstos con los receptores pueda ser cortada por medio de interruptores, los condensadores irán provistos de resistencias o reactancias de descarga a tierra.", "52_c13": "3.1 Instalación en aparcamientos de viviendas unifamiliares. En las viviendas unifamiliares nuevas que dispongan de aparcamiento o zona prevista para poder albergar un vehículo eléctrico se instalará un circuito exclusivo para la recarga de vehículo eléctrico. Este circuito se denominará circuito C13, según la nomenclatura de la (ITC) BT-25 y seguirá el esquema de instalación 4a.", "52_dif": "Cualquiera que sea el esquema utilizado, la protección de las instalaciones de los equipos eléctricos debe asegurarse mediante dispositivos de protección diferencial. Cada punto de conexión deberá protegerse individualmente mediante un dispositivo de protección diferencial de corriente diferencial-residual asignada máxima de 30 mA, que podrá formar parte de la instalación fija o estar dentro del SAVE. Con objeto de garantizar la selectividad la protección diferencial instalada en el origen del circuito de recarga colectivo será selectiva o retardada con la instalada aguas abajo.", "52_clase": "Los dispositivos de protección diferencial serán de clase A. Los dispositivos de protección diferencial instalados en la vía pública estarán preparados para que se pueda instalar un dispositivo de rearme automático y los instalados en aparcamientos públicos o en estaciones de movilidad eléctrica dispondrán de un sistema de aviso de desconexión o estarán equipados con un dispositivo de rearme automático.", "52_curva": "6.3 Medidas de protección contra sobreintensidades. Los circuitos de recarga, hasta el punto de conexión, deberán protegerse contra sobrecargas y cortocircuitos con dispositivos de corte omnipolar, curva C, dimensionados de acuerdo con los requisitos de la (ITC) BT-22.", "52_sobretension": "6.4 Medidas de protección contra sobretensiones. Todos los circuitos deben estar protegidos contra sobretensiones temporales y transitorias. Los dispositivos de protección contra sobretensiones temporales estarán previstos para una máxima sobretensión entre fase y neutro hasta 440 V. Los dispositivos de protección contra sobretensiones temporales deben ser adecuados a la máxima sobretensión entre fase y neutro prevista.", "47_arranque": "En general, los motores de potencia superior a 0,75 kilovatios deben estar provistos de reóstatos de arranque o dispositivos equivalentes que no permitan que la relación de corriente entre el período de arranque y el de marcha normal que corresponda a su plena carga, según las características del motor que debe indicar su placa, sea superior a la señalada en el cuadro siguiente:"},NX_DATOS={"iz": {"2": {"1.5": 15.0, "2.5": 21.0, "4": 27.0, "6": 36.0, "10": 50.0, "16": 66.0, "25": 84.0}, "3": {"1.5": 13.5, "2.5": 18.5, "4": 24.0, "6": 32.0, "10": 44.0, "16": 59.0, "25": 77.0}}, "conductividad": {"Cu": {"20": 56, "70": 48, "90": 44}, "Al": {"20": 35, "70": 30, "90": 28}}, "caida": {"vivienda": 3, "recarga": 5, "alumbrado": 3.0, "otros": 5.0}, "curvas": {"B": [3, 5], "C": [5, 10], "D": [10, 20]}, "cc_min": {"f": 0.8, "gamma": 37.333333333333336, "t": 145}, "i2_mcb": 1.45, "icc": {"f": 0.8, "rho": 0.018}, "di": {"min": 6, "tabla": "ITC-BT-15, apdo. 3"}, "pdc_min": 4500, "u_lim": 50, "viv": {"iga": 25, "ma": 30, "circuito": {"10": 1.5, "16": 2.5, "25": 6, "20": 4}, "calibre": {"lampara": 10, "base": 16, "termo": 20, "C3": 25, "C4": 20, "C5": 16, "C8": 25, "C9": 25, "C10": 16, "C11": 10}, "c4_repartido": 16, "tabla": "ITC-BT-25, apdo. 3, Tabla 1", "tabla_c13": "ITC-BT-52, apdo. 3.1"}, "pe": [{"hasta": 16, "s": null, "parte": 1}, {"hasta": 35, "s": 16, "parte": null}, {"hasta": null, "s": null, "parte": 2}], "arranque": [{"de": 0.75, "a": 1.5, "k": 4.5}, {"de": 1.5, "a": 5.0, "k": 3.0}, {"de": 5.0, "a": 15.0, "k": 2.0}, {"de": 15.0, "a": null, "k": 1.5}], "grado": {"basica": 5750, "elevada": 9200}, "arranque_kw": 0.75, "motor_ib": 1.25, "motor_varios": {"mayor": 1.25, "demas": 1}, "citas": {"08_tt": "ITC-BT-08, apdo. 1.2", "17_iga": "ITC-BT-17, apdo. 1.2", "17_dif": "ITC-BT-17, apdo. 1.2", "17_circuitos": "ITC-BT-17, apdo. 1.2", "17_serie": "ITC-BT-17, apdo. 1.2", "17_corte": "ITC-BT-17, apdo. 1.3", "17_polos": "ITC-BT-17, apdo. 1.3", "18_borne": "ITC-BT-18, apdo. 3.3", "18_masas": "ITC-BT-18, apdo. 3.4", "18_aparato": "ITC-BT-18, apdo. 3.4", "18_serie": "ITC-BT-18, apdo. 3.4", "19_caida": "ITC-BT-19, apdo. 2.2.2", "19_neutro_seccion": "ITC-BT-19, apdo. 2.2.2", "19_colores": "ITC-BT-19, apdo. 2.2.4", "19_gris": "ITC-BT-19, apdo. 2.2.4", "19_pe": "ITC-BT-19, apdo. 2.3", "19_division": "ITC-BT-19, apdo. 2.4", "19_equilibrio": "ITC-BT-19, apdo. 2.5", "19_neutro": "ITC-BT-19, apdo. 2.7", "19_aislamiento": "ITC-BT-19, apdo. 2.9", "19_conexiones": "ITC-BT-19, apdo. 2.11", "22_todo": "ITC-BT-22, apdo. 1.1", "22_sobrecarga": "ITC-BT-22, apdo. 1.1 a)", "22_corto": "ITC-BT-22, apdo. 1.1 b)", "24_complementaria": "ITC-BT-24, apdo. 3.5", "24_limite": "ITC-BT-24, apdo. 4.1", "24_masas": "ITC-BT-24, apdo. 4.1.2", "24_tt": "ITC-BT-24, apdo. 4.1.2", "24_selectivo": "ITC-BT-24, apdo. 4.1.2", "25_iga": "ITC-BT-25, apdo. 2.1", "25_dif": "ITC-BT-25, apdo. 2.1", "44_masas": "ITC-BT-44, apdo. 3.1", "47_conductores": "ITC-BT-47, apdo. 3.1", "47_varios": "ITC-BT-47, apdo. 3.2", "47_proteccion": "ITC-BT-47, apdo. 4", "47_estrella": "ITC-BT-47, apdo. 4", "47_tension": "ITC-BT-47, apdo. 5", "47_auto": "ITC-BT-47, apdo. 5", "47_reostatos": "ITC-BT-47, apdo. 7", "25_cinco": "ITC-BT-25, apdo. 2.3.2", "25_c13": "ITC-BT-25, apdo. 2.3.2", "25_caida": "ITC-BT-25, apdo. 3", "52_caida": "ITC-BT-52, apdo. 5", "43_descarga": "ITC-BT-43, apdo. 2.7", "52_c13": "ITC-BT-52, apdo. 3.1", "52_dif": "ITC-BT-52, apdo. 6.1", "52_clase": "ITC-BT-52, apdo. 6.1", "52_curva": "ITC-BT-52, apdo. 6.3", "52_sobretension": "ITC-BT-52, apdo. 6.4", "47_arranque": "ITC-BT-47, apdo. 6"}};</script>
+<script>const NX_LITERALES={"08_tt": "El esquema TT tiene un punto de alimentación, generalmente el neutro o compensador, conectado directamente a tierra. Las masas de la instalación receptora están conectadas a una toma de tierra separada de la toma de tierra de la alimentación (figura 4).", "17_iga": "– Un interruptor general automático de corte omnipolar, que permita su accionamiento manual y que esté dotado de elementos de protección contra sobrecarga y cortocircuitos. Este interruptor será independiente del interruptor de control de potencia.", "17_dif": "– Un interruptor diferencial general, destinado a la protección contra contactos indirectos de todos los circuitos; salvo que la protección contra contactos indirectos se efectúe mediante otros dispositivos de acuerdo con la ITC-BT-24.", "17_circuitos": "– Dispositivos de corte omnipolar, destinados a la protección contra sobrecargas y cortocircuitos de cada uno de los circuitos interiores de la vivienda o local.", "17_serie": "Si por el tipo o carácter de la instalación se instalase un interruptor diferencial por cada circuito o grupo de circuitos, se podría prescindir del interruptor diferencial general, siempre que queden protegidos todos los circuitos. En el caso de que se instale más de un interruptor diferencial en serie, existirá una selectividad entre ellos.", "17_corte": "El interruptor general automático de corte omnipolar tendrá poder de corte suficiente para la intensidad de cortocircuito que pueda producirse en el punto de su instalación, de 4.500 A como mínimo.", "17_polos": "Los dispositivos de protección contra sobrecargas y cortocircuitos de los circuitos interiores serán de corte omnipolar y tendrán los polos protegidos que corresponda al número de fases del circuito que protegen. Sus características de interrupción estarán de acuerdo con las corrientes admisibles de los conductores del circuito que protegen.", "18_borne": "En toda instalación de puesta a tierra debe preverse un borne principal de tierra, al cual deben unirse los conductores siguientes:", "18_masas": "En el circuito de conexión a tierra, los conductores de protección unirán las masas al conductor de tierra.", "18_aparato": "Ningún aparato deberá ser intercalado en el conductor de protección, aunque para los ensayos podrán utilizarse conexiones desmontables mediante útiles adecuados.", "18_serie": "Las masas de los equipos a unir con los conductores de protección no deben ser conectadas en serie en un circuito de protección, con excepción de las envolventes montadas en fábrica o canalizaciones prefabricadas mencionadas anteriormente.", "19_caida": "La sección de los conductores a utilizar se determinará de forma que la caída de tensión entre el origen de la instalación interior y cualquier punto de utilización sea, salvo lo prescrito en las Instrucciones particulares, menor del 3 % de la tensión nominal para cualquier circuito interior de viviendas, y para otras instalaciones interiores o receptoras, del 3 % para alumbrado y del 5 % para los demás usos. Esta caída de tensión se calculará considerando alimentados todos los aparatos de utilización susceptibles de funcionar simultáneamente. El valor de la caída de tensión podrá compensarse entre la de la instalación interior y la de las derivaciones individuales, de forma que la caída de tensión total sea inferior a la suma de los valores límites especificados para ambas, según el tipo de esquema utilizado.", "19_neutro_seccion": "En instalaciones interiores, para tener en cuenta las corrientes armónicas debidas cargas no lineales y posibles desequilibrios, salvo justificación por cálculo, la sección del conductor neutro será como mínimo igual a la de las fases.", "19_colores": "Los conductores de la instalación deben ser fácilmente identificables, especialmente por lo que respecta al conductor neutro y al conductor de protección. Esta identificación se realizará por los colores que presenten sus aislamientos. Cuando exista conductor neutro en la instalación o se prevea para un conductor de fase su pase posterior a conductor neutro, se identificarán éstos por el color azul claro. Al conductor de protección se le identificará por el color verde-amarillo. Todos los conductores de fase, o en su caso, aquellos para los que no se prevea su pase posterior a neutro, se identificarán por los colores marrón o negro.", "19_gris": "Cuando se considere necesario identificar tres fases diferentes, se utilizará también el color gris.", "19_pe": "Se aplicará lo indicado en la Norma UNE 20.460-5-54 en su apartado 543. Como ejemplo, para los conductores de protección que estén constituidos por el mismo metal que los conductores de fase o polares, tendrán una sección mínima igual a la fijada en la tabla 2, en función de la sección de los conductores de fase o polares de la instalación; en caso de que sean de distinto material, la sección se determinará de forma que presente una conductividad equivalente a la que resulta de aplicar la tabla 2.", "19_division": "Las instalaciones se subdividirán de forma que las perturbaciones originadas por averías que puedan producirse en un punto de ellas, afecten solamente a ciertas partes de la instalación, por ejemplo a un sector del edificio, a un piso, a un solo local, etc., para lo cual los dispositivos de protección de cada circuito estarán adecuadamente coordinados y serán selectivos con los dispositivos generales de protección que les precedan.", "19_equilibrio": "Para que se mantenga el mayor equilibrio posible en la carga de los conductores que forman parte de una instalación, se procurará que aquella quede repartida entre sus fases o conductores polares.", "19_neutro": "El conductor neutro o compensador no podrá ser interrumpido salvo cuando el corte se establezca por interruptores omnipolares.", "19_aislamiento": "Las instalaciones deberán presentar una resistencia de aislamiento al menos igual a los valores indicados en la tabla siguiente: [Tabla 3] Inferior o igual a 500 V, excepto caso anterior: ensayo a 500 V, resistencia de aislamiento ≥ 0,5 MΩ.", "19_conexiones": "En ningún caso se permitirá la unión de conductores mediante conexiones y/o derivaciones por simple retorcimiento o arrollamiento entre sí de los conductores, sino que deberá realizarse siempre utilizando bornes de conexión montados individualmente o constituyendo bloques o regletas de conexión; puede permitirse asimismo, la utilización de bridas de conexión. Siempre deberán realizarse en el interior de cajas de empalme y/o de derivación salvo en los casos indicados en el apartado 3.1 de la ITC-BT-21. Si se trata de conductores de varios alambres cableados, las conexiones se realizarán de forma que la corriente se reparta por todos los alambres componentes y si el sistema adoptado es de tornillo de apriete entre una arandela metálica bajo su cabeza y una superficie metálica, los conductores de sección superior a 6 mm2 deberán conectarse por medio de terminales adecuados, de forma que las conexiones no queden sometidas a esfuerzos mecánicos.", "22_todo": "Todo circuito estará protegido contra los efectos de las sobreintensidades que puedan presentarse en el mismo, para lo cual la interrupción de este circuito se realizará en un tiempo conveniente o estará dimensionado para las sobreintensidades previsibles.", "22_sobrecarga": "a) Protección contra sobrecargas. El límite de intensidad de corriente admisible en un conductor ha de quedar en todo caso garantizada por el dispositivo de protección utilizado.", "22_corto": "b) Protección contra cortocircuitos. En el origen de todo circuito se establecerá un dispositivo de protección contra cortocircuitos cuya capacidad de corte estará de acuerdo con la intensidad de cortocircuito que pueda presentarse en el punto de su conexión. Se admite, no obstante, que cuando se trate de circuitos derivados de uno principal, cada uno de estos circuitos derivados disponga de protección contra sobrecargas, mientras que un solo dispositivo general pueda asegurar la protección contra cortocircuitos para todos los circuitos derivados.", "24_complementaria": "El empleo de dispositivos de corriente diferencial-residual, cuyo valor de corriente diferencial asignada de funcionamiento sea inferior o igual a 30 mA, se reconoce como medida de protección complementaria en caso de fallo de otra medida de protección contra los contactos directos o en caso de imprudencia de los usuarios.", "24_limite": "La tensión límite convencional es igual a 50 V, valor eficaz en corriente alterna, en condiciones normales. En ciertas condiciones pueden especificarse valores menos elevados, como por ejemplo, 24 V para las instalaciones de alumbrado público contempladas en la ITC-BT-09, apartado 10.", "24_masas": "Todas las masas de los equipos eléctricos protegidos por un mismo dispositivo de protección, deben ser interconectadas y unidas por un conductor de protección a una misma toma de tierra. Si varios dispositivos de protección van montados en serie, esta prescripción se aplica por separado a las masas protegidas por cada dispositivo.", "24_tt": "Se cumplirá la siguiente condición: RA x Ia ≤ U donde: RA es la suma de las resistencias de la toma de tierra y de los conductores de protección de masas. Ia es la corriente que asegura el funcionamiento automático del dispositivo de protección. Cuando el dispositivo de protección es un dispositivo de corriente diferencial-residual es la corriente diferencial-residual asignada. U es la tensión de contacto límite convencional (50, 24V u otras, según los casos).", "24_selectivo": "Con miras a la selectividad pueden instalarse dispositivos de corriente diferencial-residual temporizada (por ejemplo del tipo «S») en serie con dispositivos de protección diferencial-residual de tipo general, con un tiempo de funcionamiento como máximo igual a 1 s.", "25_iga": "– Un interruptor general automático de corte omnipolar con accionamiento manual, de intensidad nominal mínima de 25 A y dispositivos de protección contra sobrecargas y cortocircuitos. El interruptor general es independiente del interruptor para el control de potencia (ICP) y no puede ser sustituido por éste.", "25_dif": "– Uno o varios interruptores diferenciales que garanticen la protección contra contactos indirectos de todos los circuitos, con una intensidad diferencial-residual máxima de 30 mA e intensidad asignada superior o igual que la del interruptor general. Cuando se usen interruptores diferenciales en serie, habrá que garantizar que todos los circuitos quedan protegidos frente a intensidades diferenciales-residuales de 30 mA como máximo, pudiéndose instalar otros diferenciales de intensidad superior a 30 mA en serie, siempre que se cumpla lo anterior.", "44_masas": "Las partes metálicas accesibles de los receptores de alumbrado que no sean de Clase II o Clase III, deberán conectarse de manera fiable y permanente al conductor de protección del circuito. Se entiende como accesibles aquellas partes incluidas dentro del volumen de accesibilidad definido en la ITC-BT-24.", "47_conductores": "Los conductores de conexión que alimentan a un solo motor deben estar dimensionados para una intensidad del 125 % de la intensidad a plena carga del motor. En los motores de rotor devanado, los conductores que conectan el rotor con el dispositivo de arranque –conductores secundarios– deben estar dimensionados, asimismo, para el 125 % de la intensidad a plena carga del rotor. Si el motor es para servicio intermitente, los conductores secundarios pueden ser de menor sección según el tiempo de funcionamiento continuado, pero en ningún caso tendrán una sección inferior a la que corresponde al 85 % de la intensidad a plena carga en el rotor.", "47_varios": "Los conductores de conexión que alimentan a varios motores, deben estar dimensionados para una intensidad no inferior a la suma del 125 % de la intensidad a plena carga del motor de mayor potencia, más la intensidad a plena carga de todos los demás.", "47_proteccion": "Los motores deben estar protegidos contra cortocircuitos y contra sobrecargas en todas sus fases, debiendo esta última protección ser de tal naturaleza que cubra, en los motores trifásicos, el riesgo de la falta de tensión en una de sus fases.", "47_estrella": "En el caso de motores con arrancador estrella-triángulo, se asegurará la protección, tanto para la conexión en estrella como en triángulo. Las características de los dispositivos de protección deben estar de acuerdo con las de los motores a proteger y con las condiciones de servicio previstas para estos, debiendo seguirse las indicaciones dadas por el fabricante de los mismos.", "47_tension": "Los motores deben estar protegidos contra la falta de tensión por un dispositivo de corte automático de la alimentación, cuando el arranque espontáneo del motor, como consecuencia del restablecimiento de la tensión, pueda provocar accidentes, o perjudicar el motor, de acuerdo con la norma UNE 20.460-4-45.", "47_auto": "Cuando el motor arranque automáticamente en condiciones preestablecidas, no se exigirá el dispositivo de protección contra la falta de tensión, pero debe quedar excluida la posibilidad de un accidente en caso de arranque espontáneo. Si el motor tuviera que llevar dispositivos limitadores de la potencia absorbida en el arranque, es obligatorio, para quedar incluidos en la anterior excepción, que los dispositivos de arranque vuelvan automáticamente a la posición inicial al originarse una falta de tensión y parada del motor.", "47_reostatos": "Los reóstatos de arranque y regulación de velocidad y las resistencias adicionales de los motores, se colocarán de modo que estén separados de los muros cinco centímetros como mínimo.", "25_cinco": "Tanto para la electrificación básica como para la elevada, se colocará, como mínimo, un interruptor diferencial de las características indicadas en el apartado 2.1 por cada cinco circuitos instalados.", "25_c13": "En el circuito C13, se colocará un interruptor diferencial exclusivo para éste con las características especificadas en la (ITC) BT-52. En aparcamientos o estacionamientos colectivos en edificios o conjuntos inmobiliarios en régimen de propiedad horizontal, el circuito C13 quedará sustituido por los esquemas de conexión correspondientes instalados en las zonas comunes según establece la (ITC) BT-52.", "25_caida": "Los conductores serán de cobre y su sección será como mínimo la indicada en la Tabla 1, y además estará condicionada a que la caída de tensión sea como máximo el 3 %. Esta caída de tensión se calculará para una intensidad de funcionamiento del circuito igual a la intensidad nominal del interruptor automático de dicho circuito y para una distancia correspondiente a la del punto de utilización mas alejado del origen de la instalación interior. El valor de la caída de tensión podrá compensarse entre la de la instalación interior y la de las derivaciones individuales, de forma que la caída de tensión total sea inferior a la suma de los valores límite especificados para ambas, según el tipo de esquema utilizado.", "52_caida": "La caída de tensión máxima admisible en cualquier circuito desde su origen hasta el punto de recarga no será superior al 5 %. Los conductores utilizados serán generalmente de cobre y su sección no será inferior a 2,5 mm2, aunque podrán ser de aluminio en instalaciones distintas de las viviendas o aparcamientos colectivos en edificios de viviendas, en cuyo caso la sección mínima será de 4 mm2. Siempre que se utilicen conductores de aluminio, sus conexiones deberán realizarse utilizando las técnicas apropiadas que eviten el deterioro del conductor debido a la aparición de potenciales peligrosos, originados por pares galvánicos entre metales distintos.", "43_descarga": "Cuando se instalen condensadores y la conexión de éstos con los receptores pueda ser cortada por medio de interruptores, los condensadores irán provistos de resistencias o reactancias de descarga a tierra.", "52_c13": "3.1 Instalación en aparcamientos de viviendas unifamiliares. En las viviendas unifamiliares nuevas que dispongan de aparcamiento o zona prevista para poder albergar un vehículo eléctrico se instalará un circuito exclusivo para la recarga de vehículo eléctrico. Este circuito se denominará circuito C13, según la nomenclatura de la (ITC) BT-25 y seguirá el esquema de instalación 4a.", "52_dif": "Cualquiera que sea el esquema utilizado, la protección de las instalaciones de los equipos eléctricos debe asegurarse mediante dispositivos de protección diferencial. Cada punto de conexión deberá protegerse individualmente mediante un dispositivo de protección diferencial de corriente diferencial-residual asignada máxima de 30 mA, que podrá formar parte de la instalación fija o estar dentro del SAVE. Con objeto de garantizar la selectividad la protección diferencial instalada en el origen del circuito de recarga colectivo será selectiva o retardada con la instalada aguas abajo.", "52_clase": "Los dispositivos de protección diferencial serán de clase A. Los dispositivos de protección diferencial instalados en la vía pública estarán preparados para que se pueda instalar un dispositivo de rearme automático y los instalados en aparcamientos públicos o en estaciones de movilidad eléctrica dispondrán de un sistema de aviso de desconexión o estarán equipados con un dispositivo de rearme automático.", "52_curva": "6.3 Medidas de protección contra sobreintensidades. Los circuitos de recarga, hasta el punto de conexión, deberán protegerse contra sobrecargas y cortocircuitos con dispositivos de corte omnipolar, curva C, dimensionados de acuerdo con los requisitos de la (ITC) BT-22.", "52_sobretension": "6.4 Medidas de protección contra sobretensiones. Todos los circuitos deben estar protegidos contra sobretensiones temporales y transitorias. Los dispositivos de protección contra sobretensiones temporales estarán previstos para una máxima sobretensión entre fase y neutro hasta 440 V. Los dispositivos de protección contra sobretensiones temporales deben ser adecuados a la máxima sobretensión entre fase y neutro prevista.", "47_arranque": "En general, los motores de potencia superior a 0,75 kilovatios deben estar provistos de reóstatos de arranque o dispositivos equivalentes que no permitan que la relación de corriente entre el período de arranque y el de marcha normal que corresponda a su plena carga, según las características del motor que debe indicar su placa, sea superior a la señalada en el cuadro siguiente:"},NX_DATOS={"iz": {"2": {"1.5": 15.0, "2.5": 21.0, "4": 27.0, "6": 36.0, "10": 50.0, "16": 66.0, "25": 84.0}, "3": {"1.5": 13.5, "2.5": 18.5, "4": 24.0, "6": 32.0, "10": 44.0, "16": 59.0, "25": 77.0}}, "conductividad": {"Cu": {"20": 56, "70": 48, "90": 44}, "Al": {"20": 35, "70": 30, "90": 28}}, "caida": {"vivienda": 3, "recarga": 5, "alumbrado": 3.0, "otros": 5.0}, "curvas": {"B": [3, 5], "C": [5, 10], "D": [10, 20]}, "cc_min": {"f": 0.8, "gamma": 37.333333333333336, "t": 145}, "i2_mcb": 1.45, "icc": {"f": 0.8, "rho": 0.018}, "di": {"min": 6, "tabla": "ITC-BT-15, apdo. 3"}, "pdc_min": 4500, "u_lim": 50, "viv": {"iga": 25, "ma": 30, "circuito": {"10": 1.5, "16": 2.5, "25": 6, "20": 4}, "calibre": {"lampara": 10, "base": 16, "termo": 20, "C3": 25, "C4": 20, "C5": 16, "C8": 25, "C9": 25, "C10": 16, "C11": 10}, "c4_repartido": 16, "tabla": "ITC-BT-25, apdo. 3, Tabla 1", "tabla_c13": "ITC-BT-52, apdo. 3.1"}, "pe": [{"hasta": 16, "s": null, "parte": 1}, {"hasta": 35, "s": 16, "parte": null}, {"hasta": null, "s": null, "parte": 2}], "arranque": [{"de": 0.75, "a": 1.5, "k": 4.5}, {"de": 1.5, "a": 5.0, "k": 3.0}, {"de": 5.0, "a": 15.0, "k": 2.0}, {"de": 15.0, "a": null, "k": 1.5}], "grado": {"basica": 5750, "elevada": 9200}, "arranque_kw": 0.75, "motor_ib": 1.25, "motor_varios": {"mayor": 1.25, "demas": 1}, "citas": {"08_tt": "ITC-BT-08, apdo. 1.2", "17_iga": "ITC-BT-17, apdo. 1.2", "17_dif": "ITC-BT-17, apdo. 1.2", "17_circuitos": "ITC-BT-17, apdo. 1.2", "17_serie": "ITC-BT-17, apdo. 1.2", "17_corte": "ITC-BT-17, apdo. 1.3", "17_polos": "ITC-BT-17, apdo. 1.3", "18_borne": "ITC-BT-18, apdo. 3.3", "18_masas": "ITC-BT-18, apdo. 3.4", "18_aparato": "ITC-BT-18, apdo. 3.4", "18_serie": "ITC-BT-18, apdo. 3.4", "19_caida": "ITC-BT-19, apdo. 2.2.2", "19_neutro_seccion": "ITC-BT-19, apdo. 2.2.2", "19_colores": "ITC-BT-19, apdo. 2.2.4", "19_gris": "ITC-BT-19, apdo. 2.2.4", "19_pe": "ITC-BT-19, apdo. 2.3", "19_division": "ITC-BT-19, apdo. 2.4", "19_equilibrio": "ITC-BT-19, apdo. 2.5", "19_neutro": "ITC-BT-19, apdo. 2.7", "19_aislamiento": "ITC-BT-19, apdo. 2.9", "19_conexiones": "ITC-BT-19, apdo. 2.11", "22_todo": "ITC-BT-22, apdo. 1.1", "22_sobrecarga": "ITC-BT-22, apdo. 1.1 a)", "22_corto": "ITC-BT-22, apdo. 1.1 b)", "24_complementaria": "ITC-BT-24, apdo. 3.5", "24_limite": "ITC-BT-24, apdo. 4.1", "24_masas": "ITC-BT-24, apdo. 4.1.2", "24_tt": "ITC-BT-24, apdo. 4.1.2", "24_selectivo": "ITC-BT-24, apdo. 4.1.2", "25_iga": "ITC-BT-25, apdo. 2.1", "25_dif": "ITC-BT-25, apdo. 2.1", "44_masas": "ITC-BT-44, apdo. 3.1", "47_conductores": "ITC-BT-47, apdo. 3.1", "47_varios": "ITC-BT-47, apdo. 3.2", "47_proteccion": "ITC-BT-47, apdo. 4", "47_estrella": "ITC-BT-47, apdo. 4", "47_tension": "ITC-BT-47, apdo. 5", "47_auto": "ITC-BT-47, apdo. 5", "47_reostatos": "ITC-BT-47, apdo. 7", "25_cinco": "ITC-BT-25, apdo. 2.3.2", "25_c13": "ITC-BT-25, apdo. 2.3.2", "25_caida": "ITC-BT-25, apdo. 3", "52_caida": "ITC-BT-52, apdo. 5", "43_descarga": "ITC-BT-43, apdo. 2.7", "52_c13": "ITC-BT-52, apdo. 3.1", "52_dif": "ITC-BT-52, apdo. 6.1", "52_clase": "ITC-BT-52, apdo. 6.1", "52_curva": "ITC-BT-52, apdo. 6.3", "52_sobretension": "ITC-BT-52, apdo. 6.4", "47_arranque": "ITC-BT-47, apdo. 6"}};</script>
 <script>
 (function (root, api) {
   if (typeof module === "object" && module.exports) module.exports = api; else root.NxPiezas = api;
@@ -6818,9 +6833,9 @@ void main() {
 .med .pun{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 8px;padding:6px 10px;align-items:center;grid-auto-rows:30px}.med .pun label{display:contents}.med .pun span{white-space:nowrap}.med .pun i{display:inline-block;width:14px;height:4px;margin-right:6px;vertical-align:middle}.med .pun select{height:30px;margin:0;min-height:0;padding:0 4px;border:1px solid #C9D1D8;background:#fff;width:100%;font-size:13px}
 .med .mods{display:flex;flex-wrap:wrap;gap:4px;padding:6px 10px 0}.med .mods button{min-height:30px;padding:0 8px;border:1px solid #C9D1D8;background:#fff;font-size:13px;font-weight:600}.med .mods button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
 .med .lee{padding:5px 10px;border-top:1px solid var(--line)}.med .lee p{color:var(--mut)}.med .av{margin:0;padding:8px 10px;border-width:1px 0 0}.med dl{margin:0}.med dl dd small{display:block}[data-med][aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
-.medc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;overflow:visible}.medc .pta{pointer-events:auto;cursor:grab;touch-action:none}.medc .pta:active{cursor:grabbing}@media (max-width:900px){.med .cuerpo{grid-template-columns:minmax(0,1fr)}.med .col{width:300px;max-width:100%;max-height:112px;border-left:0;border-top:1px solid var(--line)}.med .cara{margin:2px auto;width:62%;height:auto}.med .cab button{height:28px}.med .pun{padding:4px 8px;gap:2px 8px}}`;
+.medc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;overflow:visible}.medc .pta{pointer-events:auto;cursor:grab;touch-action:none}.medc .pta:active{cursor:grabbing}/* sin sitio a lo ancho, la carátula va encima de las lecturas */.med.alta .cuerpo{grid-template-columns:minmax(0,1fr)}.med.alta .col{width:300px;max-width:100%;border-left:0;border-top:1px solid var(--line)}.med.alta .cara{margin:2px auto;width:74%;height:auto}@media (max-width:900px){.med .cuerpo{grid-template-columns:minmax(0,1fr)}.med .col{width:300px;max-width:100%;max-height:112px;border-left:0;border-top:1px solid var(--line)}.med .cara{margin:2px auto;width:62%;height:auto}.med .cab button{height:28px}.med .pun{padding:4px 8px;gap:2px 8px}}`;
   const IMAN = 30;
-  function crear({ S, esc, botones, lista, el, tarjeta, lecturas, dice, datos, estilo }) {
+  function crear({ S, esc, botones, lista, el, tarjeta, lecturas, dice, datos, estilo, alConectar }) {
     esc.append(el("style", {}, CSS)); const doc = esc.ownerDocument, svg = doc.createElementNS(NS, "svg"); svg.setAttribute("class", "medc"); svg.setAttribute("aria-hidden", "true");
     let suyo = false, talla = "", I = null, caja = null, puestas = {}, xy = null, tira = null, aviso = null, clave = null, modo = null, visto = null; const bs = new Map();
     for (const x of lista) { const b = el("button", { type: "button", class: "b txt", "data-med": x.id, "aria-pressed": "false", title: x.ayuda, on: () => abrir(I === x ? null : x) }, x.t); bs.set(x, b); botones.append(b); }
@@ -6843,7 +6858,11 @@ void main() {
     function poner(k, id) {
       const otra = id && I.puntas.find((p) => p.k !== k && puestas[p.k] === id); aviso = null;
       if (otra) { aviso = { nivel: "aviso", titulo: "Esa toma ya está ocupada", porque: `Tiene puesta la ${otra.t.toLowerCase()}.`, arreglo: "Lleva esta punta a otra toma." }; id = null; }
-      puestas[k] = id; pintar();
+      puestas[k] = id; pintar(); if (id && alConectar) alConectar({ ...puestas });
+    }
+    function tocar(id) {
+      if (!I || !caja || !puntos().some((q) => q.id === id)) return false; const esta = I.puntas.find((p) => puestas[p.k] === id);
+      if (esta) poner(esta.k, null); else poner((I.puntas.find((p) => !puestas[p.k]) || I.puntas[I.puntas.length - 1]).k, id); return true;
     }
     const lee = () => { const { estado, rev, marcha } = datos(); return I.leer({ ...puestas }, { estado, rev, marcha, modo }) || {}; };
     const caratula = (n, l) => { n.setAttribute("aria-label", (l.lecturas || []).map((x) => x[0] + ": " + x[1]).join(". ") || I.t); const t = I.caratula(l, estilo, modo); if (n.nxT !== t) { n.innerHTML = t; n.nxT = t; } };
@@ -6861,7 +6880,7 @@ void main() {
     }
     const ponerModo = (k) => { modo = k; aviso = null; pintar(); };
     function colocar() {
-      if (!I || !caja) return; const r = esc.getBoundingClientRect(); if (!r.width) return; if (suyo && talla !== r.width + "x" + r.height) { talla = r.width + "x" + r.height; xy = rincon(); }
+      if (!I || !caja) return; const r = esc.getBoundingClientRect(); if (!r.width) return; caja.classList.toggle("alta", r.width < I.ancho + 330); if (suyo && talla !== r.width + "x" + r.height) { talla = r.width + "x" + r.height; xy = rincon(); }
       const w = caja.offsetWidth, h = caja.offsetHeight, a = xy || [12, r.height - h - 12];
       const x = Math.max(4, Math.min(r.width - w - 4, a[0])), y = Math.max(4, Math.min(r.height - Math.min(h, r.height) - 4, a[1])); caja.style.left = x + "px"; caja.style.top = y + "px";
       const cara = caja.querySelector(".cara"), q = cara.getBoundingClientRect(), P = puntos(), derecha = x + w / 2 < r.width / 2, esca = q.width / I.ancho || 1; let t = "";
@@ -6887,7 +6906,7 @@ void main() {
       if (dentro || !(b || pieza || tubo)) return;
       aviso = (I.fuera && I.fuera({ boca: b && b.id, pieza, tubo: tubo && tubo.id }, k, datos().estado)) || { titulo: "Ahí no se puede medir", porque: "Este aparato se conecta solo en los puntos que se iluminan al arrastrar la punta.", arreglo: "Suéltala sobre uno de ellos." }; dice(aviso.titulo + ".", true); pintar();
     });
-    return { pintar, releer, colocar, modo: ponerModo, abrir: (id) => abrir(lista.find((x) => x.id === id) || null), poner: (k, id) => poner(k, id), get puestas() { return { ...puestas }; }, get abierto() { return I && I.id; } };
+    return { pintar, releer, colocar, modo: ponerModo, abrir: (id) => abrir(lista.find((x) => x.id === id) || null), poner: (k, id) => poner(k, id), tocar, get puestas() { return { ...puestas }; }, get abierto() { return I && I.id; } };
   }
   return { crear };
 })());
@@ -6944,7 +6963,7 @@ void main() {
       for (const v of vivos) v.n.remove(); vivos = []; if (!abierto || propio) return; const d = datos(), rot = cfg.rotuladas || new Set();
       visibles().filter((a) => a.codigo !== "SUELTA").forEach((a, i) => { const id = a.piezas.find((x) => S.punto(x, "alto")); if (!id) return; const n = el("button", { type: "button", class: "pin " + a.nivel, title: a.titulo, "aria-label": a.titulo, on: () => { sel = id; luce = a; S.mira(id); pinta(); } }, String(i + 1)); capa.append(n); vivos.push({ n, p: S.punto(id, "alto"), peso: 9, pin: id, dy: -14 }); });
       for (const p of d.estado.piezas) if (p.tipo !== "te" && (rot.has(p.tipo) || p.id === sel)) { const q = S.punto(p.id, "bajo"); if (q) rotulo(q, nombre(p), "nom", p.id === sel ? 8 : 5, p.id); }
-      if (verDatos && cfg.etiquetas) for (const [x, y, t] of cfg.etiquetas(d.rev, d.estado, d.rutas)) rotulo(S.celda(x, y), t, "dato", 3);
+      if (verDatos && cfg.etiquetas) for (const [x, y, t] of cfg.etiquetas(d.rev, d.estado, d.rutas, d.marcha)) rotulo(S.celda(x, y), t, "dato", 3);
       for (const v of vivos) { v.w = v.n.offsetWidth; v.h = v.n.offsetHeight; } vivos.sort((a, b) => b.peso - a.peso); techo = barra.offsetTop + barra.offsetHeight; coloca();
     }
     const caja4 = (v, x, y) => [x - v.w / 2 - 2, y - v.h / 2 - 1, x + v.w / 2 + 2, y + v.h / 2 + 1]; let techo = 0;
@@ -6978,7 +6997,7 @@ void main() {
       const f = S.dice + "|" + S.acciones.map((a) => a.texto).join("|"); if (f === firma) return; firma = f; ficha.textContent = ""; ficha.hidden = f === "|"; if (S.dice) ficha.append(el("p", {}, S.dice)); if (S.acciones.length) ficha.append(el("div", { class: "acc" }, S.acciones.map((a) => boton(a.texto, () => { const b = S.acciones.find((x) => x.texto === a.texto); if (b) b.hace(); pinta(); E.despierta(3); })))); sitio();
     }
     function tarjeta() {
-      ficha.textContent = ""; ficha.hidden = !sel; if (!sel) { luce = null; return; } const d = datos(), x = de(d, sel), p = d.estado.piezas.includes(x) ? x : null, l = (cfg.lecturas && cfg.lecturas(x, d.rev)) || [], av = luce = (luce && luce.piezas.includes(sel) && visibles().find((a) => quien(a) === quien(luce))) || null;
+      ficha.textContent = ""; ficha.hidden = !sel; if (!sel) { luce = null; return; } const d = datos(), x = de(d, sel), p = d.estado.piezas.includes(x) ? x : null, l = (cfg.lecturas && cfg.lecturas(x, d.rev, d.marcha)) || [], av = luce = (luce && luce.piezas.includes(sel) && visibles().find((a) => quien(a) === quien(luce))) || null;
       const acc = p && cfg.acciones ? cfg.acciones(p, { cambia: (c) => () => poner(Z.conPieza(datos().estado, p.id, c)), unida: true }).filter((a) => a[2]).map(([t, f]) => boton(t, f, "pri")) : [], ab = p && S.puedeAbrir(sel);
       ficha.append(...[el("button", { type: "button", class: "x", "aria-label": "Cerrar", on: suelta }, "×"), el("h3", {}, p ? nombre(p) : (cfg.textos || {}).tramo || "Tubería"), av && el("p", { class: "av3 " + av.nivel }, el("b", {}, av.titulo + ". "), av.arreglo || ""), l.length > 0 && lecturas(l), !l.length && p && el("p", {}, M.CAT[p.tipo].q),
         (acc.length > 0 || ab) && el("div", { class: "acc" }, acc, ab && boton(S.abierta === sel ? "Cerrar la carcasa" : "Ver por dentro", () => { S.dentro(S.abierta === sel ? null : sel); tarjeta(); }))].filter(Boolean));
@@ -7020,7 +7039,23 @@ void main() {
   const solo = () => PRAC && !(modo === "averia" && verCausa);
   let viejo = guardado.libre || null;
   let apuntado = false;
-  function apuntar() { apuntado = false; try { localStorage.setItem(CLAVE, JSON.stringify({ hechas: [...hechas], modo, cual, ...(PRAC ? { practica: borrador } : {}), ...(viejo ? { libre: viejo } : {}) })); apuntado = true; } catch (e) {   } }
+  let sinSitio = false; const aqui = () => (PRAC && modo === "leccion" && !sol ? R.LECCIONES[cual].id : null);
+  function alDia() {
+    if (sinSitio) return null;
+    let g; try { g = JSON.parse(localStorage.getItem(CLAVE)) || {}; } catch (e) { return null; }
+    if (Array.isArray(g.hechas)) for (const id of g.hechas) hechas.add(id);
+    const p = g.practica && typeof g.practica === "object" ? g.practica : {}, a = aqui(); for (const id of Object.keys(p)) if (id !== a) borrador[id] = p[id];
+    return a && p[a] ? p[a] : null;
+  }
+  function deOtraPestana() {
+    const suya = alDia(); if (document.hidden) return;
+    if (!suya || !valido(suya) || JSON.stringify(suya) === JSON.stringify(E)) return;
+    atras.push(E); if (atras.length > 80) atras.shift(); delante = []; E = suya; borrador[aqui()] = E; sel = null; origen = null; sinChoque(); iluminar(null); refrescar();
+    dice("Has cambiado esta práctica en otra pestaña: aquí ves lo último. «Deshacer» vuelve a lo que tenías aquí.");
+  }
+  addEventListener("storage", (ev) => { if (ev.key === CLAVE) deOtraPestana(); }); addEventListener("pageshow", (ev) => { if (ev.persisted) deOtraPestana(); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) deOtraPestana(); });
+  function apuntar() { apuntado = false; alDia(); try { localStorage.setItem(CLAVE, JSON.stringify({ hechas: [...hechas], modo, cual, ...(PRAC ? { practica: borrador } : {}), ...(viejo ? { libre: viejo } : {}) })); apuntado = true; sinSitio = false; } catch (e) { sinSitio = true;   } }
   function guardar(abre) { if (PRAC && modo === "leccion" && !sol) borrador[R.LECCIONES[cual].id] = E; if (modo === "libre") { libre = E; if (SESION && !(abre && !viejo)) SESION.cambio(); } apuntar(); if (SESION) SESION.pintar(); }
   let SESION = null;
   function abrirSesion() {
@@ -7030,11 +7065,16 @@ void main() {
       inicio: $("bInicio").getAttribute("href"), el: { inicio: $("bInicio"), guardar: $("bGuardar"), guardarSalir: $("bGuardarSalir"), nueva: $("bNueva"), indicador: $("estadoGuardado"), dialogo: $("dlgSalir") } });
     if (SESION.recuperar()) viejo = null;
   }
-  function poner(e, sinHistoria) { if (!sinHistoria) { atras.push(E); if (atras.length > 80) atras.shift(); delante = []; } const antes = marcha && cfg.cambio ? { rev, e: E } : null; E = e; choque = null; tarjetaChoque(); if (sel && !E.piezas.some((p) => p.id === sel) && !E.tubos.some((t) => t.id === sel)) sel = null; refrescar(); guardar(); iluminar(antes && cfg.cambio(antes, { rev, e: E })); }
-  let tCambio, luces = null; function iluminar(c) { clearTimeout(tCambio); const hay = c && (c.entra.length || c.sale.length); luces = hay ? c : null; S.cambio(luces); if (V3) V3.pinta(); $("cambio").hidden = !hay; if (hay) { if (c.texto) dice(c.texto); tCambio = setTimeout(() => iluminar(null), 7000); } }
+  function conDatos(e) { const d = modo === "leccion" && !sol && R.LECCIONES[cual].datos; if (!d) return e; const ya = new Set(E.piezas.map((p) => p.id)); return { ...e, piezas: e.piezas.map((p) => (d[p.tipo] && !ya.has(p.id) ? { ...d[p.tipo], ...p } : p)) }; }
+  function poner(e, sinHistoria) { e = conDatos(e); if (!sinHistoria) { atras.push(E); if (atras.length > 80) atras.shift(); delante = []; } const antes = marcha && cfg.cambio ? { rev, e: E } : null; E = e; choque = null; tarjetaChoque(); if (sel && !E.piezas.some((p) => p.id === sel) && !E.tubos.some((t) => t.id === sel)) sel = null; refrescar(); guardar(); iluminar(antes && cfg.cambio(antes, { rev, e: E })); }
+  let tCambio, luces = null; function iluminar(c, k = 0) {
+    clearTimeout(tCambio); const pasos = c && c.pasos && c.pasos.length ? c.pasos : null, n = pasos && pasos.slice(0, k + 1), v = n ? { entra: n.flatMap((x) => x.entra || []), sale: n.flatMap((x) => x.sale || []), texto: `${k + 1} de ${pasos.length}. ${n[k].texto}` } : c;
+    const hay = v && (v.entra.length || v.sale.length); luces = hay ? v : null; if (pasos && !k && sel) { sel = null; pintarSel(); } S.cambio(luces); if (V3) V3.pinta(); $("cambio").hidden = !hay;
+    if (hay) { const q = $("clases"); if (q && !q.hidden && q.offsetHeight) $("cambio").style.top = q.offsetTop + q.offsetHeight + 8 + "px"; if (v.texto) dice(v.texto); tCambio = setTimeout(() => (pasos && k + 1 < pasos.length ? iluminar(c, k + 1) : iluminar(null)), pasos && k + 1 < pasos.length ? 2800 : 7000); }
+  }
   function refrescar() { rutas = Z.trazar(E); rev = revisar(E, rutas); S.seleccionar(sel); S.asas(asas()); S.resaltar(resalta); S.marcha(marcha); S.pintar(E, rev, rutas); goteo(); indicadores(); panel(); clases(); globo(); rotulos(); propio(); if (MED) MED.pintar(); if (V3) V3.pinta(); $("bDes").disabled = !atras.length; $("bReh").disabled = !delante.length; firme(); }
   function firme(suelta) { for (const id of ["guia", "kpis"]) { const n = $(id); if (!n) continue; if (suelta) n.style.minHeight = ""; const h = n.offsetHeight; if (h && h > (parseFloat(n.style.minHeight) || 0)) n.style.minHeight = h + "px"; } }
-  function indicadores() { $("kpis").textContent = ""; for (const [n, ok, si, no, grupo] of cfg.marcador ? cfg.marcador(rev, E) : []) { const l = ok !== null && !ok && grupo ? despues(grupo) : ""; $("kpis").append(el("div", { class: "kpi " + (ok === null || l ? "" : ok ? "ok" : "ko") }, el("b", {}, (ok ? si : no) + (l && " · " + l)), el("span", {}, n))); } }
+  function indicadores() { $("kpis").textContent = ""; for (const [n, ok, si, no, grupo] of cfg.marcador ? cfg.marcador(rev, E, marcha) : []) { const l = ok !== null && !ok && grupo ? despues(grupo) : ""; $("kpis").append(el("div", { class: "kpi " + (ok === null || l ? "" : ok ? "ok" : "ko") }, el("b", {}, (ok ? si : no) + (l && " · " + l)), el("span", {}, n))); } }
   function despues(grupo) { const l = aplazados().filter((x) => x.a.grupo === grupo); return l.length && !visibles().some((a) => a.nivel === "error" || a.grupo === grupo) ? enLeccion(l) : ""; }
   function pintarSel() { S.seleccionar(sel); S.asas(asas()); S.resaltar(resalta); S.pintar(E, rev, rutas); clases(); globo(); rotulos(); if (V3) V3.pinta(); }
   function asas(e) {
@@ -7079,7 +7119,9 @@ void main() {
   function filtrar() {
     const ps = llano(busca.value).split(/\s+/).filter(Boolean); let hay = 0;
     for (const d of $("cat").children) if (d.dataset.g) { let n = 0; for (const b of d.querySelectorAll(".fi")) { const si = ps.every((x) => indice.get(b.dataset.t).includes(x)); b.hidden = !si; n += si; } d.hidden = !n; hay += n; if (ps.length) { d.querySelector(".fam").setAttribute("aria-expanded", true); d.querySelector(".fichas").hidden = false; } }
-    nada.hidden = hay > 0; if (!ps.length) familias();
+    const frase = ps.join(" "), peso = (t) => { const n = llano(M.CAT[t].n); return n.startsWith(frase) ? 0 : n.includes(frase) ? 1 : ps.every((x) => n.includes(x)) ? 2 : 3; };
+    for (const d of $("cat").children) if (d.dataset.g) { let m = 9; for (const b of d.querySelectorAll(".fi")) { const q = ps.length ? peso(b.dataset.t) : 0; b.style.order = q; if (!b.hidden) m = Math.min(m, q); } d.style.order = ps.length ? m + 1 : ""; }
+    $("cat").classList.toggle("buscando", ps.length > 0); nada.hidden = hay > 0; if (!ps.length) familias();
   }
   busca.addEventListener("input", filtrar); $("cat").prepend(el("div", { class: "busca" }, busca, nada));
   const estrecho = () => matchMedia("(max-width:900px)").matches;
@@ -7161,7 +7203,8 @@ void main() {
       Object.assign(ges, { x: ev.clientX, y: ev.clientY, pid: ev.pointerId }); S.ctl.enabled = false; L.setPointerCapture(ev.pointerId); ev.preventDefault(); return;
     }
     const b = S.boca(ev.clientX, ev.clientY, tol(ev), origen), p = S.piezaEn(ev.clientX, ev.clientY), te = p && E.piezas.find((x) => x.id === p).tipo === "te";
-    const o = p && !te && !origen && ev.pointerType !== "mouse" && b && E.tubos.some((t) => [t.a, t.b].some((x) => x === b.id || (M.idDe(x) === p && dudosa(ev, b)))) && M.caja(E.piezas.find((x) => x.id === p)), m = o && S.pantalla((o[0] + o[2]) / 2, (o[1] + o[3]) / 2), dentro = m && Math.hypot(m[0] - ev.clientX, m[1] - ev.clientY) < b.d;
+    const libre = p && b && !te && !origen, unida = libre && E.tubos.some((t) => [t.a, t.b].some((x) => x === b.id || (M.idDe(x) === p && dudosa(ev, b))));
+    const dentro = libre && (ev.pointerType === "mouse" ? M.idDe(b.id) === p : unida) && (() => { const c = M.caja(pz(p)), q = S.pantalla((c[0] + c[2]) / 2, (c[1] + c[3]) / 2, 1 + S.prof(pz(p))); return Math.hypot(q[0] - ev.clientX, q[1] - ev.clientY) < b.d; })();
     if (b && !dentro && (b.libre || !p || te || origen) && !(te && !origen && !b.libre)) ges = { t: "tubo", de: b.id, x: ev.clientX, y: ev.clientY, duda: dudosa(ev, b) };
     else if (p) ges = { t: "pieza", id: p, x: ev.clientX, y: ev.clientY };
     else { const t = S.tuboEn(ev.clientX, ev.clientY, tol(ev) * 0.6); ges = { t: t ? "linea" : "fondo", tubo: t, x: ev.clientX, y: ev.clientY }; }
@@ -7211,6 +7254,7 @@ void main() {
     } else if (g.t === "tubo") {
       if (g.mueve && g.d && g.d.duda) { origen = g.de; S.guiar(null); return ampliar(ev); }
       if (!g.mueve && g.duda) return ampliar(ev);
+      if (!g.mueve && !origen && MED && MED.tocar(g.de)) return;
       if (g.mueve) { S.guiar(null); if (g.d) conectar(g.de, g.d); else { refrescar(); dice(X.alAire, true); } }
       else if (origen && origen !== g.de) conectar(origen, { boca: g.de });
       else { origen = g.de; sel = null; resalta = []; pintarSel(); const q = Z.boca(E, origen); etiqueta(q.x, q.y, q.rotulo, 1, pz(M.idDe(origen))); dice(X.tocaOtra); }
@@ -7246,7 +7290,7 @@ void main() {
     if (arr || (ges && ges.t === "tubo")) return; capaLibre();
     if (S.senalar) S.senalar([origen, sobreK && !sobreK.startsWith("tubo:") && sobreK.includes(".") && sobreK]);
     for (const p of E.piezas) if (conRotulo.has(p.tipo) || p.id === sobreK) if (p.tipo !== "te") { const c = ocupa(p); etiqueta((c[0] + c[2]) / 2, alta.has(p.tipo) ? c[3] + 1.7 : c[1] - 0.6, nombre(p), 0, p); }
-    if (cfg.etiquetas && verDatos) for (const [x, y, t] of cfg.etiquetas(rev, E, rutas)) etiqueta(x, y, t, 2);
+    if (cfg.etiquetas && verDatos) for (const [x, y, t] of cfg.etiquetas(rev, E, rutas, marcha)) etiqueta(x, y, t, 2);
     visibles().filter((a) => a.codigo !== "SUELTA").forEach((a, i) => {
       const p = E.piezas.find((x) => a.piezas.includes(x.id)); if (!p) return; const c = M.caja(p), n = el("button", { type: "button", class: "pin " + a.nivel, title: a.titulo, "aria-label": a.titulo, on: () => { resalta = a.piezas; sel = null; pintarSel(); const t = $("av" + (i + 1)); if (t) { t.scrollIntoView({ block: "center", behavior: "smooth" }); t.classList.add("foco"); setTimeout(() => t.classList.remove("foco"), 1600); } } }, String(i + 1));
       $("capa").append(n); vivos.push({ n, x: c[2], y: c[3], p: p.id, z: S.prof(p) });
@@ -7296,10 +7340,21 @@ void main() {
     for (const v of vivos) { const [a, b] = S.pantalla(v.x + (v.dx || 0), v.y + (v.dy || 0), 1 + (v.z || 0)); v.n.style.left = a - r.left + "px"; v.n.style.top = b - r.top + "px"; }
     const g = $("globo"); if (!g) return; const p = E.piezas.find((x) => x.id === sel); let a = globoXY[0], b = globoXY[1], izq = a;
     if (p) { const c = M.caja(p), z = 1 + S.prof(p), q = [S.pantalla(c[2] + 1.4, c[3] + 0.5, z), S.pantalla(c[0] - 1.4, c[3] + 0.5, z)].sort((m, n) => n[0] - m[0]); [a, b] = q[0]; izq = q[1][0]; }
-    const cl = $("clases"), y0 = cl && !cl.hidden && cl.offsetHeight ? cl.offsetTop + cl.offsetHeight + 6 : 64; g.style.maxHeight = r.height - y0 - 8 + "px";
+    const cl = $("clases"), y0 = cl && !cl.hidden && cl.offsetHeight ? cl.offsetTop + cl.offsetHeight + 6 : 64; g.style.maxHeight = r.height - y0 - 8 + "px"; g.style.width = "";
     const w = g.offsetWidth, h = g.offsetHeight; let x = a - r.left + 6; if (x + w > r.width - 70) x = Math.max(8, izq - r.left - w - 6);
     if (!p && r.width > 700) x = a - r.left > r.width / 2 ? 8 : r.width - w - 80;
-    g.style.left = Math.max(8, Math.min(x, r.width - w - 8)) + "px"; g.style.top = Math.max(y0, Math.min(b - r.top, r.height - h - 8)) + "px";
+    x = Math.max(8, Math.min(x, r.width - w - 8)); let y = Math.max(y0, Math.min(b - r.top, r.height - h - 8));
+    if (p) {
+      const c = M.caja(p), z = 1 + S.prof(p), q = [S.pantalla(c[0], c[1], z), S.pantalla(c[2], c[3], z)], [x0, x1] = q.map((k) => k[0] - r.left).sort((m, n) => m - n), [w0, w1] = q.map((k) => k[1] - r.top).sort((m, n) => m - n);
+      const tapa = ([m, n]) => Math.max(0, Math.min(m + w, x1 + 6) - Math.max(m, x0 - 6)) * Math.max(0, Math.min(n + h, w1 + 6) - Math.max(n, w0 - 6)), abajo = Math.max(y0, r.height - h - 8);
+      if (tapa([x, y])) [x, y] = [[x, y], [8, y], [r.width - w - 8, y], [x, y0], [x, abajo], [8, y0], [r.width - w - 8, y0], [8, abajo], [r.width - w - 8, abajo]].map((k) => [tapa(k), k]).sort((m, n) => m[0] - n[0])[0][1];
+      const A = x0 - 14, B = r.width - x1 - 14;
+      if (tapa([x, y]) && Math.max(A, B) >= 230) { g.style.width = Math.max(A, B) + "px"; x = A >= B ? 8 : x1 + 6; y = Math.max(y0, Math.min(y, r.height - g.offsetHeight - 8)); }
+      else if (tapa([x, y])) {
+        const arriba = w0 - 6 - y0, bajo = r.height - 8 - w1 - 6; if (Math.max(arriba, bajo) >= 160) { g.style.maxHeight = Math.max(arriba, bajo) + "px"; y = arriba >= bajo ? Math.max(y0, w0 - 6 - g.offsetHeight) : w1 + 6; }
+      }
+    }
+    g.style.left = x + "px"; g.style.top = y + "px";
   }
   S.alPintar(() => { colocar(); if (MED) MED.colocar(); });
   const abiertos = new Set();
@@ -7308,7 +7363,7 @@ void main() {
     return el("div", { class: "campos" }, campos.map((c) => {
       const f = c.opciones ? el("select", {}, c.opciones.map(([v, t]) => el("option", { value: v, selected: v === c.v }, t))) : el("input", { type: "text", inputmode: "decimal", placeholder: c.vacio || null, value: c.v === null || c.v === undefined ? "" : String(c.v).replace(".", ",") });
       f.onchange = () => {
-        let v = f.value; if (!c.opciones) { v = v.trim() === "" ? null : Number(v.replace(",", ".")); if (v !== null && (!Number.isFinite(v) || v < c.min || v > c.max)) { dice(`${c.t}: entre ${c.min} y ${c.max} ${c.u || ""}`.trim() + ".", true); return refrescar(); } }
+        let v = f.value; if (!c.opciones) { v = v.trim() === "" ? null : Number(v.replace(",", ".")); if (v !== null && (!Number.isFinite(v) || v < c.min || v > c.max)) { dice(`${c.t}: entre ${String(c.min).replace(".", ",")} y ${String(c.max).replace(".", ",")} ${c.u || ""}`.trim() + ".", true); return refrescar(); } }
         pon({ [c.k]: v });
       };
       return el("label", {}, el("span", {}, c.t, c.nota && el("small", {}, c.nota)), el("span", { class: "val" }, f, c.u && el("i", {}, c.u)));
@@ -7330,7 +7385,7 @@ void main() {
     if (p && seSepara(p.tipo)) { const z = S.prof(p); if (z < Z_MAX) acc.push(boton("Separar de la pared", () => separar(p, 1))); if (z > 0) acc.push(boton("Acercar a la pared", () => separar(p, -1))); }
     if (p && V3 && V3.puede(p)) acc.unshift(boton("Ver por dentro", () => V3.abre(p), "pri"));
     if (p && p.tipo !== "te") acc.push(boton("Borrar", () => quitar(p.id))); else if (!p) { const t = E.tubos.find((x) => x.id === sel); if (t.via && t.via.length) acc.push(boton(X.recto, () => poner(Z.conTubo(E, t.id, { via: [] })))); acc.push(boton(X.borrarTramo, () => quitar(sel))); }
-    const obj = p || E.tubos.find((t) => t.id === sel), campos = (cfg.campos && cfg.campos(obj, rev)) || [], lect = (cfg.lecturas && cfg.lecturas(obj, rev)) || [];
+    const obj = p || E.tubos.find((t) => t.id === sel), campos = (cfg.campos && cfg.campos(obj, rev)) || [], lect = (cfg.lecturas && cfg.lecturas(obj, rev, marcha)) || [];
     const datos = campos.length > 0 && controles(campos, (c) => poner(p ? Z.conPieza(E, p.id, c) : Z.conTubo(E, obj.id, c)));
     const res = lect.length > 0 && lecturas(lect);
     const x = el("button", { type: "button", class: "x", "aria-label": "Cerrar", on: () => { sel = null; pintarSel(); } }, "×");
@@ -7345,6 +7400,7 @@ void main() {
     if (x) G.append(el("p", {}, x.texto), el("ul", {}, x.pasos.map(([t, ok, tipo]) => el("li", {}, el("button", { type: "button", class: "paso " + (ok ? "ok" : ok === null ? "rec" : ""), disabled: !!ok || !tipo, title: ok ? "Ya está" : ok === null ? "Recomendable" : "Falta: toca para ponerlo", on: () => { empezar(); ponerTipo(tipo); } }, t)))));
     if (cfg.leyenda) G.append(el("ul", { class: "colores" }, cfg.leyenda.map(([c, t]) => el("li", {}, el("i", { style: "background:" + c }), t))));
   }
+  function quitados(x) { if (x.falta) return x.falta(E); const n = (l) => l.reduce((m, p) => (p.tipo === "te" ? m : m.set(p.tipo, (m.get(p.tipo) || 0) + 1)), new Map()), hoy = n(E.piezas); return [...n(x.inicio().piezas.filter((p) => !(x.sobra || []).includes(p.id)))].filter(([t, k]) => (hoy.get(t) || 0) < k).map(([t]) => M.CAT[t].n); }
   function enunciado() {
     const n = $("enun"); if (!n) return; const lec = modo === "leccion" && !sol, x = modo === "libre" ? null : (modo === "leccion" ? R.LECCIONES : R.AVERIAS)[cual]; n.hidden = !x; if (!x) return;
     const obj = lec ? [...document.querySelectorAll("#panel .obj li")] : [], van = obj.filter((o) => o.classList.contains("ok")).length;
@@ -7352,7 +7408,7 @@ void main() {
     n.lastElementChild.replaceChildren(el("p", {}, modo === "averia" ? x.sintoma : sol ? X.solucion : x.d), ...(obj.length ? [el("ul", { class: "obj" }, obj.map((o) => o.cloneNode(true)))] : []));
   }
   function propio() { if (cfg.propio) cfg.propio.pintar($("propio"), { rev, estado: E, marcha, sel }); }
-  if (cfg.instrumentos && cfg.instrumentos.length) MED = NxMedir.crear({ S, esc: $("esc"), botones: $("bDat").parentNode, lista: cfg.instrumentos, el, lecturas, dice, estilo: NxCad, tarjeta: (a) => tarjetaAviso(a), datos: () => ({ estado: E, rev, marcha }) });
+  if (cfg.instrumentos && cfg.instrumentos.length) MED = NxMedir.crear({ S, esc: $("esc"), botones: $("bDat").parentNode, lista: cfg.instrumentos, el, lecturas, dice, estilo: NxCad, tarjeta: (a) => tarjetaAviso(a), datos: () => ({ estado: E, rev, marcha }), alConectar: (p) => { if (Object.values(p).every(Boolean)) { medido = p; if (modo === "leccion") panel(); } } });
   const V3 = root.NxTres ? NxTres.crear({ cfg, M, Z, esc: $("esc"), vista: document.querySelector(".vista"), el, boton, lecturas, nombre, visibles, poner, marcha: () => ponerMarcha(!marcha), datos: () => ({ estado: E, rev, rutas, marcha, resalta, cambio: luces, textoMarcha: marcha ? X.parar : X.marcha }) }) : null;
   const literal = (c) => c && NX_LITERALES && NX_LITERALES[c];
   const norma = (cita, clave) => (literal(clave) ? el("details", { class: "norma" }, el("summary", {}, cita), el("p", {}, literal(clave))) : el("p", { class: "cita" }, cita));
@@ -7391,7 +7447,7 @@ void main() {
     const hay = E.piezas.length > 0;
     const ver = visibles(), otra = aplazados(), p = rev.avisos.filter((a) => a.grupo === "proteccion"), s = el("section", { class: "sec" }, el("h2", {}, "Comprobación"));
     if (!hay) { s.append(el("p", {}, "Pon la primera pieza y aquí verás qué funciona y qué falta.")); return s; }
-    if (!ver.length) s.append(el("p", {}, otra.length ? "Lo de esta lección está bien." : rev.circula ? X.bien : X.nada));
+    if (!ver.length) s.append(el("p", {}, otra.length ? "Lo de esta lección está bien." : rev.circula ? X.bien : (cfg.espera && cfg.espera(rev)) || X.nada));
     const sueltas = ver.filter((a) => a.codigo === "SUELTA");
     if (sueltas.length) { const n = [...new Set(sueltas.map((a) => a.titulo.split(":")[0]))]; s.append(tarjetaAviso({ ...sueltas[0], piezas: sueltas.flatMap((a) => a.piezas), titulo: (sueltas.length > 1 ? "Piezas sin conectar: " : "Sin conectar: ") + n.join(", ").toLowerCase(), porque: "", arreglo: X.sueltas })); }
     ver.filter((a) => a.codigo !== "SUELTA").forEach((a, i) => s.append(tarjetaAviso(a, i + 1)));
@@ -7404,6 +7460,7 @@ void main() {
     const ya = respuesta !== null, bien = respuesta === q.buena;
     return el("div", { class: "preg" }, el("h3", {}, q.t), q.opciones.map((o, i) => { const b = boton(o, () => { respuesta = i; panel(); }, ya && i === q.buena ? "bien" : ya && i === respuesta ? "malo" : ""); b.disabled = ya && bien; return b; }), ya && linea(bien ? "Eso es." : "No.", bien || q.pista === undefined ? q.porque : q.pista), ya && bien && q.norma && norma(...q.norma));
   }
+  let medido = {};
   let respuesta = null, verNormas = false, choque = null;
   function panel() {
     for (const b of $("modos").children) b.setAttribute("aria-pressed", b.dataset.m === modo);
@@ -7418,21 +7475,23 @@ void main() {
       if (PRAC && modo === "leccion") k.append(el("div", { class: "dos", role: "group", "aria-label": "Práctica o solución" }, [["Práctica", false], ["Solución", true]].map(([t, v]) => { const b = boton(t, () => { if (sol !== v) ir(modo, cual, false, v); }); b.setAttribute("aria-pressed", sol === v); return b; })));
       if (modo === "leccion" && sol) { k.append(el("p", {}, X.solucion)); P.append(k, conexiones(), comprobacion()); }
       else if (modo === "leccion") {
-        const mt = metas(x), ok = mt.map((o) => !!o.ok(rev, E)); k.append(el("p", {}, x.d), el("ul", { class: "obj" }, mt.map((o, i) => el("li", { class: ok[i] ? "ok" : "" }, o.t))));
+        const mt = metas(x), ok = mt.map((o) => !!o.ok(rev, E, medido)); k.append(el("p", {}, x.d), el("ul", { class: "obj" }, mt.map((o, i) => el("li", { class: ok[i] ? "ok" : "" }, o.t))));
         if (PRAC && !x.montada) {
           k.append(el("h3", { class: "tmat" }, "Material"), el("ul", { class: "mat" }, [...lleva(cual)].map(([t, n]) => { const l = E.piezas.filter((p) => (M.vale ? M.vale(p, t) : p.tipo === t)), h = l.length, s = l.filter(sinUnir).length; return el("li", { class: h > n ? "mas" : h === n && !s ? "ok" : "", title: h > n ? "Sobra: hay más de las que pide la lección" : s ? "Une todas sus bocas para que cuente" : null }, `${M.CAT[t].n} ${h - s}/${n}` + (s ? `, ${s} sin unir` : "")); })));
           if (!E.piezas.length && x.inicio().tubos.length) k.append(el("div", { class: "acc" }, boton("Empezar con la base ya montada", () => { poner(x.inicio()); S.encuadrar(); })));
         }
         if (ok.every(Boolean)) { k.append(el("div", { class: "logro" }, "Lección superada.", aplazados().length > 0 && el("p", {}, `Para una obra todavía le falta lo de ${enLeccion(aplazados()).replace(/^/, aplazados().every((q) => q.i === aplazados()[0].i) ? "la " : "las ")}.`), el("div", { class: "acc" }, sig()))); if (x.pregunta) k.append(pregunta(x.pregunta)); if (!logrado) { logrado = true; hechas.add(x.id); s.options[cual].textContent = `${cual + 1}. ${x.t} ✓`; if (!marcha) setTimeout(() => ponerMarcha(true), 0); } }
         else logrado = false;
-        if (pista) k.append(el("div", { class: "pista" }, x.pistas.slice(0, pista).map((t) => el("p", {}, t))));
-        k.append(el("div", { class: "acc" }, pista < x.pistas.length && !ok.every(Boolean) && boton("Pista", () => { pista++; panel(); }), !PRAC && !ok.every(Boolean) && boton("Ver resuelto", () => { poner(x.solucion()); S.encuadrar(); }), boton("Empezar de nuevo", () => { delete borrador[x.id]; ir(modo, cual); }))); P.append(k, comprobacion());
+        const mal = cfg.corrige && E.piezas.length ? cfg.corrige(rev, E) : null, ayudas = [...(mal ? ["Corrige primero: " + mal] : []), ...x.pistas.filter((t, i) => { const o = x.hechas && x.hechas[i]; return o === null || o === undefined || !ok[o]; })];
+        if (pista) k.append(el("div", { class: "pista" }, ayudas.slice(0, pista).map((t) => el("p", {}, t))));
+        k.append(el("div", { class: "acc" }, pista < ayudas.length && !ok.every(Boolean) && boton("Pista", () => { pista++; panel(); }), !PRAC && !ok.every(Boolean) && boton("Ver resuelto", () => { poner(x.solucion()); S.encuadrar(); }), boton("Empezar de nuevo", deNuevo))); P.append(k, comprobacion());
       } else {
-        const falla = rev.avisos.filter((a) => a.nivel === "error" || a.codigo === x.codigo), quitado = x.falta ? x.falta(E) : [], ok = !falla.length && !quitado.length && rev.circula && !rev.avisos.some((a) => a.codigo.startsWith("FALTA_"));
+        const falla = rev.avisos.filter((a) => a.nivel === "error" || a.codigo === x.codigo), fuera = quitados(x), pide = (x.pendiente && x.pendiente(E)) || "", ok = !falla.length && rev.circula && !rev.avisos.some((a) => a.codigo.startsWith("FALTA_")) && !fuera.length && !pide && (!x.ok || !!x.ok(rev, E));
         k.append(el("p", {}, x.sintoma)); if (ok) { k.append(el("div", { class: "logro" }, "Arreglado. Eso era.", el("div", { class: "acc" }, sig()))); const era = revisar(x.inicio(), {}).avisos.find((a) => a.codigo === x.codigo); if (era) k.append(tarjetaAviso({ ...era, piezas: [], auto: null })); hechas.add(x.id); }
+        else if (!falla.length && fuera.length) k.append(el("p", { class: "nota" }, `Falta un aparato que estaba en la instalación, o está suelto: ${fuera.map((n) => (/^.[a-zà-ÿ]/.test(n) ? n[0].toLowerCase() + n.slice(1) : n)).join(", ")}. Quitar o soltar un equipo no arregla la avería: pulsa «Deshacer» o ponlo otra vez.`));
         else if (!verCausa) k.append(el("p", { class: "nota" }, X.averia));
-        if (quitado.length) k.append(el("p", { class: "pista" }, `Quitar o soltar un equipo no arregla la avería. Vuelve a poner y a unir: ${quitado.join(", ")}.`));
-        k.append(el("div", { class: "acc" }, !ok && !verCausa && boton("Ver la causa", () => { verCausa = true; resalta = (rev.avisos.find((a) => a.codigo === x.codigo) || { piezas: [] }).piezas; panel(); pintarSel(); }), boton("Empezar de nuevo", () => ir(modo, cual)))); P.append(k); if (verCausa || ok) P.append(comprobacion());
+        if (pide && !falla.length && !fuera.length) k.append(el("p", { class: "pista" }, pide));
+        k.append(el("div", { class: "acc" }, !ok && !verCausa && boton("Ver la causa", () => { verCausa = true; resalta = (rev.avisos.find((a) => a.codigo === x.codigo) || { piezas: [] }).piezas; panel(); pintarSel(); }), boton("Empezar de nuevo", deNuevo))); P.append(k); if (verCausa || ok) P.append(comprobacion());
       }
     }
     const suya = cfg.seccion && (modo !== "averia" || verCausa) && cfg.seccion(rev, E, { el, controles, lecturas, norma, poner, ver: (ids) => { sel = null; resalta = ids; pintarSel(); } }); if (suya) P.append(suya);
@@ -7443,16 +7502,23 @@ void main() {
     const f = M.componentes(E, () => true), redes = new Map(), pos = new Map(E.piezas.map((p, i) => [p.id, i]));
     const pz1 = (k) => pz(M.idDe(k)), voz = (k) => { const q = Z.boca(E, k); return nombre(pz1(k)) + (q.rotulo && q.rotulo !== "toma" ? " · " + q.rotulo : ""); };
     for (const t of E.tubos) { const g = f(t.a); if (!redes.has(g)) redes.set(g, { bocas: new Set(), tubos: [], t }); const r = redes.get(g); r.tubos.push(t.id); for (const k of [t.a, t.b]) if (pz1(k).tipo !== "te") r.bocas.add(k); }
-    const l = [...redes.values()].map((r) => ({ ...r, bocas: [...r.bocas].sort((a, b) => pos.get(M.idDe(a)) - pos.get(M.idDe(b))) })).filter((r) => r.bocas.length > 1);
+    const sale = (k) => (cfg.sale && cfg.sale(rev, E, k) ? 0 : 1), l = [...redes.values()].map((r) => ({ ...r, bocas: [...r.bocas].sort((a, b) => sale(a) - sale(b) || pos.get(M.idDe(a)) - pos.get(M.idDe(b))) })).filter((r) => r.bocas.length > 1);
     return el("section", { class: "sec" }, el("h2", {}, "Conexiones"), el("ol", { class: "conex" }, l.map((r) => el("li", {}, el("button", { type: "button", title: "Ver dónde", on: () => { sel = null; resalta = [...r.tubos, ...r.bocas.map(M.idDe)]; pintarSel(); } },
       cfg.dibujos && el("i", { style: "background:" + cfg.dibujos.tramo(r.t, { on: false, rev, estado: E }).color }), el("span", {}, voz(r.bocas[0]) + " → " + r.bocas.slice(1).map(voz).join(" + ")))))));
   }
+  const partida = (m, x) => (PRAC && m === "leccion" && !x.montada ? (x.practica ? x.practica() : { piezas: [], tubos: [] }) : x.inicio());
+  function deNuevo() {
+    const e = partida(modo, (modo === "leccion" ? R.LECCIONES : R.AVERIAS)[cual]), igual = JSON.stringify(e) === JSON.stringify(E);
+    iluminar(null); pista = 0; medido = {}; respuesta = null; verCausa = false; logrado = false; sel = null; origen = null; sobreK = null; resalta = []; marcha = modo === "averia"; rotMarcha();
+    if (igual) refrescar(); else poner(e); iluminar(null);
+    $("panel").parentElement.scrollTop = 0; firme(true); S.encuadrar(); if (!igual) dice("Has empezado de nuevo. «Deshacer» recupera lo que tenías.");
+  }
   function ir(m, i, sinMarcha, solucion) {
-    iluminar(null); sol = !!(PRAC && m === "leccion" && solucion); modo = m; cual = i || 0; pista = 0; respuesta = null; choque = null; tarjetaChoque(); verCausa = false; logrado = false; sel = null; origen = null; sobreK = null; resalta = []; atras = []; delante = []; $("hola").hidden = true;
+    alDia(); iluminar(null); sol = !!(PRAC && m === "leccion" && solucion); modo = m; cual = i || 0; pista = 0; medido = {}; respuesta = null; choque = null; tarjetaChoque(); verCausa = false; logrado = false; sel = null; origen = null; sobreK = null; resalta = []; atras = []; delante = []; $("hola").hidden = true;
     if (m === "averia" || sol) marcha = true; else if (!sinMarcha) marcha = false;
     rotMarcha();
     const x = m === "leccion" ? R.LECCIONES[cual] : R.AVERIAS[cual], nada = { piezas: [], tubos: [] };
-    E = m === "libre" ? libre || nada : sol ? x.solucion() : PRAC && m === "leccion" ? (valido(borrador[x.id]) ? borrador[x.id] : x.montada ? x.inicio() : x.practica ? x.practica() : nada) : x.inicio();
+    E = m === "libre" ? libre || nada : sol ? x.solucion() : PRAC && m === "leccion" && valido(borrador[x.id]) ? borrador[x.id] : partida(m, x);
     clases();
     familias(); $("panel").parentElement.scrollTop = 0; refrescar(); guardar(true); firme(true); S.encuadrar();
   }
@@ -8148,13 +8214,14 @@ void main() {
     while (a > 0 && va(a - 1)) a--; while (b + 1 < l.length && va(b)) b++; return l.slice(a, b + 1); }
   function pisa(a, b) { const A = CAT[a.tipo], C = CAT[b.tipo], m = A.campo ? 0.6 : 0; return Math.abs(a.x - b.x) < (A.w + C.w) / 2 + m - 1e-6 && Math.abs(a.y - b.y) < (alto(A) + alto(C)) / 2 + m - 1e-6; }
   const debajo = (e, p) => e.piezas.find((q) => q.tipo === CAT[p.tipo].encima && q.x === p.x && q.y === p.y), cabezal = (e, p) => (p.tipo === "km" ? e.piezas.find((q) => CAT[q.tipo].encima === "km" && q.x === p.x && q.y === p.y) : null);
-  function enSitio(p) {
+  const TECHO = SUB.y0 - 0.6, haySub = (e, sin) => e.piezas.some((q) => q.id !== sin && !CAT[q.tipo].campo && q.x > 27), enElSub = (e, sin) => e.piezas.some((q) => q.id !== sin && CAT[q.tipo].campo && q.y + alto(CAT[q.tipo]) / 2 > TECHO);
+  function enSitio(p, e, sin) {
     const c = CAT[p.tipo], w = c.w / 2, h = alto(c) / 2;
-    if (!c.campo) return [CUADRO, SUB].some((z) => z.carriles.includes(p.y) && p.x - w >= z.izq + 0.4 && p.x + w <= z.der - 0.4);
+    if (!c.campo) return [CUADRO, SUB].some((z) => z.carriles.includes(p.y) && p.x - w >= z.izq + 0.4 && p.x + w <= z.der - 0.4) && !(p.x > 27 && enElSub(e, sin));
     if (p.x - w < 1 || p.x + w > ANCHO - 1) return false;
-    return c.abajo ? p.y + h <= BANDEJA - 1.2 && p.y - h >= 0 : p.x - w >= 27.5 && p.y - h >= BANDEJA + 1.4 && p.y + h <= SUB.y0 - 0.6;
+    return c.abajo ? p.y + h <= BANDEJA - 1.2 && p.y - h >= 0 : p.x - w >= 27.5 && p.y - h >= BANDEJA + 1.4 && p.y + h <= (haySub(e, sin) ? TECHO : ALTO - 0.6);
   }
-  const cabe = (e, p, sin) => { if (p.tipo === "peine") return true; const yo = e.piezas.find((q) => q.id === (sin || p.id)), mio = yo && cabezal(e, yo); if (CAT[p.tipo].encima) { const k = debajo(e, p), c = k && cabezal(e, k); return !!k && (!c || c.id === sin || c.id === p.id); } return enSitio(p) && !e.piezas.some((q) => q.id !== sin && q.id !== p.id && q !== mio && !(p.tipo === "km" && CAT[q.tipo].encima) && pisa(p, q)); };
+  const cabe = (e, p, sin) => { if (p.tipo === "peine") return true; const yo = e.piezas.find((q) => q.id === (sin || p.id)), mio = yo && cabezal(e, yo); if (CAT[p.tipo].encima) { const k = debajo(e, p), c = k && cabezal(e, k); return !!k && (!c || c.id === sin || c.id === p.id); } return enSitio(p, e, sin || p.id) && !e.piezas.some((q) => q.id !== sin && q.id !== p.id && q !== mio && !(p.tipo === "km" && CAT[q.tipo].encima) && pisa(p, q)); };
   function hueco(e, tipo, x, y, rutas, rot, vale) {
     let m = null; if (tipo === "peine") { const con = conPeine(e), l = []; for (const p of e.piezas) if (!con.has(p.id + "." + arriba(p.tipo)[0]) && peinar(e, tira(e, p).map((q) => q.id)).estado) l.push({ x: p.x, y: p.y, d: Math.hypot(p.x - x, p.y - y) }); l.sort((a, b) => a.d - b.d); return (vale && l.find(vale)) || l[0] || null; }
     if (CAT[tipo].encima) { for (const k of e.piezas) if (k.tipo === CAT[tipo].encima && !cabezal(e, k)) { const d = Math.hypot(k.x - x, k.y - y); if (!m || d < m.d) m = { x: k.x, y: k.y, d }; } return m; }
@@ -8814,7 +8881,8 @@ void main() {
         if (!corta && !pelea) continue;
         const libre = dos.some((a, q) => casosDos(P, a, dos[1 - q], gestos, pulsa, conSel));
         resumen.enclave = resumen.enclave === false ? false : !libre;
-        if (libre) di("ENCLAVE", { titulo: `Los contactores ${nom(kms[i])} y ${nom(kms[j])} pueden cerrar a la vez`, sintoma: pelea ? "Un día se pulsan los dos: el motor ruge, se frena y pide varias veces su corriente." : "Un día se pulsan los dos o uno se queda pegado: cortocircuito y contactores soldados.", porque: (pelea ? "Cada devanado tira a una velocidad distinta y el motor pelea contra sí mismo." : "Juntos unen dos fases.") + " Nada en el mando impide que entre uno mientras el otro está dentro.", arreglo: "Alimenta la bobina de cada uno a través del contacto cerrado 21-22 del otro.", cita: null, piezas: dos });
+        const dosM = gestos.filter((g) => g.tipo === "marcha").length > 1 || gestos.some((g) => g.tipo === "sel3");
+        if (libre) di("ENCLAVE", { titulo: `Los contactores ${nom(kms[i])} y ${nom(kms[j])} pueden cerrar a la vez`, sintoma: pelea ? `${dosM ? "Un día se pulsan los dos" : "Un día uno se queda pegado"}: el motor ruge, se frena y pide varias veces su corriente.` : `Un día ${dosM ? "se pulsan los dos o uno" : hay("kt") || hay("kyd") ? "falla el temporizador o un contactor" : "uno"} se queda pegado: cortocircuito y contactores soldados.`, porque: (pelea ? "Cada devanado tira a una velocidad distinta y el motor pelea contra sí mismo." : "Juntos unen dos fases.") + " Nada en el mando impide que entre uno mientras el otro está dentro.", arreglo: "Alimenta la bobina de cada uno a través del contacto cerrado 21-22 del otro.", cita: null, piezas: dos });
       }
       const pasos = [...new Set(Object.values(resumen.mando).flatMap((r) => r.pasos))].map((c) => c.split(",")), pega = (ids) => { const s = B.crear(Q); for (const id of ids) s.dyn(id).soldado = true; s.calc(); return { i: redI(s.S), mag: s.diario.some((x) => x.causa === "mag") }; };
       const pot = kms.filter((k) => E.tubos.some((t) => [t.a, t.b].some((b) => idDe(b) === k.id && +borneDe(b) >= 1 && +borneDe(b) <= 6))), hechos = new Map(), pegaDos = (q) => { const k = q.join(); if (!hechos.has(k)) hechos.set(k, pega(q)); return hechos.get(k); };
@@ -9056,7 +9124,7 @@ void main() {
       pistas: ["Toca un cable: puedes cambiar su sección y su color.", "Con un magnetotérmico de 16 A el cable de 1,5 mm² no llega. Prueba con 2,5 mm².", "El borne PE del enchufe va al borne principal de tierra."],
       inicio: () => monta(ENCH, [...cENCH, "C2.2>ENC.L", "C2.N2>ENC.N"], { "C2.2>ENC.L": { s: 1.5 }, "C2.N2>ENC.N": { s: 1.5 } }), solucion: () => monta(ENCH, [...cENCH, ...uENCH]),
       pregunta: { t: "¿A quién protege el magnetotérmico?", opciones: ["A las personas", "Al cable", "Al aparato enchufado"], buena: 1, pista: "Su calibre se elige mirando la sección del conductor.", porque: "Corta antes de que el cable se caliente de más. A las personas las protegen la tierra y el diferencial.", literal: "22_sobrecarga" } },
-    { id: "vivienda", t: "El cuadro de una vivienda", d: "General, diferencial y tres circuitos: alumbrado, enchufes y termo. Cablea el cuadro entero.", piezas: ["iga2", "id2", "pia2", "tierra"],
+    { id: "vivienda", t: "El cuadro de una vivienda", d: "General, diferencial y tres circuitos: alumbrado, enchufes y termo. Cablea el cuadro entero. Es un ejercicio: una vivienda de verdad lleva cinco circuitos como mínimo, C1 a C5 (ITC-BT-25, apdo. 2.3.1). Los tienes en «Cuadros», «Vivienda básica».", piezas: ["iga2", "id2", "pia2", "tierra"],
       objetivos: [{ t: "Funcionan la luz, el enchufe y el termo", ok: (r) => ["LUZ", "ENC", "TER"].every((x) => luce(x)(r)) }, { t: "Todo pasa por el interruptor general", ok: (r) => r.lucen > 0 && sin("SIN_IGA", "FUERA_IGA")(r) }, { t: "Cada circuito tiene su magnetotérmico", ok: (r) => r.lucen > 0 && sin("SIN_PIA", "SECCION")(r) }, { t: "Todo pasa por el diferencial", ok: (r) => r.lucen > 0 && sin("SIN_DIF", "NEUTRO_DIF", "DIF_MA", "DIF_IN")(r) }, { t: "Las tres masas van a tierra", ok: (r, e) => ["LUZ", "ENC", "TER"].every((x) => tierraDe(x, r, e)) }, bien],
       pistas: ["Orden: llegada, interruptor general, diferencial y magnetotérmicos.", "Para pasar de un magnetotérmico al siguiente pégalos y suelta un peine encima: une de una vez sus bornes de arriba.", "El peine lleva también el neutro. Aliméntalo por el primer magnetotérmico: la fase al 1 y el neutro al N.", "Cada aparato lleva su propio cable de tierra hasta el borne principal."],
       inicio: () => monta(VIV, []), solucion: () => vivienda(),
@@ -9096,7 +9164,7 @@ void main() {
     { id: "a_masa", t: "Salta el diferencial de la casa", sintoma: "Desde esta mañana el diferencial no se queda subido. La luz y el enchufe iban bien ayer.", codigo: "AV_MASA", inicio: () => vivienda({ TER: ["termo", 39, 5, { averia: "masa" }] }) },
     { id: "a_corto", t: "Un magnetotérmico que no se deja subir", sintoma: "El de los enchufes salta con un golpe seco nada más subirlo. Todo lo demás funciona.", codigo: "AV_CORTO", inicio: () => vivienda({ ENC: ["base", 31, 6, { defecto: "corto" }] }) },
     { id: "a_calambre", t: "El termo da calambre", sintoma: "Al tocar el termo se nota un cosquilleo. El diferencial está subido y no ha saltado nunca.", codigo: "AV_MUDO", inicio: () => vivienda({ DIF: ["id2", 10, 31, { averia: "mudo" }], TER: ["termo", 39, 5, { averia: "masa" }] }) },
-    { id: "a_neutro", t: "Luces que brillan de más", sintoma: "En el local, una zona de luz deslumbra y otra casi no luce. Ayer se quemó un aparato.", codigo: "AV_NEUTRO", inicio: () => monta({ ...REP, RED: ["red3", 5, 31, { uso: "local", sin_neutro: true }] }, [...cREP, ...F3, ...uREP]) },
+    { id: "a_neutro", t: "Luces que brillan de más", sintoma: "Al dar la luz, las dos zonas de alumbrado deslumbran y al momento se funden. Al enchufe, en cambio, casi no le llega tensión.", codigo: "AV_NEUTRO", inicio: () => monta({ ...REP, RED: ["red3", 5, 31, { uso: "local", sin_neutro: true }] }, [...cREP, ...F3, ...uREP]) },
     { id: "a_zumba", t: "El motor zumba y no arranca", sintoma: "Se pulsa marcha, el contactor entra, el motor zumba y no gira.", codigo: "AV_CONTACTO", inicio: () => mp({ KM1: ["km", 5, 24, { nombre: "KM1", averia: "contacto", averia_en: "3" }] }) },
     { id: "a_bobina", t: "Se pulsa marcha y no pasa nada", sintoma: "Ni un ruido en el cuadro. El magnetotérmico del mando está subido.", codigo: "AV_BOBINA", inicio: () => mp({ KM1: ["km", 5, 24, { nombre: "KM1", averia: "bobina" }] }) },
     { id: "a_cable", t: "Otro mando mudo", sintoma: "Tampoco responde la marcha, pero esta vez el contactor es nuevo.", codigo: "AV_CABLE", inicio: () => { const e = mp(); e.tubos.find((t) => t.a === "F1.96").cortado = true; return e; } },
@@ -9239,6 +9307,11 @@ void main() {
     if (C.deCampo(sol, x.a, x.b) && !ps.some((p) => CAT[p.tipo].motor) && t.s < Math.min(x.s, C.seccionVivienda(sol, i))) return [B.T.viv.tabla, `${T} mm² no llega al mínimo de su circuito de vivienda.`];
     return Number.isFinite(i) && i > iz ? ["22_sobrecarga", `Uno de ${T} mm² aguanta ${num(iz)} A y su protección deja pasar ${num(i)} A: se calienta antes de que salte.`] : null;
   }
+  function pierde(l) {
+    const d = l.find((p) => B.clase(p) === "id"), rt = l.find((p) => p.tipo === "rt");
+    if (d) return { t: "se pierde su protección contra fugas", p: "La corriente llega por el cable aunque ese diferencial salte. Si hay una fuga, quien toque la carcasa puede recibir la descarga, y otra protección que haya delante puede no cortar a tiempo.", c: "17_dif" };
+    return rt ? { t: "el motor pierde su protección contra sobrecargas", p: "Ese térmico no ve la corriente que va por el cable. Si el motor se atasca o le falta una fase se puede quemar, y otra protección que haya delante puede no enterarse.", c: "47_proteccion" } : null;
+  }
   function explica(sol, e, t) {
     const pz = new Map(sol.piezas.map((p) => [p.id, p])), A = pz.get(deK(t.a)), D = pz.get(deK(t.b)), a = boK(t.a), b = boK(t.b), N = (p) => p.nombre || CAT[p.tipo].c, R = (p, k) => `${N(p)}, borne ${rotulo(p, k)}`;
     if (!A || !D || !CAT[A.tipo].b[a] || !CAT[D.tipo].b[b]) return { titulo: "Ese aparato no hace falta en este cuadro", porque: "El montaje funciona sin él. Conectado, puede puentear una protección o un contacto.", arreglo: "Quítalo para acabar la práctica. En «Monta lo que quieras» puedes ampliar el cuadro.", cita: NOES, literal: null, grave: true };
@@ -9271,6 +9344,9 @@ void main() {
       if (fuerza(p, k) && fuerza(p, bueno)) return B.esMotor(p) || !(C.marca(Sm(p, k)) || C.marca(Sm(p, bueno))) ? r(`Has cruzado una fase en ${N(p)}`, `Ese cable no es el de ${R(p, k)}. Si dos fases se juntan hay cortocircuito${sol.piezas.some((q) => B.esMotor(q) && CAT[q.tipo].b.V1) ? ", y si llegan cruzadas al motor puede girar al revés" : ""}.`, arr) : r(`Has mezclado la fase y el neutro en ${N(p)}`, `El ${rotulo(p, k)} es ${funcion(p, k)}. Si se juntan fase y neutro hay cortocircuito.`, arr);
       return r(`Es ${N(p)}, pero no ese borne`, `El ${rotulo(p, k)} es ${funcion(p, k)}.`, arr);
     }
+    const une = (no) => { const m = new Map(), f = (x) => { let y = x; while (m.has(y)) y = m.get(y); return y; }, j = (x, y) => { const p = f(x), q = f(y); if (p !== q) m.set(p, q); }; for (const x of sol.tubos) j(x.a, x.b); for (const p of sol.piezas) { for (const g of B.barras(p)) for (const x of g) j(p.id + "." + g[0], p.id + "." + x); if (p !== no && (["pia", "id", "gm"].includes(B.clase(p)) || p.tipo === "rt")) for (const [x, y] of B.contactos(p, {}, true)) if (p.tipo !== "rt" || +x < 7) j(p.id + "." + x, p.id + "." + y); } return f(t.a) === f(t.b); };
+    if (une(null)) { const l = sol.piezas.filter((p) => (["pia", "id", "gm"].includes(B.clase(p)) || p.tipo === "rt") && !une(p)), x = pierde(l), s = l.map(N).join(", ").replace(/, ([^,]*)$/, " y $1");
+      if (l.length) return { ...r(`Ese cable se salta ${s}${x ? `: ${x.t}` : ""}`, x ? x.p : "La corriente pasa por el cable y no por la protección: si hay una avería, esa protección no la corta.", `Quita ese cable. ${destino(A, a)} ${destino(D, b)}`), ...norma(x ? x.c : "22_todo") }; }
     return r("En este esquema, esos dos bornes no van unidos", `${R(A, a)}, es ${funcion(A, a)}. ${R(D, b)}, es ${funcion(D, b)}. El mando se puede cablear de otra forma si hace lo mismo; la potencia va como en el esquema.`, `${destino(A, a)} ${destino(D, b)}`);
   }
   function guia(p) {
@@ -9294,7 +9370,7 @@ void main() {
       l.push({ c: m[1], nombre: m[2], in: p.in, curva: p.curva, l: rs.length ? Math.max(...rs.map((q) => q.l || 0)) : null, s: cs.length ? Math.min(...cs.map((t) => t.s)) : null, caida: cd.length ? cd[0].c : null, lim: cd.length ? cd[0].lim : null }); }
     return l.sort((a, b) => +a.c.slice(1) - +b.c.slice(1));
   }
-  return { variante, cables, funcionaIgual, ajustes, veredicto, fija, vacio, material, papel, dato, conexiones, nudos, avance, funcion, guia, numera, explica, circuitoDe, circuitos };
+  return { variante, cables, funcionaIgual, ajustes, veredicto, fija, vacio, material, papel, dato, conexiones, nudos, avance, funcion, guia, numera, explica, pierde, circuitoDe, circuitos };
 });
 
 
@@ -9370,7 +9446,11 @@ void main() {
     if (pa === pb) {
       const f = e.piezas.filter((p) => corta(p) && grupos(e, (q) => q !== p && corta(q))(a) !== grupos(e, (q) => q !== p && corta(q))(b)), dos = sa.length && sb.length && !sa.some((x) => sb.some((y) => y.p === x.p)), l = f.length ? f.map(N) : quien([...sa, ...sb]);
       if (dos && !sa.some((x) => polos(x.p).some(([en]) => W(x.p.id + "." + en) === wb)) && !sb.some((x) => polos(x.p).some(([en]) => W(x.p.id + "." + en) === wa))) return unidos();
+      if (f.length) { const x = sinQue(f); if (x) return r("PUENTE", `Ese cable se salta ${LI(l)}: ${x.t}`, `Une lo que hay antes y después: la corriente pasa por el cable. ${x.p}`, "No pongas ese puente. El único camino tiene que ser por dentro de la protección: entra por arriba y sale por abajo.", x.c); }
       return r("PUENTE", `Ese cable se salta ${l.length === 1 ? N(f[0] || sa[0].p || sb[0].p) : "la protección"}`, `Une lo que hay antes y después de ${LI(l)}: la corriente pasa por el cable y, aunque baje la palanca, el circuito sigue con tensión.`, "No pongas ese puente. El único camino tiene que ser por dentro de la protección: entra por arriba y sale por abajo.", norma("22_todo"));
+    }
+    function sinQue(f) {
+      const x = PR.pierde(f); return x && { ...x, c: norma(x.c) };
     }
     function unidos() { const [x, y] = [quien(sa)[0], quien(sb)[0]]; return r("SALIDAS", x === y ? `No se unen dos salidas de ${x}` : `No se unen las salidas de ${x} y ${y}`, x === y ? "Cada polo lleva su conductor. Unidos por abajo, se juntan dos fases o la fase con el neutro." : "Quedarían dos circuitos en uno: bajas un magnetotérmico para trabajar y el cable sigue con tensión por el otro.", x === y ? "Deja un cable para cada polo." : `De la salida de ${x} se va a sus receptores o a la entrada de la protección siguiente, por arriba.`, norma("17_circuitos")); }
     if (sa.length && sb.length && !(sa[0].p.tipo === "rt" && sb[0].p.tipo === "rt")) return unidos();
@@ -9911,7 +9991,7 @@ void main() {
   const ENCIENDE = 100;
   const pieza = (e, id) => e.piezas.find((p) => p.id === id), nombre = (p) => p.nombre || CAT[p.tipo].n, clase = (e, k) => (CAT[pieza(e, idDe(k)).tipo].b[borneDe(k)] || [])[3];
   const hay = (e, k) => { const p = k && pieza(e, idDe(k)); return !!(p && CAT[p.tipo].b[borneDe(k)]); }, borne = (e, k) => { const p = pieza(e, idDe(k)); return `${nombre(p)}, borne ${CAT[p.tipo].b[borneDe(k)][2]}`; };
-  const bornes = (e) => e.piezas.flatMap((p) => Object.keys(CAT[p.tipo].b).map((b) => { const id = p.id + "." + b, q = C.Z.boca(e, id); return { id, x: q.x, y: q.y, rotulo: `${CAT[p.tipo].b[b][2]} · ${nombre(p)}` }; }));
+  const bornes = (e) => e.piezas.flatMap((p) => Object.keys(CAT[p.tipo].b).map((b) => { const id = p.id + "." + b, q = C.Z.boca(e, id); return { id, x: q.x, y: q.y, rotulo: `${CAT[p.tipo].b[b][2]}${b === "N1" && CAT[p.tipo].b.N2 ? " entrada" : b === "N2" && CAT[p.tipo].b.N1 ? " salida" : /_\d+$/.test(b) ? " " + b.split("_")[1] : ""} · ${nombre(p)}` }; }));
   const nada = (t, m) => ({ v: "- - -", lecturas: [], nota: t, aviso: null, ...m }), dato = (rot, v, nota, m) => ({ v, lecturas: [[rot, v, nota]], nota, aviso: null, ...m });
   const aviso = (titulo, porque, arreglo, piezas, cita) => ({ codigo: "MEDIDA", nivel: "error", grupo: "circuito", titulo, porque, arreglo, cita: cita || NEX, literal: null, piezas });
   const PELIGRO = (l) => aviso("Ese instrumento se usa sin tensión", "Continuidad y aislamiento se miden con una pila dentro del aparato. Con el cuadro en tensión, la lectura no vale, el aparato se estropea y puede darte un arco.", "Pulsa «Quitar tensión», comprueba con el multímetro que no queda tensión y vuelve a medir.", l);
@@ -10101,7 +10181,7 @@ void main() {
 
 (function (root) {
   "use strict";
-  root.NxBtTarjetas = function ({ GA, P, B, C, el, num, cargar, poner, actual, dice, circuitos, cambia, boca, revisa }) {
+  root.NxBtTarjetas = function ({ GA, P, B, C, el, num, cargar, poner, actual, dice, circuitos, cambia, boca, revisa, ejemplo }) {
     const { CAT } = B, NS = "http://www.w3.org/2000/svg", boton = (t, f, c) => el("button", { type: "button", class: "b" + (c ? " " + c : ""), on: f }, t);
     const CLAVE = "nexell.bancobt.cuadro", PRACTICAS = "nexell.bancobt.practicas", COLOR = [["marrón", "#7B4526"], ["negro", "#23282D"], ["gris", "#98A2AA"], ["azul", "#2F86D6"], ["verde-amarillo", "linear-gradient(135deg,#8DB600 50%,#F2D11B 50%)"], ["rojo", "#C9302A"]];
     let dlg = null, grupo = GA.GRUPOS[0], modo = null, id = null, cable = { c: null, s: null }, pista = 0, elegida = null, todo = false; const abiertos = new Set();
@@ -10152,11 +10232,18 @@ void main() {
     const aguanta = (e) => { try { revisa(e); return true; } catch (x) { return false; } };
     const cierra = () => { if (dlg && dlg.open) dlg.close(); };
     const guarda = () => { try { if (modo === "practica" && cuadra(id, actual())) { mias[id] = actual(); localStorage.setItem(PRACTICAS, JSON.stringify(mias)); } if (modo) localStorage.setItem(CLAVE, JSON.stringify({ modo, id, estado: actual() })); else localStorage.removeItem(CLAVE); } catch (e) {   } };
-    function entra(m, k, e, tension) { if (practicando()) guarda(); cierra(); modo = m; id = k; pista = 0; elegida = null; todo = false; abiertos.clear(); if (m === "practica") cable = { c: null, s: null }; cargar(e, tension); guarda(); paleta(); }
+    let previas = []; try { const l = JSON.parse(localStorage.getItem(CLAVE + ".previas")); if (Array.isArray(l)) previas = l.filter((p) => p && Array.isArray(p.piezas) && Array.isArray(p.tubos)); } catch (e) {   }
+    const aparta = (l) => { previas = l; try { if (l.length) localStorage.setItem(CLAVE + ".previas", JSON.stringify(l)); else localStorage.removeItem(CLAVE + ".previas"); } catch (x) {   } };
+    const huella = (e) => JSON.stringify([e.piezas.map((p) => Object.keys(p).filter((k) => k !== "on" && p[k] !== undefined).sort().map((k) => [k, p[k]])), e.tubos.map((t) => [t.a, t.b, t.s, t.c, !!t.peine, !!t.cortado])]);
+    let queda = null; try { queda = localStorage.getItem(CLAVE + ".queda"); } catch (e) {   }
+    const apunta = (h) => { queda = h; try { if (h) localStorage.setItem(CLAVE + ".queda", h); else localStorage.removeItem(CLAVE + ".queda"); } catch (e) {   } };
+    const propio = (e) => { if (!e.piezas.length) return false; const h = huella(e); return h !== queda && h !== huella(ejemplo()) && !previas.some((p) => huella(p) === h); };
+    const volver = () => previas.map((e, i) => aguanta(e) && boton(i ? `Volver a otro montaje mío (${e.piezas.length} aparatos)` : "Volver a mi montaje", () => { if (practicando()) guarda(); const mia = !modo && propio(actual()) ? [actual()] : []; modo = id = null; aparta([...mia, ...previas.filter((x) => x !== e)]); cargar(e, false); guarda(); paleta(); cambia(); }));
+    function entra(m, k, e, tension) { const suelto = !modo, mismo = modo === m && id === k && libre(); if (practicando()) guarda(); cierra(); modo = m; id = k; pista = 0; elegida = null; todo = false; abiertos.clear(); if (m === "practica") cable = { c: null, s: null }; const antes = cargar(e, tension, mismo); if (suelto && antes && propio(antes)) aparta([antes, ...previas].slice(0, 3)); guarda(); paleta(); cambia(); }
     const resolver = (k) => entra("solucion", k, GA.montar(k), false);
-    function practicar(k, deCero) { if (practicando()) guarda(); const m = !deCero && empezada(k) ? mias[k] : null, g = m && aguanta(m) ? m : null; entra("practica", k, g || GA.vacio(k), false); dice(g ? "Sigues donde lo dejaste." : m ? "Lo guardado de este cuadro estaba dañado y no se puede abrir: empiezas de cero." : "Cuadro vacío. Arrastra el primer aparato."); }
+    function practicar(k, deCero) { if (practicando()) guarda(); const m = !deCero && empezada(k) ? mias[k] : null, g = m && aguanta(m) ? m : null; entra("practica", k, g || GA.vacio(k), false); dice(g ? "Sigues donde lo dejaste." : m ? "Lo guardado de este cuadro estaba dañado y no se puede abrir: empiezas de cero." : "Cuadro vacío. Arrastra el primer aparato." + (deCero ? " «Deshacer» recupera lo que llevabas." : "")); }
     function deja() { if (modo && libre()) { modo = id = null; guarda(); paleta(); } }
-    function salir() { modo = id = null; guarda(); paleta(); cambia(); }
+    function salir() { apunta(huella(modo === "solucion" ? GA.montar(id) : actual())); modo = id = null; guarda(); paleta(); cambia(); }
     function retomar() {
       try {
         const g = JSON.parse(localStorage.getItem(CLAVE)), h = document.getElementById("hola"); if (!g || !GA.de(g.id) || !["practica", "solucion"].includes(g.modo)) return;
@@ -10188,7 +10275,7 @@ void main() {
     }
     function seccionPractica(rev, e) {
       const x = GA.de(id), v = GA.avance(id, e); if (!v) return el("section", { class: "sec gui" }, el("h2", {}, x.t), el("div", { class: "raro" }, el("b", {}, "Falta algo que ya estaba en la obra"), el("p", {}, "Has quitado la llegada, la tierra, un motor o un receptor. Deshaz el último cambio o empieza otra vez.")), el("div", { class: "acc" }, boton("Empezar de nuevo", () => practicar(id, true), "pri"), boton("Otro cuadro", abrir)));
-      const m = P.material(sol()), puesto = (p) => !v.faltan.includes(p), nm = m.filter(puesto).length, n = v.hechas.filter(Boolean).length, N = v.lista.length, ve = P.veredicto(GA.sol(id), e, rev, GA.viv(id)), { mal, fin } = ve, c = pendiente(v, e), nomb = (p) => p.nombre || CAT[p.tipo].c;
+      const m = P.material(sol()), puesto = (p) => !v.faltan.includes(p), nm = m.filter(puesto).length, N = v.lista.length, ve = P.veredicto(GA.sol(id), e, rev, GA.viv(id)), { mal, fin } = ve, n = fin ? N : v.hechas.filter(Boolean).length, c = pendiente(v, e), nomb = (p) => p.nombre || CAT[p.tipo].c;
       const elige = (k, w) => { cable = { ...cable, [k]: w }; cambia(); };
       const fallo = ({ t, x: q }) => el("div", { class: "raro", role: "status" }, el("b", {}, q.titulo), el("p", {}, `${t.peine ? "Tu peine une" : "Tu cable:"} ${rot(e, t.a)} con ${rot(e, t.b)}.`), el("p", {}, q.porque), el("p", {}, q.arreglo), cita(q), el("div", { class: "acc" }, boton(t.peine ? "Quitar el peine" : "Quitar ese cable", () => quita([t]))));
       const pega = !v.faltan.length && !fin && [...ve.ajustes, ...(ve.todos || !mal.length ? ve.errores.map((a) => ({ titulo: a.titulo, arreglo: a.arreglo, cita: a.cita })) : [])];
@@ -10200,17 +10287,19 @@ void main() {
         pega && pega.length > 0 && el("div", { class: "raro", role: "status" }, el("b", {}, "Todavía no vale"), pega.slice(0, 4).map((q) => el("p", {}, el("b", {}, q.titulo + ". "), q.arreglo, " ", cita(q)))), fallos, pide, el("div", { class: "acc" }, !fin && boton(pista ? (pista === 1 && c ? "Otra pista" : "Quitar la pista") : "Pista", () => { pista = pista && !(pista === 1 && c) ? 0 : pista + 1; cambia(); }), boton("Ver la solución", () => resolver(id))),
         plegable("mat", `Aparatos: ${nm + peines(e).filter((q) => q.puesto).length} de ${m.length + peines(e).length}`, nm < m.length || peines(e).some((q) => !q.puesto), el("ul", {}, peines(e).map((q) => el("li", { class: q.puesto ? "si" : "" }, el("span", {}, q.nombre, el("small", {}, `Peine de conexión · ${num(q.q.s)} mm²`)))), m.map((p) => el("li", { class: puesto(p) ? "si" : "" }, el("span", {}, nomb(p), el("small", {}, [CAT[p.tipo].n, P.dato(p)].filter((t) => t && t !== nomb(p)).join(" · ")))))), el("div", { class: "acc" }, boton(todo ? "Solo los de este cuadro" : "Ver todo el catálogo", () => { todo = !todo; paleta(); cambia(); }))),
         el("div", { class: "cta" }, el("i", { style: `--p:${n / N * 100}%`, "aria-hidden": "true" }), `${n} de ${N} conexiones`),
-        [...new Set(v.lista.map((q) => q.grupo))].map((g) => { const l = v.lista.map((q, i) => [q, v.hechas[i]]).filter(([q]) => q.grupo === g), h = l.filter((q) => q[1]); return plegable("g" + g, `${g}: ${h.length} de ${l.length}`, false, el("ul", {}, l.map(([q, si]) => el("li", { class: si ? "si" : "" }, el("span", {}, `${q.peine ? "Peine" : "Cable"} ${q.n}`, el("small", {}, !si ? "Por conectar" : q.peine ? nomPeine(e, q) : `${rot(e, q.a)} con ${rot(e, q.b)}`)))))); }),
-        tablaCircuitos(e), el("div", { class: "acc" }, boton("Empezar de nuevo", () => practicar(id, true)), boton("Otro cuadro", abrir), boton("Salir", salir)));
+        [...new Set(v.lista.map((q) => q.grupo))].map((g) => { const l = v.lista.map((q, i) => [q, v.hechas[i]]).filter(([q]) => q.grupo === g), h = l.filter((q) => q[1]); return plegable("g" + g, `${g}: ${h.length} de ${l.length}`, false, el("ul", {}, l.map(([q, si]) => el("li", { class: si ? "si" : "" }, el("span", {}, `${q.peine ? "Peine" : "Cable"} ${q.n}`, el("small", {}, !si ? (fin ? "Hecha de otra forma" : "Por conectar") : q.peine ? nomPeine(e, q) : `${rot(e, q.a)} con ${rot(e, q.b)}`)))))); }),
+        tablaCircuitos(e), el("div", { class: "acc" }, boton("Empezar de nuevo", () => practicar(id, true)), boton("Otro cuadro", abrir), volver(), boton("Salir", salir)));
     }
     function seccionSolucion(rev, e) {
       const x = GA.de(id); if (!GA.avance(id, e)) return null; const l = GA.conexiones(id), ve = (n) => { elegida = elegida === n ? null : n; cambia(); };
       return el("section", { class: "sec gui mir" }, el("h2", {}, x.t), el("p", {}, `Solución. ${x.d}`), el("h3", {}, "Pruébalo así"), el("ol", {}, el("li", {}, "Pulsa «Dar tensión»."), x.mira.map((t) => el("li", {}, t))), el("div", { class: "acc" }, boton("Practicarlo yo", () => practicar(id), "pri"), boton("Otro cuadro", abrir)),
         el("h3", {}, "Conexiones, una a una"), el("p", { style: "font-size:13px" }, "Los números son los del dibujo. Toca uno y te marco sus dos bornes."),
         [...new Set(l.map((q) => q.grupo))].map((g) => plegable("s" + g, g, true, el("table", {}, el("thead", {}, el("tr", {}, ["Nº", "De", "A", "Cable"].map((t) => el("th", {}, t)))), el("tbody", {}, l.filter((q) => q.grupo === g).map((q) => { const f = el("tr", { "data-n": q.n, "aria-current": elegida === q.n ? "true" : null, on: () => ve(q.n) }, el("td", {}, el("button", { type: "button", class: "no", title: `Marcar el cable ${q.n}` }, q.n)), q.peine ? el("td", { colspan: "2" }, nomPeine(e, q)) : [el("td", {}, rot(e, q.a)), el("td", {}, rot(e, q.b))], el("td", { style: "white-space:nowrap" }, !q.peine && punto(q.c), q.peine ? "Peine" : `${num(q.s)}\u00a0mm²`)); return f; }))))),
-        tablaCircuitos(e), el("div", { class: "acc" }, boton("Salir", salir)));
+        tablaCircuitos(e), el("div", { class: "acc" }, volver(), boton("Salir", salir)));
     }
-    function seccion(rev, e) { paleta(); if (!modo || !libre()) return null; return modo === "practica" ? seccionPractica(rev, e) : seccionSolucion(rev, e); }
+    function seccion(rev, e) { paleta(); if (!libre()) return null;
+      if (!modo) { const l = volver().filter(Boolean); return l.length ? el("section", { class: "sec gui" }, el("h2", {}, l.length > 1 ? "Tienes montajes guardados" : "Tu montaje está guardado"), el("p", {}, "Es lo que tenías en la pared antes de abrir un cuadro."), el("div", { class: "acc" }, l)) : null; }
+      return modo === "practica" ? seccionPractica(rev, e) : seccionSolucion(rev, e); }
     return { abrir, salir, deja, resolver, practicar, seccion, marcas, papel, malos, retomar, guarda: () => { if (modo && libre()) guarda(); }, practicando, sol, get cable() { return cable; }, get cuadro() { return modo && libre() ? id : null; }, get abierta() { return !!dlg && dlg.open; } };
   };
 })(self);
@@ -10228,11 +10317,15 @@ void main() {
   window.NxBtVivo = VIVO; VIVO.destello = new Map(); VIVO.camino = new Set(); VIVO.dentro = (p, d) => marcha && !!VIVO.sim && MA.dentro(p, d);
   const estrena = (f) => () => { const e = f(); nuevos.add(e); return e; };
   for (const l of [...L.LECCIONES, ...L.AVERIAS]) { l.montada = true; l.inicio = estrena(l.inicio); if (l.solucion) l.solucion = estrena(l.solucion); }
+  for (const x of L.AVERIAS) { const de = x.inicio();
+    x.falta = (e) => { const con = (m, t) => m.piezas.filter((p) => p.tipo === t && m.tubos.some((q) => idDe(q.a) === p.id || idDe(q.b) === p.id)); return [...new Set(de.piezas.map((p) => p.tipo))].flatMap((t) => { const van = con(e, t).map((p) => p.id), l = con(de, t); return l.filter((p) => !van.includes(p.id)).slice(0, Math.max(0, l.length - van.length)); }).map((p) => p.nombre || CAT[p.tipo].n); };
+    x.pendiente = () => falta(); }
   let sonido = true; const pieza = (id) => E.piezas.find((p) => p.id === id);
   const MEDIDAS = NxBtMedidas(B, C, I, num)({ S: () => (marcha && VIVO.sim && VIVO.sim.S) || null, dyn: () => VIVO.sim && VIVO.sim.dyn, iz: (t) => VIVO.iz(t), rutas: () => rutas, numero: (t) => VIVO.numero(t) });
-  const deTarjeta = new WeakSet(); let cargando = false;
-  const TJ = NxBtTarjetas({ GA, B, C, el, num, P: PR, dice: (...a) => dice(...a), actual: () => NxBanco.estado, cambia: () => { marcaPestana(); repasa(); }, circuitos: PR.circuitos, boca: (e, k) => zBoca(e, k), revisa: (e) => { Z.trazar(e); repasado(e); }, poner: (e) => NxBanco.poner(e),
-    cargar(e, tension) { cargando = true; NxBanco.ir("libre"); cargando = false; nuevos.add(e); deTarjeta.add(e); NxBanco.poner(e); if (tension !== marcha) $("bMarcha").click(); encuadra(); requestAnimationFrame(encuadra); } });
+  const deTarjeta = new WeakSet(), LIBRE = "Monta lo que quieras"; let cargando = false;
+  const TJ = NxBtTarjetas({ GA, B, C, el, num, P: PR, dice: (...a) => dice(...a), actual: () => NxBanco.estado, cambia: () => { marcaPestana(); repasa(); pared(); }, circuitos: PR.circuitos, boca: (e, k) => zBoca(e, k), revisa: (e) => { Z.trazar(e); repasado(e); }, poner: (e) => NxBanco.poner(e),
+    ejemplo: L.ejemplo,
+    cargar(e, tension, sigue) { cargando = true; if (!sigue) NxBanco.ir("libre"); cargando = false; const antes = NxBanco.estado; nuevos.add(e); deTarjeta.add(e); NxBanco.poner(e, !sigue); if (tension !== marcha) $("bMarcha").click(); encuadra(); requestAnimationFrame(encuadra); return antes; } });
   const zPoner = Z.poner, zUnir = Z.unir, zBoca = Z.boca;
   Z.poner = (e, tipo, x, y) => { const q = TJ.papel(e, tipo); if (!q) { const r = zPoner(e, tipo, x, y); return r.estado && tipo === "peine" ? sinPeine(e, r) : r; } const n = Z.copia(e); for (const t of n.tubos) if (t.id === q.id) t.id = `${t.id}_${n.tubos.length}`; n.piezas.push({ ...Z.copia(q), x, y }); return { estado: n, id: q.id }; };
   const IM = NxBtImposible(B, C, PR), suyo = (e) => PR.variante(GA.sol(TJ.cuadro), e), zMover = Z.moverExtremo, zHueco = Z.hueco;
@@ -10250,7 +10343,8 @@ void main() {
   function repasa() { const v = $("panel").querySelector(".gui"), n = TJ.seccion(rev, E), foco = document.activeElement; if (v && n) { const i = foco && v.contains(foco) ? [...v.querySelectorAll("button")].indexOf(foco) : -1; v.replaceWith(n); if (i >= 0) { const b = n.querySelectorAll("button")[i]; if (b) b.focus({ preventScroll: true }); } } else if (v) v.remove(); if (nodo) pliega(); pintarGuia(); }
   function apunta(e, rev) { const id = TJ.cuadro; numeros = id ? PR.numera(PR.variante(GA.sol(id), e), e) : new Map(e.tubos.map((t, i) => [t.id, i + 1])); malos = new Set(TJ.malos(e, rev).filter((q) => q.x.grave).map((q) => q.t.id)); }
   const guiaM = []; function pintarGuia() { guiaM.splice(0).forEach((m) => m.n.remove()); const l = TJ.marcas(E).map((m) => ({ ...m, q: Z.boca(E, m.k) })).filter((m) => m.q); l.forEach(({ q, t }, i) => { const o = l[1 - i], n = el("div", { class: "btg" + (o && o.q.y > q.y ? " bajo" : ""), "data-t": t }); $("capa").append(n); guiaM.push({ n, x: q.x, y: q.y }); }); }
-  function seccion(rv, e) { rev = rv; if (!cargando && nuevos.has(e) && !deTarjeta.has(e)) TJ.deja(); E = e; const n = TJ.seccion(rv, e); if (n) queueMicrotask(() => { if (n.parentNode && n.parentNode.firstChild !== n) n.parentNode.prepend(n); }); queueMicrotask(pintarGuia); return n; }
+  const pared = () => { for (const h of document.querySelectorAll("#panel .sec > h2")) if (h.textContent === LIBRE) h.parentNode.hidden = !!TJ.cuadro; };
+  function seccion(rv, e) { rev = rv; if (!cargando && nuevos.has(e) && !deTarjeta.has(e)) TJ.deja(); E = e; const n = TJ.seccion(rv, e); if (n) queueMicrotask(() => { const P = n.parentNode; if (P && P.firstChild !== n) P.prepend(n); }); queueMicrotask(pared); queueMicrotask(pintarGuia); return n; }
   let abierto = null, enMano = null; const midiendo = () => (window.NxBanco && NxBanco.medir && NxBanco.medir.abierto) || null;
   function encuadra() { const S = NxBanco.escena, a = S.ctl.abajo; if ($("propio").hidden && innerWidth > 900) S.ctl.abajo = 224; S.encuadrar(); S.ctl.abajo = a; }
   function pliega() { const c = (!!TJ.cuadro && !marcha) || !!midiendo(), si = abierto === null ? !c : abierto; if ($("propio").hidden === si) requestAnimationFrame(() => ($("hola").hidden ? NxBanco.escena.ajustar() : NxBanco.escena.encuadrar())); $("propio").hidden = !si; nodo.ins.hidden = !c || (!!midiendo() && innerWidth <= 900); nodo.ins.setAttribute("aria-pressed", si); if (!c) abierto = null; }
@@ -10307,7 +10401,7 @@ void main() {
     fs.forEach((p, i) => {
       const y = i * a, l = (marcha && V && V.filas.get(p.id)) || []; x.fillStyle = i % 2 ? "#fff" : "#f3f6f8"; x.fillRect(0, y, w, a); x.textAlign = "left"; x.fillStyle = "#24313b"; x.fillText(CORTO(p), 4, y + a / 2, X0 - 10);
       const mot = CAT[p.tipo].motor, b = y + a - 2, H = a - 4; x.fillStyle = "#c9d1d8"; x.fillRect(X0, b, w - X0 - 6, 1);
-      l.forEach(([t, v], k) => { const fin = k + 1 < l.length ? l[k + 1][0] : t1; if (fin < t0 || !v) return; const xa = X(t), xb = Math.max(xa + 2, X(fin)); if (mot) { const q = Math.min(1, Math.abs(v)); x.fillStyle = v > 0 ? "#2b6cb8" : "#8a4bb8"; x.fillRect(xa, b - H * q, xb - xa, H * q); } else { x.fillStyle = p.tipo === "rt" ? "#b3261e" : p.tipo === "marcha" || p.tipo === "paro" ? "#5b6972" : v === 1 ? "#2f9e44" : "#f0b429"; x.fillRect(xa, v === 1 ? y + 2 : b - H * 0.4, xb - xa, v === 1 ? H : H * 0.4); } });
+      l.forEach(([t, v], k) => { const fin = k + 1 < l.length ? l[k + 1][0] : Math.min(t1, sim ? sim.t : t1); if (fin < t0 || !v) return; const xa = X(t), xb = Math.min(Math.max(xa + 2, X(fin)), X(Math.min(t1, sim ? sim.t : t1))); if (mot) { const q = Math.min(1, Math.abs(v)); x.fillStyle = v > 0 ? "#2b6cb8" : "#8a4bb8"; x.fillRect(xa, b - H * q, xb - xa, H * q); } else { x.fillStyle = p.tipo === "rt" ? "#b3261e" : p.tipo === "marcha" || p.tipo === "paro" ? "#5b6972" : v === 1 ? "#2f9e44" : "#f0b429"; x.fillRect(xa, v === 1 ? y + 2 : b - H * 0.4, xb - xa, v === 1 ? H : H * 0.4); } });
     });
     x.font = '11px "Helvetica Neue",Arial,sans-serif'; x.fillStyle = "#5b6972"; x.textBaseline = "alphabetic"; for (let s = Math.ceil(t0 / 5) * 5; s <= t1; s += 5) { x.textAlign = s === t1 ? "right" : "center"; x.fillText(s + " s", X(s), h - 3); }
   }
@@ -10373,10 +10467,10 @@ void main() {
   const apaga1 = (p) => CAT[p.tipo].ln && CAT[p.tipo].def.on !== undefined, REARMA = new Set(["pal", "ptc", "vf"]), gira = (p) => GIRA.has(p.tipo) || p.tipo === "sel3" || apaga1(p) || (REARMA.has(p.tipo) && !!VIVO.sim.dyn(p.id).disparo);
   function accionar(p, lado) {
     const V = VIVO.sim, d = V ? V.dyn(p.id) : {}, k = clase(p);
-    if (REARMA.has(p.tipo)) { if (d.disparo) { V.rearmar(p.id); dice("Rearmado. Averigua por qué saltó antes de volver a arrancar."); } return; }
+    if (REARMA.has(p.tipo)) { if (d.disparo) { V.rearmar(p.id); alDia(); dice("Rearmado. Averigua por qué saltó antes de volver a arrancar."); } return; }
     if (p.tipo === "sel3") { const o = ["1", "0", "2"], i = o.indexOf(p.pos); return NxBanco.poner(Z.conPieza(E, p.id, { pos: o[lado ? Math.max(0, Math.min(2, i + lado)) : (i + 1) % 3] })); }
-    if (k === "rt") { if (d.disparo) { V.rearmar(p.id); dice("Térmico rearmado. Averigua por qué saltó antes de volver a arrancar."); } else dice("El térmico no ha saltado."); return; }
-    if (PALANCA.has(k) && d.disparo) { V.rearmar(p.id); if (p.on === false) NxBanco.poner(Z.conPieza(E, p.id, { on: true })); return; }
+    if (k === "rt") { if (d.disparo) { V.rearmar(p.id); alDia(); dice("Térmico rearmado. Averigua por qué saltó antes de volver a arrancar."); } else dice("El térmico no ha saltado."); return; }
+    if (PALANCA.has(k) && d.disparo) { V.rearmar(p.id); if (p.on === false) NxBanco.poner(Z.conPieza(E, p.id, { on: true })); else alDia(); return; }
     NxBanco.poner(Z.conPieza(E, p.id, { on: p.on === false || (["int1", "conm", "cruz", "seta", "selec"].includes(p.tipo) && !p.on) }));
   }
   function mandos(p) {
@@ -10388,17 +10482,22 @@ void main() {
   }
   let visto3d = ""; function al3d() { const v = NxBanco.tres; if (!v || !v.abierto) { visto3d = ""; return; } const p = pieza(typeof v.pieza === "object" && v.pieza ? v.pieza.id : v.pieza), l = p && porDentro(p), f = l ? JSON.stringify([l, mandos(p).length], (k, x) => (typeof x === "number" ? +x.toPrecision(2) : x)) : ""; if (f !== visto3d) { visto3d = f; v.pinta(); } }
   function enMando(p, x, y) { const c = CAT[p.tipo], h = C.alto(c), S = NxBanco.escena, [y0, y1] = !c.campo ? [-0.24, 0.3] : c.abajo ? [-0.4, 0.12] : [-0.06, 0.44], a = S.pantalla(p.x - c.w * 0.45, p.y + h * y1), b = S.pantalla(p.x + c.w * 0.45, p.y + h * y0); return x >= Math.min(a[0], b[0]) && x <= Math.max(a[0], b[0]) && y >= Math.min(a[1], b[1]) && y <= Math.max(a[1], b[1]); }
+  function enPrueba(p, x, y) { if (clase(p) !== "id") return false; const S = NxBanco.escena, w = CAT[p.tipo].w / 2, a = S.pantalla(p.x + w - 0.8, p.y + 0.2), b = S.pantalla(p.x + w - 0.05, p.y - 0.7); return x >= Math.min(a[0], b[0]) && x <= Math.max(a[0], b[0]) && y >= Math.min(a[1], b[1]) && y <= Math.max(a[1], b[1]); }
+  function prueba(p) {
+    if (!marcha) return dice("Da tensión primero: el botón de prueba necesita corriente.", true); const r = VIVO.sim.probar(p.id);
+    dice({ salta: "Ha saltado: el mecanismo funciona.", mudo: "No salta. Está averiado: hay que cambiarlo.", sin_tension: "No le llega tensión entre fase y neutro.", abierto: "Está bajado." }[r], r !== "salta");
+  }
   const para = (ev) => { ev.stopPropagation(); ev.preventDefault(); $("hola").hidden = true; };
   function escuchar() {
     const esc = $("esc"), li = $("lienzo"); let pulsada = null, desde = 0, dedoEn = null, repite = false; const fondo = new Set();
     const suelta = () => { dedo = false; if (pulsada) { const id = pulsada; pulsada = null; setTimeout(() => { if (VIVO.sim) VIVO.sim.pulsar(id, false); }, Math.max(0, 160 - (performance.now() - desde))); } };
-    const aprieta = (p) => { sigue(); pulsada = p.id; desde = performance.now(); VIVO.sim.pulsar(p.id, true); golpe("boton"); }, mueve = (p, x) => { golpe("boton"); accionar(p, p.tipo === "sel3" ? (x < NxBanco.escena.pantalla(p.x, p.y)[0] ? -1 : 1) : 0); };
+    const aprieta = (p) => { sigue(); pulsada = p.id; desde = performance.now(); VIVO.sim.pulsar(p.id, true); golpe("boton"); }, mueve = (p, x, y) => { golpe("boton"); if (enPrueba(p, x, y)) return prueba(p); accionar(p, p.tipo === "sel3" ? (x < NxBanco.escena.pantalla(p.x, p.y)[0] ? -1 : 1) : 0); };
     const amplia = () => { const d = dedoEn; dedoEn = null; clearTimeout(d.espera); suelta(); fondo.add(d.id); repite = true; li.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true, pointerId: d.id, pointerType: "touch", clientX: d.x, clientY: d.y, isPrimary: true })); repite = false; };
     esc.addEventListener("pointerdown", (ev) => {
       if (repite || ev.target !== li || ev.button) return; const tactil = ev.pointerType === "touch"; if (tactil && (fondo.size || (dedoEn && ev.pointerId !== dedoEn.id))) { if (dedoEn) amplia(); fondo.add(ev.pointerId); return; } dedo = true; const S = NxBanco.escena, x = ev.clientX, y = ev.clientY;
       const id = marcha && S.piezaEn(x, y), p = id && pieza(id); if (!p || !enMando(p, x, y)) { if (tactil) fondo.add(ev.pointerId); return; }
       if (p.tipo === "marcha" || p.tipo === "paro") { para(ev); if (!tactil) return aprieta(p); const d = dedoEn = { id: ev.pointerId, x, y, hace: () => { d.hecho = true; const q = pieza(p.id); if (q && marcha && VIVO.sim) aprieta(q); } }; d.espera = setTimeout(d.hace, 120); }
-      else if (PALANCA.has(clase(p)) || gira(p) || (p.tipo === "rt" && VIVO.sim.dyn(p.id).disparo)) { para(ev); if (!tactil) return mueve(p, x); dedoEn = { id: ev.pointerId, x, y, hace: () => { const q = pieza(p.id); if (q && marcha && VIVO.sim) mueve(q, x); } }; }
+      else if (PALANCA.has(clase(p)) || gira(p) || (p.tipo === "rt" && VIVO.sim.dyn(p.id).disparo)) { para(ev); if (!tactil) return mueve(p, x, y); dedoEn = { id: ev.pointerId, x, y, hace: () => { const q = pieza(p.id); if (q && marcha && VIVO.sim) mueve(q, x, y); } }; }
     }, true);
     const levanta = (ev) => { fondo.delete(ev.pointerId); const d = dedoEn; if (d && ev.pointerId === d.id) { dedoEn = null; clearTimeout(d.espera); if (ev.type === "pointerup" && !d.hecho && Math.hypot(ev.clientX - d.x, ev.clientY - d.y) < 12) d.hace(); } suelta(); };
     addEventListener("pointerup", levanta, true); addEventListener("pointercancel", levanta, true);
@@ -10421,14 +10520,14 @@ void main() {
       o.push(["Une", g.ids.map((k) => { const p = E.piezas.find((q) => q.id === k); return p.nombre || CAT[p.tipo].c; }).join(", ")], ["Sección", num(x.s) + " mm²", "De ejemplo: mira la del tuyo"], ["Aguanta", num(C.PEINE.i) + " A", "De ejemplo: la dice su fabricante"], ["Lo protege", i ? num(i) + " A" : "Nada todavía"]); return o;
     }
     if (x.a) {
-      const i = Math.max(C.aguasArriba(E, x.a), C.aguasArriba(E, x.b)); o.push(["Aguanta", num(VIVO.iz(x), 1) + " A", "Guía-BT-19, tabla A, montaje B1, PVC"], ["Lo protege", i ? num(i) + " A" : "Nada todavía"], ["Largo", num(B.largo(E, x)) + " m"]);
+      const i = Math.max(C.aguasArriba(E, x.a), C.aguasArriba(E, x.b)), pe = [x.a, x.b].some((k) => C.marca(k) === "PE"); o.push(["Aguanta", num(VIVO.iz(x), 1) + " A", "Guía-BT-19, tabla A, montaje B1, PVC"], ...(pe ? [] : [["Lo protege", i ? num(i) + " A" : "Nada todavía"]]), ["Largo", num(B.largo(E, x)) + " m"]);
       if (S) o.push(["Pasa ahora", num(S.cable(x.id), 2) + " A"]); return o;
     }
     if (x.nombre) o.push(["Aquí es", x.nombre]); for (const [b, f] of PR.guia(x)) o.push([/[ ,]/.test(b) ? `Bornes ${b}` : `Borne ${b}`, f]); const d = (S && VIVO.sim.dyn(x.id)) || {};
     if (d.disparo) o.push(["Estado", "Ha saltado", { mag: "Por cortocircuito", ter: "Por sobrecarga", dif: "Por fuga a tierra", fase: "Por falta de una fase" }[d.disparo]]);
     if (x.tipo === "motor") { const m = PLACAS[x.placa]; o.push(["Bobinas", m.un], ["Intensidad de placa", num(m.in, 1) + " A", "En línea, a 400 V"], ["Arranque directo", num(m.in * m.ka, 0) + " A", `${num(m.ka)} veces, según la placa de ejemplo`]); if (m.u === 400) o.push(["Arranque en estrella", num(m.in * m.ka / 3, 0) + " A", "Un tercio"]); }
     else if (B.esMotor(x)) { B.MQ.TIPOS[x.tipo].modos[x.placa].forEach((m) => o.push([m.nom ? m.nom.replace(/,.*/, "") : "Intensidad de placa", num(m.it || m.in, 1) + " A", `${num(m.p, 2)} kW. Placa de ejemplo`])); if (S) { const m = I.motor(S, x, d); o.push(["Ahora", num(m.i, 1) + " A", `${num(Math.abs(m.rpm), 0)} rpm`]); } }
-    else if (CAT[x.tipo].clase1 && x.p) { o.push(["Consume", num(x.p / B.U0, 1) + " A", "A 230 V"]); const f = r && r.resumen.fijos[x.id]; if (f) o.push(["Le llegan", num(f.u, 0) + " V", `Pierde ${num(Math.max(0, (1 - f.u / B.U0) * 100), 1)} % por el camino`]); }
+    else if (CAT[x.tipo].clase1 && x.p) { o.push(["Consume", num(x.p / B.U0, 1) + " A", "A 230 V"]); const f = r && r.resumen.fijos[x.id]; if (f) o.push(["Le llegan", num(f.u, 0) + " V", f.u < 5 ? "No le llega tensión" : f.u > B.U0 * 1.1 ? "Demasiada: está hecho para 230 V" : `Pierde ${num(Math.max(0, (1 - f.u / B.U0) * 100), 1)} % por el camino`]); }
     if (S && d.T !== undefined) o.push(["Temperatura", num(d.T, 1) + " °C", "Cámara de ejemplo, acelerada"]); if (S && d.P !== undefined) o.push(["Presión", num(d.P, 1) + " bar", "Circuito de ejemplo"]); if (S && d.hora !== undefined) o.push(["Hora del banco", `${Math.floor(d.hora)}:${String(Math.floor(d.hora % 1 * 60)).padStart(2, "0")}`, "Un día pasa en un minuto"]); if (S && d.nivel !== undefined) o.push(["Nivel", num(d.nivel * 100, 0) + " %"]); if (S && x.tipo === "vf") o.push(["Sale a", num(Math.abs(d.fr || 0), 1) + " Hz"]); if (S && x.tipo === "ss") o.push(["Tensión que da", num((d.a || 0) * 100, 0) + " %"]); if (S && d.motivo) o.push(["No cierra porque", d.motivo]); if (S && d.dentro !== undefined && x.tipo !== "km") o.push(["Su contacto", d.dentro ? "Cambiado" : "En reposo"]);
     if (x.tipo === "km") o.push(["Está", d.cerrado || d.soldado ? "Cerrado" : "Abierto"]);
     if (x.tipo === "tierra") { const ma = Math.max(0, ...E.piezas.filter((p) => clase(p) === "id").map((p) => p.ma)); if (ma) o.push(["Tensión en una avería", num((x.ra || B.RA) * ma / 1000, 1) + " V", `${num(x.ra || B.RA)} Ω × ${num(ma / 1000, 3)} A. Límite: ${B.T.u_lim} V (${B.T.citas["24_tt"]})`]); }
@@ -10442,14 +10541,19 @@ void main() {
     const o = [], k = clase(p), d = (VIVO.sim && VIVO.sim.dyn(p.id)) || {};
     if (PALANCA.has(k)) o.push([d.disparo && marcha ? "Rearmar" : p.on === false ? "Subir" : "Bajar", () => accionar(p), true]);
     if (k === "rt" && d.disparo && marcha) o.push(["Rearmar", () => accionar(p), true]);
-    if (k === "id") o.push(["Botón de prueba", () => { if (!marcha) return dice("Da tensión primero: el botón de prueba necesita corriente.", true); const r = VIVO.sim.probar(p.id); dice({ salta: "Ha saltado: el mecanismo funciona.", mudo: "No salta. Está averiado: hay que cambiarlo.", sin_tension: "No le llega tensión entre fase y neutro.", abierto: "Está bajado." }[r], r !== "salta"); }]);
+    if (k === "id") o.push(["Botón de prueba", () => prueba(p)]);
     if (["int1", "conm", "cruz", "selec"].includes(p.tipo)) o.push(["Accionar", () => accionar(p), true]); if (p.tipo === "seta") o.push([p.on ? "Desenclavar" : "Golpear", () => accionar(p), true]); if (p.tipo === "sel3") for (const [v, t] of [["1", "Posición 1"], ["0", "Posición 0"], ["2", "Posición 2"]]) if (p.pos !== v) o.push([t, cambia({ pos: v })]);
     if (REARMA.has(p.tipo) && d.disparo && marcha) o.push(["Rearmar", () => accionar(p), true]);
     if (p.tipo === "base" || p.tipo === "termo" || apaga1(p)) o.push([p.on === false ? "Encender el aparato" : "Apagar el aparato", () => accionar(p), true]);
     if (p.tipo === "motor") o.push(["Chapas en estrella", () => chapas(p, [["W2", "U2"], ["U2", "V2"]])], ["Chapas en triángulo", () => chapas(p, [["U1", "W2"], ["V1", "U2"], ["W1", "V2"]])]);
     if (CAT[p.tipo].clase1 && !p.averia && !p.defecto) o.push(["Provocar derivación", cambia({ defecto: "masa" })], ["Provocar cortocircuito", cambia({ defecto: "corto" })]);
-    if (!CAT[p.tipo].b.PE_1 && !["rep4", "caja"].includes(p.tipo)) o.push([p.tipo.startsWith("red") ? "Rehacer conexiones" : "Cambiar por uno nuevo", () => { cambia({ averia: undefined, averia_en: undefined, defecto: undefined, sin_neutro: undefined })(); if (VIVO.sim) VIVO.sim.reparar(p.id); dice("Hecho."); }]);
+    if (!CAT[p.tipo].b.PE_1 && !["rep4", "caja"].includes(p.tipo)) o.push([p.tipo.startsWith("red") ? "Rehacer conexiones" : "Cambiar por uno nuevo", () => { cambia({ averia: undefined, averia_en: undefined, defecto: undefined, sin_neutro: undefined })(); if (VIVO.sim) VIVO.sim.reparar(p.id); alDia(); dice(["Hecho.", falta()].filter(Boolean).join(" ")); }]);
     return o;
+  }
+  const alDia = () => { if (document.body.dataset.modo === "averia") NxBanco.poner({ ...E }, true); };
+  function falta() {
+    if (!VIVO.sim) return ""; const l = (f) => E.piezas.filter((q) => f(q, VIVO.sim.dyn(q.id) || {})).map((q) => q.nombre || CAT[q.tipo].n), que = l((q, d) => d.quemado), sal = l((q, d) => marcha && d.disparo && (PALANCA.has(clase(q)) || clase(q) === "rt"));
+    return que.length ? `Queda quemado y hay que cambiarlo: ${que.join(", ")}.` : sal.length ? `Ahora rearma lo que ha saltado: ${sal.join(", ")}.` : "";
   }
   const PERS = ["SIN_DIF", "SIN_TIERRA", "DIF_MA", "TIERRA_ALTA", "NEUTRO_DIF", "DIF_UNIDOS", "PE_APARATO", "PE_SERIE", "PE_NEUTRO", "FASE_TIERRA", "FASE_SIN_CORTE", "POLARIDAD", "NEUTRO_CORTADO", "NEUTRO_IGA", "NEUTRO_PIA", "SIN_BORNE", "AV_MASA", "AV_MUDO", "AV_NP"], CAB = ["SECCION", "SECCION_DI", "SECCION_MOTOR", "SECCION_N", "SECCION_PE", "SECCION_VIV", "CALIBRE", "SIN_PIA", "SIN_IGA", "FUERA_IGA", "SOBRECARGA", "PDC_JUSTO"];
   NxPantalla.montar({
@@ -10466,7 +10570,7 @@ void main() {
       if (!c.marcha && marcha) { marcha = false; sigue(); VIVO.destello.clear(); VIVO.camino = new Set(); hist.length = 0; if (VIVO.sim) { VIVO.sim.apagon(true); VIVO.sim.correr(0.1); }
         etiquetas(); } marcha = c.marcha; pliega(); marcaPestana(); botones(); verVista(); pintaFases(); diario(); etiquetas(); grafica();
     } },
-    textos: { sinSitio: "No queda sitio en la pared. Si es un peine, junta antes dos magnetotérmicos iguales, sin hueco.", tramo: "Cable", tramoQ: TRAMOQ, borrarTramo: "Quitar cable", encima: "Tira de sus bornes para cablearla.", alAire: "Suelta el cable en un borne. Para puentear dos bornes del mismo aparato, toca uno y luego el otro.", tocaOtra: "Ahora toca el otro borne.",
+    textos: { solucion: "Así queda montado y cableado. Mira a qué borne va cada cable y luego hazlo tú en «Práctica».", sinSitio: "No queda sitio en la pared. Si es un peine, junta antes dos magnetotérmicos iguales, sin hueco.", tramo: "Cable", tramoQ: TRAMOQ, borrarTramo: "Quitar cable", encima: "Tira de sus bornes para cablearla.", alAire: "Suelta el cable en un borne. Para puentear dos bornes del mismo aparato, toca uno y luego el otro.", tocaOtra: "Ahora toca el otro borne.",
       bien: "Funciona, y está bien protegido.", nada: "Todavía no funciona nada. Cablea desde la llegada hasta un aparato.", sueltas: "Tira de sus bornes hasta otro aparato.", luego: "Cuando funcione, verás qué protección le falta.", averia: "Tiene tensión. Pulsa, mide, toca las piezas y arréglala.", marcha: "Dar tensión", parar: "Quitar tensión" }
   });
   function pestana() {
