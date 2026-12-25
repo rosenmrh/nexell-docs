@@ -545,10 +545,13 @@ function riesgo(pregunta) {
     if (!r || typeof r.enlace !== "string" || !r.enlace) r = CAIDO;
     salida.textContent = "";
     var tipo = String(r.tipo || "");
-    // Si el modelo ve peligro, la página avisa además del 112 (segunda red).
-    // Solo cuando lo dice el modelo (r.peligro), no cuando una ficha deriva a seguridad.
+    // Sin servidor, sin modelo, límite o comprobación contra robots fallida: primero el aviso de emergencia, porque la
+    // pregunta pudo ser una emergencia que nadie ha mirado (coordinador, 25/12/2026). Debajo, el motivo.
+    var caido = tipo === "error" || tipo === "limite";
+    if (caido) salida.appendChild(tarjetaAviso(LINEA_112.texto, LINEA_112.citas));
+    // Compatibilidad con el servidor anterior: fichas con la bandera de peligro del modelo.
     if (r.peligro === true && tipo === "fichas") salida.appendChild(tarjetaAviso(AVISOS.general.texto, AVISOS.general.citas));
-    var aviso = tipo.indexOf("seguridad") === 0 || tipo === "error" || tipo === "limite";
+    var aviso = tipo.indexOf("seguridad") === 0;
     var t = el("div", "tarjeta" + (aviso ? " aviso" : ""));
     if (aviso) t.setAttribute("role", "alert");
     t.appendChild(el("p", null, String(r.enlace || "")));
@@ -558,8 +561,8 @@ function riesgo(pregunta) {
       var citas = Array.isArray(b.citas) ? b.citas : [];
       if (citas.length) t.appendChild(listaCitas(citas));
     });
-    // Sin respuesta, error o límite: el 112 también aquí, por si la pregunta era una emergencia que no se reconoció.
-    if (tipo === "sin_respuesta" || tipo === "error" || tipo === "limite") {
+    // Sin respuesta: el 112 también aquí, por si la pregunta era una emergencia que no se reconoció.
+    if (tipo === "sin_respuesta") {
       t.appendChild(el("p", null, LINEA_112.texto));
       t.appendChild(listaCitas(LINEA_112.citas));
     }
@@ -572,7 +575,7 @@ function riesgo(pregunta) {
   form.addEventListener("submit", function (ev) {
     ev.preventDefault();
     var pregunta = area.value.trim();
-    if (!pregunta) { pintar({ tipo: "error", enlace: "Escribe tu pregunta.", bloques: [], derivar: null }); return; }
+    if (!pregunta) { pintar({ tipo: "falta", enlace: "Escribe tu pregunta.", bloques: [], derivar: null }); return; }
     var peligro = riesgo(pregunta);
     if (peligro) { pintar(avisoLocal(peligro)); return; }
     var token = window.turnstile ? window.turnstile.getResponse() : "";
