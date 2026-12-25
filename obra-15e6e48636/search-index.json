@@ -7,8 +7,8 @@
    "pageTitle": "Nexell Instalaciones",
    "section": "Herramientas del instalador",
    "anchor": "herramientas",
-   "snippet": "Asistente eléctrico · Asistente térmico · Esquema unifilar · Esquema de principio hidráulico · Sección de cable · Banco hidráulico · Banco de baja tensión · Banco de frío industrial",
-   "keywords": "Asistente eléctrico Asistente térmico Esquema unifilar Esquema de principio hidráulico Sección de cable Banco hidráulico Banco de baja tensión Banco de frío industrial"
+   "snippet": "Asistente eléctrico · Asistente térmico · Esquema unifilar · Esquema de principio hidráulico · Sección de cable · Materiales y presupuesto · Banco hidráulico · Banco de baja tensión · Banco de frío in",
+   "keywords": "Asistente eléctrico Asistente térmico Esquema unifilar Esquema de principio hidráulico Sección de cable Materiales y presupuesto Banco hidráulico Banco de baja tensión Banco de frío industrial"
   },
   {
    "page": "/obra-15e6e48636/asistente-instalacion-electrica",
@@ -48,6 +48,14 @@
    "section": "Sección de cable",
    "anchor": "",
    "snippet": "Intensidad admisible y caída de tensión, con la tabla del REBT.",
+   "keywords": "herramienta calculadora asistente"
+  },
+  {
+   "page": "/obra-15e6e48636/materiales-presupuesto",
+   "pageTitle": "Herramientas",
+   "section": "Materiales y presupuesto",
+   "anchor": "",
+   "snippet": "La lista de materiales de la obra ya calculada y, con tus precios, el presupuesto del cliente.",
    "keywords": "herramienta calculadora asistente"
   },
   {
