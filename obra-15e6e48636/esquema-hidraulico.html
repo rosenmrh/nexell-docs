@@ -12156,6 +12156,11 @@ var NexellImpresos = (function () {
     for (const k of CLAVES_OBRA) a.removeItem(k);
     a.removeItem(ACTIVA); a.removeItem(ACTUAL);
   }
+  function obraVacia() {
+    const a = alm();
+    if (!a) return true;
+    return CLAVES_OBRA.every((k) => a.getItem(k) === null) && a.getItem(ACTIVA) === null;
+  }
   function nuevaObra() {
     const a = alm();
     if (!a || !archivar()) return false;
@@ -12324,7 +12329,7 @@ var NexellImpresos = (function () {
     el.guardar.addEventListener("click", () => { guardar(); });
     el.guardarSalir.addEventListener("click", () => { if (guardar()) ir(inicio); });
     if (el.nueva) el.nueva.addEventListener("click", () => {
-      if (!sucio && !guardadoEn) return;
+      if (!sucio && !guardadoEn && (!op.obra || obraVacia())) return;
       if (sucio && auto()) guardar();
       abrir("nueva", op.obra ? "¿Empezar otra obra? Esta queda guardada en «Mis obras» y todas las herramientas empiezan otra vacía."
         : "¿Empezar otra obra? Se borra la obra guardada en este navegador" + (sucio ? " y los cambios sin guardar." : "."));
