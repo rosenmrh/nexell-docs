@@ -68,7 +68,7 @@
     flex: 1;
     border: none;
     outline: none;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
     font-size: 1rem;
     color: var(--nexell-blue, #1F3B4D);
     background: transparent;
@@ -141,7 +141,7 @@
 }
 .ndx-result-heading {
     display: block;
-    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
     font-size: 0.92rem;
     font-weight: 700;
     color: var(--nexell-blue, #1F3B4D);
