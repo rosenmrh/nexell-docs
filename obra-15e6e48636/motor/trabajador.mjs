@@ -3,17 +3,42 @@
 // los archivos hechos.
 import { loadPyodide } from "./pyodide.mjs";
 
-const VERSION = "3c6cf2ca17a4";
+const VERSION = "973c330d8563";
+const TAMANOS = {"generador.zip": 10374073, "pyodide.asm.wasm": 9597892, "python_stdlib.zip": 2545550};   // bytes de cada archivo grande, para decir por dónde va la descarga
 let listo = null;
 const avisa = (texto) => postMessage({ progreso: texto });
 
+// Cuenta lo que va llegando de los archivos grandes, también de los que pide Pyodide por su cuenta. Devuelve cómo dejarlo.
+function cuentaDescarga() {
+  const red = self.fetch, total = Object.values(TAMANOS).reduce((a, b) => a + b, 0);
+  let van = 0, dicho = -1;
+  const suma = (n) => {
+    van += n;
+    const p = Math.min(99, Math.floor((100 * van) / total));
+    if (p > dicho) { dicho = p; avisa(`Cargando el generador: ${p} % (solo la primera vez)…`); }
+  };
+  suma(0);
+  self.fetch = async (...a) => {
+    const r = await red(...a), nombre = new URL(a[0].url || a[0], import.meta.url).pathname.split("/").pop();
+    if (!r.ok || !r.body || !Object.hasOwn(TAMANOS, nombre)) return r;
+    const paso = new TransformStream({ transform(t, c) { suma(t.byteLength); c.enqueue(t); } });
+    return new Response(r.body.pipeThrough(paso), { status: r.status, headers: r.headers });
+  };
+  return () => { self.fetch = red; };
+}
+
 async function preparar() {
-  avisa("Cargando el generador (solo la primera vez)…");
+  const deja = cuentaDescarga();
+  try { return await arrancar(); } finally { deja(); }
+}
+
+async function arrancar() {
   const base = new URL("./", import.meta.url).href;
   const [py, zip] = await Promise.all([
     loadPyodide({ indexURL: base }),
     fetch(`${base}generador.zip?v=${VERSION}`).then((r) => { if (!r.ok) throw new Error(`generador.zip: ${r.status}`); return r.arrayBuffer(); }),
   ]);
+  avisa("Arrancando el generador…");
   py.unpackArchive(new Uint8Array(zip), "zip", { extractDir: "/nexell" });
   py.runPython(`
 import json, sys
