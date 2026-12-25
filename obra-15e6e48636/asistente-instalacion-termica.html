@@ -12390,8 +12390,8 @@ var NexellImpresos = (function () {
         : otra ? "Guardada desde otra pestaña: si guardas aquí, la sustituyes"
         : lleno ? "Guardada, pero no cabe en «Mis obras»: borra alguna obra vieja"
         : sucio ? "Cambios sin guardar"
-        : guardadoEn ? "Guardado " + hora(guardadoEn)
-        : "Sin cambios";
+        : (op.sinCambios && op.sinCambios()) || (guardadoEn ? "Guardado " + hora(guardadoEn)
+        : "Sin cambios");
       t.classList.toggle("fallo", cambiada || fallo || noRecuperada || otra || lleno);
       el.indicador.dataset.estado = cambiada ? "otra_obra" : fallo ? "fallo" : noRecuperada ? "no_recuperada" : otra ? "otra_pestana" : sucio ? "sucio" : guardadoEn ? "guardado" : "vacio";
     }
@@ -12525,7 +12525,7 @@ var NexellImpresos = (function () {
     if (op.obra) montarObras(el, () => !sucio || guardar());
     else { const b = document.getElementById("bObras"); if (b) b.hidden = true; }
     const obraDeEstaPestana = () => { if (!op.obra) return null; otraObra(); return obraId; };
-    return { cambio, guardar, recuperar, pedirSalida, apartar, reabrir, get sucio() { return sucio; }, get guardadoEn() { return guardadoEn; }, get obra() { return obraDeEstaPestana(); } };
+    return { cambio, guardar, recuperar, pedirSalida, apartar, reabrir, pintar, get sucio() { return sucio; }, get guardadoEn() { return guardadoEn; }, get obra() { return obraDeEstaPestana(); } };
   }
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   function montarObras(el, antes) {
@@ -12676,6 +12676,8 @@ var NexellImpresos = (function () {
     }
     return n;
   }
+  const PENDIENTE = {};
+  const huellaId = (o) => JSON.stringify([o.titular, o.emplazamiento]);
   function publicar(desde, datos, sinCasilla) {
     const a = almacen();
     let n = normalizar(datos);
@@ -12694,6 +12696,8 @@ var NexellImpresos = (function () {
     }
     if (sinDatos(n) && previa && !sinDatos(previa)) return false;
     const abierta = esLaAbierta(previa), soloEsquema = previa && sinDatos(previa) && !abierta;
+    const espera = abierta && PENDIENTE[desde] && PENDIENTE[desde] === huellaId(n);
+    if (!espera) delete PENDIENTE[desde];
     if (abierta) n = conservar(n, previa, sinCasilla, true);
     else if (previa && (soloEsquema ? previa.desde === desde : mismaObra(n, previa, sinCasilla))) n = conservar(n, previa, sinCasilla);
     if (soloEsquema && previa.desde === desde && desde !== "termico" && !n.unifilar && previa.unifilar) n.unifilar = previa.unifilar;
@@ -12706,10 +12710,11 @@ var NexellImpresos = (function () {
       const propia = limpiarTermica(datos.termica);
       if (propia) n.termica = propia; else delete n.termica;
     }
+    if (espera) { n.titular = previa.titular; n.emplazamiento = previa.emplazamiento; }
     const id = obraAbierta();
     try { a.setItem(CLAVE, JSON.stringify({ formato: FORMATO, actualizado: new Date().toISOString(), desde, ...(id ? { obra: id } : {}), ...n })); }
     catch (e) { return false; }
-    try { if (typeof document !== "undefined" && document.querySelectorAll) document.querySelectorAll(".nx-obra-aviso").forEach((x) => { if (x.querySelector("[data-obra-activa]")) x.remove(); }); }
+    try { if (!espera && typeof document !== "undefined" && document.querySelectorAll) document.querySelectorAll(".nx-obra-aviso").forEach((x) => { if (x.querySelector("[data-obra-activa]")) x.remove(); }); }
     catch (e) {   }
     return true;
   }
@@ -12813,7 +12818,7 @@ var NexellImpresos = (function () {
       for (const k of DIRECCION) { const v = fuera.has(k) ? m.emplazamiento[k] : b.emplazamiento[k]; if (v) e[k] = v; }
       return { ...ahora, titular: t, emplazamiento: e };
     };
-    const traerMisma = (solo) => () => { const ahora = leer() || act; op.poner(mezcla(solo, ahora), { misma: true }); const est = conEstancias(ahora); op.cambio();
+    const traerMisma = (solo) => () => { delete PENDIENTE[op.desde]; const ahora = leer() || act; op.poner(mezcla(solo, ahora), { misma: true }); const est = conEstancias(ahora); op.cambio();
       if (op.nota || est) avisar(op.caja, (est.trim() + " " + (op.nota || "")).trim()); };
     const cambiados = op.misma ? [] : distintos(mia, act, op.sinCasilla);
     if (op.misma ? op.misma(act) : (cambiados.length === 0 && mismaObra(mia, act, op.sinCasilla))) {
@@ -12824,6 +12829,7 @@ var NexellImpresos = (function () {
     if (cambiados.length && (esLaAbierta(act) || mismaObra(mia, act, op.sinCasilla))) {
       avisar(op.caja, `En ${origen(act)} se ha cambiado: ${cambiados.join(", ")}. Ahora: ${resumen(act) || "sin titular ni dirección"}. ¿Traerlo aquí?`
         + " Si es otro cliente u otra vivienda, empieza otra obra con «Nueva obra».", "Traer los cambios", traerMisma());
+      PENDIENTE[op.desde] = huellaId(mia);
       return "cambios";
     }
     const n = (x) => txt(x).toUpperCase().replace(/[\s.\-]/g, ""), ta = normalizar(act).titular, tm = mia.titular;
@@ -12832,6 +12838,7 @@ var NexellImpresos = (function () {
     const e = act.emplazamiento || {}, donde = [[e.tipo_via, e.via, e.numero].filter(Boolean).join(" "), e.localidad].filter(Boolean).join(", ");
     if (mismoTitular && donde) {
       avisar(op.caja, `La dirección de esta obra ha cambiado en ${origen(act)}: ${donde}. ¿Usarla aquí?`, "Usar esta dirección", traerMisma("direccion"));
+      if (esLaAbierta(act)) PENDIENTE[op.desde] = huellaId(mia);
       return "direccion";
     }
     avisar(op.caja, `La obra activa (${origen(act)}) es otra: ${resumen(act) || "otro titular o dirección"}.`, "Usar sus datos", traer);

@@ -476,8 +476,8 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
         : otra ? "Guardada desde otra pestaña: si guardas aquí, la sustituyes"
         : lleno ? "Guardada, pero no cabe en «Mis obras»: borra alguna obra vieja"
         : sucio ? "Cambios sin guardar"
-        : guardadoEn ? "Guardado " + hora(guardadoEn)
-        : "Sin cambios";
+        : (op.sinCambios && op.sinCambios()) || (guardadoEn ? "Guardado " + hora(guardadoEn)
+        : "Sin cambios");
       t.classList.toggle("fallo", cambiada || fallo || noRecuperada || otra || lleno);
       el.indicador.dataset.estado = cambiada ? "otra_obra" : fallo ? "fallo" : noRecuperada ? "no_recuperada" : otra ? "otra_pestana" : sucio ? "sucio" : guardadoEn ? "guardado" : "vacio";
     }
@@ -635,7 +635,7 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     // la obra de «Mis obras» que tiene esta pestaña (null: aún ninguna, o la herramienta no es de obra). Lo que una
     // herramienta pasa a otra lleva este id, para que una pestaña antigua no escriba en la obra que hay abierta ahora.
     const obraDeEstaPestana = () => { if (!op.obra) return null; otraObra(); return obraId; };
-    return { cambio, guardar, recuperar, pedirSalida, apartar, reabrir, get sucio() { return sucio; }, get guardadoEn() { return guardadoEn; }, get obra() { return obraDeEstaPestana(); } };
+    return { cambio, guardar, recuperar, pedirSalida, apartar, reabrir, pintar, get sucio() { return sucio; }, get guardadoEn() { return guardadoEn; }, get obra() { return obraDeEstaPestana(); } };
   }
 
   // ---------- ventana «Mis obras» (botón #bObras de la cabecera) ----------
@@ -840,6 +840,12 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     return n;
   }
   /** Deja la obra de una herramienta como obra activa. Sin titular, dirección ni esquema escritos no sustituye a la que hay. */
+  /* Avisos de «traer los cambios» sin contestar, por herramienta: lo que la página tenía al abrir. Mientras siga igual, guardar
+   * (también el autoguardado por otro dato, p. ej. una longitud) no impone su titular ni su dirección antiguos sobre los
+   * corregidos en otra herramienta, y el aviso sigue (Codex, nexell-docs #198 sobre el PR 447). Si el instalador cambia
+   * él mismo esos datos, elige los suyos: se publican y el aviso se quita. */
+  const PENDIENTE = {};
+  const huellaId = (o) => JSON.stringify([o.titular, o.emplazamiento]);
   function publicar(desde, datos, sinCasilla) {
     const a = almacen();
     let n = normalizar(datos);
@@ -864,6 +870,8 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     // Una obra activa que solo es un esquema se completa únicamente desde la herramienta que lo dejó; otra herramienta con
     // titular la sustituye entera (revisión PR 244: el esquema y las estancias de una obra no pasan a otro cliente)
     const abierta = esLaAbierta(previa), soloEsquema = previa && sinDatos(previa) && !abierta;
+    const espera = abierta && PENDIENTE[desde] && PENDIENTE[desde] === huellaId(n);
+    if (!espera) delete PENDIENTE[desde];
     if (abierta) n = conservar(n, previa, sinCasilla, true);
     else if (previa && (soloEsquema ? previa.desde === desde : mismaObra(n, previa, sinCasilla))) n = conservar(n, previa, sinCasilla);
     // la herramienta que dejó el esquema sin titular lo completa ahora con su titular: sigue siendo su esquema
@@ -881,12 +889,13 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
       const propia = limpiarTermica(datos.termica);
       if (propia) n.termica = propia; else delete n.termica;
     }
+    if (espera) { n.titular = previa.titular; n.emplazamiento = previa.emplazamiento; }
     const id = obraAbierta();
     try { a.setItem(CLAVE, JSON.stringify({ formato: FORMATO, actualizado: new Date().toISOString(), desde, ...(id ? { obra: id } : {}), ...n })); }
     catch (e) { return false; }
     // lo de esta página ya es la obra activa: los avisos que ofrecían traer datos de antes quedan viejos y se quitan (si no,
     // pulsarlos traería a la obra los datos anteriores; prueba de expedientes completos sobre el PR 447)
-    try { if (typeof document !== "undefined" && document.querySelectorAll) document.querySelectorAll(".nx-obra-aviso").forEach((x) => { if (x.querySelector("[data-obra-activa]")) x.remove(); }); }
+    try { if (!espera && typeof document !== "undefined" && document.querySelectorAll) document.querySelectorAll(".nx-obra-aviso").forEach((x) => { if (x.querySelector("[data-obra-activa]")) x.remove(); }); }
     catch (e) { /* sin página */ }
     return true;
   }
@@ -1023,7 +1032,7 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
       for (const k of DIRECCION) { const v = fuera.has(k) ? m.emplazamiento[k] : b.emplazamiento[k]; if (v) e[k] = v; }
       return { ...ahora, titular: t, emplazamiento: e };
     };
-    const traerMisma = (solo) => () => { const ahora = leer() || act; op.poner(mezcla(solo, ahora), { misma: true }); const est = conEstancias(ahora); op.cambio();
+    const traerMisma = (solo) => () => { delete PENDIENTE[op.desde]; const ahora = leer() || act; op.poner(mezcla(solo, ahora), { misma: true }); const est = conEstancias(ahora); op.cambio();
       if (op.nota || est) avisar(op.caja, (est.trim() + " " + (op.nota || "")).trim()); };
     // la misma obra con datos corregidos en otra herramienta: se dice qué ha cambiado y el instalador elige; nada se
     // sobrescribe en silencio (prueba de expedientes completos, 25/12/2026, G3)
@@ -1036,6 +1045,7 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     if (cambiados.length && (esLaAbierta(act) || mismaObra(mia, act, op.sinCasilla))) {
       avisar(op.caja, `En ${origen(act)} se ha cambiado: ${cambiados.join(", ")}. Ahora: ${resumen(act) || "sin titular ni dirección"}. ¿Traerlo aquí?`
         + " Si es otro cliente u otra vivienda, empieza otra obra con «Nueva obra».", "Traer los cambios", traerMisma());
+      PENDIENTE[op.desde] = huellaId(mia);
       return "cambios";
     }
     // mismo titular y otra dirección: casi siempre es la misma obra con la dirección corregida en otra herramienta
@@ -1046,6 +1056,7 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     const e = act.emplazamiento || {}, donde = [[e.tipo_via, e.via, e.numero].filter(Boolean).join(" "), e.localidad].filter(Boolean).join(", ");
     if (mismoTitular && donde) {
       avisar(op.caja, `La dirección de esta obra ha cambiado en ${origen(act)}: ${donde}. ¿Usarla aquí?`, "Usar esta dirección", traerMisma("direccion"));
+      if (esLaAbierta(act)) PENDIENTE[op.desde] = huellaId(mia);
       return "direccion";
     }
     avisar(op.caja, `La obra activa (${origen(act)}) es otra: ${resumen(act) || "otro titular o dirección"}.`, "Usar sus datos", traer);
@@ -1719,7 +1730,7 @@ if (typeof NexellDatos === "undefined") {
 
 <script>
 const EXTRA = {"iva": {"_fuente": "Ley 37/1992, de 28 de diciembre, del Impuesto sobre el Valor Añadido: arts. 84.Uno.2.º f), 90.Uno y 91.Uno (2.10.º y 3.1.º). Texto consolidado BOE-A-1992-28740", "opciones": {"general": {"tipo_pct": 21, "cita": "Ley 37/1992, art. 90.Uno", "literal": "Uno. El impuesto se exigirá al tipo del 21 por ciento, salvo lo dispuesto en el artículo siguiente."}, "renovacion": {"tipo_pct": 10, "cita": "Ley 37/1992, art. 91.Uno.2.10.º", "literal": "Uno. Se aplicará el tipo del 10 por ciento a las operaciones siguientes: 10.º Las ejecuciones de obra de renovación y reparación realizadas en edificios o partes de los mismos destinados a viviendas, cuando se cumplan los siguientes requisitos: a) Que el destinatario sea persona física, no actúe como empresario o profesional y utilice la vivienda a que se refieren las obras para su uso particular. No obstante lo dispuesto en el párrafo anterior, también se comprenderán en este número las citadas ejecuciones de obra cuando su destinatario sea una comunidad de propietarios o cuando se trate de viviendas destinadas a su arrendamiento como vivienda habitual, cualquiera que sea la condición del arrendador. La aplicación del tipo reducido queda condicionada a que el importe de la contraprestación de las ejecuciones de obras haya sido satisfecho mediante tarjeta de crédito o débito, transferencia bancaria, cheque nominativo o ingreso en cuentas en entidades de crédito a favor de los sujetos pasivos que las realicen. b) Que la construcción o rehabilitación de la vivienda a que se refieren las obras haya concluido al menos dos años antes del inicio de estas últimas. c) Que la persona que realice las obras no aporte materiales para su ejecución o, en el caso de que los aporte, su coste no exceda del 40 por ciento de la base imponible de la operación.", "materiales_max_pct": 40, "antiguedad_min_anios": 2}, "obra_nueva": {"tipo_pct": 10, "cita": "Ley 37/1992, art. 91.Uno.3.1.º", "literal": "Uno. Se aplicará el tipo del 10 por ciento a las operaciones siguientes: 1.º Las ejecuciones de obras, con o sin aportación de materiales, consecuencia de contratos directamente formalizados entre el promotor y el contratista que tengan por objeto la construcción o rehabilitación de edificaciones o partes de las mismas destinadas principalmente a viviendas, incluidos los locales, anejos, garajes, instalaciones y servicios complementarios en ellos situados. Se considerarán destinadas principalmente a viviendas, las edificaciones en las que al menos el 50 por ciento de la superficie construida se destine a dicha utilización."}, "inversion": {"tipo_pct": null, "cita": "Ley 37/1992, art. 84.Uno.2.º f)", "literal": "2.º Los empresarios o profesionales para quienes se realicen las operaciones sujetas al Impuesto en los supuestos que se indican a continuación: f) Cuando se trate de ejecuciones de obra, con o sin aportación de materiales, así como las cesiones de personal para su realización, consecuencia de contratos directamente formalizados entre el promotor y el contratista que tengan por objeto la urbanización de terrenos o la construcción o rehabilitación de edificaciones. Lo establecido en el párrafo anterior será también de aplicación cuando los destinatarios de las operaciones sean a su vez el contratista principal u otros subcontratistas en las condiciones señaladas."}}}};
-const META = {"source_commit": "5ea9625", "pagina": "materiales-presupuesto.html"};
+const META = {"source_commit": "487617ce", "pagina": "materiales-presupuesto.html"};
 </script>
 <script>
 /* NEXELLdox — motor de «Materiales y presupuesto» (NexellApp, 24/12/2026). Sin pantalla: solo cuentas y datos.
