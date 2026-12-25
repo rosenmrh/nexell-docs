@@ -221,7 +221,8 @@ aside{grid-column:3;overflow-y:auto;background:#fff}
 select{width:100%;min-height:44px;border:1px solid #B8C2CA;background:#fff;padding:0 10px;font-size:16px;margin-bottom:14px}
 .obj{margin-top:12px}.obj li{display:flex;gap:10px;padding:5px 0}.obj li::before{content:"";flex:none;width:20px;height:20px;border:2px solid #9AA8B2;border-radius:50%;margin-top:1px}
 .obj li.ok{color:var(--ok)}.obj li.ok::before{border-color:var(--ok);background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3L13 4.8' fill='none' stroke='white' stroke-width='2.4'/%3E%3C/svg%3E") center/16px}
-.pista{margin-top:12px;padding:10px 12px;background:#E8F2FA}.logro{margin-top:14px;padding:14px;background:#EAF3D8;font-weight:600}.logro .acc{margin-top:10px}
+.pista{margin-top:12px;padding:10px 12px;background:#E8F2FA}.logro{margin-top:14px;padding:14px;background:#EAF3D8;font-weight:600}.logro .acc{margin-top:10px}.logro p{font-weight:400;margin-top:3px}
+.luego{margin-top:12px;padding:12px 14px;background:#E8F2FA}.luego h3{font-size:15px}.luego h4{font-size:14px;margin-top:10px}.luego p{font-size:14px;margin-top:3px}.luego summary{font-size:14px}
 .av{padding:11px 0;border-top:1px solid var(--line)}.av:first-child{border:0}
 .av h3{font-size:15px;line-height:1.25;display:flex;gap:8px}.av h3::before{content:"";flex:none;width:11px;height:11px;margin-top:4px;background:var(--rojo)}.av.aviso h3::before{background:#E09A1A;border-radius:50%}
 .av p{font-size:14px;margin-top:3px}.av .cita{color:var(--mut);font-size:13px}.av .acc{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.av .b{min-height:40px}
@@ -1990,7 +1991,8 @@ if (typeof NexellDatos === "undefined") {
   let tCambio, luces = null; function iluminar(c) { clearTimeout(tCambio); const hay = c && (c.entra.length || c.sale.length); luces = hay ? c : null; S.cambio(luces); if (V3) V3.pinta(); $("cambio").hidden = !hay; if (hay) { if (c.texto) dice(c.texto); tCambio = setTimeout(() => iluminar(null), 7000); } }
   function refrescar() { rutas = Z.trazar(E); rev = revisar(E, rutas); S.seleccionar(sel); S.asas(asas()); S.resaltar(resalta); S.marcha(marcha); S.pintar(E, rev, rutas); goteo(); indicadores(); panel(); clases(); globo(); rotulos(); propio(); if (MED) MED.pintar(); if (V3) V3.pinta(); $("bDes").disabled = !atras.length; $("bReh").disabled = !delante.length; firme(); }
   function firme(suelta) { for (const id of ["guia", "kpis"]) { const n = $(id); if (!n) continue; if (suelta) n.style.minHeight = ""; const h = n.offsetHeight; if (h && h > (parseFloat(n.style.minHeight) || 0)) n.style.minHeight = h + "px"; } }
-  function indicadores() { $("kpis").textContent = ""; for (const [n, ok, si, no] of cfg.marcador ? cfg.marcador(rev, E) : []) $("kpis").append(el("div", { class: "kpi " + (ok === null ? "" : ok ? "ok" : "ko") }, el("b", {}, ok ? si : no), el("span", {}, n))); }
+  function indicadores() { $("kpis").textContent = ""; for (const [n, ok, si, no, grupo] of cfg.marcador ? cfg.marcador(rev, E) : []) { const l = ok !== null && !ok && grupo ? despues(grupo) : ""; $("kpis").append(el("div", { class: "kpi " + (ok === null || l ? "" : ok ? "ok" : "ko") }, el("b", {}, (ok ? si : no) + (l && " · " + l)), el("span", {}, n))); } }
+  function despues(grupo) { const l = aplazados().filter((x) => x.a.grupo === grupo); return l.length && !visibles().some((a) => a.nivel === "error" || a.grupo === grupo) ? enLeccion(l) : ""; }
   function pintarSel() { S.seleccionar(sel); S.asas(asas()); S.resaltar(resalta); S.pintar(E, rev, rutas); clases(); globo(); rotulos(); if (V3) V3.pinta(); }
   function asas(e) {
     const t = sel && (e || E).tubos.find((x) => x.id === sel), r = t && Z.trazar(e || E)[t.id]; if (!r) return []; const f = r[r.length - 1];
@@ -2018,7 +2020,7 @@ if (typeof NexellDatos === "undefined") {
     iluminar(null);
     marcha = m; rotMarcha(); refrescar();
     if (!m) return;
-    if (cfg.alMarcha) dice(...cfg.alMarcha(rev, E, { averia: modo === "averia", tapada: modo === "averia" && !verCausa }));
+    if (cfg.alMarcha) dice(...cfg.alMarcha(rev, E, { averia: modo === "averia", tapada: modo === "averia" && !verCausa, luego: aplazados().filter((x) => x.a.nivel === "error").length }));
   }
   $("bMarcha").onclick = () => ponerMarcha(!marcha);
   const deshacer = () => { if (!atras.length) return; delante.push(E); E = atras.pop(); sel = null; refrescar(); guardar(); }, rehacer = () => { if (!delante.length) return; atras.push(E); E = delante.pop(); sel = null; refrescar(); guardar(); };
@@ -2084,10 +2086,10 @@ if (typeof NexellDatos === "undefined") {
   let pal = null;
   $("cat").addEventListener("pointerdown", (ev) => { const b = ev.target.closest(".fi"); if (!b || ev.button) return; pal = { t: b.dataset.t, x: ev.clientX, y: ev.clientY, id: ev.pointerId, tactil: ev.pointerType !== "mouse" }; });
   addEventListener("pointermove", (ev) => {
-    if (pal && ev.pointerId === pal.id && !arr && Math.hypot(ev.clientX - pal.x, ev.clientY - pal.y) > 7) { empezar(); arr = { tipo: pal.t, base: E, rutas, dx: 0, dy: 0 }; document.body.style.cursor = "grabbing"; }
+    if (pal && !pal.fin && ev.pointerId === pal.id && !arr && Math.hypot(ev.clientX - pal.x, ev.clientY - pal.y) > 7) { empezar(); arr = { tipo: pal.t, base: E, rutas, dx: 0, dy: 0 }; document.body.style.cursor = "grabbing"; }
     if (arr && pal) moverArr(ev.clientX, ev.clientY - (pal.tactil ? 34 : 0));
   });
-  addEventListener("pointerup", (ev) => { if (!pal || ev.pointerId !== pal.id) return; document.body.style.cursor = ""; if (arr) { soltarArr(); pal.fue = true; const p = pal; setTimeout(() => { if (pal === p) pal = null; }, 0); } });
+  addEventListener("pointerup", (ev) => { if (!pal || ev.pointerId !== pal.id) return; document.body.style.cursor = ""; const p = pal; p.fin = true; if (arr) { soltarArr(); p.fue = true; } setTimeout(() => { if (pal === p) pal = null; }, 0); });
   addEventListener("pointercancel", () => { if (pal && arr) soltarArr(true); pal = null; document.body.style.cursor = ""; });
   $("cat").addEventListener("click", (ev) => {
     const b = ev.target.closest(".fi"); if (!b || (pal && pal.fue)) return; pal = null; empezar();
@@ -2301,20 +2303,38 @@ if (typeof NexellDatos === "undefined") {
       a.pasos && el("ol", {}, a.pasos.map((p) => el("li", {}, p))), a.cita && norma(a.cita, a.literal),
       a.piezas && a.piezas.length > 0 && el("div", { class: "acc" }, txt && boton(txt, () => { const r = Z.arreglar(E, a.auto); if (r.id) sel = null; resalta = []; hacer(r, "Hecho."); }, "pri"), boton("Ver dónde", foco)));
   }
-  function visibles() { if (modo === "averia" && !verCausa) return []; return rev.avisos.filter((a) => a.grupo === "circuito" || a.aire || rev.circula).sort((a, b) => (a.grupo > b.grupo) - (a.grupo < b.grupo)); }
+  const metas = (x) => (cfg.clases ? [...x.objetivos, { t: cfg.clases.meta, ok: () => E.tubos.length > 0 && !rev.avisos.some((a) => a.codigo === "CLASE") }] : x.objetivos);
+  let apl = {};
+  function aplazados() {
+    if (modo !== "leccion") return [];
+    if (apl.rev !== rev || apl.cual !== cual || apl.sol !== sol) {
+      const x = R.LECCIONES[cual], tipos = new Set(E.piezas.flatMap((p) => [p.tipo, M.T ? M.T(p) : p.tipo])), l = [];
+      if (sol || metas(x).every((o) => o.ok(rev, E))) for (const a of actuales()) { const i = R.LECCIONES.findIndex((y, j) => j > cual && y.ensena && y.ensena[a.codigo] && !y.ensena[a.codigo].some((t) => tipos.has(t))); if (i > 0) l.push({ a, i }); }
+      apl = { rev, cual, sol, l };
+    }
+    return apl.l;
+  }
+  const enLeccion = (l) => { const n = [...new Set(l.map((x) => x.i + 1))].sort((a, b) => a - b); return (n.length > 1 ? "lecciones " : "lección ") + n.join(", ").replace(/, (\d+)$/, " y $1"); };
+  function visibles() { const l = new Set(aplazados().map((x) => x.a)); return actuales().filter((a) => !l.has(a)); }
+  function actuales() { if (modo === "averia" && !verCausa) return []; return rev.avisos.filter((a) => a.grupo === "circuito" || a.aire || rev.circula).sort((a, b) => (a.grupo > b.grupo) - (a.grupo < b.grupo)); }
   function ficha(c) {
     const f = c.ficha; if (!f) return [];
     return [f.como && el("details", {}, el("summary", {}, "Cómo funciona"), el("p", {}, f.como)), f.mal && el("details", {}, el("summary", {}, "Si se monta mal"), el("ul", { class: "mal" }, f.mal.map(([q, p]) => el("li", {}, el("b", {}, q + " "), p)))),
       f.obra && el("details", {}, el("summary", {}, "En la obra"), el("ul", { class: "mal" }, f.obra.map((t) => el("li", {}, t)))), f.norma && el("div", {}, f.norma.map(([t, k]) => norma(t, k)))];
   }
+  function masAdelante(l) {
+    return el("div", { class: "luego" }, el("h3", {}, "Lo verás más adelante"), el("p", {}, (l.some((x) => x.a.nivel === "error") ? "Esta instalación todavía no vale para una obra. " : "") + "Le falta:"), [...new Set(l.map((x) => x.i))].sort((a, b) => a - b).map((i) => el("div", {}, el("h4", {}, `Lección ${i + 1}. ${R.LECCIONES[i].t}`),
+      l.filter((x) => x.i === i).map(({ a }) => el("details", {}, el("summary", {}, a.titulo), linea("Qué notarás:", a.sintoma), linea(a.sintoma ? "Por qué:" : "", a.porque), linea("Solución:", a.arreglo), a.cita && norma(a.cita, a.literal))))));
+  }
   function comprobacion() {
     const hay = E.piezas.length > 0;
-    const ver = visibles(), p = rev.avisos.filter((a) => a.grupo === "proteccion"), s = el("section", { class: "sec" }, el("h2", {}, "Comprobación"));
+    const ver = visibles(), otra = aplazados(), p = rev.avisos.filter((a) => a.grupo === "proteccion"), s = el("section", { class: "sec" }, el("h2", {}, "Comprobación"));
     if (!hay) { s.append(el("p", {}, "Pon la primera pieza y aquí verás qué funciona y qué falta.")); return s; }
-    if (!ver.length) s.append(el("p", {}, rev.circula ? X.bien : X.nada));
+    if (!ver.length) s.append(el("p", {}, otra.length ? "Lo de esta lección está bien." : rev.circula ? X.bien : X.nada));
     const sueltas = ver.filter((a) => a.codigo === "SUELTA");
     if (sueltas.length) { const n = [...new Set(sueltas.map((a) => a.titulo.split(":")[0]))]; s.append(tarjetaAviso({ ...sueltas[0], piezas: sueltas.flatMap((a) => a.piezas), titulo: (sueltas.length > 1 ? "Piezas sin conectar: " : "Sin conectar: ") + n.join(", ").toLowerCase(), porque: "", arreglo: X.sueltas })); }
     ver.filter((a) => a.codigo !== "SUELTA").forEach((a, i) => s.append(tarjetaAviso(a, i + 1)));
+    if (otra.length) s.append(masAdelante(otra));
     if (!rev.circula && p.length) s.append(el("p", { class: "nota" }, X.luego));
     if (rev.normas && rev.normas.length) s.append(el("details", { class: "exige", open: verNormas }, el("summary", { on: () => { verNormas = !verNormas; } }, "Qué exige la norma en este montaje"), rev.normas.map((x) => el("div", { class: x.cumple === null ? "pte" : x.cumple ? "si" : "no" }, el("b", {}, x.titulo), x.cumple === null && el("p", { class: "nota" }, "Pendiente. Falta: " + x.falta + "."), norma(x.cita, x.literal)))));
     return s;
@@ -2337,12 +2357,12 @@ if (typeof NexellDatos === "undefined") {
       if (PRAC && modo === "leccion") k.append(el("div", { class: "dos", role: "group", "aria-label": "Práctica o solución" }, [["Práctica", false], ["Solución", true]].map(([t, v]) => { const b = boton(t, () => { if (sol !== v) ir(modo, cual, false, v); }); b.setAttribute("aria-pressed", sol === v); return b; })));
       if (modo === "leccion" && sol) { k.append(el("p", {}, X.solucion)); P.append(k, conexiones(), comprobacion()); }
       else if (modo === "leccion") {
-        const metas = cfg.clases ? [...x.objetivos, { t: cfg.clases.meta, ok: () => E.tubos.length > 0 && !rev.avisos.some((a) => a.codigo === "CLASE") }] : x.objetivos, ok = metas.map((o) => !!o.ok(rev, E)); k.append(el("p", {}, x.d), el("ul", { class: "obj" }, metas.map((o, i) => el("li", { class: ok[i] ? "ok" : "" }, o.t))));
+        const mt = metas(x), ok = mt.map((o) => !!o.ok(rev, E)); k.append(el("p", {}, x.d), el("ul", { class: "obj" }, mt.map((o, i) => el("li", { class: ok[i] ? "ok" : "" }, o.t))));
         if (PRAC && !x.montada) {
           k.append(el("h3", { class: "tmat" }, "Material"), el("ul", { class: "mat" }, [...lleva(cual)].map(([t, n]) => { const h = E.piezas.filter((p) => (M.vale ? M.vale(p, t) : p.tipo === t)).length; return el("li", { class: h === n ? "ok" : h > n ? "mas" : "", title: h > n ? "Sobra: hay más de las que pide la lección" : null }, `${M.CAT[t].n} ${h}/${n}`); })));
           if (!E.piezas.length && x.inicio().tubos.length) k.append(el("div", { class: "acc" }, boton("Empezar con la base ya montada", () => { poner(x.inicio()); S.encuadrar(); })));
         }
-        if (ok.every(Boolean)) { k.append(el("div", { class: "logro" }, "Lección superada.", el("div", { class: "acc" }, sig()))); if (x.pregunta) k.append(pregunta(x.pregunta)); if (!logrado) { logrado = true; hechas.add(x.id); s.options[cual].textContent = `${cual + 1}. ${x.t} ✓`; if (!marcha) setTimeout(() => ponerMarcha(true), 0); } }
+        if (ok.every(Boolean)) { k.append(el("div", { class: "logro" }, "Lección superada.", aplazados().length > 0 && el("p", {}, `Para una obra todavía le falta lo de ${enLeccion(aplazados()).replace(/^/, aplazados().every((q) => q.i === aplazados()[0].i) ? "la " : "las ")}.`), el("div", { class: "acc" }, sig()))); if (x.pregunta) k.append(pregunta(x.pregunta)); if (!logrado) { logrado = true; hechas.add(x.id); s.options[cual].textContent = `${cual + 1}. ${x.t} ✓`; if (!marcha) setTimeout(() => ponerMarcha(true), 0); } }
         else logrado = false;
         if (pista) k.append(el("div", { class: "pista" }, x.pistas.slice(0, pista).map((t) => el("p", {}, t))));
         k.append(el("div", { class: "acc" }, pista < x.pistas.length && !ok.every(Boolean) && boton("Pista", () => { pista++; panel(); }), !PRAC && !ok.every(Boolean) && boton("Ver resuelto", () => { poner(x.solucion()); S.encuadrar(); }), boton("Empezar de nuevo", () => { delete borrador[x.id]; ir(modo, cual); }))); P.append(k, comprobacion());
@@ -6201,12 +6221,13 @@ if (typeof NexellDatos === "undefined") {
   const conTomas = (e) => { for (const b of ["e", "s"]) { const k = el(e, "circuladora") + "." + b, f = M.componentes(e, () => true), rt = Z.trazar(e); let r = null;
     for (const t of e.tubos) if (f(t.a) === f(k)) for (const c of rt[t.id]) { const x = Z.colgar(e, t.id, c, "tpres", null, rt); if (x.estado && (!r || x.coste < r.coste)) r = x; } e = r.estado; } return e; };
   const LECCIONES = [
-    { id: "circuito", t: "Tu primer circuito", d: "Lleva el calor de la bomba de calor al radiador. Hace falta algo que mueva el agua. La comprobación marcará en rojo lo que falta para protegerlo: eso es la lección 2.", piezas: ["aerotermia", "circuladora", "radiador"],
+    { id: "circuito", t: "Tu primer circuito", d: "Lleva el calor de la bomba de calor al radiador. Hace falta algo que mueva el agua. Al acabar verás qué le falta para una obra: eso es la lección 2.", piezas: ["aerotermia", "circuladora", "radiador"],
       pregunta: { t: "¿Qué hace la circuladora en un circuito cerrado?", opciones: ["Sube el agua hasta la planta de arriba", "Vence lo que frenan los tubos y las piezas", "Calienta el agua"], buena: 1, porque: "El agua que sube por un lado baja por el otro y se compensa. La circuladora solo pone la presión que se pierde por el camino.", pista: "Piensa que lo que sube por la ida baja por el retorno." },
       inicio: () => monta({ G: ["aerotermia", 6, 12], R: ["radiador", 26, 12] }, []), solucion: basico,
       pistas: ["Tira de la boca «ida» de la bomba de calor hasta la «ida» del radiador.", "Une el «retorno» del radiador con el «retorno» de la bomba de calor.", "La circuladora va en la ida: del generador a su «entrada» y de su «salida» al radiador."],
       objetivos: [{ t: "La ida llega al radiador", ok: (r, e) => une(e, "ida", "e") }, { t: "El agua vuelve al generador", ok: (r, e) => une(e, "ret", "s") }, { t: "Una circuladora mueve el agua", ok: (r) => r.circula }, calienta("radiador", 1, "El radiador calienta")] },
     { id: "proteger", t: "Protege el circuito", d: "El circuito ya calienta. Ahora ponle lo que pide el RITE para que sea seguro y se pueda mantener.", piezas: ["seguridad", "vaso", "filtro", "llenado", "purga", "vaciado"],
+      ensena: { FALTA_SEGURIDAD: ["seguridad"], FALTA_VASO: ["vaso"], FALTA_FILTRO: ["filtro", "filtrom"], FALTA_LLENADO: ["llenado"], FALTA_PURGA: ["purga", "purgam"], FALTA_VACIADO: ["vaciado"] },
       pregunta: { t: "¿Dónde NO puede haber una llave?", opciones: ["Entre el generador y la válvula de seguridad", "Entre la circuladora y el filtro", "A la entrada de un radiador"], buena: 0, porque: "Si alguien la cierra, el generador se queda sin alivio de presión justo cuando le hace falta.", pista: "¿Qué pasa si alguien la cierra con el generador en marcha?" },
       inicio: basico, solucion: () => Z.completar(basico()),
       pistas: ["Cada pieza de protección se une al circuito con una derivación: tira de su boca y suéltala sobre la tubería.", "La seguridad, junto al generador. El purgador, arriba. El vaciado, abajo.", "El filtro va en línea, en el retorno: el agua entra por un lado y sale por el otro."],
