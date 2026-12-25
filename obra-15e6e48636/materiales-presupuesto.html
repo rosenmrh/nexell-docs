@@ -767,6 +767,14 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     return out;
   }
   function nuevoId() { return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); }
+  /* Qué obra es: la que está abierta en «Mis obras» (nexell_sesion.js la apunta en ACTUAL al guardar, la cambia al abrir
+   * otra y la quita con «Nueva obra»). Corregir un dato (número, puerta, titular, móvil) nunca cambia de obra ni borra
+   * nada; solo «Nueva obra» o abrir otra de «Mis obras» (prueba de expedientes completos, 25/12/2026, G2 y G3). */
+  const ACTUAL = "nexell.obras.actual", ID_OBRA = /^[\w-]{1,40}$/;
+  function obraAbierta() { const a = almacen(); try { const v = a && a.getItem(ACTUAL); return v && ID_OBRA.test(v) ? v : null; } catch (e) { return null; } }
+  /** ¿La obra activa es la que está abierta? Sin marca (guardada antes de esta regla o antes del primer guardado), vale la
+   *  abierta. Sin obra abierta en «Mis obras» no se sabe: siguen las reglas por titular y dirección. */
+  function esLaAbierta(previa) { const id = obraAbierta(); return !!(previa && id && (!previa.obra || previa.obra === id)); }
   function almacen() { try { const a = window.localStorage; a.getItem(CLAVE); return a; } catch (e) { return null; } }
 
   /** La obra activa, o null si no hay (o la copia es de otra versión). */
@@ -778,14 +786,16 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
       if (!o || o.formato !== FORMATO) return null;
       const n = normalizar(o);
       if (vacio(n.titular) && vacio(n.emplazamiento) && !n.unifilar && !n.termica) return null;
-      return { formato: FORMATO, actualizado: txt(o.actualizado), desde: txt(o.desde), ...n };
+      const r = { formato: FORMATO, actualizado: txt(o.actualizado), desde: txt(o.desde), ...n };
+      if (ID_OBRA.test(txt(o.obra))) r.obra = txt(o.obra);
+      return r;
     } catch (e) { return null; }
   }
   /** Deja la obra de una herramienta como obra activa. Sin titular ni dirección escritos no sustituye a la que hay. */
   /* sinCasilla = lo que la página no tiene dónde escribir (p. ej. el eléctrico no tiene «portal»):
    *   { emplazamiento: [...], titular: [...], direccion: [...] }. No cuenta para saber si es la misma obra y, al guardar
    *   la misma obra, se conserva lo que ya tenía la obra activa (Codex PR 230: guardar desde otra herramienta no borra nada). */
-  function conservar(n, previa, sinCasilla) {
+  function conservar(n, previa, sinCasilla, misma) {
     if (!previa) return n;
     sinCasilla = sinCasilla || {};
     const pon = (dest, orig, claves) => { for (const k of claves || []) if (!dest[k] && orig && orig[k]) dest[k] = orig[k]; };
@@ -796,8 +806,9 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     if (!n.estancias.length) n.estancias = previa.estancias.slice();
     // guardar la misma obra desde otra herramienta no borra el esquema, pero solo si consta que es la misma: mismo NIF, o
     // la misma dirección escrita en las dos (revisión PR 244: dos titulares sin NIF ni dirección no son la misma obra)
-    if (!n.unifilar && previa.unifilar && identificada(n, previa, sinCasilla)) n.unifilar = previa.unifilar;
-    if (!n.termica && previa.termica && identificada(n, previa, sinCasilla)) n.termica = previa.termica;   // y lo mismo la lista del térmico
+    // en la obra abierta (esLaAbierta) consta siempre, aunque se haya corregido el número o la puerta (G2)
+    if (!n.unifilar && previa.unifilar && (misma || identificada(n, previa, sinCasilla))) n.unifilar = previa.unifilar;
+    if (!n.termica && previa.termica && (misma || identificada(n, previa, sinCasilla))) n.termica = previa.termica;   // y lo mismo la lista del térmico
     if (n.titular.misma_direccion === "no" && previa.titular.direccion) {
       n.titular.direccion = n.titular.direccion || {};
       pon(n.titular.direccion, previa.titular.direccion, sinCasilla.direccion);
@@ -828,8 +839,9 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     if (sinDatos(n) && previa && !sinDatos(previa)) return false;
     // Una obra activa que solo es un esquema se completa únicamente desde la herramienta que lo dejó; otra herramienta con
     // titular la sustituye entera (revisión PR 244: el esquema y las estancias de una obra no pasan a otro cliente)
-    const soloEsquema = previa && sinDatos(previa);
-    if (previa && (soloEsquema ? previa.desde === desde : mismaObra(n, previa, sinCasilla))) n = conservar(n, previa, sinCasilla);
+    const abierta = esLaAbierta(previa), soloEsquema = previa && sinDatos(previa) && !abierta;
+    if (abierta) n = conservar(n, previa, sinCasilla, true);
+    else if (previa && (soloEsquema ? previa.desde === desde : mismaObra(n, previa, sinCasilla))) n = conservar(n, previa, sinCasilla);
     // la herramienta que dejó el esquema sin titular lo completa ahora con su titular: sigue siendo su esquema
     if (soloEsquema && previa.desde === desde && desde !== "termico" && !n.unifilar && previa.unifilar) n.unifilar = previa.unifilar;
     // las dos sin titular ni dirección: es la obra que está abierta («Nueva obra» la vacía), así que calcular lo térmico no
@@ -845,8 +857,14 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
       const propia = limpiarTermica(datos.termica);
       if (propia) n.termica = propia; else delete n.termica;
     }
-    try { a.setItem(CLAVE, JSON.stringify({ formato: FORMATO, actualizado: new Date().toISOString(), desde, ...n })); return true; }
+    const id = obraAbierta();
+    try { a.setItem(CLAVE, JSON.stringify({ formato: FORMATO, actualizado: new Date().toISOString(), desde, ...(id ? { obra: id } : {}), ...n })); }
     catch (e) { return false; }
+    // lo de esta página ya es la obra activa: los avisos que ofrecían traer datos de antes quedan viejos y se quitan (si no,
+    // pulsarlos traería a la obra los datos anteriores; prueba de expedientes completos sobre el PR 447)
+    try { if (typeof document !== "undefined" && document.querySelectorAll) document.querySelectorAll(".nx-obra-aviso").forEach((x) => { if (x.querySelector("[data-obra-activa]")) x.remove(); }); }
+    catch (e) { /* sin página */ }
+    return true;
   }
   /** «Empezar otra obra»: la obra activa deja de serlo (las obras guardadas de cada herramienta no se tocan). */
   function olvidar() { const a = almacen(); if (a) { try { a.removeItem(CLAVE); } catch (e) { /* nada */ } } }
@@ -886,11 +904,30 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     const nom = (o) => n([o.titular.nombre, o.titular.apellido1, o.titular.apellido2].filter(Boolean).join(""));
     return !(nom(a) && nom(b) && nom(a) !== nom(b));
   }
+  /** Los datos de titular y dirección escritos en las dos y distintos, con su nombre para el aviso. Lo que la página no tiene
+   *  dónde escribir no cuenta, ni lo que solo cambia de forma entre herramientas (tipo de persona y de vía, localidad,
+   *  provincia: como en mismaObra), para que el aviso no vuelva cada vez que se abre. */
+  const ROTULO = { nif: "NIF", nombre: "nombre", apellido1: "primer apellido", apellido2: "segundo apellido",
+    movil: "móvil", telefono: "teléfono", correo: "correo", via: "vía", numero: "número", bloque: "bloque",
+    portal: "portal", escalera: "escalera", piso: "piso", puerta: "puerta", cp: "código postal" };
+  function distintos(x, y, sinCasilla) {
+    const a = normalizar(x), b = normalizar(y), sc = sinCasilla || {}, r = [];
+    const n = (s) => txt(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[\s.\-]/g, "");
+    // el correo, sin quitar puntos ni guiones: «prueba.uno@» y «prueba-uno@» son dos correos (Codex PR 447)
+    const igual = (k, x, y) => (k === "correo" ? txt(x).toLowerCase() === txt(y).toLowerCase() : n(x) === n(y));
+    const mira = (da, db, claves, fuera) => { for (const k of claves) if (ROTULO[k] && !(fuera || []).includes(k) && da[k] && db[k] && !igual(k, da[k], db[k])) r.push(ROTULO[k]); };
+    mira(a.titular, b.titular, TITULAR, sc.titular);
+    mira(a.emplazamiento, b.emplazamiento, DIRECCION, sc.emplazamiento);
+    return r;
+  }
   /** Una línea para el aviso: quién y dónde, con lo que haya escrito. */
   function resumen(o) {
     const t = (o && o.titular) || {}, e = (o && o.emplazamiento) || {};
     const quien = [t.nombre, t.apellido1, t.apellido2].filter(Boolean).join(" ");
-    const donde = [[e.tipo_via, e.via, e.numero].filter(Boolean).join(" "), e.localidad].filter(Boolean).join(", ");
+    // con bloque, portal, escalera, piso y puerta: el 1.º A y el 1.º B no se llaman igual en «Mis obras» ni en los avisos
+    const vivienda = [e.bloque && "bloque " + e.bloque, e.portal && "portal " + e.portal, e.escalera && "escalera " + e.escalera,
+      [e.piso, e.puerta].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+    const donde = [[e.tipo_via, e.via, e.numero].filter(Boolean).join(" "), vivienda, e.localidad].filter(Boolean).join(", ");
     return [quien, donde].filter(Boolean).join(" · ");
   }
   function hora(iso) {
@@ -929,9 +966,10 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     if (!act || (vacio(act.titular) && vacio(act.emplazamiento))) return "sin_obra_activa";   // solo un esquema: no es titular
     const mia = normalizar(op.leer());
     // estancias: solo a una herramienta que aún no tiene ninguna escrita; nunca se mezclan con las suyas
-    const conEstancias = () => {
-      if (!op.estancias || !act.estancias.length || !op.estancias.vacia()) return "";
-      const r = op.estancias.poner(act.estancias) || {};
+    const conEstancias = (o) => {
+      o = o || act;
+      if (!op.estancias || !o.estancias.length || !op.estancias.vacia()) return "";
+      const r = op.estancias.poner(o.estancias) || {};
       if (!r.n) return "";
       return ` ${r.n === 1 ? "Una estancia traída" : r.n + " estancias traídas"}: revisa tipos y m².`
         + (r.fuera && r.fuera.length ? ` Sin traer (aquí no tienen tipo equivalente): ${r.fuera.join(", ")}.` : "")
@@ -942,17 +980,55 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
       avisar(op.caja, `Titular y dirección traídos de la obra activa (${origen(act)}). Revísalos.` + est + (op.nota ? " " + op.nota : ""));
       return "traida";
     }
-    if (op.misma ? op.misma(act) : mismaObra(mia, act, op.sinCasilla)) {
+    // al pulsar se lee una sola copia de la obra activa, para los datos y para las estancias (Codex PR 447)
+    const traer = () => { const ahora = leer() || act; op.poner(ahora); const est = conEstancias(ahora); op.cambio(); if (op.nota || est) avisar(op.caja, (est.trim() + " " + (op.nota || "")).trim()); };
+    // en la misma obra solo se trae lo que la obra activa tiene escrito: lo que solo tiene esta herramienta (el correo, la
+    // ficha del cliente con su representante) se queda; con «solo» = "direccion", el titular no se toca (Codex PR 432)
+    const mezcla = (solo, ahora) => {
+      const m = normalizar(op.leer()), b = normalizar(ahora), t = { ...m.titular };
+      if (solo !== "direccion") for (const k of Object.keys(b.titular)) if (k !== "direccion") t[k] = b.titular[k];
+      // el domicilio del titular, igual que la dirección: también lo vaciado allí, salvo lo que aquí no tiene casilla (Codex PR 447)
+      if (solo !== "direccion" && (b.titular.direccion || b.titular.misma_direccion === "no")) {
+        const fd = new Set((op.sinCasilla && op.sinCasilla.direccion) || []), md = m.titular.direccion || {}, bd = b.titular.direccion || {}, d = {};
+        for (const k of DIRECCION) { const v = fd.has(k) ? md[k] : bd[k]; if (v) d[k] = v; }
+        t.direccion = d;
+      }
+      // la dirección: la de la obra activa entera, también lo que allí se ha vaciado (una puerta escrita por error), salvo lo
+      // que esta página no tiene dónde escribir, que se queda como está (Codex PR 447)
+      const fuera = new Set((op.sinCasilla && op.sinCasilla.emplazamiento) || []), e = {};
+      for (const k of DIRECCION) { const v = fuera.has(k) ? m.emplazamiento[k] : b.emplazamiento[k]; if (v) e[k] = v; }
+      return { ...ahora, titular: t, emplazamiento: e };
+    };
+    const traerMisma = (solo) => () => { const ahora = leer() || act; op.poner(mezcla(solo, ahora), { misma: true }); const est = conEstancias(ahora); op.cambio();
+      if (op.nota || est) avisar(op.caja, (est.trim() + " " + (op.nota || "")).trim()); };
+    // la misma obra con datos corregidos en otra herramienta: se dice qué ha cambiado y el instalador elige; nada se
+    // sobrescribe en silencio (prueba de expedientes completos, 25/12/2026, G3)
+    const cambiados = op.misma ? [] : distintos(mia, act, op.sinCasilla);
+    if (op.misma ? op.misma(act) : (cambiados.length === 0 && mismaObra(mia, act, op.sinCasilla))) {
       const est = conEstancias();
       if (est) { op.cambio(); avisar(op.caja, `De la obra activa (${origen(act)}).` + est); }
       return "misma";
     }
-    avisar(op.caja, `La obra activa (${origen(act)}) es otra: ${resumen(act) || "otro titular o dirección"}.`, "Usar sus datos",
-      () => { op.poner(act); const est = conEstancias(); op.cambio(); if (op.nota || est) avisar(op.caja, (est.trim() + " " + (op.nota || "")).trim()); });
+    if (cambiados.length && (esLaAbierta(act) || mismaObra(mia, act, op.sinCasilla))) {
+      avisar(op.caja, `En ${origen(act)} se ha cambiado: ${cambiados.join(", ")}. Ahora: ${resumen(act) || "sin titular ni dirección"}. ¿Traerlo aquí?`
+        + " Si es otro cliente u otra vivienda, empieza otra obra con «Nueva obra».", "Traer los cambios", traerMisma());
+      return "cambios";
+    }
+    // mismo titular y otra dirección: casi siempre es la misma obra con la dirección corregida en otra herramienta
+    // (prueba de instalador nuevo, 25/12/2026, punto 12): se dice así, no «es otra»
+    const n = (x) => txt(x).toUpperCase().replace(/[\s.\-]/g, ""), ta = normalizar(act).titular, tm = mia.titular;
+    const mismoTitular = ta.nif || tm.nif ? !!(ta.nif && tm.nif && n(ta.nif) === n(tm.nif))
+      : !!(n(ta.nombre) && n(ta.nombre) === n(tm.nombre) && n(ta.apellido1) === n(tm.apellido1));
+    const e = act.emplazamiento || {}, donde = [[e.tipo_via, e.via, e.numero].filter(Boolean).join(" "), e.localidad].filter(Boolean).join(", ");
+    if (mismoTitular && donde) {
+      avisar(op.caja, `La dirección de esta obra ha cambiado en ${origen(act)}: ${donde}. ¿Usarla aquí?`, "Usar esta dirección", traerMisma("direccion"));
+      return "direccion";
+    }
+    avisar(op.caja, `La obra activa (${origen(act)}) es otra: ${resumen(act) || "otro titular o dirección"}.`, "Usar sus datos", traer);
     return "distinta";
   }
 
-  return { CLAVE, FORMATO, DIRECCION, TITULAR, USOS, nuevoId, leer, publicar, olvidar, mismaObra, identificada, resumen, alAbrir, avisar, normalizar };
+  return { CLAVE, FORMATO, DIRECCION, TITULAR, USOS, nuevoId, leer, publicar, olvidar, mismaObra, identificada, distintos, resumen, alAbrir, avisar, normalizar };
 });
 
 if (typeof NexellDatos === "undefined") {
@@ -1617,7 +1693,7 @@ if (typeof NexellDatos === "undefined") {
 
 <script>
 const EXTRA = {"iva": {"_fuente": "Ley 37/1992, de 28 de diciembre, del Impuesto sobre el Valor Añadido: arts. 84.Uno.2.º f), 90.Uno y 91.Uno (2.10.º y 3.1.º). Texto consolidado BOE-A-1992-28740", "opciones": {"general": {"tipo_pct": 21, "cita": "Ley 37/1992, art. 90.Uno", "literal": "Uno. El impuesto se exigirá al tipo del 21 por ciento, salvo lo dispuesto en el artículo siguiente."}, "renovacion": {"tipo_pct": 10, "cita": "Ley 37/1992, art. 91.Uno.2.10.º", "literal": "Uno. Se aplicará el tipo del 10 por ciento a las operaciones siguientes: 10.º Las ejecuciones de obra de renovación y reparación realizadas en edificios o partes de los mismos destinados a viviendas, cuando se cumplan los siguientes requisitos: a) Que el destinatario sea persona física, no actúe como empresario o profesional y utilice la vivienda a que se refieren las obras para su uso particular. No obstante lo dispuesto en el párrafo anterior, también se comprenderán en este número las citadas ejecuciones de obra cuando su destinatario sea una comunidad de propietarios o cuando se trate de viviendas destinadas a su arrendamiento como vivienda habitual, cualquiera que sea la condición del arrendador. La aplicación del tipo reducido queda condicionada a que el importe de la contraprestación de las ejecuciones de obras haya sido satisfecho mediante tarjeta de crédito o débito, transferencia bancaria, cheque nominativo o ingreso en cuentas en entidades de crédito a favor de los sujetos pasivos que las realicen. b) Que la construcción o rehabilitación de la vivienda a que se refieren las obras haya concluido al menos dos años antes del inicio de estas últimas. c) Que la persona que realice las obras no aporte materiales para su ejecución o, en el caso de que los aporte, su coste no exceda del 40 por ciento de la base imponible de la operación.", "materiales_max_pct": 40, "antiguedad_min_anios": 2}, "obra_nueva": {"tipo_pct": 10, "cita": "Ley 37/1992, art. 91.Uno.3.1.º", "literal": "Uno. Se aplicará el tipo del 10 por ciento a las operaciones siguientes: 1.º Las ejecuciones de obras, con o sin aportación de materiales, consecuencia de contratos directamente formalizados entre el promotor y el contratista que tengan por objeto la construcción o rehabilitación de edificaciones o partes de las mismas destinadas principalmente a viviendas, incluidos los locales, anejos, garajes, instalaciones y servicios complementarios en ellos situados. Se considerarán destinadas principalmente a viviendas, las edificaciones en las que al menos el 50 por ciento de la superficie construida se destine a dicha utilización."}, "inversion": {"tipo_pct": null, "cita": "Ley 37/1992, art. 84.Uno.2.º f)", "literal": "2.º Los empresarios o profesionales para quienes se realicen las operaciones sujetas al Impuesto en los supuestos que se indican a continuación: f) Cuando se trate de ejecuciones de obra, con o sin aportación de materiales, así como las cesiones de personal para su realización, consecuencia de contratos directamente formalizados entre el promotor y el contratista que tengan por objeto la urbanización de terrenos o la construcción o rehabilitación de edificaciones. Lo establecido en el párrafo anterior será también de aplicación cuando los destinatarios de las operaciones sean a su vez el contratista principal u otros subcontratistas en las condiciones señaladas."}}}};
-const META = {"source_commit": "c97b86c4", "pagina": "materiales-presupuesto.html"};
+const META = {"source_commit": "39259b55", "pagina": "materiales-presupuesto.html"};
 </script>
 <script>
 /* NEXELLdox — motor de «Materiales y presupuesto» (NexellApp, 24/12/2026). Sin pantalla: solo cuentas y datos.
@@ -1687,7 +1763,7 @@ const META = {"source_commit": "c97b86c4", "pagina": "materiales-presupuesto.htm
     return { filas: {}, propias: [
       { id: "mo", cap: "mano_obra", concepto: "Mano de obra de la instalación", ud: "h", cantidad: "", precio: "" },
       { id: "leg", cap: "tramites", concepto: "Legalización: certificado, memoria técnica y tramitación", ud: "ud", cantidad: "1", precio: "" }],
-      iva: "general", merma: "0", numero: "", fecha: fecha || hoy(), validez: "30", notas: "", detalle: true, vista: null };
+      iva: "general", merma: "0", numero: "", fecha: fecha || hoy(), validez: "30", notas: "", detalle: true, vista: null, para: null };
   }
   const T = (v, n) => (typeof v === "string" ? v.slice(0, n) : typeof v === "number" && isFinite(v) ? String(v) : "");
   /** Lo guardado, revisado campo a campo: lo que no se entiende vuelve a su valor de partida. */
@@ -1717,6 +1793,8 @@ const META = {"source_commit": "c97b86c4", "pagina": "materiales-presupuesto.htm
     if (/^\d{4}-\d{2}-\d{2}$/.test(e.fecha)) r.fecha = e.fecha;
     r.detalle = e.detalle !== false;
     if (e.vista && typeof e.vista === "object") r.vista = e.vista;
+    // para quién se hizo (titular y dirección de la obra), para avisar si la obra cambia de cliente o de vivienda (G1)
+    if (e.para && typeof e.para === "object" && typeof e.para.huella === "string") r.para = { huella: e.para.huella.slice(0, 1000), texto: T(e.para.texto, 400) };
     return r;
   }
 
@@ -1942,6 +2020,27 @@ function guardaTarifa(t) {
 }
 const listaDe = (k) => (OBRA && OBRA[k] && OBRA[k].materiales) || [];
 function leeObra() { OBRA = NexellObra.leer(); MAT = ASIS.flatMap(([k]) => listaDe(k)); }
+// Para quién es: titular (NIF y nombre) y vivienda (vía, número, bloque, portal, escalera, piso, puerta, C. P.). Si la obra
+// cambia de cliente o de vivienda sin «Nueva obra», el presupuesto lo dice y se imprime como borrador hasta que el
+// instalador lo confirme (prueba de expedientes completos, 25/12/2026, G1: salía a nombre de otra clienta con el número,
+// las notas y los precios de la primera, sin aviso)
+function huella(o) {
+  if (!o) return "";
+  const t = o.titular || {}, e = o.emplazamiento || {}, n = (s) => String(s || "").toUpperCase().replace(/[\s.\-]/g, "");
+  // la localidad al final: la misma vía y número en otro municipio es otra vivienda (Codex PR 447)
+  const h = [t.nif, t.nombre, t.apellido1, t.apellido2, e.via, e.numero, e.bloque, e.portal, e.escalera, e.piso, e.puerta, e.cp,
+    String(e.localidad || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")].map(n);
+  return h.some(Boolean) ? h.join("|") : "";
+}
+// solo cuenta lo escrito en los dos: completar después el NIF o el piso no es otro cliente. Las 4 primeras son el titular:
+// otro titular = otro cliente (borrador hasta confirmarlo); solo la dirección corregida es un aviso, sin borrador (revisión
+// del hilo de expedientes sobre el PR 447: una errata en el número no es otra obra)
+const difiere = (desde, hasta) => {
+  const h = huella(OBRA), a = (E.para && E.para.huella || "").split("|"), b = h.split("|");
+  return !!(h && E.para && E.para.huella) && a.length === b.length && a.some((x, i) => i >= desde && i < hasta && x && b[i] && x !== b[i]);
+};
+const otroCliente = () => difiere(0, 4);
+const otraDireccion = () => !otroCliente() && difiere(4, 99);
 
 // ---------- pantalla ----------
 function pintaObra() {
@@ -2007,6 +2106,7 @@ function pintaAvisos() {
   if (m && m.estado === "supera") l.push(["e", `Tus materiales son el ${m.pct} % de la base y con el 10 % de IVA su coste no puede pasar del ${m.max} % (${esc(R.iva.cita)}, letra c). Aquí se compara tu precio de venta: si su coste de compra tampoco baja de ese límite, aplica el 21 %.`]);
   if (m && m.estado === "cumple") l.push(["ok", `Materiales: ${m.pct} % de la base; el máximo para este IVA es el ${m.max} % (${esc(R.iva.cita)}, letra c).`]);
   if (m && m.estado === "pendiente") l.push(["i", `Con todos los precios se comprueba que los materiales no pasen del ${m.max} % de la base (${esc(R.iva.cita)}, letra c).`]);
+  if (otroCliente()) l.push(["w", "La obra ha cambiado de titular desde este presupuesto: revísalo arriba."]);
   if (!cliente().nombre) l.push(["w", "Falta el nombre del cliente: se escribe en el asistente."]);
   const f = faltaEmpresa();
   if (f.length) l.push(["w", `Faltan datos de tu empresa: ${f.join(", ")}. Escríbelos en «Mi empresa».`]);
@@ -2014,7 +2114,11 @@ function pintaAvisos() {
 }
 function pintaCambios() {
   const c = P.cambios(E.vista, MAT), t = [["Nuevo", c.nuevas], ["Ya no está", c.quitadas], ["Cambia la cantidad", c.distintas]].filter(([, l]) => l.length);
-  $("cambios").innerHTML = t.length ? `<div class="nx-obra-aviso" role="status">El cálculo ha cambiado y la lista ya está al día. ${t.map(([n, l]) => `<b>${n}:</b> ${l.map(esc).join("; ")}.`).join(" ")} <button type="button" class="sbtn" id="bVisto">Entendido</button></div>` : "";
+  const para = otraDireccion()
+    ? `<div class="nx-obra-aviso" role="status" id="otraDireccion">La dirección de la obra ha cambiado desde este presupuesto: antes <b>${esc(E.para.texto || "otra")}</b>, ahora <b>${esc(NexellObra.resumen(OBRA))}</b>. Revisa el número y las notas. <button type="button" class="sbtn" id="bMismoCliente">Entendido</button></div>`
+    : otroCliente()
+    ? `<div class="nx-obra-aviso" role="alert" id="otroCliente">Este presupuesto se hizo para <b>${esc(E.para.texto || "otra obra")}</b> y la obra ahora es de <b>${esc(NexellObra.resumen(OBRA) || "otro titular")}</b>. Si es otro cliente u otra vivienda, cambia el número, las notas y los precios antes de enviarlo (la próxima vez, empieza con «Nueva obra»). Hasta que lo confirmes se imprime como borrador. <button type="button" class="sbtn" id="bMismoCliente">Revisado: es para esta obra</button></div>` : "";
+  $("cambios").innerHTML = para + (t.length ? `<div class="nx-obra-aviso" role="status">El cálculo ha cambiado y la lista ya está al día. ${t.map(([n, l]) => `<b>${n}:</b> ${l.map(esc).join("; ")}.`).join(" ")} <button type="button" class="sbtn" id="bVisto">Entendido</button></div>` : "");
 }
 function pintaTarifa() {
   $("tar-estado").textContent = TARIFA.length ? `${TARIFA.length === 1 ? "1 precio guardado" : TARIFA.length + " precios guardados"}.` : "Aún no tienes precios guardados.";
@@ -2071,7 +2175,7 @@ function pintaImpreso() {
   // un supuesto del cálculo no sale como un hecho: va en el papel, también si solo se imprimen las partidas (CLAUDE.md, 4 y 7)
   const sup = caps.flatMap((k) => k.lineas).filter((l) => l.supuesto).map((l) => `${l.concepto}: ${l.supuesto}.`);
   const iva = !R.iva ? ["IVA", "Pendiente"] : R.iva.tipo_pct == null ? [`IVA: inversión del sujeto pasivo (${esc(R.iva.cita)})`, "—"] : [`IVA ${R.iva.tipo_pct} %`, P.euros(R.cuota)];
-  $("impr").innerHTML = `<div class="doc">${R.completo ? "" : '<div class="borrador">BORRADOR: hay precios o cantidades pendientes</div>'}
+  $("impr").innerHTML = `<div class="doc">${otroCliente() ? '<div class="borrador">BORRADOR: la obra ha cambiado de titular</div>' : R.completo ? "" : '<div class="borrador">BORRADOR: hay precios o cantidades pendientes</div>'}
     <header><div>${em.logo ? `<img src="${esc(em.logo)}" alt="">` : ""}<b>${falta(e.razon_social)}</b><br>NIF ${falta(e.nif)}<br>${dirE ? esc(dirE) : "Dirección PENDIENTE"}${e.telefono || e.movil || e.correo ? "<br>" + [e.telefono || e.movil, e.correo].filter(Boolean).map(esc).join(" · ") : ""}</div>
     <div class="der"><h1>Presupuesto</h1>${E.numero.trim() ? `Nº ${esc(E.numero)}<br>` : ""}Fecha: ${falta(fechaES(E.fecha))}${val ? `<br>Válido ${val} días` : ""}</div></header>
     <div class="cli"><b>Cliente:</b> ${falta(c.nombre)}${c.nif ? ` · NIF ${esc(c.nif)}` : ""}<br><b>Obra:</b> ${falta(c.dir)}${trabajo ? `<br><b>Trabajo:</b> ${esc(trabajo)}` : ""}</div>
@@ -2131,7 +2235,10 @@ $("anade").addEventListener("click", (ev) => {
   SESION.cambio(); pintaTodo();
   document.querySelector(`[data-fila="propia:${id}"]`).focus();
 });
-$("cambios").addEventListener("click", (ev) => { if (ev.target.id === "bVisto") { E.vista = P.foto(MAT); SESION.cambio(); pintaCambios(); } });
+$("cambios").addEventListener("click", (ev) => {
+  if (ev.target.id === "bVisto") { E.vista = P.foto(MAT); SESION.cambio(); pintaCambios(); }
+  if (ev.target.id === "bMismoCliente") { E.para = { huella: huella(OBRA), texto: NexellObra.resumen(OBRA) }; SESION.cambio(); pintaCambios(); pintaCuentas(); }
+});
 for (const k of ["numero", "fecha", "validez", "merma", "notas", "iva"]) $("p-" + k).addEventListener("input", (ev) => { E[k] = lee(ev.target); SESION.cambio(); pintaCuentas(); });
 $("p-merma").addEventListener("change", () => { calcula(); pintaTabla(); });
 $("p-detalle").addEventListener("change", (ev) => { E.detalle = ev.target.checked; SESION.cambio(); pintaCuentas(); });
@@ -2199,6 +2306,13 @@ function alDia() {   // lista y tarifa de ahora; los precios de la tarifa solo e
   const antes = JSON.stringify(E);
   leeObra(); TARIFA = leeTarifa();
   if (MAT.length && !E.vista) E.vista = P.foto(MAT);
+  // también con solo líneas a mano: el presupuesto es de esta obra en cuanto tiene titular o dirección (Codex PR 447)
+  if (!(E.para && E.para.huella) && huella(OBRA)) E.para = { huella: huella(OBRA), texto: NexellObra.resumen(OBRA) };   // la primera vez: es para esta obra
+  // lo que se completa después sin contradecir nada entra en la huella: si luego cambia, también se avisa (Codex PR 447)
+  else if (E.para && E.para.huella && !difiere(0, 99)) {
+    const a = E.para.huella.split("|"), b = huella(OBRA).split("|");
+    if (a.length === b.length && a.some((x, i) => !x && b[i])) E.para = { huella: a.map((x, i) => x || b[i]).join("|"), texto: NexellObra.resumen(OBRA) };
+  }
   P.ponTarifa(E, MAT, TARIFA);
   // sin obra no se guarda nada: abrir la página vacía no crea una obra; con materiales, el presupuesto ya es parte de ella
   if (MAT.length && (!SESION.guardadoEn || JSON.stringify(E) !== antes)) SESION.cambio();
