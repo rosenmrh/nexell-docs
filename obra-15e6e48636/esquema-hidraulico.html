@@ -12721,11 +12721,11 @@ var NexellImpresos = (function () {
   const FORMATO = 1;
   const PAUSA_AUTOGUARDADO = 1200;
   const CLAVES_OBRA = ["nexell.termico.obra", "nexell.electrico.obra", "nexell.unifilar.obra", "nexell.hidraulico.obra",
-    "nexell.presupuesto.obra", "nexell.foto_cuadro.obra", "nexell.foto_instalacion.obra"];
+    "nexell.presupuesto.obra", "nexell.gas.obra", "nexell.foto_cuadro.obra", "nexell.foto_instalacion.obra"];
   const ACTIVA = "nexell.obra.activa";
   const INDICE = "nexell.obras.indice", ACTUAL = "nexell.obras.actual", PREF = "nexell.obras.";
   const NOMBRE_HERR = { "nexell.termico.obra": "térmico", "nexell.electrico.obra": "eléctrico", "nexell.unifilar.obra": "unifilar",
-    "nexell.hidraulico.obra": "hidráulico", "nexell.presupuesto.obra": "presupuesto", "nexell.foto_cuadro.obra": "foto del cuadro", "nexell.foto_instalacion.obra": "foto de la instalación" };
+    "nexell.hidraulico.obra": "hidráulico", "nexell.presupuesto.obra": "presupuesto", "nexell.gas.obra": "gas", "nexell.foto_cuadro.obra": "foto del cuadro", "nexell.foto_instalacion.obra": "foto de la instalación" };
   function alm() { try { const a = window.localStorage; a.getItem(INDICE); return a; } catch (e) { return null; } }
   function indice(a) {
     try { const l = JSON.parse(a.getItem(INDICE) || "[]"); return Array.isArray(l) ? l.filter((x) => x && typeof x.id === "string") : []; }
@@ -13072,7 +13072,7 @@ var NexellImpresos = (function () {
   const MAX_MATERIALES = 300;
   const MAX_UNIFILAR = 1500000;
   const NOMBRES = { termico: "el asistente térmico", electrico: "el asistente eléctrico", unifilar: "el editor del unifilar",
-    calculadora: "la calculadora de cables" };
+    calculadora: "la calculadora de cables", gas: "el asistente de gas" };
   const txt = (v) => (typeof v === "string" ? v.trim() : typeof v === "number" && isFinite(v) ? String(v) : "");
   function limpiar(o, claves) {
     const r = {};
@@ -13493,6 +13493,15 @@ if (typeof NexellDatos === "undefined") {
     ["tecnico", "fax", "Fax", "tel"],
     ["tecnico", "correo", "Correo electrónico", "email"],
   ].map(([g, k, etiqueta, tipo, lista]) => ({ g, k, etiqueta, tipo, lista }));
+  const CAMPOS_GAS = [
+    ["categoria_empresa", "Categoría de gas de la empresa", "select", "categoria_gas"],
+    ["numero_registro", "Nº de registro de empresa de gas", "text"],
+    ["registro_expedido_por", "Registro expedido por", "text"],
+    ["seguro_eur", "Seguro de responsabilidad civil (€ por siniestro)", "text"],
+    ["categoria_instalador", "Categoría de gas del instalador", "select", "categoria_gas"],
+    ["numero_carne", "Nº de carné de instalador de gas", "text"],
+    ["carne_expedido_por", "Carné expedido por", "text"],
+  ].map(([k, etiqueta, tipo, lista]) => ({ g: "gas", k, etiqueta, tipo, lista }));
   const NIFS = { "empresa.nif": "NIF de la empresa", "empresa.instalador_nif": "NIF del instalador" };
   const BASICOS = ["empresa.razon_social", "empresa.nif", "empresa.categoria", "empresa.registro_industrial",
     "empresa.tipo_via", "empresa.via", "empresa.numero", "empresa.cp", "empresa.municipio", "empresa.provincia",
@@ -13507,8 +13516,8 @@ if (typeof NexellDatos === "undefined") {
     return logo.length > MAX_LOGO ? "El logotipo es demasiado grande: usa una imagen de menos de 200 KB." : null;
   }
   function normalizar(d) {
-    const perfil = { empresa: {}, tecnico: {} }, errores = [];
-    for (const c of CAMPOS) {
+    const perfil = { empresa: {}, tecnico: {}, gas: {} }, errores = [];
+    for (const c of CAMPOS.concat(CAMPOS_GAS)) {
       let v = txt(d && d[c.g] && d[c.g][c.k]);
       if (!v) continue;
       const nom = NIFS[c.g + "." + c.k];
@@ -13519,6 +13528,7 @@ if (typeof NexellDatos === "undefined") {
       }
       perfil[c.g][c.k] = v;
     }
+    if (!Object.keys(perfil.gas).length) delete perfil.gas;
     const e = perfil.empresa;
     const completo = [e.instalador_nombre, e.instalador_apellido1, e.instalador_apellido2].filter(Boolean).join(" ");
     if (completo) e.instalador = completo;
@@ -13526,7 +13536,7 @@ if (typeof NexellDatos === "undefined") {
     if (err) errores.push(err); else if (d && d.logo) perfil.logo = d.logo;
     return { perfil, errores };
   }
-  const vacia = (p) => !p || (!Object.keys(p.empresa || {}).length && !Object.keys(p.tecnico || {}).length && !p.logo);
+  const vacia = (p) => !p || (!Object.keys(p.empresa || {}).length && !Object.keys(p.tecnico || {}).length && !Object.keys(p.gas || {}).length && !p.logo);
   function leer() {
     const a = almacen();
     if (!a) return null;
@@ -13539,6 +13549,7 @@ if (typeof NexellDatos === "undefined") {
   }
   function guardar(d) {
     const a = almacen();
+    if (d && !Object.prototype.hasOwnProperty.call(d, "gas")) { const ya = leer(); if (ya && ya.gas) d = { ...d, gas: ya.gas }; }
     const { perfil, errores } = normalizar(d);
     if (errores.length) return { ok: false, errores };
     if (!a) return { ok: false, errores: errores.concat(["Este navegador no deja guardar (¿ventana privada?)."]) };
@@ -13548,14 +13559,15 @@ if (typeof NexellDatos === "undefined") {
       return { ok: true, errores };
     } catch (e) { return { ok: false, errores: errores.concat(["No se ha podido guardar: el navegador no tiene sitio."]) }; }
   }
-  function faltan(p) {
+  function faltan(p, gas) {
     p = p || leer() || { empresa: {}, tecnico: {} };
-    return BASICOS.filter((r) => { const [g, k] = r.split("."); return !(p[g] && p[g][k]); })
-      .map((r) => CAMPOS.find((c) => c.g + "." + c.k === r).etiqueta);
+    const lista = gas ? BASICOS.filter((r) => r !== "empresa.categoria" && r !== "empresa.registro_industrial").concat(CAMPOS_GAS.map((c) => "gas." + c.k)) : BASICOS;
+    return lista.filter((r) => { const [g, k] = r.split("."); return !(p[g] && p[g][k]); })
+      .map((r) => CAMPOS.concat(CAMPOS_GAS).find((c) => c.g + "." + c.k === r).etiqueta);
   }
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  function pintarBoton(b) {
-    const f = faltan();
+  function pintarBoton(b, gas) {
+    const f = faltan(null, gas);
     b.textContent = f.length ? "Rellenar Mi empresa" : "Mi empresa";
     b.title = f.length ? "Datos de tu empresa e instalador, una vez para todas las obras. Faltan: " + f.join(", ") + "."
       : "Datos de tu empresa e instalador, guardados para tus impresos";
@@ -13565,14 +13577,14 @@ if (typeof NexellDatos === "undefined") {
   function montar(op) {
     const b = op && op.boton;
     if (!b || typeof document === "undefined") return null;
-    const listas = (op && op.listas) || {};
+    const listas = (op && op.listas) || {}, gas = !!op.gas, campos = gas ? CAMPOS.concat(CAMPOS_GAS) : CAMPOS;
     const d = document.createElement("dialog");
     d.className = "salir nx-empresa"; d.id = "dlgEmpresa"; d.setAttribute("aria-labelledby", "dlgEmpresaTit");
     let grupoAnt = "";
-    const filas = CAMPOS.map((c) => {
+    const filas = campos.map((c) => {
       const id = `emp-${c.g}-${c.k}`;
       let cab = "";
-      const gr = c.g === "tecnico" ? "Técnico cualificado (solo si firma él la memoria técnica de diseño)"
+      const gr = c.g === "gas" ? "Habilitación de gas" : c.g === "tecnico" ? "Técnico cualificado (solo si firma él la memoria técnica de diseño)"
         : /^instalador/.test(c.k) ? "Instalador habilitado que firma" : "Empresa instaladora";
       if (gr !== grupoAnt) { cab = `<h3>${esc(gr)}</h3>`; grupoAnt = gr; }
       const campo = c.tipo === "select"
@@ -13619,9 +13631,10 @@ if (typeof NexellDatos === "undefined") {
       if (!x) return;
       if (x.dataset.emp === "cancelar") { d.close(); return; }
       const datos = { empresa: {}, tecnico: {}, logo };
+      if (gas) datos.gas = {};
       d.querySelectorAll("[data-g]").forEach((el) => { datos[el.dataset.g][el.dataset.k] = el.value; });
       const r = guardar(datos);
-      pintarBoton(b);
+      pintarBoton(b, gas);
       delete d.querySelector("#emp-errores").dataset.logo;
       if (!r.ok) { d.querySelector("#emp-errores").textContent = r.errores.join(" ") + " No se ha guardado nada: corrígelo y vuelve a pulsar «Guardar mi empresa»."; return; }
       d.close();
@@ -13629,17 +13642,17 @@ if (typeof NexellDatos === "undefined") {
     });
     window.addEventListener("storage", (ev) => {
       if (ev.key !== CLAVE && ev.key !== null) return;
-      pintarBoton(b);
+      pintarBoton(b, gas);
       if (d.open) rellenar();
       try { window.dispatchEvent(new CustomEvent("nexell:empresa")); } catch (e) {  }
     });
     b.addEventListener("click", () => { rellenar(); if (typeof d.showModal === "function") d.showModal(); else d.setAttribute("open", ""); });
-    pintarBoton(b);
+    pintarBoton(b, gas);
     return d;
   }
-  return { CLAVE, FORMATO, CAMPOS, BASICOS, nifError, logoError, normalizar, leer, guardar, faltan, montar };
+  return { CLAVE, FORMATO, CAMPOS, CAMPOS_GAS, BASICOS, nifError, logoError, normalizar, leer, guardar, faltan, montar };
 });
-(function () { const go = () => { const b = document.getElementById("bEmpresa"); if (b && !b.dataset.montado) { b.dataset.montado = "1"; NexellEmpresa.montar({ boton: b, listas: {"tipo_via": ["CALLE", "ACCESO", "ACUEDUCTO", "AERODROMO", "AEROPUERTO", "ALAMEDA", "ALMACEN", "ALTO", "APARTAMENTO", "ARROYO", "AUTOVIA", "AVENIDA", "BAJADA", "BARRANCO", "BARRIADA", "BARRIO", "BASILICA", "BLOQUE", "BULEVAR", "CALLEJA", "CALLEJON", "CAMINO", "CAMPAMENTO", "CANAL", "CANTON", "CAÑADA", "CARRERA", "CARRETERA", "CARRIL", "CERRO", "COLONIA", "COSTANILLA", "CUESTA", "DEHESA", "FINCA", "GLORIETA", "GRAN VIA", "PARAJE", "PARCELA", "PARQUE", "PASADIZO", "PASAJE", "PASEO", "PLAZA", "PLAZUELA", "POBLADO", "POLIGONO", "RINCON", "RINCONADA", "RONDA", "ROTONDA", "SECTOR", "SENDA", "TRASERA", "TRAVESIA", "URBANIZACION", "VEREDA", "VIA"], "categoria": ["Básica", "Especialista"]} }); } }; if (typeof document === "undefined") return; if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go(); })();
+(function () { const go = () => { const b = document.getElementById("bEmpresa"); if (b && !b.dataset.montado) { b.dataset.montado = "1"; NexellEmpresa.montar({ boton: b, gas: !!document.querySelector("[data-nx-gas]"), listas: {"tipo_via": ["CALLE", "ACCESO", "ACUEDUCTO", "AERODROMO", "AEROPUERTO", "ALAMEDA", "ALMACEN", "ALTO", "APARTAMENTO", "ARROYO", "AUTOVIA", "AVENIDA", "BAJADA", "BARRANCO", "BARRIADA", "BARRIO", "BASILICA", "BLOQUE", "BULEVAR", "CALLEJA", "CALLEJON", "CAMINO", "CAMPAMENTO", "CANAL", "CANTON", "CAÑADA", "CARRERA", "CARRETERA", "CARRIL", "CERRO", "COLONIA", "COSTANILLA", "CUESTA", "DEHESA", "FINCA", "GLORIETA", "GRAN VIA", "PARAJE", "PARCELA", "PARQUE", "PASADIZO", "PASAJE", "PASEO", "PLAZA", "PLAZUELA", "POBLADO", "POLIGONO", "RINCON", "RINCONADA", "RONDA", "ROTONDA", "SECTOR", "SENDA", "TRASERA", "TRAVESIA", "URBANIZACION", "VEREDA", "VIA"], "categoria": ["Básica", "Especialista"], "categoria_gas": ["A", "B", "C"]} }); } }; if (typeof document === "undefined") return; if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go(); })();
 (function (root) {
   "use strict";
   const RE = /^[-+]?(\d+([.,]\d*)?|[.,]\d+)$/;
