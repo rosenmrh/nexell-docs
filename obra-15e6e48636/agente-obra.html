@@ -4198,7 +4198,7 @@ const TERMICO = (() => {
       return e ? { errores: t(e.errores), faltan: t(e.pendientes) } : { errores: ["La obra todavía no se puede generar."], faltan: [] };
     } };
 })();
-const $ = (id) => document.getElementById(id), P = NexellPropuestas, CON_TERMICO = true, FUNCION_IA = "";
+const $ = (id) => document.getElementById(id), P = NexellPropuestas, CON_TERMICO = true, FUNCION_IA = "https://wwhbnkhdgmcrqtppdyai.supabase.co/functions/v1/agente-conversa";
 try { const lz = NexellSesion.lanzadorDeEstaPestana(location, document.referrer, sessionStorage); if (lz) $("bInicio").setAttribute("href", lz); } catch (e) {   }
 let H = ELECTRICO, A = H.A;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
