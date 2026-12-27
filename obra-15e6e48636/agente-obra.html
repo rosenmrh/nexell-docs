@@ -1857,7 +1857,7 @@ body>.nx-cab{height:auto;min-height:56px;flex:none;align-items:center;align-cont
     ["kA", /^(?:kilo ?amperios?|ka)\b/], ["mA", /^(?:mili ?amperios?|ma)\b/], ["A", /^(?:amperios?|amp)\b|^a(?= ,|$)/], ["kW", /^(?:kilo ?vatios?|kw)\b/], ["W", /^(?:vatios?|w)\b/], ["V", /^(?:voltios?|v)\b/], ["€", /^euros?\b|^€/],
     ["dm", /^decimetros?\b/], ["ft", /^pies?\b/], ["in", /^pulgadas?\b/], ["CV", /^(?:caballos?|cv)\b/],
     ["°C", /^grados?(?: centigrados?)?\b/], ["L", /^litros?\b(?! por\b)/], ["bar", /^bar(?:es)?\b/], ["kPa", /^(?:kilo ?pascal(?:es)?|kpa)\b/], ["kg/cm²", /^(?:kilos?|kg)(?: por centimetro(?: cuadrado)?)?\b/], ["%", /^%/]];
-  const FACTOR = { "m": { cm: 0.01 }, "m²": { m: 1 }, kA: { A: 0.001 }, "Ω": { "kΩ": 1000, "mΩ": 0.001 }, "MΩ": { "kΩ": 0.001, "GΩ": 1000, "Ω": 1e-6 }, W: { kW: 1000 }, kW: { W: 0.001 }, mm: { "mm²": 1, cm: 10 }, kPa: { bar: 100 } };
+  const FACTOR = { "m": { cm: 0.01 }, "m²": { m: 1 }, kA: { A: 0.001 }, "Ω": { "kΩ": 1000, "mΩ": 0.001, "MΩ": 1e6, "GΩ": 1e9 }, "MΩ": { "kΩ": 0.001, "GΩ": 1000, "Ω": 1e-6 }, W: { kW: 1000 }, kW: { W: 0.001 }, mm: { "mm²": 1, cm: 10 }, kPa: { bar: 100 } };
   function unidad(f, a) {
     const ini = f.pos[f.pos.indexOf(a) + 1];
     if (ini === undefined) return { u: "", txt: "" };
@@ -1869,14 +1869,43 @@ body>.nx-cab{height:auto;min-height:56px;flex:none;align-items:center;align-cont
   const SIN_MEDIR = /\bsin medir\b|\bno (?:(?:la|lo|las|los) )?(?:(?:he|hemos|han|ha|esta) )?(?:medid[oa]|medimos|comprobado|hecho)\b/;
   const COTA = /\b(mas|mayor|superior|supera|pasa|por encima|menos|menor|inferior|minimo|maximo|por debajo)(?: (?:de|que|a))?(?: (?:los|las))? ?$/;
   const POR_HACER = /\b(?:dara|daran|saldra|saldran|tendra|(?<!\besta |\bpor la )manana|medire|mediremos|mida|midamos|pondremos|tiene que|tendria que|deberia|debe|ayer)\b/;
+  const TRAS_CIFRA = /^(?:|,|y|o|u|de|del|en|a|al|la|el|es|son|ha|da|me|hoy|ayer|pero|aislamiento|tierra|falta|pendiente|queda|sin|no|lo|tengo|todavia|aun|que|creo|mas|justos?|clavados|medid[oa]s?|bien|perfect[oa]s?|correct[oa]s?|vale|ok|con|como|por|tod[oa]s?|circuito|toma|\d.*)$/;
+  const CUENTA = /^ (?:de )?(?:cobre|seccion|picas?|placas?|electrodos?|circuitos?(?! por)|cuadros?|habitacion(?:es)?|dormitorios?|banos?|aseos?|cocinas?|salon(?:es)?|estancias?|plantas?|pisos?|viviendas?|locales|dias?|semanas?|mes(?:es)?|horas?|minutos?|veces|vez|personas?|enchufes?|tomas?(?! de (?:la )?tierra)|puntos?|cables?|hilos?|polos?|fases|tramos?|barras?|modulos?|diferenciales?|magnetotermicos?|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)\b/;
+  const FECHADO = /\b(?:dia|a las?|lunes|martes|miercoles|jueves|viernes|sabado|domingo|cable de|tubo de|numero|picas|calle [^\d,]*|(?:potencia|iga|igm|diferencial(?:es)?|magnetotermicos?|seccion|c|ce|circuito|telefono|movil|codigo postal|protocolo|expediente|referencia|registro|ano|cp|cups|nif|dni|derivacion(?: individual)?|acometida|contador|superficie|piso|puerta|planta|bloque|calibre)(?: (?:es|son|de|del|la|el|general|contratada|prevista|maxima|numero))*) $/;
+  const NO_VERBO = /\b(?:no|ni|tampoco|nunca|jamas|ya no)(?: (?:me|nos|se|le|lo|la|ha|han|he|hemos|es|son|era|eran|fue|fueron|sea|sean|da|dan|dio|dado|daba|mide|miden|medido|marca|sale|salen|sali[od]o?|tiene|tenemos|tengo|esta|estan|llega|llegan|llegado|alcanza|creo|que|sera|seran|de|a|en|los|las|el|unos|ni|mas|exactamente|precisamente|puede|pueden|podia|ser|marcaba|marcaban|marco|media|salia|(?:creo que|pongas|apuntes|pon|apunta) (?:la (?:toma de |resistencia de |puesta a )?tierra|el aislamiento)|resistencia|valor|(?:de|en) (?:la )?(?:tierra|aislamiento)))*(?<! (?:la|lo|las|los) se) $/;
+  const NO_TRAS = /^(?: (?:(?:kilo |mega |giga )?ohm\w*|(?:kilo|mega)\w*|megas?|gigas?|kohm\w*|mohm\w*))*(?: (?:de|del|en)(?: (?:el|la|resistencia|de|puesta|a|toma))* (?:aislamiento|tierra))? (?:ya )?(?:no|tampoco)(?: (?:es|son|era|eran|fue|puede|pueden|vale|valen|esta|estan|sirve|sirven|me sale|me da|da)\b(?! (?:el aislamiento|la tierra))[^,]*)?(?=$| ,| y | pero )/;
+  const PEGADO_TRAS = /^(?: (?:(?:kilo |mega |giga )?ohm\w*|(?:kilo|mega)\w*|megas?|gigas?|kohm\w*|mohm\w*))*(?: (?:de|del|en)(?: (?:el|la|resistencia|medida|de|puesta|a|toma))* (?:aislamiento|tierra)\b)?/, PEGADO_SUELTO = /^(?: (?:(?:kilo |mega |giga )?ohm\w*|(?:kilo|mega)\w*|megas?|gigas?))* (?:el aislamiento|la (?:toma de |puesta a )?tierra)(?= ?(?:$|,)| y )/;
+  const HAY_NO = /\b(?:no|ni|tampoco|nunca|jamas|nada|mal|mentira|fals[oa]|incorrect[oa]|equivocad[oa]|error|borra\w*|olvid\w*|quita\w*|anula\w*|descart\w*|ignora\w*|elimin\w*|equivoqu\w*|dud[oa]\w*)\b/, INOCUO = /\b(?:no hay|nada|sin)(?: (?:ningun|ninguna))? (?:mas|defectos?|fugas?|problemas?|fallos?|averias?)\b(?! (?:de|que) )/g, SIGUE_NO = /^[^,]*, (?:(?:pero|eso|esa|ese|esta|este|es|la|lo|me|he|medi|medido|puesto|apuntado|dicho|ha|salido) )*(?:mal|mentira|fals[oa]|incorrect[oa]|equivocad[oa]|borra\w*|olvid\w*|quita\w*|anula\w*|descart\w*|ignora\w*|elimin\w*|equivoqu\w*|dud[oa]\w*)\b|^[^,]*, (?:pero |aunque )?(?:eso |esa |ese |esta |este )?(?:no|tampoco|nunca) (?:lo|la|los|las|es|son|era|esta|estoy|me|se|creo|vale)\b/;
+  const negada = (f, a) => { const t = f.todo || f.t, i = f.pos.indexOf(a); return NO_VERBO.test(t.slice(0, a).split(",").pop()) || NO_TRAS.test(t.slice(a + f.tr[i].t.length)); };
+  function trozoDe(f, a, otra) {
+    const i = f.pos.indexOf(a), fin = a + f.tr[i].t.length;
+    let de = f.t.lastIndexOf(",", a) + 1, al = f.t.indexOf(",", fin); if (al < 0) al = f.t.length;
+    f.tr.forEach((x, n) => { if (x.n == null || n === i) return; const p = f.pos[n]; if (p < a) de = Math.max(de, p + x.t.length); else al = Math.min(al, p); });
+    const s = f.t.slice(de, a) + " # " + f.t.slice(fin, al); return otra ? s.split(/ (?:y|pero) /).filter((x) => x.includes("#") || !otra.test(x)).join(" ") : s;
+  }
+  const CORRIENTE = new RegExp("^(?:#|y|e|es|son|de|del|da|dan|dio|ha|han|he|hemos|me|nos|tengo|tenemos|esta|con|megger|aparato|dado|salido|sale|salen|salio|tiene|mide|marca|medid[oa]|medicion|medida|resistencia|valor|prueba|en|la|el|lo|los|las|que|hoy|ya|fue|era|mas|mayor|superior|supera|pasa|por|encima|a|al|entre|fases?|neutro|vivos|activos|conductores|cables|aislamiento|tierra|toma|puesta|conexion|bajada|bueno|vale|ok|pues|bien|perfect[oa]|correct[oa]|todo|tambien|justos|clavados|si|picas?|obra|instalacion|vivienda|general|(?:kilo|mega|giga)?ohm\\w*|kilo|megas?|gigas?|kohm\\w*|mohm\\w*|kilohm\\w*|megohm\\w*|\\d[\\d.]*|pero|luego|despues|mm2?|milimetros|tod[oa]s|circuitos?|cuadro|apunta|apuntame|pon|ponme|anota|no|hay|ningun|defectos?|fugas?|problemas?|nada|sin|iga)$");
   function medida(f, k, a) {
+    const de = k.startsWith("verificaciones.") && !f.suya ? duenos(f) : null;
+    if (de) {
+      const mia = de.find((x) => x.k === k && x.a === a); if (!mia) return null;
+      const g = { ...sinLaOtra(f, mia), suya: de, todo: f.t }, d = medida(g, k, a);
+      if (d && !mia.duda && /\baislamiento\b/.test(f.t) && /\b(?:tierra|picas?)\b/.test(f.t) && trozoDe(g, a).split(/ +/).some((x) => x && !CORRIENTE.test(x))) return { ...d, seguridad: "baja", motivo: d.motivo || "no estoy seguro de haberte entendido: confírmame la medida" };
+      return d && mia.duda ? { ...d, seguridad: "baja", motivo: mia.mas ? "has dicho más de una cifra" : "no queda claro si es el aislamiento o la tierra" } : d;
+    }
     const tz = f.num(a), c = campo(k), ud = c.ud || "";
     if (tz && tz.n === 0 && /longitud_m$|\.medida$/.test(k)) return null;
     if (!tz || tz.n == null || (c.tipo === "entero" && !(Number.isInteger(tz.n) && tz.n > 0))) return null;
     if (/(?<!\bmas o )\b(?:menos|bajo cero) $/.test(f.t.slice(0, a)) || /^[^,]*\bbajo cero\b/.test(f.t.slice(a))) { f.avisos.push("No apunto números negativos: escríbelo en la obra"); f.gastados.add(a); return null; }
     const verif = k.startsWith("verificaciones."), dos = verif ? null : new RegExp(`^${NUM} [ou] (${NUM})(?![\\d.])`).exec(f.t.slice(a)), b2 = dos ? a + dos[0].length - dos[1].length : -1;
+    if (verif && negada(f, a)) { f.avisos.push("Esa cifra la has descartado: dime la medida buena"); f.gastados.add(a); return null; }
     const { u, txt } = unidad(f, a).u || !dos ? unidad(f, a) : unidad(f, b2);
-    let fac = 1, mo = "";
+    let fac = 1, mo = "", nose = "";
+    if (verif && !u) {
+      const tras = (f.todo || f.t).slice(a + tz.t.length);
+      if (CUENTA.test(tras) || FECHADO.test(f.t.slice(0, a))) return null;
+      if (!(k.endsWith("aislamiento_mohm") && PEGADO.a.antes.test(f.t.slice(0, a))) && !TRAS_CIFRA.test((f.tr[f.pos.indexOf(a) + 1] || { t: "" }).t) && !DE_MEDIR.test((f.tr[f.pos.indexOf(a) + 1] || { t: "" }).t) || /\bel $/.test(f.t.slice(0, a)) || (k.endsWith("tierra_ohm") && /\b(?:de|con) $/.test(f.t.slice(0, a)))) nose = "no sé si esa cifra es la medida";
+    }
+    const rara = k === "verificaciones.tierra_ohm" && /^[kMG]Ω$/.test(u); if (rara && u !== "kΩ" && !f.suya && megaTierra(f) !== a) return null;
     if (u && u !== ud) {
       fac = (FACTOR[ud] || {})[u];
       if (!fac) return null;
@@ -1886,13 +1915,14 @@ body>.nx-cab{height:auto;min-height:56px;flex:none;align-items:center;align-cont
     let antes = f.t.slice(previo, a);
     const sig = f.tr.findIndex((x, n) => n > i && (x.n != null || x.t === "," || x.t === "y")), detras = f.t.slice(a + tz.t.length, sig < 0 ? undefined : f.pos[sig]);
     if (verif) { const q = antes.search(k.endsWith("tierra_ohm") ? /\baislamiento\b/ : /\btierra\b/), z = antes.search(k.endsWith("tierra_ohm") ? /\b(?:tierra|picas?)\b/ : /\baislamiento\b/); if (q >= 0 && z > q) antes = antes.slice(z); }
-    const aprox = APROX.test(antes) || APROX.test(detras), cota = /\bmas o menos ?$/.test(antes) ? null : COTA.exec(antes), arriba = cota && /^(?:mas|mayor|superior|supera|pasa|por encima)$/.test(cota[1]);
+    const aprox = APROX.test(antes) || APROX.test(detras), cota = /\bmas o menos ?$/.test(antes) ? null : COTA.exec(antes.replace(INOCUO, " ")), arriba = cota && /^(?:mas|mayor|superior|supera|pasa|por encima)$/.test(cota[1]);
     if (verif) {
       const otras = f.tr.some((x, n) => {
-        if (n === i || x.n == null) return false;
+        if (n === i || x.n == null || negada(f, f.pos[n]) || (f.suya && f.suya.some((z) => z.a === f.pos[n])) || FECHADO.test((f.todo || f.t).slice(0, f.pos[n]))) return false;
+        if (f.suya && !unidad(f, f.pos[n]).u && !/^\S+(?: (?:,|o|u|y|a|hoy|ayer|ohm\w*|(?:kilo |mega |giga )?ohm\w*|megas?|bueno|no|digo|es|son))* $/.test(f.t.slice(Math.min(a, f.pos[n]), Math.max(a, f.pos[n])))) return false;
         const y = f.pos[n], v = unidad(f, y).u, sg = (f.tr[n + 1] || { t: "" }).t;
         if (v ? !/Ω/.test(v) || (v !== "kΩ" && /^[MG]Ω/.test(v) !== (c.tipo === "aislamiento")) : !/^(?:|,|y|o|u|hoy|ayer)$/.test(sg)) return false;
-        return !(k.endsWith("tierra_ohm") ? /\baislamiento\b/ : /\b(?:tierra|picas?)\b/).test(f.t.slice(Math.min(y, a), Math.max(y, a)));
+        return !(k.endsWith("tierra_ohm") ? /\baislamiento\b/ : /\b(?:tierra|picas?)\b/).test((f.todo || f.t).slice(Math.min(y, a), Math.max(y, a)));
       });
       const por = otras ? "Necesito una sola cifra, la que has medido" : POR_HACER.test(f.t) ? "Es una medida: si no la has hecho, queda pendiente" : SIN_MEDIR.test(antes) || SIN_MEDIR.test(detras) || aprox ? "Es una medida: si no la has hecho, queda pendiente" : cota && !(c.tipo === "aislamiento" && arriba) ? "Necesito la cifra medida, no un límite" : "";
       if (por) { f.avisos.push(por); f.gastados.add(a); return null; }
@@ -1903,6 +1933,10 @@ body>.nx-cab{height:auto;min-height:56px;flex:none;align-items:center;align-cont
     if (aprox) mo = "lo has dicho como aproximado"; else if (cota && c.tipo !== "aislamiento") mo = `has dicho «${cota[1] === "mas" ? "más" : cota[1]} de»`;
     if (dos && f.num(b2) && f.num(b2).n !== tz.n) { d.seguridad = "baja"; d.motivo = "has dicho dos valores"; d.alternativas = [q(f.num(b2).n)]; d.literal = f.orig(a, a + dos[0].length); f.gastados.add(b2); if (f.usado) f.usado.add(b2); return d; }
     if (mo) { if (d.seguridad === "alta") d.seguridad = "media"; d.motivo = d.motivo && d.seguridad === "baja" ? `${d.motivo}; ${mo}` : mo; }
+    if (verif && !nose && !u && !f.suya && k.endsWith("aislamiento_mohm") && !/\baislamiento/.test(f.t) && /\btierra\b/.test(f.t.replace(AIS_RX, " "))) nose = "no queda claro si es el aislamiento o la tierra";
+    if (verif && !nose && (HAY_NO.test(trozoDe(f, a, k.endsWith("tierra_ohm") ? /\baislamiento\b/ : /\b(?:tierra|picas?)\b/).replace(INOCUO, " ")) || SIGUE_NO.test(f.t.slice(a)))) nose = "has dicho un «no» junto a esa cifra: confírmame la medida";
+    if (nose) { d.seguridad = "baja"; d.motivo = nose; }
+    if (rara) { d.seguridad = "baja"; d.motivo = `una toma de tierra no suele dar ${u === "kΩ" ? "kilo" : u === "MΩ" ? "mega" : "giga"}ohmios: confírmalo`; }
     if (c.tipo === "aislamiento") { const p = (x) => `${arriba ? "> " : ""}${String(x).replace(".", ",")}`; return { ...d, valor: p(d.valor), alternativas: d.alternativas.map(p), literal: (arriba ? "más de " : "") + d.literal }; }
     if (c.tipo === "opcion_num") return { ...d, valor: String(d.valor), alternativas: d.alternativas.map(String) };
     return d;
@@ -2073,7 +2107,9 @@ body>.nx-cab{height:auto;min-height:56px;flex:none;align-items:center;align-cont
     return out;
   }
   const libreDe = (t) => NO_NOMBRE.test(plano(t));
-  const MISMA_DIR = new RegExp(`\\bmisma direccion\\b|\\b(?:vive|reside) (?:en la (?:obra|misma)|alli|ahi)\\b|\\b(?:direccion|domicilio) (?:del?|de la) ${TIT} es (?:la misma|la de la obra)\\b`);
+  const Y_YA = "(?= ?$| ?,(?! ?(?:pero|en (?:el|la|otr[oa])|(?:la )?(?:puerta|letra|escalera|planta)|portal|bloque|numero|piso|[a-z]\\b|\\d))| (?:de|en)(?! (?:al|el|la|los|las|sus?|mis?|otr[oa]|arriba|abajo|enfrente|detras)\\b) | (?:y|con|desde|tambien|actualmente|ahora|de la (?:obra|instalacion)|que (?:la|se|vamos|estamos|reform\\w+|instal\\w+))\\b)";
+  const CLARO = /^ ?(?:$|, ?$|(?:, ?)?(?:y |pero )?(?:la obra|la instalacion|es|son|tiene|lleva|hay|se llama|(?:su|sus|el|la) (?:telefono|movil|correo|dni|nif|nie|nombre|mujer|marido|familia|hijos?|padres)|telefono|movil|correo|dni|nif|nie|con (?:su|sus)|desde|tambien|actualmente|ahora|de la (?:obra|instalacion)|que (?:la (?:obra|instalacion)|se|vamos|estamos)|de \d+ (?:plantas?|metros|dormitorios?|habitaciones)|en (?!el\b|la\b|un|otr))\b)/;
+  const MISMA_DIR = new RegExp(`\\bmisma direccion\\b|\\b(?:vive|reside) (?:en (?:la obra|(?:la misma|el mismo)(?:${Y_YA}| (?:obra|casa|vivienda|piso|apartamento|chalet|atico|local|sitio|lugar)\\b(?! donde\\b)))|alli|ahi)\\b|\\b(?:direccion|domicilio) (?:del?|de la) ${TIT} es (?:la misma|la de la obra)\\b`);
   const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
   function fecha(f, hoy) {
     const iso = (a, m, d) => `${a}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
@@ -2085,7 +2121,13 @@ body>.nx-cab{height:auto;min-height:56px;flex:none;align-items:center;align-cont
     if (z.getMonth() !== me - 1 || z.getDate() !== d) return [];
     return [dato("firma.fecha", iso(a, me, d), f.orig(m.index, m.index + m[0].length), m[3] && !confusos(d).length ? "alta" : "media", { motivo: m[3] ? "número que se confunde de oído" : "no has dicho el año: pongo el de hoy" })];
   }
+  const DE_VIVIR = "(?:(?! ?,| (?:y|e|o|pero|aunque|es|son|esta|estan|hay|tiene|lleva|la obra|la instalacion|instal\\w+|reform\\w+|trabaj\\w+|hac\\w+|vamos)\\b).)*";
+  const VIVE_EN = new RegExp(`\\b(?:vive|viven|reside|residen)\\b(${DE_VIVIR})( ?, en (?:un|una|su|el|la|otr[oa])\\b${DE_VIVIR})?`, "g");
+  const VIVIENDAS = /\b(?:casas?|casita|pis(?:o|ito|azo)|chal\w+|adosad\w+|paread\w+|unifamiliar|viviendas?|apartament\w+|atico|estudio|duplex|loft|villa|local|edificio|bloque)\b/g;
+  const tapa = (t) => t.replace(VIVIENDAS, (x) => "#".repeat(x.length));
+  const sinVivir = (t) => t.replace(VIVE_EN, (x, a, b) => (b && / (?:alli|ahi|misma|mismo)\b/.test(a) ? tapa(x.slice(0, -b.length)) + b : tapa(x)));
   function opciones(k, f, suelta) {
+    if (k === "tecnico.tipo") f = Object.assign(Object.create(f), { t: sinVivir(f.t) });
     const c = C[k], cab = suelta ? 0 : (/^(?:(?:pues|creo|me parece|diria|supongo|igual|quizas?|a lo mejor|puede que|seguramente|probablemente|que|es|sea)(?= )[ ,]*)+/.exec(f.t) || [""])[0].length;
     const t = suelta ? "~ " + f.t : f.t.slice(cab), van = Object.entries(c.op).map(([v, rx]) => [v, rx.exec(t)]).filter(([, m]) => m);
     for (const [, m] of van) m.index += suelta ? -2 : cab;
@@ -2096,6 +2138,99 @@ body>.nx-cab{height:auto;min-height:56px;flex:none;align-items:center;align-cont
     if (!c.siNo && (/^ (?:nada|ni hablar|ni de broma|no) ?(?:,|$)/.test(f.t.slice(m.index + m[0].length)) || /\bno (?:me acuerdo|recuerdo|se)(?: de)? (?:si|cual)\b[^,]*$/.test(f.t.slice(0, m.index)))) return [];
     if (conDuda(f, m.index, m.index + m[0].length)) return [dato(k, van[0][0], lit, "baja", { motivo: DICHO_DUDA })];
     return [k === "instalacion.actuacion" && /reforma/.test(m[0]) ? dato(k, "Modificación", lit, "media", { motivo: "una reforma puede ser modificación o ampliación", alternativas: ["Ampliación con o sin modif."] }) : dato(k, van[0][0], lit, "alta")];
+  }
+  const DE_TIERRA = /\b(?:puesta a|toma de|resistencia (?:de|a))(?: la)? tierra\b|\bpicas?\b|(?<!\b(?:a|con|contra)(?: la)? )\btierra\b/;
+  const NO_MIDE_TIERRA = /\b(?:aislamiento|fases?|neutro|vivos|activos)\b|\bentre\b[^,]*\b(?:conductor(?:es)?|cables?)\b|\b(?:conductor(?:es)?|cables?) (?:y|con|contra|respecto a)(?: la)? tierra\b|\b(?:sin|no hay|no tiene) (?:toma de )?tierra\b|\b(?:tierra|picas?)(?: (?:esta|va|muy|todo))* (?:bien|ok|vale|correct[oa]s?|perfect[oa]s?)\b/;
+  const T_ = "(?:(?:la|el|los|las|del?) )*(?:(?:resistencia de|medida de|puesta a|toma de|cable de|conductor de) (?:la )?)*tierra", SIN_CIFRA = new RegExp([
+    `\\b(?:falta|faltaria|queda|quedaria|sin|pendiente|luego|despues|manana|ya (?:te|esta)|no (?:la |lo )?(?:he|hemos|han|ha|tengo|tenemos|esta|puedo|pude|pudimos))(?: (?:podido|medida|hecho|hecha|mirado|comprobado|todavia|aun|por|de|medir|mido|mire|miro|te|digo|dire|comprobar|hacer|la|esta|he|medido|con|a))* ${T_}\\b`,
+    `\\b${T_}(?: ?,)?(?: (?:la|lo|el|esta|queda|es|de|se|que|para|pues|aun|todavia|por|ahora|me))*(?: (?:(?:todavia|aun|de momento) no|no (?:la|lo|he|hemos|ha|hay|se|esta|tengo|tenemos|medid[oa]|te)|sin (?:medir|hacer|comprobar)|pendiente|(?:luego|despues)(?! \\d)|manana|falta|ya (?:esta|la|lo|te)|medire|mido))\\b`,
+    "\\b(?:\\d+|una?|con|varias|unas|y|son) picas?\\b(?! de tierra \\d)|^ ?picas? y\\b", `\\b${T_} (?:es )?(?:de )?${NUM} ?(?:mm\\w*|milimetros?)\\b`].map((x) => `(?:${x})(?! (?:me |nos )?(?:da|dan|dio|ha dado|han dado|sale|salen|mide|miden)\\b)`).join("|"), "g");
+  function megaTierra(f) {
+    if (!DE_TIERRA.test(f.t.replace(SIN_CIFRA, " , ")) || NO_MIDE_TIERRA.test(f.t)) return -1;
+    const l = f.tr.map((x, n) => n).filter((n) => { if (f.tr[n].n == null) return false; const u = unidad(f, f.pos[n]).u; return u ? /Ω$/.test(u) : /^(?:|,|y|o|u|de|en|a|al|la|el|es|ha|da|hoy|ayer)$/.test((f.tr[n + 1] || { t: "" }).t); });
+    return l.length === 1 && /^[kMG]Ω$/.test(unidad(f, f.pos[l[0]]).u) ? f.pos[l[0]] : -1;
+  }
+  const AIS_RX = /\baislamiento(?: (?:a|con|contra|respecto a)(?: la)? tierra\b| (?:entre|de)(?: los| las)? (?:fases?|conductores|activos|vivos|cables)\b(?: y (?:el )?(?:neutro|(?:la )?tierra)\b)?)?|\b(?:entre )?(?:las? |los |el )?(?:fases?|neutro|vivos|activos) (?:(?:y|a|con|contra|respecto a) )?(?:(?:la |el )?tierra|(?:el )?neutro)\b/g;
+  const PEGA = "(?: (?:es|son|de|da|dan|dio|ha|han|he|hemos|me|nos|tengo|tenemos|esta|con|megger|aparato|dado|salido|sale|salen|sali|tiene|mide|marca|medido|medida|medicion|resistencia|valor|en|la|el|lo|que|hoy|ya|luego|fue|era|mas|mayor|superior|supera|pasa|por|encima|a|menos|menor|inferior|unos|unas|casi|creo|como|aproximadamente|aprox|sobre))*";
+  const NOM_VER = { a: "aislamiento·*", t: "(?<!\\d )(?:tierra|picas?)", tt: "(?<!\\b(?<!(?:puesta|toma|resistencia|conexion|bajada) )(?:a|con|contra|respecto a)(?: la)? )(?<!\\d )(?:tierra|picas?)" };
+  const TRASN = "(?: (?:de|del|en|la|el|las|los|resistencia|medida|medicion|valor|prueba|puesta|a|toma|conexion|bajada))*", UDN = "(?: (?:(?:kilo|mega|giga) ?)?(?:ohm\\w*|megas?|gigas?)| (?:kilohm|megohm|kohm|mohm)\\w*)?";
+  const PEGADO = {}; for (const [q, n] of Object.entries(NOM_VER)) PEGADO[q] = { antes: new RegExp(`(?:^|\\b)${n}${PEGA} ?$`), antesComa: new RegExp(`${n}(?: ?,| y(?= (?:es|son|da|me|ha|sale)\\b))${PEGA} ?$`),
+    detras: new RegExp(`^\\S+${UDN} (?:(?:me |nos )?(?:ha |han )?(?:de|del|en|a|es|da|dan|dado|tiene|mide|sale|salido))${TRASN} ${n}(?![\\w])`), junto: new RegExp(`^\\S+${UDN}${TRASN} ${n}(?![\\w])`) };
+  const SEGUIDAS = new RegExp(`\\b(aislamiento·*|tierra)${PEGA} \\d+(?:\\.\\d+)?${UDN}(?: la| el)?(?: toma de)? (aislamiento·*|tierra)${PEGA} $`);
+  const CON_DUENO = /\b(?:ce? ?\d+|salon|sala|comedor|dormitorio|habitacion|cocina|pasillo|bano|aseo|terraza|garaje|vestidor|recibidor)(?: (?:de|tiene|mide|son|principal|\d))* $/;
+  const FALTA_AISL = /\b(?:falta|faltan|faltaria|queda|sin|pendiente|no)\b[^,]*\baislamiento\b|\baislamiento·*(?: [^,\d]*)?(?: ,)?(?: [^,\d]*)?\b(?:pendiente|falta|no|sin|luego|despues|manana|medire|hare|dejo)\b/;
+  function duenos(f) {
+    if (f.duenos !== undefined) return f.duenos;
+    return (f.duenos = reparte(f));
+  }
+  function reparte(f) {
+    if (!/\b(?:aislamiento|tierra|picas?)\b/.test(f.t)) return null;
+    const AI = "verificaciones.aislamiento_mohm", TI = "verificaciones.tierra_ohm", t = f.t.replace(AIS_RX, (x) => "aislamiento".padEnd(x.length, "·")), hayA = /\baislamiento/.test(t);
+    let l = [], desde = 0;
+    const sobraNombre = (a, n) => { const r = t.slice(a + n).split(",")[0]; return (r.match(/\b(?:aislamiento|tierra|picas?)/g) || []).length > (r.match(/(?<!\S)\d+(?:\.\d+)?(?!\S)/g) || []).length; };
+    f.tr.forEach((x, n) => {
+      if (x.n == null) return;
+      const a = f.pos[n], u = unidad(f, a).u, tras = f.t.slice(a + x.t.length), ohm = /^k?Ω$/.test(u);
+      if (u ? !/Ω$/.test(u) : !TRAS_CIFRA.test((f.tr[n + 1] || { t: "" }).t) || CUENTA.test(tras) || FECHADO.test(f.t.slice(0, a))) return;
+      if (negada(f, a)) { desde = a + x.t.length; return; }
+      const an = t.slice(desde, a), de = t.slice(a), T = ohm ? PEGADO.t : PEGADO.tt, dA = PEGADO.a.detras.exec(de), dT = T.detras.exec(de);
+      const da = /\d picas? (?:me |nos )?(?:da|dan|dio|ha dado|han dado|sale|salen|mide|miden)(?: (?:mas de|unos|unas|de))? ?$/.test(an), jA = PEGADO.a.junto.exec(de), jT = T.junto.exec(de);
+      const z = { a, u, A3: PEGADO.a.antes.test(an), T3: T.antes.test(an) || da, Ac: PEGADO.a.antesComa.test(an), Tc: T.antesComa.test(an) || (ohm && /\bpicas?(?: de \d+ metros?)?(?: ,| y) $/.test(an)), jA: jA && de.slice(jA[0].length), jT };
+      z.A1 = z.Ac || !!jA; z.T1 = z.Tc || !!jT;
+      z.A2 = z.A3 || !!dA; z.T2 = z.T3 || !!dT;
+      l.push(z);
+      const m = z.A3 || z.T3 ? null : dA || dT || (z.Ac || z.Tc || !sobraNombre(a, x.t.length) ? null : jA || jT); if (m) desde = a + m[0].length;
+    });
+    const suelta = (x) => !CON_DUENO.test(f.t.slice(0, x.a)), par = l.filter(suelta);
+    if (par.length === 2) {
+      const [p, q] = par, m = SEGUIDAS.exec(t.slice(0, q.a)), k = m && [m[1], m[2]].map((x) => (x[0] === "a" ? AI : TI));
+      if (m && k[0] !== k[1] && new RegExp(`${NOM_VER.a.slice(0, 11)}·*${PEGA} $|\\btierra${PEGA} $`).test(t.slice(m.index, p.a)) && !/\b(?:tierra|aislamiento)/.test(t.slice(q.a).split(",")[0]) && par.every((x, n) => !x.u || (k[n] === TI) === /^k?Ω$/.test(x.u))) return par.map((x, n) => ({ a: x.a, k: k[n], duda: false }));
+    }
+    const todas = par.length; if (l.some((x) => x.u || x.A2 || x.T2 || x.A1 || x.T1)) l = l.filter((x) => x.u || x.A2 || x.T2 || x.A1 || x.T1);
+    const mas = l.filter(suelta).length < todas;
+    for (const [f2, f1, otro] of [["A2", "A1", "T"], ["T2", "T1", "A"]]) {
+      const z = l.find((x) => x[f2]); if (!z) continue;
+      for (const x of l) if (!x[f2]) x[f1] = false;
+      l = l.filter((x) => x.u || x[f2] || x[otro + 1] || x[otro + 2]);
+    }
+    if (l.length === 2) {
+      const k = l.map((x) => x.A2 !== x.T2 ? (x.A2 ? AI : TI) : x.A2 ? "" : x.A1 !== x.T1 ? (x.A1 ? AI : TI) : "");
+      const n = k[0] ? 1 : 0, o = k[1 - n] === AI ? TI : AI; if (!k[n] && k[1 - n] && (l[n].A1 || l[n].T1 || (l[n].u && o === TI && /\b(?:tierra|picas?)\b/.test(t))) && (!l[n].u || /^k?Ω$/.test(l[n].u) === (o === TI))) k[n] = o;
+      return k[0] && k[1] && k[0] !== k[1] ? l.map((x, n) => ({ a: x.a, k: k[n], duda: mas, mas })) : null;
+    }
+    if (l.length !== 1) return null;
+    const x = l[0], ohm = /^k?Ω$/.test(x.u), ini = t.lastIndexOf(",", x.a) + 1, trozo = ohm && x.T3 ? t.slice(ini, x.a) : t.slice(ini).split(",")[0], uno = (k, duda) => [{ a: x.a, k, duda: duda || mas, mas }];
+    const cruzada = ohm || (!x.u && (x.T2 || x.T1)) ? /\bentre\b|\b(?:fases?|neutro|vivos|activos|conductor(?:es)?|cables?)(?: (?:y|a|con|contra|respecto a))?(?: la)? tierra\b/ : NO_MIDE_TIERRA;
+    if (cruzada.test(trozo.replace(/aislamiento·*/g, "")) && !(hayA && (x.T2 || x.A2))) return null;
+    const hayT = new RegExp(`\\b${ohm ? "(?:tierra|picas?)" : NOM_VER.tt}\\b`).test(t), u = ohm || (!x.u && x.T3 && !x.A3) ? TI : AI;
+    if (/^[MG]Ω$/.test(x.u) && new RegExp(`^\\S+${UDN} (?:a|con|contra|respecto a)(?: la)? tierra\\b`).test(t.slice(x.a))) return hayA ? uno(AI, false) : null;
+    const falto = hayT && PEGADO.tt.junto.test(t.slice(x.a)) && /\b(?:falta|faltan|faltaria|queda|sin|pendiente|no)\b[^,]*\baislamiento·*$/.test(t.slice(0, x.a).trim());
+    const claro = new RegExp(`^\\S+${UDN} de (?:resistencia de )?aislamiento·*(?: ,| y |$)`).test(t.slice(x.a));
+    const raro = hayT && ohm && !x.A3 && !claro && (x.A2 || x.A1) && !x.T2;
+    const falla = /\b(?:falta|faltan|faltaria|queda|sin|pendiente|no)\b[^,]*\b(?:aislamiento|tierra)·*(?: ,)?$/.test(t.slice(0, x.a).trim());
+    const suyo = !falla && !x.A3 && !x.T3 && x.Ac !== x.Tc ? (ohm && x.Tc && x.A1 && !claro ? TI : !ohm && x.u && x.Ac && x.T1 && !x.T2 ? AI : "") : "";
+    const lio = hayT && ((ohm && x.A3 && x.jT) || (x.u && !ohm && ((x.Ac && x.T2 && !x.T3 && !falla) || (x.T3 && x.jA != null && /^(?: ,| y |$)/.test(x.jA)))));
+    const de = falto ? TI : suyo ? suyo : raro || lio ? "" : x.A2 !== x.T2 ? (x.A2 ? AI : TI) : x.A2 ? "" : x.A1 !== x.T1 ? (x.A1 ? AI : TI) : "";
+    if (!hayA) return hayT && de === TI && !(falla && !ohm && !x.T2) ? uno(TI, false) : hayT && ohm && NO_MIDE_TIERRA.test(t) && !cruzada.test(t) ? uno(TI, true) : null;
+    const junto = PEGADO.a.junto.test(t.slice(x.a)), falta = !x.A2 && FALTA_AISL.test(junto ? t.slice(x.a).split(",")[0] : x.A1 ? t.slice(0, x.a) : t);
+    if (!hayT) return falta ? uno(u, true) : mas ? uno(AI, true) : (x.A2 || x.jA != null) && f.tr.some((y, n) => y.n != null && f.pos[n] > x.a) && !x.A3 ? uno(AI, false) : null;
+    return uno(de || u, !de || (de === AI && falta && !suyo));
+  }
+  function sinLaOtra(f, q) {
+    const otra = q.k.endsWith("tierra_ohm") ? /aislamiento·*/ : /\b(?:tierra|picas?)\b/, t = f.t.replace(AIS_RX, (x) => "aislamiento".padEnd(x.length, "·")), mia = q.k.endsWith("tierra_ohm") ? /\b(?:tierra|picas?)\b/ : /aislamiento/;
+    let s = "", i = 0;
+    const tapa = (a, b) => { s = s.slice(0, a) + s.slice(a, b).replace(/[^,]/g, " ") + s.slice(b); };
+    s = f.t;
+    for (const x of t.split(/(,| y | pero )/)) {
+      const m = otra.exec(x), fin = i + x.length;
+      if (m) {
+        if (q.a < i || q.a >= fin) tapa(i, fin);
+        else if (i + m.index > q.a) { const c = /(?: (?:no|falta|sin|pendiente|tengo que|hay que|queda)\b[^,]*)$/.exec(t.slice(q.a, i + m.index)); tapa(c ? q.a + c.index : i + m.index, fin); }
+        else if (!mia.test(x.slice(0, m.index))) { const c = mia.exec(x.slice(0, q.a - i)); tapa(i, i + (c ? c.index : m.index + m[0].length)); }
+      }
+      i = fin;
+    }
+    return { ...f, t: s };
   }
   const grupoNum = (m) => { for (let g = 1; g < m.length; g++) if (m.indices[g]) return m.indices[g][0]; return -1; };
   function libre(f, sec, espera) {
@@ -2146,7 +2281,9 @@ body>.nx-cab{height:auto;min-height:56px;flex:none;align-items:center;align-cont
         continue;
       }
       if (!c.rxn) continue;
-      const m = c.rxn.exec(f.t); if (!m) continue;
+      if (/^verificaciones\.(?:aislamiento|tierra)/.test(k) && duenos(f)) { const z = duenos(f).find((x) => x.k === k); if (z) numero(k, z.a); continue; }
+      if (/^verificaciones\.(?:aislamiento|tierra)/.test(k) && megaTierra(f) >= 0) { if (k.endsWith("tierra_ohm")) numero(k, megaTierra(f)); continue; }
+      const m = c.rxn.exec(/^tecnico\.superficie_/.test(k) ? sinVivir(f.t) : f.t); if (!m) continue;
       numero(k, grupoNum(m));
     }
     if (/\bnif\b|\bdni\b|\bnie\b|\bcif\b/.test(f.t)) out.push(...nif(f, "titular.nif"));
@@ -2154,11 +2291,14 @@ body>.nx-cab{height:auto;min-height:56px;flex:none;align-items:center;align-cont
     if (/\bcups\b|\bes\d{10}/.test(f.t) || /\be ?ese\b/.test(f.t)) out.push(...cups(f));
     if (/\b(?:telefono|movil)\b/.test(f.t)) out.push(...telefono(f));
     if (/arroba|@/.test(f.t)) out.push(...correo(f.texto.split(/correo(?: electr[oó]nico)?(?: es)?/i).pop()));
-    out.push(...direcciones(f, sec));
+    out.push(...direcciones(f, sec).filter((d) => !/\.localidad$/.test(d.campo) || !/^(?:(?:el|la) )?(?:mism[oa]|es[ae]|est[ae]|otr[oa])\b|^(?:(?:el|la|una?|su) )?(?:casa|vivienda|piso|chalet|obra)$|^(?:el|la|una?|su)$|\bcasa de (?:sus?|mis?|tus?|al)\b|^(?:una?|su) |^(?:el|la) (?:casa|vivienda|piso|chalet) (?:alquilad[oa]|adosad[oa]|paread[oa]|unifamiliar|propi[oa]|que|de pueblo)\b/.test(plano(String(d.valor)))));
     const lo = !out.some((d) => d.campo === "emplazamiento.localidad") && /(?<![\p{L}])(?:piso|vivienda|local|casa|chal[eé]t?|unifamiliar|oficina|tienda|bar|peluquer[ií]a|[aá]tico|d[uú]plex|apartamento|estudio|adosad[oa]|paread[oa]|obra)(?:\s+(?:unifamiliar|comercial|nuev[oa]|adosad[oa]|paread[oa]|est[aá]|es))*\s+(en|de)\s+((?:(?:El|La|Las|Los|San|Santa)\s+)?\p{Lu}\p{Ll}+(?:-\p{Lu}\p{Ll}+)?(?:\s+(?:de|del)(?:\s+(?:la|las|los|el))?\s+\p{Lu}\p{Ll}+)*)/u.exec(f.texto);
     if (lo && !(plano(lo[2].split(/\s/)[0]) in VIA) && !new RegExp(`\\b(?:${TIT}|vive|reside|domicilio)\\b`).test(plano(f.texto.slice(0, lo.index))) && !libreDe(lo[2]) && !/^(?:planta|primera|segunda|alquiler|venta|obras?|construccion|reforma|bloque|edificio|altura|bruto|proyecto|zona|centro|esquina|ruinas?|propiedad|trifasic\w*|monofasic\w*)\b/.test(plano(lo[2]))) out.push(dato("emplazamiento.localidad", lo[2], lo[2], "baja", { motivo: "entiendo que es la localidad de la obra" }));
     const mi = MISMA_DIR.exec(f.t);
-    if (mi) out.push(dato("titular.misma_direccion", !NIEGA.test(f.t.slice(0, mi.index).split(",").pop()), f.orig(mi.index, mi.index + mi[0].length), "media", { motivo: "la del titular y la de la obra" }));
+    if (mi) {
+      const claro = !/\bmism[oa](?: \w+)?$/.test(mi[0]) || / direccion$/.test(mi[0]) || CLARO.test(f.t.slice(mi.index + mi[0].length));
+      out.push(dato("titular.misma_direccion", !NIEGA.test(f.t.slice(0, mi.index).split(",").pop()), f.orig(mi.index, mi.index + mi[0].length), claro ? "media" : "baja", { motivo: claro ? "la del titular y la de la obra" : "no sé si es la misma dirección u otra puerta" }));
+    }
     const per = /\b(?:titular (?:es|se llama)|a nombre de|(?:el )?client[ea] (?:es|se llama)|(?:el )?propietari[oa] (?:es|se llama)) ([^,]+)/d.exec(f.t);
     if (per && !/\b(?:direccion|domicilio|telefono|movil|correo|nif|dni|nie|cif|casa) (?:del?|de la) (?:el )?$/.test(f.t.slice(0, per.index))) { const s = f.orig(per.indices[1][0], per.indices[1][1]).split(/\s+(?=con (?:nif|dni|tel)|y (?:el|su|vive)|vive\b|nif\b|dni\b)/i)[0]; out.push(...persona(s)); }
     if (/\b(?:firma|fecha)\b/.test(f.t)) out.push(...fecha(f));
@@ -2198,7 +2338,7 @@ body>.nx-cab{height:auto;min-height:56px;flex:none;align-items:center;align-cont
       case "opcion": return opciones(k, f);
       case "si_no": { const m = siNo(f.t); return m ? [m.duda ? dato(k, m.v, f.texto.trim(), "baja", { motivo: "no queda claro si es sí o no", alternativas: [!m.v] }) : dato(k, m.v, f.texto.trim(), "alta")] : []; }
       case "cp": { const s = uno.map((x) => x.cif).join(""); if (!/^\d{5}$/.test(s)) return []; const mal = Datos.cp(s); return [dato(k, s, f.texto.trim(), mal ? "baja" : "media", { motivo: mal || "un código postal no tiene cifra de control" })]; }
-      case "aislamiento": { const d = uno.length === 1 ? medida(f, k, f.pos[f.tr.indexOf(uno[0])]) : null; return d ? [d] : []; }
+      case "aislamiento": { const d = uno.length === 1 && !deTierra(f) ? medida(f, k, f.pos[f.tr.indexOf(uno[0])]) : null; return d ? [d] : []; }
       case "numero": case "entero": case "opcion_num": {
         const resto = f.tr.filter((x) => x.n == null && x.t !== "," && !DE_MEDIR.test(x.t)).length;
         if (uno.length !== 1 || resto) return [];
@@ -2298,6 +2438,10 @@ body>.nx-cab{height:auto;min-height:56px;flex:none;align-items:center;align-cont
       (x, a, n, el, b) => { if (n) { ult = n; return `${n} ${CUAL[a.toLowerCase()]}`; } return ult ? `${el}${ult} ${CUAL[b.toLowerCase()]}` : x; });
   }
   function entender(texto_, op = {}) {
+    const r = entenderTodo(texto_, op);
+    return r.datos.some((d) => MEDIDAS.test(d.campo)) ? { ...r, datos: prudente(r.datos, texto_, op.espera) } : r;
+  }
+  function entenderTodo(texto_, op = {}) {
     const r = entender_(texto_, op), grupo = op.grupo || [];
     const llano = (x) => frase(x).t.replace(/\bmas o menos\b/g, " ").replace(/(\d) (metros|m2) cuadrados/g, "$1 $2").replace(/ ?, ?/g, " , ").replace(/\s+/g, " ").trim(), crudo = llano(texto_);
     if (op.espera === "#extras") {
@@ -2318,6 +2462,14 @@ body>.nx-cab{height:auto;min-height:56px;flex:none;align-items:center;align-cont
     if (op.espera === "#circuitos" && todosMenos || op.espera === "#medidas" && (/\btod[oa]s(?: (?:los|las) [a-z]+)? (?:menos|excepto|salvo)\b/.test(crudo) && todosMenos || !r.datos.length && r.sueltos.length && EXCEPTO.test(crudo))) return { ...r, datos: [], sobra: false, sueltos: [], aviso: CADA_UNO };
     if (op.espera === "#circuitos" && op.cocinaSinMedir && r.datos.length === 1 && r.datos[0].campo === "tecnico.circuitos.C3.longitud_m" && /\bcocina\b/.test(crudo) && !/\b(?:c ?3|horno|vitro\w*|cable|circuito|linea)\b/.test(crudo))
       r.datos = [{ ...r.datos[0], seguridad: "baja", motivo: "no sé si es el cable o lo que mide la cocina" }];
+    const deDos = llano(String(texto_ ?? "").replace(/(\p{L}) ?- ?(?=\p{L})/gu, "$1/"));
+    for (const [e, [rx, , ud]] of Object.entries(ESTANCIA)) {
+      const v = r.datos.filter((x) => new RegExp(`^tecnico\\.estancias\\.${e}\\[\\d+\\]\\.medida$`).test(x.campo)); if (!ud || v.length !== 1) continue;
+      const m = new RegExp(`(?:^|[ ,])([a-z][a-z ]*?)(?: ?[-/] ?| (?:(?:y|con|mas) )?(?:el |la )?)(?:${rx.source})(?! (?:tiene|mide|es)\\b)(?: ,)? [^\\d]{0,20}?${String(v[0].valor).replace(".", "[.,]")}(?!\\d)(?: (?:metros|m2|m))?( ?(?:, )?(?:y|,) ?\\d+(?:[.,]\\d+)?(?= ?(?:$|,|(?:metros|m2|m)\\b)))?`).exec(deDos);
+      const otra = m && Object.entries(ESTANCIA).some(([k, [o, , u]]) => k !== e && u && new RegExp(`(?:${o.source})$`).test(m[1]) && !new RegExp(`\\d(?: (?:metros|m2|m|cuadrados|de|en|para|tiene|el|la))* (?:${o.source})$`).test(deDos.slice(0, m.index + m[0].indexOf(m[1]) + m[1].length)) && !/s$/.test(m[1]) && !r.datos.some((x) => x.campo.startsWith(`tecnico.estancias.${k}[`)));
+      if (otra && m[2]) { r.datos = r.datos.filter((x) => x !== v[0]); r.sobra = false; r.sueltos = []; r.aviso = CADA_UNO; }
+      else if (otra) r.datos = r.datos.map((x) => (x === v[0] ? { ...x, seguridad: "baja", motivo: "no sé si es solo de lo último o de los dos juntos" } : x));
+    }
     const gasta = r.datos.filter((d) => /potencia_(?:calor|frio)_kw$/.test(d.campo) && new RegExp(`\\b(?:consum\\w*|absorbid\\w*|absorbe)\\b[^,\\d]{0,30} ${d.valor} (?:kilovatios|kw)`).test(crudo.replace(/(\d),(\d)/g, "$1.$2")));
     if (gasta.length) { r.datos = r.datos.filter((d) => !gasta.includes(d)); r.aviso = "Eso es lo que consume, y aquí va la potencia de calor o de frío que da"; }
     const N = "\\d+(?:[.,]\\d+)?", UD = "(?: (?:metros|m2|m)\\b)?", LISTA = `${N}${UD}(?:(?: , (?:y )?| y | )${N}${UD})*`, PRE = "(?:son|de|tienen|miden|todos|todas|a|unos|unas|sobre|cada (?:uno|una|1)|,)", POS = "(?:cada (?:uno|una|1)|todos|todas|utiles|aproximadamente|aprox|y ya|y ya esta|vale)";
@@ -2365,9 +2517,9 @@ body>.nx-cab{height:auto;min-height:56px;flex:none;align-items:center;align-cont
         }
         const r = entender(l.queda, op); return { ...r, aviso: [r.aviso, l.aviso].filter(Boolean).join(". ") };
       }
-      for (let i = 1; i < f.tr.length; i++) { const j = marca(f, i); if (j) return corregir(f, i, j, op) || simple(texto, op); }
+      for (let i = 1; i < f.tr.length; i++) { const j = marca(f, i); if (j) return corregir(f, i, j, { ...op, corrigiendo: true }) || simple(texto, { ...op, dicho: texto_ }); }
     }
-    return simple(texto, op);
+    return simple(texto, { ...op, dicho: texto_ });
   }
   const NO_SE = /\b(?:no (?:se|sabemos|sabe|recuerdo|tengo claro)|a saber|(?:habra|habria|hay|tengo|tendre|tendria) que (?:mirar|ver|preguntar)(?:lo|le|selo)?|(?:le |les |se lo )?pregunt(?:o|are|ar|arle|aselo|ale)|a ver) (?:si|cual|cuant[oa]s?|donde|que|como)\b/;
   const DE_ANTES = /\b(?:tenia|tenian|habia|llevaba|llevaban)\b|\b(?:los|las|el|la|del|mis?|sus?) vecin[oa]s?\b|\b(?:mas adelante|en (?:el|un) futuro|el ano que viene|algun dia)\b/;
@@ -2392,18 +2544,37 @@ body>.nx-cab{height:auto;min-height:56px;flex:none;align-items:center;align-cont
     return { queda: une(quedan), fuera: une(fuera), nose, aviso: fuera.length ? (nose ? "Lo que no sabes queda pendiente" : "Lo de antes, lo de otros y lo que se hará después no lo apunto") : "" };
   }
   const RELLENO = /^(?:,|no|si|bueno|pues|vale|perdon|perdona|oye|ah|eh|es|son)$/;
+  const nombreMedida = (t) => /\b(?:aislamiento|tierra|(?:la|las|toma de) picas?|la toma)\b/.test(t);
+  function otraMedida(f, i) {
+    const n = f.tr.slice(0, i).reduce((q, x, k) => (x.n != null || x.cif != null ? k : q), -1), ant = f.tr.slice(0, Math.max(n, 0)).reduce((q, x, k) => (x.n != null ? k : q), -1), b = f.tr.findIndex((x, k) => k > i && x.n != null);
+    const fin = (k) => (k < 0 ? 0 : f.pos[k] + f.tr[k].t.length), cola = b < 0 ? "" : f.t.slice(fin(b));
+    const ud = unidad(f, f.pos[n]).u, propia = (ud && !/Ω$/.test(ud)) || CUENTA.test(f.t.slice(fin(n))) || [FECHADO, CON_DUENO].some((x) => x.test(f.t.slice(0, f.pos[n])));
+    return [n, b].some((k) => k >= 0 && /Ω$/.test(unidad(f, f.pos[k]).u)) || nombreMedida(f.t.slice(fin(propia ? n : ant), f.pos[i])) || nombreMedida((PEGADO_SUELTO.exec(cola) || PEGADO_TRAS.exec(cola))[0]);
+  }
+  const MEDIDAS = /^verificaciones\.(?:aislamiento_mohm|tierra_ohm)$/;
+  const SIMPLE = /^(?:es|son|respecto|contra|de|del|da|dan|dio|ha|han|he|hemos|me|nos|tengo|tenemos|esta|en|a|al|la|el|los|las|que|con|megger|telurometro|aparato|dado|salido|sale|salen|salio|tiene|mide|marca|medid[oa]|medicion|medida|resistencia|valor|prueba|mas|mayor|superior|supera|pasa|por|encima|entre|fases?|y|neutro|vivos|activos|conductores|aislamiento|tierra|toma|puesta|pues|bueno|vale|si|apunta|pon|hoy|kilo|mega|giga|megas?|gigas?|(?:kilo|mega|giga)?ohm\w*|kohm\w*|mohm\w*|kilohm\w*|megohm\w*|\d[\d.]*|,)$/;
+  const TENSION = /\b(?:a|(?:megger|telurometro|aparato)(?: de)?)(?: (?:los|unos))? $/, SIGNO = /[<>≤≥≠±~≈!]|[-−–]\s*\d/;
+  function simple1(f, k, espera) {
+    const n = f.tr.filter((x) => x.n != null), t = f.t.replace(AIS_RX, "aislamiento"), A = /\baislamiento\b/.test(t), T = /\btierra\b/.test(t), ai = k.endsWith("aislamiento_mohm");
+    if (n.length === 1) { const a = f.pos[f.tr.indexOf(n[0])], u = unidad(f, a).u; if ((!u && TENSION.test(f.t.slice(0, a))) || (ai && !A && /^k?Ω$/.test(u))) return false; }
+    return n.length === 1 && f.tr.every((x) => x.n != null || SIMPLE.test(x.t)) && !(ai ? T : A) && ((ai ? A : T) || espera === k) && (espera === k || /Ω$/.test(unidad(f, f.pos[f.tr.indexOf(n[0])]).u));
+  }
+  function prudente(datos, texto, espera) {
+    const f = frase(texto);
+    return datos.map((d) => (!MEDIDAS.test(d.campo) || d.seguridad === "baja" || (!SIGNO.test(texto) && simple1(f, d.campo, espera)) ? d : { ...d, seguridad: "baja", motivo: d.motivo || "confírmame la medida" }));
+  }
   function marca(f, i) {
     const tr = f.tr, p = (k) => (tr[k] ? tr[k].t : ""), num = (x) => x && (x.n != null || x.cif != null);
     if (!tr.slice(0, i).some((x) => !RELLENO.test(x.t))) return 0;
     const trasNum = (k) => { while (/^(?:es|son|el|la|de|en)$/.test(p(k))) k += 1; return num(tr[k]); };
-    const largo = (k) => (/^(?:perdon|perdona|perdone|disculpa|corrijo|rectifico|sino)$/.test(p(k)) ? 1 : p(k) === "digo" && !/^(?:te|os|se|como|lo|ya|no)$/.test(p(k - 1)) ? 1 : (p(k) === "mejor" && p(k + 1) === "dicho") || (p(k) === "quiero" && p(k + 1) === "decir") ? 2
-      : p(k) === "me" && p(k + 1) === "he" && /^(?:equivocado|confundido)$/.test(p(k + 2)) ? 3 : p(k) === "mejor" && num(tr[k + 1]) ? 1 : /^(?:bueno|ay|ah)$/.test(p(k)) && p(k + 1) === "si" && tr[k + 2] && tr[k + 2].t !== "," ? 1 : 0);
+    const largo = (k) => (/^(?:perdon|perdona|perdone|disculpa|corrijo|rectifico|sino)$/.test(p(k)) ? 1 : p(k) === "digo" && !/^(?:te|os|se|como|lo|ya|no)$/.test(p(k - 1)) ? 1 : (p(k) === "mejor" && p(k + 1) === "dicho") || (p(k) === "quiero" && p(k + 1) === "decir") || (p(k) === "que" && p(k + 1) === "diga" && !/^(?:lo|los|la|las|el|o)$/.test(p(k - 1))) || (/^(?:queria|querria|quise|querido)$/.test(p(k)) && /^decir(?:te)?$/.test(p(k + 1)) && p(k - 1) !== "no" && !/^(?:que|algo|)$/.test(p(k + 2)) && p(k + 3) !== "cosa") ? 2
+      : p(k) === "me" && p(k + 1) === "he" && /^(?:equivocado|confundido|liado)$/.test(p(k + 2)) && p(k - 1) !== "no" && !(p(k + 2) === "liado" && /^(?:con|de|en|por|un|1|mucho)$/.test(p(k + 3))) ? 3 : p(k) === "mejor" && num(tr[k + 1]) ? 1 : /^(?:bueno|ay|ah)$/.test(p(k)) && p(k + 1) === "si" && tr[k + 2] && tr[k + 2].t !== "," ? 1 : 0);
     let n = largo(i);
     if (!n && p(i) === "no") {
       const antes = f.t.slice(0, f.pos[i]).trim(), sig = p(i + 1);
       if (/\b(?:que|o|si|todavia|aun|ahora|pues|como|por|cups|correo|telefono|movil|apellido)$/.test(antes)) return 0;
       if (sig === "" || sig === ",") { if (Object.values(C).some((c) => c.tipo === "si_no" && c.rx && new RegExp(`(?:${c.rx.source})(?: (?:ya|de momento|por ahora|todavia|aun|ahora|al final))*$`).test(antes))) return 0; n = 1; }
-      else if (sig === "no" || sig === "espera" || largo(i + 1) || (trasNum(i + 1) && tr.slice(0, i).some(num))) n = 1;
+      else if (sig === "no" || sig === "espera" || largo(i + 1) || (trasNum(i + 1) && tr.slice(0, i).some(num) && !otraMedida(f, i))) n = 1;
     }
     if (!n) return 0;
     let j = i + n;
@@ -2482,6 +2653,30 @@ body>.nx-cab{height:auto;min-height:56px;flex:none;align-items:center;align-cont
     const valen = leyendo.map((k) => respuesta(limpio, k, op).filter((d) => d.campo === k && !(/numero$/.test(k) && String(d.valor).length > 4))).filter((l) => l.length);
     return valen.length === 1 ? valen[0] : [];
   }
+  const deTierra = (f) => duenos(f) ? !duenos(f).some((x) => x.k === "verificaciones.aislamiento_mohm") : megaTierra(f) >= 0 || /\b(?:tierra|picas?)\b/.test(f.t) && !/\bmeg(?:as?|a ?ohm\w*|ohm\w*)\b/.test(f.t) && !NO_MIDE_TIERRA.test(f.t)
+    && (/\bohm\w*\b|\bkilo ?ohm\w*\b|\b(?:resistencia|conexion|bajada|puesta|toma|picas?)\b/.test(f.t) || !/\b(?:a|con|contra|respecto a)(?: la)? tierra\b/.test(f.t));
+  const ENTRE = /^(?:,|no|si|bueno|pues|vamos|vale|ay|ah|eh|es|son|era|eran|seria|serian|o|sea|mas|bien|mejor|realmente|en|realidad|lo|que|queria|querria|quise|querido|quiero|decir|decirte|he|perdon|digo|diga|digamos|creo|casi|a|ver|espera|de|metros?|m2?|cuadrados|utiles|amperios?|kiloamperios?|ka|vatios?|w|kilovatios?|kw|(?:kilo|mega|giga)?ohmios?|megas?|euros?|milimetros?|mm2?)$/;
+  const TRAS = /^(?:,|y|pero|que|no|perdon|creo|queria|querria|quise|quiero|mejor|vamos|vale|eh|como|aproximadamente|aprox|mas|o)$/;
+  function dosCifras(f, datos, sueltos) {
+    const p = (k) => (f.tr[k] ? f.tr[k].t : ""), es = (k) => k >= 0 && f.tr[k] && f.tr[k].n != null;
+    for (const s of [...sueltos]) {
+      const t = junta(s).split(" ")[0];
+      for (let n = 1; n < f.tr.length; n++) if (es(n) && junta(f.tr[n].o).split(" ")[0] === t && una(n)) { sueltos.splice(sueltos.indexOf(s), 1); break; }
+    }
+    function una(n) {
+      if (/^(?:de|en)$/.test(p(n - 1)) && !/^(?:,|bueno|no|perdon|vamos|digo|digamos|sea|son|es)$/.test(p(n - 2))) return false;
+      const u = unidad(f, f.pos[n]); let z = n + 1 + (u.txt ? u.txt.trim().split(/\s+/).length : 0);
+      while (/^(?:euros?|metros?|m2?|cuadrados|utiles)$/.test(p(z))) z += 1;
+      if (f.tr[z] && !TRAS.test(p(z))) return false;
+      let q = n - 1; while (q >= 0 && !es(q) && ENTRE.test(p(q))) q -= 1;
+      if (!es(q) || f.tr.filter((x) => x.n != null && x.t === p(q)).length > 1) return false;
+      const u0 = unidad(f, f.pos[q]).u; if (u.u && u0 && u.u !== u0) return false;
+      const d = datos.find((x) => ["numero", "entero", "opcion_num", "aislamiento"].includes((campo(x.campo) || {}).tipo) && junta(x.literal).split(" ").includes(junta(f.tr[q].o).split(" ")[0]));
+      const otra = d && medida(f, d.campo, f.pos[n]);
+      if (!otra || otra.valor === d.valor) return false;
+      d.seguridad = "baja"; d.motivo = "has dicho dos valores"; d.alternativas = [otra.valor, ...d.alternativas.filter((x) => x !== otra.valor)]; return true;
+    }
+  }
   function simple(texto, op = {}) {
     const f = frase(texto), limpia = f.t.replace(/[ ,]+/g, " ").trim();
     if (!limpia) return { orden: null, corrige: false, datos: [], sobra: false, sueltos: [], aviso: "" };
@@ -2512,7 +2707,8 @@ body>.nx-cab{height:auto;min-height:56px;flex:none;align-items:center;align-cont
       }
     }
     const eraTexto = datos.length && cEsp && ["persona", "texto"].includes(cEsp.tipo) && !leyendo.length;
-    const otros = libre(g, sec, espera).filter((d) => !eraTexto || ["nif", "telefono", "correo", "cups"].includes((campo(d.campo) || {}).tipo));
+    const soloAisl = datos.some((d) => d.campo === "verificaciones.aislamiento_mohm");
+    const otros = libre(g, sec, espera).filter((d) => (!eraTexto || ["nif", "telefono", "correo", "cups"].includes((campo(d.campo) || {}).tipo)) && !(soloAisl && d.campo === "verificaciones.tierra_ohm"));
     if (med && !datos.length) for (const d of otros) if (d.campo === `tecnico.estancias.${med[1]}[0].medida`) d.campo = espera;
     const vias = [...datos, ...otros].filter((d) => /\.via$/.test(d.campo) || (d.campo === "titular.nombre" && /razón social/.test(d.motivo))).map((d) => d.literal);
     for (let i = otros.length - 1; i >= 0; i--) if (["opcion", "si_no"].includes((campo(otros[i].campo) || {}).tipo) && otros[i].campo !== "titular.misma_direccion" && vias.some((v) => contiene(v, otros[i].literal))) otros.splice(i, 1);
@@ -2525,6 +2721,7 @@ body>.nx-cab{height:auto;min-height:56px;flex:none;align-items:center;align-cont
     const vistos = new Set();
     datos = datos.filter((d) => !vistos.has(d.campo) && vistos.add(d.campo));
     const dichos = datos.map((d) => ` ${junta(d.literal)} `), sueltos = eraTexto || (contesta && datos.length) ? [] : g.tr.filter((x, n) => !g.gastados.has(g.pos[n]) && !f.gastados.has(g.pos[n]) && (x.n != null || x.cif != null) && !dichos.some((l) => l.includes(` ${x.t} `)) && !/^(?:un|una|uno)$/.test(plano(x.o)) && !/^(?:c|ce|circuito|tipo|clase)$/.test((g.tr[g.tr.indexOf(x) - 1] || {}).t)).map((x) => `${x.o} ${unidad(g, g.pos[g.tr.indexOf(x)]).txt}`.trim());
+    if (!op.corrigiendo) dosCifras(neg || !op.dicho ? g : frase(op.dicho), datos, sueltos);
     return { orden: o, corrige: !!neg, datos, sobra: !datos.length && !o && !aviso, sueltos, aviso };
   }
   const NOMBRE = R ? {} : {
@@ -2573,9 +2770,9 @@ body>.nx-cab{height:auto;min-height:56px;flex:none;align-items:center;align-cont
     "acometida.material": { Al: /\bacometida\b(?:(?!\b(?:tubos?|tuberias?|cables?|circuitos?|derivacion)\b).)*\baluminio\b/, Cu: /\bacometida\b(?:(?!\b(?:tubos?|tuberias?|cables?|circuitos?|derivacion)\b).)*\bcobre\b/ }, "instalacion.actuacion": { "Nueva": /\b(?:obra|instalacion|vivienda) (?:(?:es|toda|completamente|electrica) )*nueva\b/, "Modificación": /\breform\w+|\bmodific\w+/, "Ampliación con o sin modif.": /\bampli\w+/ },
     "tecnico.di_caso": { DI_contadores_totalmente_concentrados: /\b(?:todos|contadores)\b.*\b(?:abajo|juntos|mismo sitio|un sitio|cuarto de contadores)\b/ },
     "instalacion.contador_ubicacion": { "Armario": /\bcontador\w*\b[^,]*\barmario\b/, "Local": /\bcontador\w*\b[^,]*\b(?:local|cuarto)\b/, "Individual (CPM)": /\bcontador\w*\b[^,]*\b(?:individual|fachada|valla)\b/ } };
-  const dosOpciones = (F, k, v) => Object.entries({ ...((campo(k) || {}).op || {}), ...(OPCION[k] || {}) }).some(([o, rx]) => o !== String(v) && rx instanceof RegExp && dondeDice([rx], `~ ${F.t}`).length);
+  const dosOpciones = (F, k, v) => Object.entries({ ...((campo(k) || {}).op || {}), ...(OPCION[k] || {}) }).some(([o, rx]) => o !== String(v) && rx instanceof RegExp && dondeDice([rx], `~ ${k === "tecnico.tipo" ? sinVivir(F.t) : F.t}`).length);
   function sostenida(F, x, c, ctx) {
-    const t = F.t, pedido = !!ctx && (ctx.espera === x.campo || (ctx.grupo || []).includes(x.campo));
+    const t = x.campo === "tecnico.tipo" ? sinVivir(F.t) : F.t, pedido = !!ctx && (ctx.espera === x.campo || (ctx.grupo || []).includes(x.campo));
     if (c.tipo === "si_no") {
       const rx = [NOMBRE[x.campo], c.rx].filter(Boolean), l = dondeDice(rx, t);
       if (!l.length) {
@@ -2628,6 +2825,12 @@ body>.nx-cab{height:auto;min-height:56px;flex:none;align-items:center;align-cont
       const lit = typeof x.literal === "string" ? junta(x.literal) : "";
       if (!lit || !toda.includes(` ${lit} `)) { no("el literal no está en lo dicho"); continue; }
       if (c.tipo === "opcion" && !Object.prototype.hasOwnProperty.call(c.op, x.valor)) { no("opción que no existe"); continue; }
+      if (x.campo === "verificaciones.aislamiento_mohm" && deTierra(FF)) { no("lo dice de la tierra"); continue; }
+      if (/^verificaciones\.(?:aislamiento|tierra)/.test(x.campo) && duenos(FF) && duenos(FF).length > 1) {
+        const n = Number(String(x.valor).replace(/[^\d.,]/g, "").replace(",", ".")), otra = duenos(FF).find((z) => z.k !== x.campo), mia = duenos(FF).find((z) => z.k === x.campo);
+        if (FF.num(otra.a).n === n && FF.num(mia.a).n !== n) { no("es la cifra de la otra medida"); continue; }
+      }
+      if (x.campo === "verificaciones.tierra_ohm" && duenos(FF) && !duenos(FF).some((z) => z.k === x.campo)) { no("lo dice del aislamiento"); continue; }
       if (c.tipo === "si_no" && typeof x.valor !== "boolean") { no("debe ser sí o no"); continue; }
       const f = frase(x.literal);
       if (c.tipo === "opcion" && c.op[x.valor] instanceof RegExp && !c.op[x.valor].test(f.t) && Object.entries(c.op).some(([k, rx]) => k !== x.valor && rx instanceof RegExp && rx.test(f.t))) { no("el literal nombra otra opción"); continue; }
@@ -2737,7 +2940,7 @@ body>.nx-cab{height:auto;min-height:56px;flex:none;align-items:center;align-cont
     if (m.orden === "generar" && !pideGenerar) m = { ...m, orden: "ninguna" };
     const de = { omitir: "saltar", que_falta: "falta", generar: "generar" }, orden = !datos.length && de[m.orden] ? de[m.orden] : borra && !quitar.length && !datos.length && r.orden ? r.orden : null;
     const mal = [...new Set(x.rechazados.filter((z) => !z.callado).map((z) => (m.datos.find((y) => y && y.campo === z.campo) || {}).literal).filter((l) => typeof l === "string" && l && !datos.some((d) => junta(d.literal) === junta(l))))];
-    return { ...r, datos, orden, corrige: false, salta: orden === "saltar" ? r.salta || [] : [], sueltos: mal, aviso: "", quitar, comentario: mal.length ? "" : comentario(m.comentario, texto, ctx && ctx.sabido, m.orden === "pregunta"), ia: true };
+    return { ...r, datos: prudente(datos, texto, ctx && ctx.espera), orden, corrige: false, salta: orden === "saltar" ? r.salta || [] : [], sueltos: mal, aviso: "", quitar, comentario: mal.length ? "" : comentario(m.comentario, texto, ctx && ctx.sabido, m.orden === "pregunta"), ia: true };
   }
   const ORDEN = ["tecnico.tipo", "#estancias", "#extras", "tecnico.superficie_util_m2", "tecnico.superficie_local_m2", "tecnico.uso_local", "instalacion.actuacion", "tecnico.fases", "#medidas", "#circuitos", "tecnico.di_longitud_m",
     "instalacion.contador_ubicacion", "tecnico.di_caso", "modulo_medida.situacion", "modulo_medida.tipo", "acometida.punto_conexion", "tecnico.acometida", "acometida.cgp_btv", "acometida.esquema_cgp", "tecnico.fusibles_a", "acometida.bases_a", "acometida.seccion_mm2", "acometida.material",
