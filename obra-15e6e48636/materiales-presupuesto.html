@@ -967,6 +967,14 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     for (const k of LISTAS) { const q = limpiarLista(k, d && d[k]); if (q) n[k] = q; }
     return n;
   }
+  /** Metros a centímetros, la mitad hacia arriba y sobre las cifras que se ven: 1,005 es 1,01 aunque el ordenador lo guarde como
+   *  1,00499999999999989 (y 3 × 0,335 también). La única regla de la app para las cantidades de las listas de materiales. Lo que
+   *  se queda en 0 no es una cantidad: null. */
+  function centimetros(x) {
+    if (typeof x !== "number" || !isFinite(x) || x <= 0) return null;
+    const [m, e] = x.toPrecision(14).split("e");
+    return Math.round(Number(`${m}e${Number(e || 0) + 2}`)) / 100 || null;
+  }
   // solo una fecha ISO de verdad (la compara el editor con la de su obra guardada)
   const fechaISO = (x) => { const f = txt(x); return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/.test(f) && !isNaN(Date.parse(f)) ? f : ""; };
   function limpiarLista(k, t) {
@@ -991,7 +999,7 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
       if (!x || typeof x !== "object" || !/^[a-z_]{1,40}$/.test(x.cap) || !txt(x.concepto) || txt(x.concepto).length > 300 || !["ud", "m"].includes(x.ud)) return null;
       const q = x.cantidad;
       if (q !== null && !(typeof q === "number" && isFinite(q) && q > 0)) return null;
-      const r = { cap: x.cap, concepto: txt(x.concepto), ud: x.ud, cantidad: q };
+      const r = { cap: x.cap, concepto: txt(x.concepto), ud: x.ud, cantidad: x.ud === "m" ? centimetros(q) : q };
       if (txt(x.nota)) r.nota = txt(x.nota).slice(0, 300);
       if (x.porDefinir === true) r.porDefinir = true;
       if (txt(x.supuesto)) { r.supuesto = txt(x.supuesto).slice(0, 200); if (x.supuestoCantidad === true) r.supuestoCantidad = true; }
@@ -1288,7 +1296,7 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     return "distinta";
   }
 
-  return { CLAVE, FORMATO, DIRECCION, TITULAR, USOS, nuevoId, leer, publicar, olvidar, mismaObra, identificada, distintos, resumen, alAbrir, avisar, normalizar };
+  return { CLAVE, FORMATO, DIRECCION, TITULAR, USOS, nuevoId, leer, publicar, olvidar, mismaObra, identificada, distintos, resumen, alAbrir, avisar, normalizar, centimetros };
 });
 
 if (typeof NexellDatos === "undefined") {
@@ -1776,7 +1784,12 @@ if (typeof NexellDatos === "undefined") {
     VAL.set.call(el, conComa(v));
     if (!fijo(el) && v === "" && ambiguos.has(sitio(el))) el.nxTexto = ambiguos.get(sitio(el));
   }
-  api.pon = (el, v) => { const n = el.__nxNum && typeof v === "string" && v.trim() !== "" ? Number(v) : NaN; el.value = Number.isFinite(n) ? n : v == null ? "" : v; };
+  // con los decimales que tenía: un importe guardado «20.00» vuelve como «20,00», no como «20»
+  api.pon = (el, v) => {
+    const n = el.__nxNum && typeof v === "string" && v.trim() !== "" ? Number(v) : NaN, t = conComa(v).trim();
+    if (Number.isFinite(n) && normaliza(t) !== null) el.nxTexto = t;
+    else el.value = Number.isFinite(n) ? n : v == null ? "" : v;
+  };
   const repasa = (raiz) => {
     if (raiz.matches && raiz.matches('input[type="number"]')) mejora(raiz);
     if (raiz.querySelectorAll) raiz.querySelectorAll('input[type="number"]').forEach(mejora);
@@ -2065,7 +2078,7 @@ if (typeof NexellDatos === "undefined") {
 
 <script>
 const EXTRA = {"iva": {"_fuente": "Ley 37/1992, de 28 de diciembre, del Impuesto sobre el Valor Añadido: arts. 84.Uno.2.º f), 90.Uno y 91.Uno (2.10.º y 3.1.º). Texto consolidado BOE-A-1992-28740", "opciones": {"general": {"tipo_pct": 21, "cita": "Ley 37/1992, art. 90.Uno", "literal": "Uno. El impuesto se exigirá al tipo del 21 por ciento, salvo lo dispuesto en el artículo siguiente."}, "renovacion": {"tipo_pct": 10, "cita": "Ley 37/1992, art. 91.Uno.2.10.º", "literal": "Uno. Se aplicará el tipo del 10 por ciento a las operaciones siguientes: 10.º Las ejecuciones de obra de renovación y reparación realizadas en edificios o partes de los mismos destinados a viviendas, cuando se cumplan los siguientes requisitos: a) Que el destinatario sea persona física, no actúe como empresario o profesional y utilice la vivienda a que se refieren las obras para su uso particular. No obstante lo dispuesto en el párrafo anterior, también se comprenderán en este número las citadas ejecuciones de obra cuando su destinatario sea una comunidad de propietarios o cuando se trate de viviendas destinadas a su arrendamiento como vivienda habitual, cualquiera que sea la condición del arrendador. La aplicación del tipo reducido queda condicionada a que el importe de la contraprestación de las ejecuciones de obras haya sido satisfecho mediante tarjeta de crédito o débito, transferencia bancaria, cheque nominativo o ingreso en cuentas en entidades de crédito a favor de los sujetos pasivos que las realicen. b) Que la construcción o rehabilitación de la vivienda a que se refieren las obras haya concluido al menos dos años antes del inicio de estas últimas. c) Que la persona que realice las obras no aporte materiales para su ejecución o, en el caso de que los aporte, su coste no exceda del 40 por ciento de la base imponible de la operación.", "materiales_max_pct": 40, "antiguedad_min_anios": 2}, "obra_nueva": {"tipo_pct": 10, "cita": "Ley 37/1992, art. 91.Uno.3.1.º", "literal": "Uno. Se aplicará el tipo del 10 por ciento a las operaciones siguientes: 1.º Las ejecuciones de obras, con o sin aportación de materiales, consecuencia de contratos directamente formalizados entre el promotor y el contratista que tengan por objeto la construcción o rehabilitación de edificaciones o partes de las mismas destinadas principalmente a viviendas, incluidos los locales, anejos, garajes, instalaciones y servicios complementarios en ellos situados. Se considerarán destinadas principalmente a viviendas, las edificaciones en las que al menos el 50 por ciento de la superficie construida se destine a dicha utilización."}, "inversion": {"tipo_pct": null, "cita": "Ley 37/1992, art. 84.Uno.2.º f)", "literal": "2.º Los empresarios o profesionales para quienes se realicen las operaciones sujetas al Impuesto en los supuestos que se indican a continuación: f) Cuando se trate de ejecuciones de obra, con o sin aportación de materiales, así como las cesiones de personal para su realización, consecuencia de contratos directamente formalizados entre el promotor y el contratista que tengan por objeto la urbanización de terrenos o la construcción o rehabilitación de edificaciones. Lo establecido en el párrafo anterior será también de aplicación cuando los destinatarios de las operaciones sean a su vez el contratista principal u otros subcontratistas en las condiciones señaladas."}}}};
-const META = {"source_commit": "3d364fcd", "pagina": "materiales-presupuesto.html"};
+const META = {"source_commit": "ef6d47c9", "pagina": "materiales-presupuesto.html"};
 </script>
 <script>
 /* NEXELLdox — motor de «Materiales y presupuesto» (NexellApp, 24/12/2026). Sin pantalla: solo cuentas y datos.
@@ -2106,7 +2119,10 @@ const META = {"source_commit": "3d364fcd", "pagina": "materiales-presupuesto.htm
    *  decimales de los que caben (nunca se recorta en silencio). Los campos de la página ya dan el punto como decimal
    *  (decimales.js); `libre` = texto de un archivo, donde «1.500» no se sabe si es mil quinientos: null. */
   function aEntero(v, dec, libre) {
-    if (typeof v === "number") { if (!Number.isFinite(v) || v < 0 || v >= 1e12) return null; v = v.toFixed(dec); }
+    if (typeof v === "number") { if (!Number.isFinite(v) || v < 0 || v >= 1e12) return null;
+      const t = v.toFixed(dec);
+      if (Math.abs(Number(t) - v) > Math.max(1e-9, v * 1e-14)) return null;   // 1.004 con dos decimales no es 1; 0.1 + 0.2 sí es 0.3
+      v = t; }
     let t = String(v == null ? "" : v).replace(/[\s€]/g, "");
     if (libre && /^[1-9]\d{0,2}(\.\d{3})+$/.test(t)) return null;
     if (/^\d{1,3}(\.\d{3})+,\d+$/.test(t)) t = t.replace(/\./g, "");       // 1.234,56 no deja duda
@@ -2285,12 +2301,13 @@ const META = {"source_commit": "3d364fcd", "pagina": "materiales-presupuesto.htm
     return { lineas, capitulos, pendientes: pend, conocido, base, cuota, total: cuota === null ? null : base + cuota, iva: opc, ivaClave: estado.iva,
       material, completo: completo && !!opc, limite: limiteMateriales(opc, base, material) };
   }
-  /** Ley 37/1992, art. 91.Uno.2.10.º c): con el 10 % de renovación, los materiales no pasan del 40 % de la base. Se compara
-   *  con el precio de venta, que no es menor que el coste si no se vende a pérdida: si así cumple, cumple. */
+  /** Ley 37/1992, art. 91.Uno.2.10.º c): el COSTE de los materiales no puede exceder del 40 % de la base (en el 40 % justo, cumple).
+   *  El coste no se conoce: se compara el precio de venta con el tope, y solo orienta («dentro» o «supera» no es un dictamen). */
   function limiteMateriales(opc, base, material) {
     if (!opc || opc.materiales_max_pct == null) return null;
     if (base === null || base === 0n) return { estado: "pendiente", max: opc.materiales_max_pct };
-    return { estado: material * 100n <= base * BigInt(opc.materiales_max_pct) ? "cumple" : "supera", max: opc.materiales_max_pct,
+    const max = BigInt(opc.materiales_max_pct), tope = base * max / 100n;   // céntimos enteros, hacia abajo: lo más que puede llevar
+    return { estado: material * 100n <= base * max ? "dentro" : "supera", max: opc.materiales_max_pct, tope, exceso: material > tope ? material - tope : 0n,
       pct: aTexto(divide(material * 10000n, base), 2) };
   }
 
@@ -2386,11 +2403,13 @@ const META = {"source_commit": "3d364fcd", "pagina": "materiales-presupuesto.htm
  *   - los nombres son los de los asistentes, para que el precio ya puesto a una línea sirva al cambiar de lista;
  *   - el esquema y el asistente son la misma instalación: `unir…` da una sola lista, nunca la suma de las dos. */
 (function (root, factory) {
-  if (typeof module === "object" && module.exports) module.exports = factory();
-  else root.NexellMaterialesDibujo = factory();
-})(typeof self !== "undefined" ? self : this, function () {
+  if (typeof module === "object" && module.exports) module.exports = factory(() => require("./nexell_obra.js"));
+  else root.NexellMaterialesDibujo = factory(() => root.NexellObra);
+})(typeof self !== "undefined" ? self : this, function (obra) {
   "use strict";
   const pos = (x) => typeof x === "number" && isFinite(x) && x > 0;
+  /** A centímetros, con la regla común de la app (nexell_obra.js); lo que se quede en 0 no es una cantidad: pendiente. */
+  const metros = (x) => obra().centimetros(x);
   const n = (x) => String(x).replace(".", ",");
   const clave = (f) => f.cap + "|" + f.concepto.normalize("NFKC").toLowerCase().replace(/\s+/g, " ").trim();   // = claveFila del presupuesto
   function hoja() {
@@ -2398,13 +2417,13 @@ const META = {"source_commit": "3d364fcd", "pagina": "materiales-presupuesto.htm
     const pon = (f) => {   // una línea por clave: el presupuesto guarda el precio y la cantidad con ella
       const ya = por.get(clave(f)), nota = f.nota;
       if (!ya) { por.set(clave(f), f); filas.push(f); return; }
-      ya.cantidad = ya.cantidad === null || f.cantidad === null ? null : Math.round((ya.cantidad + f.cantidad) * 100) / 100;
+      ya.cantidad = ya.cantidad === null || f.cantidad === null ? null : metros(ya.cantidad + f.cantidad);
       if (nota && !(ya.nota || "").includes(nota)) ya.nota = [ya.nota, nota].filter(Boolean).join(" ");
       if (f.supuesto && !ya.supuesto) ya.supuesto = f.supuesto;
       if (f.porDefinir) ya.porDefinir = true;
     };
     const fila = (cap, concepto, ud, cantidad, nota, porDefinir, supuesto) =>
-      pon({ cap, concepto, ud, cantidad: pos(cantidad) ? cantidad : null, ...(nota ? { nota } : {}), ...(porDefinir ? { porDefinir: true } : {}), ...(supuesto ? { supuesto } : {}) });
+      pon({ cap, concepto, ud, cantidad: metros(cantidad), ...(nota ? { nota } : {}), ...(porDefinir ? { porDefinir: true } : {}), ...(supuesto ? { supuesto } : {}) });
     return { filas, fila, pon };
   }
 
@@ -2443,12 +2462,12 @@ const META = {"source_commit": "3d364fcd", "pagina": "materiales-presupuesto.htm
     if (pos(d.s) && met && d.material === "Cu" && x.tension) {
       const multi = met === "B2" || met === "A2", tipo = multi ? (ais === "XLPE" ? "RZ1-K 0,6/1 kV" : "multiconductor 0,6/1 kV") : ais === "XLPE" ? "RZ1-K 0,6/1 kV" : "H07Z1-K (AS)";
       // el conductor de protección tiene su propia sección (= unifilar/modelo.js): igual a la fase, en la misma línea; si no, aparte
-      const metros = (y) => L && Math.round(y * L * 100) / 100, sinPe = "Falta la sección del conductor de protección: escríbela en el editor unifilar.";
+      const largo = (y) => L && y * L, sinPe = "Falta la sección del conductor de protección: escríbela en el editor unifilar.";
       const lleva = !x.central || x.hilo === "si", sinMando = lleva || x.hilo === "no" ? "" : SIN_MANDO;
-      if (d.pe === d.s) fila(DER, `Cable ${tipo} ${multi ? k + "G" : ""}${n(d.s)} mm²`, "m", metros(multi ? 1 : k), L ? "" : falta, false, sinMando);
+      if (d.pe === d.s) fila(DER, `Cable ${tipo} ${multi ? k + "G" : ""}${n(d.s)} mm²`, "m", largo(multi ? 1 : k), L ? "" : falta, false, sinMando);
       else if (multi) fila(DER, `Cable ${tipo} ${k - 1}x${n(d.s)}${pos(d.pe) ? ` + 1G${n(d.pe)}` : ""} mm²`, "m", L, pos(d.pe) ? (L ? "" : falta) : sinPe, !pos(d.pe), sinMando);
       else {
-        fila(DER, `Cable ${tipo} ${n(d.s)} mm²`, "m", metros(k - 1), L ? "" : falta, false, sinMando);
+        fila(DER, `Cable ${tipo} ${n(d.s)} mm²`, "m", largo(k - 1), L ? "" : falta, false, sinMando);
         if (pos(d.pe)) fila(DER, `Cable ${tipo} ${n(d.pe)} mm²`, "m", L, PE_APARTE + (L ? "" : " " + falta));
         else fila(DER, "Conductor de protección de la derivación individual (sección pendiente)", "m", L, sinPe, true);
       }
@@ -2477,13 +2496,13 @@ const META = {"source_commit": "3d364fcd", "pagina": "materiales-presupuesto.htm
           fila(INT, `Interruptor automático${y ? " " + y : ""}${pos(c.In) ? ` ${n(c.In)} A` : ""}${q.curva ? ` curva ${q.curva}` : ""}`, "ud", 1, bien ? "" : "Falta el calibre, la tensión o la curva: complétalo en el editor unifilar.", !bien);
           if (!pos(c.s) || !pos(c.L) || !y) { sinDato.push((q.general ? "" : q.id + "-") + c.nombre); continue; }
           const [m, con] = cable(c, x.calc), al = /^al/i.test(c.material || "");   // los nombres de cable() son de cobre
-          fila(INT, al ? `Cable de aluminio ${m === 1 ? `multiconductor ${c.U === 400 ? 5 : 3}G` : ""}${n(c.s)} mm²` : con, "m", Math.round(m * c.L * 100) / 100, al ? "Elige el tipo de cable de aluminio." : "", al);
+          fila(INT, al ? `Cable de aluminio ${m === 1 ? `multiconductor ${c.U === 400 ? 5 : 3}G` : ""}${n(c.s)} mm²` : con, "m", m * c.L, al ? "Elige el tipo de cable de aluminio." : "", al);
           if (pos(c.tubo)) fila(INT, `Tubo Ø ${n(c.tubo)} mm`, "m", c.L);
           else if (x.calc.metodo !== "C") sinTubo.push(c.L);
         }
       }
     }
-    if (sinTubo.length) fila(INT, "Tubo de los circuitos (diámetro pendiente)", "m", Math.round(sinTubo.reduce((a, v) => a + v, 0) * 100) / 100, "El diámetro sale de las medidas del cable elegido.", true);
+    if (sinTubo.length) fila(INT, "Tubo de los circuitos (diámetro pendiente)", "m", sinTubo.reduce((a, v) => a + v, 0), "El diámetro sale de las medidas del cable elegido.", true);
     if (sinDato.length) fila(INT, "Cable y tubo de circuitos sin longitud o sección", "m", null, `Escríbela en el editor unifilar: ${sinDato.join(", ")}.`.slice(0, 290), true);
     if (x.fv) fila(INT, "Equipos de la instalación fotovoltaica", "ud", null, "Módulos, inversores, baterías y protecciones de la hoja de generación.", true);
     for (const m of x.mandos || []) fila(INT, m.concepto, "ud", 1, m.nota, m.porDefinir, m.supuesto);
@@ -2622,7 +2641,94 @@ const META = {"source_commit": "3d364fcd", "pagina": "materiales-presupuesto.htm
       ...(f === gen[0] && dudas.length ? { supuesto: [...dudas, f.supuesto].filter(Boolean).join("; "), ...(!distinto.length && !f.supuesto ? { supuestoCantidad: true } : {}) } : {}),
       ...(llaves && /^Llaves de corte, uniones/.test(f.concepto) ? { concepto: UNIONES } : {}) })).concat(nuevas);
   }
-  return { listaUnifilar, unirElectrico, listaHidraulica, unirTermico, PIEZA, FUERA };
+  return { metros, listaUnifilar, unirElectrico, listaHidraulica, unirTermico, PIEZA, FUERA };
+});
+
+/* NEXELLdox — del presupuesto de la obra a la página 2 de la memoria técnica de diseño (MTD). Sin pantalla.
+ *
+ * «Materiales y presupuesto» guarda con la obra el resumen de su parte eléctrica (resumen) y el asistente eléctrico propone con él las
+ * casillas «Presupuesto» del paso 7 (propuesta). Solo pasa lo que está completo y es de la misma lista de materiales:
+ *   - materiales: suma de las líneas de cada partida, que son las del impreso; importes sin IVA, a céntimos;
+ *   - mano de obra: el presupuesto no la reparte por partidas. CRITERIO NEXELL, no es norma: va entera en «Instalación interior»; así el
+ *     total del impreso es el del presupuesto, y quien instala puede repartirla;
+ *   - legalización y trámites: el impreso solo tiene materiales y mano de obra; no pasan;
+ *   - con calefacción o climatización en el mismo presupuesto, la mano de obra y «Otros» son de las dos instalaciones: no se adivina el reparto.
+ */
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) module.exports = factory();
+  else root.NexellPresupuestoMTD = factory();
+})(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+  const PROPIAS = ["puesta_tierra", "punto_medida", "derivaciones", "instalacion_interior"], PARTIDAS = [...PROPIAS, "otros"];
+  /** Señal de una lista de materiales: si cambia el cálculo, el presupuesto que se hizo con la anterior ya no vale. */
+  function huella(lista) {
+    const t = JSON.stringify((lista || []).map((m) => [m.cap, m.concepto, m.ud, m.cantidad == null ? null : m.cantidad]));
+    let h = 5381n;
+    for (let i = 0; i < t.length; i++) h = (h * 33n + BigInt(t.charCodeAt(i))) & 0xffffffffffffffffn;
+    return h.toString(36);
+  }
+  /** vista = NexellPresupuesto.calcular(…); lista = la del asistente eléctrico; conTermica: hay materiales del térmico; falta: el
+   *  presupuesto ha perdido la lista eléctrica. Importes en céntimos. Devuelve null si no hay nada eléctrico que llevar. */
+  function resumen(vista, lista, conTermica, falta) {
+    const ls = vista.lineas.filter((l) => !l.excluida), caps = conTermica ? PROPIAS : PARTIDAS;
+    const mat = ls.filter((l) => caps.includes(l.cap)), mo = ls.filter((l) => l.cap === "mano_obra");
+    if (!mat.length || falta) return null;
+    const suma = (x) => Number(x.reduce((a, l) => a + l.importe, 0n));
+    const r = { huella: huella(lista), termica: !!conTermica, pendientes: mat.concat(conTermica ? [] : mo).filter((l) => l.importe === null).length };
+    if (r.pendientes) return r;
+    r.materiales = Object.fromEntries(caps.map((k) => [k, suma(mat.filter((l) => l.cap === k))]).filter(([, v]) => v > 0));
+    if (!conTermica) r.mano_obra = suma(mo);
+    return r;
+  }
+  /** Para quién es una obra: titular (NIF y nombre) y vivienda. "" si no dice nada. */
+  function quien(o) {
+    if (!o) return "";
+    const t = o.titular || {}, e = o.emplazamiento || {}, n = (s) => String(s || "").toUpperCase().replace(/[\s.\-]/g, "");
+    // la localidad al final: la misma vía y número en otro municipio es otra vivienda (Codex PR 447)
+    const h = [t.nif, t.nombre, t.apellido1, t.apellido2, e.via, e.numero, e.bloque, e.portal, e.escalera, e.piso, e.puerta, e.cp,
+      String(e.localidad || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")].map(n);
+    return h.some(Boolean) ? h.join("|") : "";
+  }
+  /** ¿Se contradicen? Solo cuenta lo escrito en los dos: completar después el NIF o el piso no es otro cliente. */
+  function difiere(a, b, desde, hasta) {
+    const x = String(a || "").split("|"), y = String(b || "").split("|");
+    return !!(a && b) && x.length === y.length && x.some((v, i) => i >= desde && i < hasta && v && y[i] && v !== y[i]);
+  }
+  const otroTitular = (a, b) => difiere(a, b, 0, 4);   // los 4 primeros son el titular; la dirección corregida solo se avisa
+  const cts = (v) => Number.isSafeInteger(v) && v >= 0;
+  /** Lo guardado, revisado: null si no se entiende. */
+  function limpiar(r) {
+    if (!r || typeof r !== "object" || typeof r.huella !== "string" || !cts(r.pendientes)) return null;
+    const o = { huella: r.huella, termica: r.termica === true, pendientes: r.pendientes };
+    if (o.pendientes) return o;
+    const m = r.materiales;
+    if (!m || typeof m !== "object" || !Object.entries(m).every(([k, v]) => PARTIDAS.includes(k) && cts(v)) || (!o.termica && !cts(r.mano_obra))) return null;
+    return { ...o, materiales: { ...m }, ...(o.termica ? {} : { mano_obra: r.mano_obra }) };
+  }
+  /** El resumen guardado con la obra abierta en este navegador (solo lee). obra = la de esta pestaña: si en otra se ha abierto otra, null. */
+  function guardado(obra) {
+    try { return obra !== null && localStorage.getItem("nexell.obras.actual") !== obra ? null : limpiar(JSON.parse(localStorage.getItem("nexell.presupuesto.obra")).datos.mtd); }
+    catch (e) { return null; }
+  }
+  /** Para quién se hizo el presupuesto guardado con la obra abierta: "" si no lo dice. */
+  function para() {
+    try { return String(JSON.parse(localStorage.getItem("nexell.presupuesto.obra")).datos.para.huella || ""); } catch (e) { return ""; }
+  }
+  const euros = (c) => `${Math.floor(c / 100)}.${String(c % 100).padStart(2, "0")}`;
+  /** otro: el presupuesto se hizo para otro titular y aún no se ha confirmado que es el mismo cliente.
+   *  Qué proponer en las casillas: { m: {partida: "123.45"}, o: {…}, total (céntimos) | null, nota }. */
+  function propuesta(guardado, lista, otro) {
+    const r = limpiar(guardado), nada = (nota) => ({ m: {}, o: {}, total: null, nota });
+    if (!r) return nada("");
+    if (otro) return nada("El presupuesto de esta obra se hizo para otro titular. Ábrelo y confirma que es para este cliente para traer los importes.");
+    if (r.huella !== huella(lista)) return nada("El cálculo ha cambiado desde que hiciste el presupuesto. Abre «Materiales y presupuesto» y guárdalo para traer los importes.");
+    if (r.pendientes) return nada(`Al presupuesto de esta obra le ${r.pendientes === 1 ? "falta 1 línea" : `faltan ${r.pendientes} líneas`} por completar. Cuando esté, los importes salen aquí.`);
+    const m = Object.fromEntries(Object.entries(r.materiales).map(([k, v]) => [k, euros(v)])), sm = Object.values(r.materiales).reduce((a, v) => a + v, 0);
+    if (r.termica) return { m, o: {}, total: null, nota: "Materiales del presupuesto de esta obra, sin IVA. La mano de obra y «Otros» incluyen la instalación térmica: escribe aquí la parte eléctrica." };
+    return { m, o: r.mano_obra ? { instalacion_interior: euros(r.mano_obra) } : {}, total: sm + r.mano_obra,
+      nota: "Importes del presupuesto de esta obra, sin IVA ni trámites. La mano de obra va entera en «Instalación interior» (criterio NEXELL, no es norma: el presupuesto no la reparte); cámbiala si quieres." };
+  }
+  return { PARTIDAS, huella, quien, difiere, otroTitular, para, resumen, limpiar, guardado, propuesta };
 });
 
 </script>
@@ -2646,7 +2752,7 @@ const IVA_TXT = { general: "21 % · general", renovacion: "10 % · reforma o rep
   inversion: "Sin IVA · lo declara el cliente (inversión del sujeto pasivo)" };
 const IVA_NOTA = {
   general: "",
-  renovacion: "Vale si se cumple todo: el cliente es un particular que usa la vivienda, una comunidad de propietarios o quien la alquila como vivienda habitual; la vivienda se terminó hace al menos 2 años; tus materiales no pasan del 40 % de la base; y te pagan con tarjeta, transferencia, cheque nominativo o ingreso en cuenta.",
+  renovacion: "Vale si se cumple todo: el cliente es un particular que usa la vivienda, una comunidad de propietarios o quien la alquila como vivienda habitual; la vivienda se terminó hace al menos 2 años; lo que te cuestan tus materiales no pasa del 40 % de la base; y te pagan con tarjeta, transferencia, cheque nominativo o ingreso en cuenta.",
   obra_nueva: "Vale con contrato directo entre el promotor y tú, para construir o rehabilitar un edificio con al menos la mitad de la superficie construida destinada a viviendas.",
   inversion: "Vale si el cliente es empresa o profesional y la obra es de urbanización, o de construcción o rehabilitación de un edificio: trabajas para el promotor, o para el contratista principal u otro subcontratista." };
 
@@ -2670,7 +2776,8 @@ function leeDibujo(k) {
   try {
     const o = JSON.parse(localStorage.getItem(c.clave) || "null");
     if (!o || o.formato !== P.FORMATO || !o.datos) return vacio;
-    const u = NexellObra.normalizar({ termica: { materiales: c.lista(o.datos) } }).termica;   // la misma revisión que la lista de un asistente
+    // la lista guardada con el esquema puede traer metros sin redondear (8,125 × 3): se leen a centímetros, como los que se guardan ahora
+    const u = NexellObra.normalizar({ termica: { materiales: (c.lista(o.datos) || []).map((f) => (f && typeof f.cantidad === "number" ? { ...f, cantidad: NexellMaterialesDibujo.metros(f.cantidad) } : f)) } }).termica;   // la misma revisión que la lista de un asistente
     const t = c.cajetin(o.datos);
     return { hay: true, lista: u ? u.materiales : [], fecha: o.guardado, titular: txt(t.tit), dir: txt(t.dir), mun: txt(t.mun) };
   } catch (e) { return vacio; }
@@ -2697,21 +2804,11 @@ function leeObra() { OBRA = NexellObra.leer(); DIBUJO = Object.fromEntries(ASIS.
 // cambia de cliente o de vivienda sin «Nueva obra», el presupuesto lo dice y se imprime como borrador hasta que el
 // instalador lo confirme (prueba de expedientes completos, 25/12/2026, G1: salía a nombre de otra clienta con el número,
 // las notas y los precios de la primera, sin aviso)
-function huella(o) {
-  if (!o) return "";
-  const t = o.titular || {}, e = o.emplazamiento || {}, n = (s) => String(s || "").toUpperCase().replace(/[\s.\-]/g, "");
-  // la localidad al final: la misma vía y número en otro municipio es otra vivienda (Codex PR 447)
-  const h = [t.nif, t.nombre, t.apellido1, t.apellido2, e.via, e.numero, e.bloque, e.portal, e.escalera, e.piso, e.puerta, e.cp,
-    String(e.localidad || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")].map(n);
-  return h.some(Boolean) ? h.join("|") : "";
-}
+const huella = NexellPresupuestoMTD.quien;
 // solo cuenta lo escrito en los dos: completar después el NIF o el piso no es otro cliente. Las 4 primeras son el titular:
 // otro titular = otro cliente (borrador hasta confirmarlo); solo la dirección corregida es un aviso, sin borrador (revisión
 // del hilo de expedientes sobre el PR 447: una errata en el número no es otra obra)
-const difiere = (desde, hasta) => {
-  const h = huella(OBRA), a = (E.para && E.para.huella || "").split("|"), b = h.split("|");
-  return !!(h && E.para && E.para.huella) && a.length === b.length && a.some((x, i) => i >= desde && i < hasta && x && b[i] && x !== b[i]);
-};
+const difiere = (desde, hasta) => NexellPresupuestoMTD.difiere(E.para && E.para.huella, huella(OBRA), desde, hasta);
 const otroCliente = () => difiere(0, 4);
 const otraDireccion = () => !otroCliente() && difiere(4, 99);
 
@@ -2793,8 +2890,9 @@ function pintaAvisos() {
   if (n("cantidad")) l.push(["w", `Sin cantidad: ${R.pendientes.filter((p) => p.falta.includes("cantidad")).map((p) => esc(p.concepto || "línea sin nombre")).join("; ")}.`]);
   if (P.aEntero(E.merma || "0", 2) === null) l.push(["e", "La merma no es un número."]);
   const m = R.limite;
-  if (m && m.estado === "supera") l.push(["e", `Tus materiales son el ${m.pct} % de la base y con el 10 % de IVA su coste no puede pasar del ${m.max} % (${esc(R.iva.cita)}, letra c). Aquí se compara tu precio de venta: si su coste de compra tampoco baja de ese límite, aplica el 21 %.`]);
-  if (m && m.estado === "cumple") l.push(["ok", `Materiales: ${m.pct} % de la base; el máximo para este IVA es el ${m.max} % (${esc(R.iva.cita)}, letra c).`]);
+  // la ley mira el coste (art. 91.Uno.2.10.º c): «su coste no exceda del 40 por ciento») y aquí solo se conoce el precio de venta: se dice el tope y quien compra lo comprueba
+  if (m && m.estado === "supera") l.push(["w", `Tus materiales suman ${P.euros(R.material)} a precio de venta, ${P.euros(m.exceso)} más que el ${m.max} % de la base (${P.euros(m.tope)}). Lo que cuenta es lo que te cuestan a ti: hasta ${P.euros(m.tope)}, esta condición del 10 % se cumple; si te cuestan más, aplica el 21 % (${esc(R.iva.cita)}, letra c).`]);
+  if (m && m.estado === "dentro") l.push(["i", `Materiales a precio de venta: ${P.euros(R.material)}. El 10 % vale si a ti no te cuestan más de ${P.euros(m.tope)}, el ${m.max} % de la base (${esc(R.iva.cita)}, letra c).`]);
   if (m && m.estado === "pendiente") l.push(["i", `Con todos los precios se comprueba que los materiales no pasen del ${m.max} % de la base (${esc(R.iva.cita)}, letra c).`]);
   if (otroCliente()) l.push(["w", "La obra ha cambiado de titular desde este presupuesto: revísalo arriba."]);
   if (!cliente().nombre) l.push(["w", "Falta el nombre del cliente: se escribe en el asistente."]);
@@ -2885,9 +2983,12 @@ function pintaImpreso() {
     <div class="firma"><div>Por la empresa</div><div>Conforme, el cliente</div></div></div>`;
 }
 
+// la parte eléctrica, para la página 2 de la memoria técnica (la lee el asistente eléctrico): siempre con las cuentas de ahora
+const resumenMTD = () => NexellPresupuestoMTD.resumen(P.calcular(E, MAT, IVAS), delAsis("unifilar"), listaDe("termica").length > 0 || E.con.includes("termica"), otroCliente() || perdidas().some(([k]) => k === "unifilar"));   // de otro cliente, hasta que se confirme, no pasa a su memoria
+
 // ---------- lo que hace el instalador ----------
 const SESION = NexellSesion.crear({ clave: P.CLAVE, obra: true, inicio: $("bInicio").getAttribute("href"),
-  leer: () => E, restaurar: (d) => { E = P.limpiar(d); },
+  leer: () => ({ ...E, mtd: resumenMTD() }), restaurar: (d) => { E = P.limpiar(d); },
   el: { inicio: $("bInicio"), guardar: $("bGuardar"), guardarSalir: $("bGuardarSalir"), nueva: $("bNueva"), indicador: $("estadoGuardado"), dialogo: $("dlgSalir") } });
 const linea = (k) => R.lineas.find((l) => l.clave === k);
 const filaDe = (k) => (k.startsWith("propia:") ? E.propias.find((p) => "propia:" + p.id === k)
@@ -3013,8 +3114,11 @@ window.addEventListener("afterprint", () => { document.title = TITULO; });
 document.addEventListener("click", (ev) => { const a = ev.target.closest("a[data-ir]"); if (a) { ev.preventDefault(); SESION.pedirSalida(a.getAttribute("href")); } });
 
 // ---------- al abrir ----------
+function guardadoDespues() {
+  try { const o = JSON.parse(localStorage.getItem("nexell.presupuesto.obra")); return !!SESION.guardadoEn && !!o && o.guardado !== SESION.guardadoEn; } catch (e) { return false; }
+}
 function alDia() {   // lista y tarifa de ahora; los precios de la tarifa solo entran en las líneas que aún no se han tocado
-  const antes = JSON.stringify(E);
+  const antes = JSON.stringify(E), paraAntes = JSON.stringify(E.para || null);
   leeObra(); TARIFA = leeTarifa();
   if (MAT.length && !E.vista) E.vista = P.foto(MAT);
   E.con = ASIS.map(([k]) => k).filter((k) => E.con.includes(k) || listaDe(k).length);
@@ -3027,7 +3131,11 @@ function alDia() {   // lista y tarifa de ahora; los precios de la tarifa solo e
   }
   P.ponTarifa(E, MAT, TARIFA);
   // sin obra no se guarda nada: abrir la página vacía no crea una obra; con materiales, el presupuesto ya es parte de ella
-  if (MAT.length && (!SESION.guardadoEn || JSON.stringify(E) !== antes)) SESION.cambio();
+  // un presupuesto ya guardado solo con líneas a mano también guarda para quién es (Codex, nexell-docs #198)
+  // lo guardado es de otra pestaña y esta sigue con lo anterior: solo se escribe encima si lo pide el instalador
+  if (guardadoDespues()) return pintaTodo();
+  if (!MAT.length && SESION.guardadoEn && JSON.stringify(E.para || null) !== paraAntes) SESION.cambio();
+  if (MAT.length && (!SESION.guardadoEn || JSON.stringify(E) !== antes || JSON.stringify(NexellPresupuestoMTD.limpiar(resumenMTD())) !== JSON.stringify(NexellPresupuestoMTD.guardado(SESION.obra)))) SESION.cambio();
   pintaTodo();
 }
 $("p-iva").innerHTML = Object.keys(IVAS).map((k) => `<option value="${k}">${IVA_TXT[k]}</option>`).join("");

@@ -870,6 +870,11 @@ button,summary,.pin{touch-action:manipulation}.fi{touch-action:pan-y}
     for (const k of LISTAS) { const q = limpiarLista(k, d && d[k]); if (q) n[k] = q; }
     return n;
   }
+  function centimetros(x) {
+    if (typeof x !== "number" || !isFinite(x) || x <= 0) return null;
+    const [m, e] = x.toPrecision(14).split("e");
+    return Math.round(Number(`${m}e${Number(e || 0) + 2}`)) / 100 || null;
+  }
   const fechaISO = (x) => { const f = txt(x); return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/.test(f) && !isNaN(Date.parse(f)) ? f : ""; };
   function limpiarLista(k, t) {
     const m = t && typeof t === "object" ? limpiarMateriales(t.materiales) : null;
@@ -891,7 +896,7 @@ button,summary,.pin{touch-action:manipulation}.fi{touch-action:pan-y}
       if (!x || typeof x !== "object" || !/^[a-z_]{1,40}$/.test(x.cap) || !txt(x.concepto) || txt(x.concepto).length > 300 || !["ud", "m"].includes(x.ud)) return null;
       const q = x.cantidad;
       if (q !== null && !(typeof q === "number" && isFinite(q) && q > 0)) return null;
-      const r = { cap: x.cap, concepto: txt(x.concepto), ud: x.ud, cantidad: q };
+      const r = { cap: x.cap, concepto: txt(x.concepto), ud: x.ud, cantidad: x.ud === "m" ? centimetros(q) : q };
       if (txt(x.nota)) r.nota = txt(x.nota).slice(0, 300);
       if (x.porDefinir === true) r.porDefinir = true;
       if (txt(x.supuesto)) { r.supuesto = txt(x.supuesto).slice(0, 200); if (x.supuestoCantidad === true) r.supuestoCantidad = true; }
@@ -1112,7 +1117,7 @@ button,summary,.pin{touch-action:manipulation}.fi{touch-action:pan-y}
     avisar(op.caja, `La obra activa (${origen(act)}) es otra: ${resumen(act) || "otro titular o dirección"}.`, "Usar sus datos", traer);
     return "distinta";
   }
-  return { CLAVE, FORMATO, DIRECCION, TITULAR, USOS, nuevoId, leer, publicar, olvidar, mismaObra, identificada, distintos, resumen, alAbrir, avisar, normalizar };
+  return { CLAVE, FORMATO, DIRECCION, TITULAR, USOS, nuevoId, leer, publicar, olvidar, mismaObra, identificada, distintos, resumen, alAbrir, avisar, normalizar, centimetros };
 });
 if (typeof NexellDatos === "undefined") {
 (function (root, factory) {
@@ -1547,7 +1552,11 @@ if (typeof NexellDatos === "undefined") {
     VAL.set.call(el, conComa(v));
     if (!fijo(el) && v === "" && ambiguos.has(sitio(el))) el.nxTexto = ambiguos.get(sitio(el));
   }
-  api.pon = (el, v) => { const n = el.__nxNum && typeof v === "string" && v.trim() !== "" ? Number(v) : NaN; el.value = Number.isFinite(n) ? n : v == null ? "" : v; };
+  api.pon = (el, v) => {
+    const n = el.__nxNum && typeof v === "string" && v.trim() !== "" ? Number(v) : NaN, t = conComa(v).trim();
+    if (Number.isFinite(n) && normaliza(t) !== null) el.nxTexto = t;
+    else el.value = Number.isFinite(n) ? n : v == null ? "" : v;
+  };
   const repasa = (raiz) => {
     if (raiz.matches && raiz.matches('input[type="number"]')) mejora(raiz);
     if (raiz.querySelectorAll) raiz.querySelectorAll('input[type="number"]').forEach(mejora);
