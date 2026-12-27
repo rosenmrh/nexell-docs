@@ -170,7 +170,7 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
 /* ancho fijo: al pasar de «Sin cambios» a «Guardado…» los botones no se mueven bajo el ratón (se perdía el primer clic) */
 .nx-cab .guardado{font-size:10.5px;color:var(--nx-guardado);opacity:1;white-space:nowrap;min-width:150px;text-align:right}
 .nx-cab .guardado.sucio{color:var(--nx-sucio);font-weight:600}.nx-cab .guardado.fallo{color:var(--nx-fallo);font-weight:600}
-dialog.salir{border:1px solid var(--line);border-radius:0;padding:16px;max-width:380px;color:var(--ink)}
+dialog.salir{margin:auto;border:1px solid var(--line);border-radius:0;padding:16px;max-width:380px;color:var(--ink)}   /* centrado aunque la página ponga margin:0 a todo */
 dialog.salir::backdrop{background:var(--nx-dlg-fondo)}
 dialog.salir p{margin-bottom:12px;font-size:13px}
 dialog.salir .acc{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
@@ -261,6 +261,8 @@ dialog.nx-obras{margin:auto;max-width:560px;width:calc(100% - 24px);max-height:c
 dialog.nx-obras h2{font-size:16px;margin:0 0 6px}
 dialog.nx-obras .nota{font-size:12px;color:var(--mut)}
 dialog.nx-obras .err{color:var(--nx-fallo);font-size:12.5px}
+dialog.nx-obras .ok{color:var(--nx-ok,#1F6F43);font-size:12.5px}
+dialog.nx-obras .nota b{color:var(--nx-fallo)}
 dialog.nx-obras .lista{list-style:none;margin:0 0 12px;padding:0}
 dialog.nx-obras .lista li{display:flex;align-items:center;gap:6px;padding:7px 0;border-bottom:1px solid var(--line)}
 dialog.nx-obras .lista li span{flex:1;min-width:0}
@@ -300,11 +302,15 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
   const PAUSA_AUTOGUARDADO = 1200;                     // ms sin escribir antes de guardar solo
   // los huecos de las herramientas que forman una obra (el editor hidráulico, al llegar, añade aquí el suyo)
   const CLAVES_OBRA = ["nexell.termico.obra", "nexell.electrico.obra", "nexell.unifilar.obra", "nexell.hidraulico.obra",
-    "nexell.presupuesto.obra", "nexell.gas.obra", "nexell.foto_cuadro.obra", "nexell.foto_instalacion.obra"];
+    "nexell.presupuesto.obra", "nexell.gas.obra", "nexell.foto_cuadro.obra", "nexell.foto_instalacion.obra",
+    "nexell.irve.obra"];
   const ACTIVA = "nexell.obra.activa";                 // titular, dirección, estancias y esquema comunes (nexell_obra.js)
   const INDICE = "nexell.obras.indice", ACTUAL = "nexell.obras.actual", PREF = "nexell.obras.";
   const NOMBRE_HERR = { "nexell.termico.obra": "térmico", "nexell.electrico.obra": "eléctrico", "nexell.unifilar.obra": "unifilar",
-    "nexell.hidraulico.obra": "hidráulico", "nexell.presupuesto.obra": "presupuesto", "nexell.gas.obra": "gas", "nexell.foto_cuadro.obra": "foto del cuadro", "nexell.foto_instalacion.obra": "foto de la instalación" };
+    "nexell.hidraulico.obra": "hidráulico", "nexell.presupuesto.obra": "presupuesto", "nexell.gas.obra": "gas", "nexell.foto_cuadro.obra": "foto del cuadro", "nexell.foto_instalacion.obra": "foto de la instalación",
+    "nexell.irve.obra": "recarga" };
+  // la calculadora de sección de cable, parte de la obra desde el 25/12/2026 (aparte, para no chocar con otras herramientas)
+  CLAVES_OBRA.push("nexell.calculadora_cable.obra"); NOMBRE_HERR["nexell.calculadora_cable.obra"] = "sección de cable";
 
   // ---------- «Mis obras»: archivo de obras en este navegador ----------
   function alm() { try { const a = window.localStorage; a.getItem(INDICE); return a; } catch (e) { return null; } }
@@ -320,22 +326,35 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     } catch (e) { /* sin nombre */ }
     return "";
   }
-  /** Guarda en «Mis obras» la obra que está abierta (lo de todas las herramientas de obra). true si cabe. */
-  function archivar() {
-    const a = alm();
-    if (!a) return false;
+  /** Lo de todas las herramientas de la obra abierta, tal como está en el navegador. */
+  function partesAbiertas(a) {
     const partes = {};
     for (const k of CLAVES_OBRA) { const v = a.getItem(k); if (v !== null) partes[k] = v; }
+    return partes;
+  }
+  /** Guarda en «Mis obras» la obra que está abierta (lo de todas las herramientas de obra). true si cabe.
+   *  Mientras sigue abierta, sus datos ya están en las herramientas: en «Mis obras» solo se apunta (sin copiarlos otra vez,
+   *  auditoría del 27/12/2026, 1.4: la misma obra ocupaba el doble). La copia entera se hace al dejarla
+   *  («Nueva obra», abrir otra): `completa`. Como siempre, lo que vale es lo que tienen las herramientas abiertas. */
+  function archivar(completa) {
+    const a = alm();
+    if (!a) return false;
+    const partes = partesAbiertas(a);
     const activa = a.getItem(ACTIVA);
     if (!Object.keys(partes).length && activa === null) return true;          // nada escrito: nada que archivar
     let id = a.getItem(ACTUAL);
     if (!id || !/^[\w-]{1,40}$/.test(id)) id = nuevoId();
+    // mientras sigue abierta (también la primera vez, sin número aún) solo se apunta: los datos ya están en las herramientas
+    // (Codex E-20261227-38: la primera vez se guardaba entera y la obra quedaba dos veces)
+    const ligera = !completa;
     const ahora = new Date().toISOString();
     // si falla un paso, se deja todo como estaba: ni archivo huérfano fuera de la lista ni índice a medias (Codex PR 264)
     const claves = [PREF + id, INDICE, ACTUAL], previo = {};
     for (const k of claves) previo[k] = a.getItem(k);
     try {
-      a.setItem(PREF + id, JSON.stringify({ formato: FORMATO, guardado: ahora, activa, partes }));
+      // la ligera se escribe en el mismo sitio y antes de nada se quita la entera: así cabe aunque el navegador vaya justo
+      if (ligera) { a.removeItem(PREF + id); a.setItem(PREF + id, JSON.stringify({ formato: FORMATO, guardado: ahora, abierta: true })); }
+      else a.setItem(PREF + id, JSON.stringify({ formato: FORMATO, guardado: ahora, activa, partes }));
       const l = indice(a).filter((x) => x.id !== id);
       l.unshift({ id, nombre: nombreObra(activa), actualizado: ahora, herramientas: Object.keys(partes).map((k) => NOMBRE_HERR[k]) });
       a.setItem(INDICE, JSON.stringify(l));
@@ -369,7 +388,7 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
   /** Otra obra vacía en todas las herramientas; la de ahora queda en «Mis obras». false si no se pudo archivar. */
   function nuevaObra() {
     const a = alm();
-    if (!a || !archivar()) return false;
+    if (!a || !archivar(true)) return false;
     vaciarAbierta(a);
     return true;
   }
@@ -380,19 +399,26 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     let o = null;
     try { o = JSON.parse(a.getItem(PREF + id) || "null"); } catch (e) { o = null; }
     if (!o || o.formato !== FORMATO || !o.partes || typeof o.partes !== "object") return false;
-    if (!archivar()) return false;
+    if (!archivar(true)) return false;
     // si algo no cabe a medias, se vuelve a dejar la obra de antes tal cual: nunca queda una mezcla (Codex PR 264)
     const claves = CLAVES_OBRA.concat([ACTIVA, ACTUAL]), antes = {};
     for (const k of claves) antes[k] = a.getItem(k);
+    // la obra que se abre pasa a las herramientas y en «Mis obras» queda solo apuntada (abierta): así no está dos veces
+    // (Codex E-20261227-38). Su registro entero se quita antes de escribir las partes, para que quepan, y se repone si algo falla
+    const reg = a.getItem(PREF + id);
     try {
       vaciarAbierta(a);
+      a.removeItem(PREF + id);
       for (const k of CLAVES_OBRA) if (typeof o.partes[k] === "string") a.setItem(k, o.partes[k]);
       if (typeof o.activa === "string") a.setItem(ACTIVA, o.activa);
       a.setItem(ACTUAL, id);
+      a.setItem(PREF + id, JSON.stringify({ formato: FORMATO, guardado: new Date().toISOString(), abierta: true }));
       return true;
     } catch (e) {
       try {
         for (const k of claves) a.removeItem(k);
+        a.removeItem(PREF + id);
+        a.setItem(PREF + id, reg);
         for (const k of claves) if (antes[k] !== null) a.setItem(k, antes[k]);
       } catch (e2) { /* lo de antes ya cabía: no debería fallar */ }
       return false;
@@ -406,10 +432,150 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     catch (e) { return false; }
   }
 
+  // ---------- copia de una obra entera en un archivo (auditoría del 27/12/2026, 1.4) ----------
+  // Las obras solo viven en este navegador: borrar sus datos las borra. La copia lleva lo de todas las herramientas y se
+  // recupera como una obra más de «Mis obras», sin tocar la que está abierta.
+  const TIPO_COPIA = "nexell.obra-completa", ABIERTA = "abierta-sin-lista";
+  /** La copia de la obra `id` (texto del archivo), o null si no hay nada que copiar. */
+  function copiaDe(id) {
+    const a = alm();
+    if (!a) return null;
+    let partes = null, activa = null;
+    // la abierta, de las herramientas; también si no está en la lista porque no cupo (id ABIERTA, Codex E-20261227-38)
+    if (id === ABIERTA || id === a.getItem(ACTUAL)) { partes = partesAbiertas(a); activa = a.getItem(ACTIVA); }
+    else {
+      let o = null;
+      try { o = JSON.parse(a.getItem(PREF + id) || "null"); } catch (e) { o = null; }
+      if (!o || o.formato !== FORMATO || !o.partes || typeof o.partes !== "object") return null;
+      partes = o.partes; activa = typeof o.activa === "string" ? o.activa : null;
+    }
+    if (!Object.keys(partes).length && activa === null) return null;
+    const fila = indice(a).find((x) => x.id === id) || {};
+    return JSON.stringify({ tipo: TIPO_COPIA, formato: FORMATO, copiada: new Date().toISOString(),
+      nombre: fila.nombre || nombreObra(activa), activa, partes });
+  }
+  /** Nombre del archivo de la copia: sin caracteres que los sistemas no admiten. */
+  function nombreCopia(nombre) {
+    const d = new Date(), dd = (n) => String(n).padStart(2, "0");
+    const n = String(nombre || "obra").replace(/[\\/:*?"<>|\u0000-\u001f]/g, "-").replace(/\s+/g, " ").trim().slice(0, 80) || "obra";
+    return `Obra NEXELL - ${n} - ${d.getFullYear()}-${dd(d.getMonth() + 1)}-${dd(d.getDate())}.nexell`;
+  }
+  /** Recupera una copia como obra nueva de «Mis obras» (no la abre ni toca la abierta). {id, nombre} o {error}. */
+  // La forma que pide cada herramienta para abrir su parte: la misma comprobación que hace su «restaurar» (Codex
+  // E-20261227-44). Si una parte no la cumple, la herramienta no podría abrirla: la copia no se da por buena.
+  const esObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+  const lista = (v, f) => Array.isArray(v) && v.every(f);
+  const FORMAS = {
+    // asistente/sesion.js, sesRestaurar: «obra guardada sin campos»
+    "nexell.electrico.obra": (d) => esObj(d) && esObj(d.campos),
+    // asistente_termico.html, restaurarObra: «obra guardada con otra forma»
+    "nexell.termico.obra": (d) => { const x = esObj(d) ? d.estado : null;
+      return esObj(x) && esObj(x.E) && lista(x.LOC, esObj) && lista(x.CERR, esObj) && esObj(x.SOLERA) && esObj(x.REFRIG)
+        && esObj(x.E4) && lista(x.E4.generadores, (g) => esObj(g) && Number.isInteger(g.uid) && esObj(g.editado))
+        && esObj(x.E5) && esObj(x.E5.circuitos) && esObj(x.E5.fechas) && esObj(x.E5.medidosPorGen); },
+    // unifilar/editor.js: «obra guardada sin cuadros», y E.inst se lee al abrir
+    "nexell.unifilar.obra": (d) => esObj(d) && esObj(d.E) && Array.isArray(d.E.cuadros) && esObj(d.E.inst),
+    // banco/comun/pantalla.js, valido(): piezas y tubos (el catálogo y el trazado los mira el esquema al abrirla)
+    // y cada tubo, de una boca a otra de piezas que estén en el esquema («1.in»: pieza 1, boca in; piezas.js, idDe)
+    "nexell.hidraulico.obra": (d) => { if (!esObj(d) || !lista(d.piezas, (x) => esObj(x) && typeof x.tipo === "string" && Number.isInteger(x.x) && Number.isInteger(x.y))) return false;
+      const ids = new Set(d.piezas.map((x) => String(x.id))), boca = (k) => typeof k === "string" && k.indexOf(".") > 0 && ids.has(k.slice(0, k.indexOf(".")));
+      return lista(d.tubos, (t) => esObj(t) && boca(t.a) && boca(t.b)); },
+    // foto/foto.js: «sin lista»
+    "nexell.foto_cuadro.obra": (d) => esObj(d) && Array.isArray(d.lista),
+    // foto/instalacion.js: «sin lista»
+    "nexell.foto_instalacion.obra": (d) => esObj(d) && Array.isArray(d.sala) && Array.isArray(d.colector),
+    // gas/asistente-gas.js e irve/asistente-irve.js, limpiar(); nexell_presupuesto.js, limpiar(): toman lo que entienden de un objeto
+    "nexell.gas.obra": esObj,
+    "nexell.irve.obra": esObj,
+    "nexell.presupuesto.obra": esObj,
+    // calculadora-seccion-cable: «cálculo guardado sin campos» (una lista también la abre)
+    "nexell.calculadora_cable.obra": (d) => esObj(d) && d.campos !== null && typeof d.campos === "object",
+  };
+  // Lo que solo se puede comprobar con la propia herramienta (Codex E-20261227-47): el esquema hidráulico mira su catálogo de
+  // piezas y traza los tubos. Su página registra aquí esa comprobación (comprobador); sin ella, la copia no se da por recuperada.
+  const SU_PAGINA = { "nexell.hidraulico.obra": "el esquema hidráulico" }, COMPROBADORES = {};
+  function comprobador(clave, fn) { if (typeof fn === "function") COMPROBADORES[clave] = fn; }
+  /** ¿Se podría abrir esta parte en su herramienta? true, false o "pendiente" (solo lo sabe su página). */
+  function parteBuena(clave, pv) {
+    if (!esObj(pv) || pv.formato !== FORMATO || !esObj(pv.datos)) return false;
+    const f = FORMAS[clave];
+    if (f && !f(pv.datos)) return false;
+    if (COMPROBADORES[clave]) { try { return !!COMPROBADORES[clave](JSON.parse(JSON.stringify(pv.datos))); } catch (e) { return false; } }
+    return SU_PAGINA[clave] ? "pendiente" : true;
+  }
+  function recuperarCopia(texto) {
+    const a = alm();
+    if (!a) return { error: "Este navegador no deja guardar obras." };
+    let o = null;
+    try { o = JSON.parse(texto); } catch (e) { o = null; }
+    if (!o || o.tipo !== TIPO_COPIA || !o.partes || typeof o.partes !== "object" || Array.isArray(o.partes))
+      return { error: "Ese archivo no es una copia de obra de «Mis obras»." };
+    if (o.formato !== FORMATO) return { error: "Esa copia es de otra versión de la aplicación y no se puede abrir aquí." };
+    // cada parte se neutraliza como una obra que llega de fuera (misma regla que el eléctrico, PR 399); lo que no se
+    // entiende no entra: ni herramientas desconocidas ni textos que no sean datos
+    const partes = {}, id = nuevoId(), fuera = [];
+    try {
+      for (const [k, v] of Object.entries(o.partes)) {
+        if (!CLAVES_OBRA.includes(k)) { fuera.push(k); continue; }       // de otra versión: se dice, no entra
+        if (typeof v !== "string") return { error: "La copia está dañada: no se ha recuperado nada." };
+        // cada parte, como la abre su herramienta (parteBuena). Una parte vacía, rota o con la forma de otra herramienta no
+        // se da por buena: la recuperación entera falla y no se apunta nada (Codex E-20261227-38 y E-20261227-44)
+        const pv = JSON.parse(v);
+        const buena = parteBuena(k, pv);
+        if (buena === "pendiente") return { error: `Esta copia lleva ${SU_PAGINA[k]}: recupérala desde «Mis obras» en ${SU_PAGINA[k]}, que es donde se puede comprobar. No se ha recuperado nada.`, pendiente: k };
+        if (!buena) return { error: `La copia está dañada (${NOMBRE_HERR[k] || k}): no se ha recuperado nada.` };
+        // el eléctrico es el único que lee su parte y la neutraliza él al abrirla (sesSegura, asistente/sesion.js), con
+        // sus excepciones: claves de «ambiguos» y textos que van a .value. Aquí solo se le quitan los prototipos, como al
+        // leer una ficha (legal.js); con limpia() perdía los «1.500» por aclarar y cambiaba «<» y «"» (Codex PR 595)
+        partes[k] = JSON.stringify(k === "nexell.electrico.obra" ? sinProto(JSON.parse(v)) : limpia(JSON.parse(v)));
+      }
+      var act = typeof o.activa === "string" ? limpia(JSON.parse(o.activa)) : null;
+      if (o.activa != null && (!act || typeof act !== "object" || Array.isArray(act))) return { error: "La copia está dañada: no se ha recuperado nada." };
+    } catch (e) { return { error: "La copia está dañada: no se ha recuperado nada." }; }
+    // la obra recuperada es otra obra: su marca pasa a la nueva, o NexellObra no la reconocería como la abierta (Codex PR 595)
+    if (act && typeof act === "object" && !Array.isArray(act) && "obra" in act) act.obra = id;
+    const activa = act === null ? null : JSON.stringify(act);
+    if (!Object.keys(partes).length && activa === null) return { error: "La copia no tiene datos de ninguna herramienta." };
+    const ahora = new Date().toISOString(), previo = a.getItem(INDICE);
+    const nombre = nombreObra(activa) || (typeof o.nombre === "string" ? neutro(o.nombre).slice(0, 200) : "");
+    try {
+      a.setItem(PREF + id, JSON.stringify({ formato: FORMATO, guardado: ahora, activa, partes }));
+      const l = indice(a);
+      l.unshift({ id, nombre, actualizado: ahora, herramientas: Object.keys(partes).map((k) => NOMBRE_HERR[k]) });
+      a.setItem(INDICE, JSON.stringify(l));
+      return { id, nombre, fuera };
+    } catch (e) {
+      try { a.removeItem(PREF + id); if (previo === null) a.removeItem(INDICE); else a.setItem(INDICE, previo); } catch (e2) { /* nada */ }
+      return { error: "No cabe en este navegador: descarga una copia de alguna obra vieja, bórrala y vuelve a probar." };
+    }
+  }
+  // Lo que ocupan los datos de NEXELL en este navegador (bytes: cada carácter, 2). Los navegadores dejan unos 5 MiB por sitio
+  // al almacenamiento local (MDN, «Storage quotas and eviction criteria», Web Storage). Aviso al pasar de 4 MiB: CRITERIO
+  // NEXELL (deja sitio para guardar la obra abierta un par de veces más), no es norma.
+  const TOPE_AVISO = 4 * 1024 * 1024;
+  function ocupado() {
+    const a = alm();
+    if (!a) return 0;
+    let n = 0;
+    try { for (let i = 0; i < a.length; i++) { const k = a.key(i); if (k && k.startsWith("nexell.")) n += 2 * (k.length + (a.getItem(k) || "").length); } }
+    catch (e) { /* lo contado */ }
+    return n;
+  }
+
   // Una obra que llega de un archivo se pinta con plantillas HTML: antes de usarla se neutraliza, con la misma regla que el eléctrico
   // (PR 399): «<», «>» y comillas dobles pasan a ‹ › ”, fuera las claves que tocan prototipos y los números no finitos.
   const NEUTRO = { "<": "\u2039", ">": "\u203a", '"': "\u201d" };
   const neutro = (t) => t.replace(/[<>"]/g, (c) => NEUTRO[c]);
+  function sinProto(x, prof) {
+    const n = prof || 0;
+    if (n > 40) throw new Error("datos anidados de más");
+    if (typeof x === "number") return Number.isFinite(x) ? x : null;
+    if (Array.isArray(x)) return x.map((v) => sinProto(v, n + 1));
+    if (!x || typeof x !== "object") return x;
+    const o = {};
+    for (const [k, v] of Object.entries(x)) if (!["__proto__", "constructor", "prototype"].includes(k)) o[k] = sinProto(v, n + 1);
+    return o;
+  }
   function limpia(x, prof) {
     const n = prof || 0;
     if (n > 40) throw new Error("datos anidados de más");
@@ -490,7 +656,7 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
       t.textContent = cambiada ? "En otra pestaña se ha abierto otra obra: esta ya no se guarda. Recarga la página para seguir"
         : fallo ? "No se ha podido guardar: el navegador no lo permite (¿ventana privada?)"
         : noRecuperada ? "No se ha podido abrir la obra guardada (es de otra versión)"
-        : otra ? "Guardada desde otra pestaña: si guardas aquí, la sustituyes"
+        : otra ? "Esta obra se ha cambiado en otra pestaña: recarga para ver lo último, o guarda aquí para quedarte con esto"
         : lleno ? "Guardada, pero no cabe en «Mis obras»: borra alguna obra vieja"
         : sucio ? "Cambios sin guardar"
         : (op.sinCambios && op.sinCambios()) || (guardadoEn ? "Guardado " + hora(guardadoEn)
@@ -504,7 +670,9 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     let soloAMano = false;
     // se guardan solas las herramientas de obra (obra: true) y las que lo piden (autoguardar: true, la calculadora); el banco
     // de pruebas, no: allí guardar es un gesto del alumno (y su migración de la versión anterior depende de él)
-    const auto = () => (op.autoguardar === true || (op.obra && op.autoguardar !== false)) && !soloAMano && !cambiada;
+    // tampoco con la misma obra guardada desde otra pestaña («otra»): escribiría encima sin que nadie lo decida; desde el
+    // aviso solo se guarda a mano, y al cerrar con cambios el navegador pregunta (coordinador 27/12, tras S-20261227-23)
+    const auto = () => (op.autoguardar === true || (op.obra && op.autoguardar !== false)) && !soloAMano && !cambiada && !otra;
     function cambio(opc) {
       if (cargando) return;
       soloAMano = !!(opc && opc.sinAutoguardar);
@@ -632,7 +800,7 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     });
     // otra pestaña con la misma herramienta ha guardado: se avisa antes de sustituir su obra
     window.addEventListener("storage", (ev) => {
-      if (ev.key === op.clave) { otra = true; pintar(); }
+      if (ev.key === op.clave) { otra = true; clearTimeout(temporizador); pintar(); }
       if (op.obra && (ev.key === ACTUAL || ev.key === null)) otraObra();
     });
     // al volver con «Atrás» desde la caché del navegador, la página sigue viva: el aviso de salida vuelve a valer
@@ -666,20 +834,47 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     document.body.appendChild(d);
     function pintarLista(msg) {
       const l = obras();
+      // la abierta, si no cupo en la lista (navegador lleno): sin fila no habría de dónde descargar su copia (Codex E-20261227-38)
+      if (!obraVacia() && !l.some((o) => o.abierta))
+        l.unshift({ id: ABIERTA, nombre: nombreObra(alm() && alm().getItem(ACTIVA)) || "Obra abierta", abierta: true, sinLista: true });
       d.innerHTML = `<h2 id="dlgObrasTit">Mis obras</h2>
         <p class="nota">Cada obra se guarda sola en este navegador, con lo de todas las herramientas. Al abrir una, todas pasan a ella.</p>
         ${msg ? `<p class="err" role="alert">${esc(msg)}</p>` : ""}
         ${l.length ? `<ul class="lista">${l.map((o) => `<li data-id="${esc(o.id)}"><span><b>${esc(o.nombre || "Obra sin titular ni dirección")}</b>
-          <small>${esc(hora(o.actualizado))}${o.herramientas && o.herramientas.length ? " · " + esc(o.herramientas.join(", ")) : ""}</small></span>
+          <small>${o.sinLista ? "No cabe en «Mis obras»: descarga su copia" : esc(hora(o.actualizado))}${o.herramientas && o.herramientas.length ? " · " + esc(o.herramientas.join(", ")) : ""}</small></span>
+          <button type="button" data-obras="copia" title="Descarga un archivo con esta obra entera, para guardarlo fuera del navegador">Copia</button>
           ${o.abierta ? `<em>Abierta</em>` : `<button type="button" data-obras="abrir">Abrir</button><button type="button" data-obras="borrar">Borrar</button>`}</li>`).join("")}</ul>`
           : `<p>Aún no hay obras guardadas.</p>`}
-        <div class="acc"><button type="button" data-obras="cerrar">Cerrar</button></div>`;
+        <p class="nota" data-obras-ocupado>${ocupado() >= TOPE_AVISO
+          ? `<b>El navegador está casi lleno</b> (${(ocupado() / 1048576).toFixed(1).replace(".", ",")} MB de unos 5 MB). Descarga una copia de las obras que ya no uses y bórralas de aquí.`
+          : "Si se borran los datos del navegador, se borran las obras: descarga una copia de las que importen."}</p>
+        <div class="acc"><button type="button" data-obras="recuperar">Recuperar una copia</button>
+          <button type="button" data-obras="cerrar">Cerrar</button></div>
+        <input type="file" data-obras-archivo accept=".nexell,application/json" hidden aria-label="Archivo con la copia de una obra">`;
     }
     d.addEventListener("click", (ev) => {
       const x = ev.target.closest("[data-obras]");
       if (!x) return;
       const acc = x.dataset.obras, li = x.closest("li"), id = li && li.dataset.id;
       if (acc === "cerrar") { d.close(); return; }
+      if (acc === "copia") {
+        // lo último escrito entra en la copia; si no se ha podido guardar, la copia saldría sin ello: se avisa y solo un
+        // segundo toque la descarga así (Codex PR 595)
+        const al = alm();
+        if (!antes() && al && (id === ABIERTA || id === al.getItem(ACTUAL)) && li.dataset.copiaSin !== "1") {
+          pintarLista("Los últimos cambios no se han podido guardar (¿el navegador no tiene sitio?): la copia saldría sin ellos.");
+          const b2 = d.querySelector(`li[data-id="${CSS.escape(id)}"] [data-obras="copia"]`);
+          if (b2) { b2.closest("li").dataset.copiaSin = "1"; b2.textContent = "Copia sin esos cambios"; }
+          return;
+        }
+        const t = copiaDe(id), fila = obras().find((o) => o.id === id);
+        if (!t) { pintarLista("Esa obra no tiene datos que copiar."); return; }
+        const url = URL.createObjectURL(new Blob([t], { type: "application/json" })), enl = document.createElement("a");
+        enl.href = url; enl.download = nombreCopia(fila && fila.nombre); document.body.appendChild(enl); enl.click(); enl.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        return;
+      }
+      if (acc === "recuperar") { d.querySelector("[data-obras-archivo]").click(); return; }
       if (acc === "borrar") {
         if (li.dataset.confirmar !== "1") { li.dataset.confirmar = "1"; x.textContent = "¿Borrarla del todo?"; return; }
         pintarLista(borrarObra(id) ? "" : "No se ha podido borrar.");
@@ -692,10 +887,22 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
         window.location.href = window.location.pathname + window.location.search;   // la herramienta abre la obra elegida
       }
     });
+    d.addEventListener("change", (ev) => {
+      const f = ev.target.closest("[data-obras-archivo]");
+      if (!f || !f.files || !f.files[0]) return;
+      f.files[0].text().then((t) => {
+        const r = recuperarCopia(t);
+        pintarLista(r.error || "");
+        if (!r.error) {
+          const p = d.querySelector(".nota"); if (p) p.insertAdjacentHTML("afterend", `<p class="ok" role="status">Recuperada: ${esc(r.nombre || "obra sin titular ni dirección")}. Pulsa «Abrir» para trabajar en ella.${r.fuera && r.fuera.length ? ` Se ha dejado fuera lo de ${r.fuera.length === 1 ? "una herramienta" : r.fuera.length + " herramientas"} que esta versión no tiene.` : ""}</p>`);
+        }
+      }, () => pintarLista("No se ha podido leer el archivo."));
+    });
     b.addEventListener("click", () => { pintarLista(antes() ? "" : "Los últimos cambios de esta obra no se han podido guardar todavía."); if (typeof d.showModal === "function") d.showModal(); else d.setAttribute("open", ""); });
   }
 
-  return { VERSION, FORMATO, CLAVES_OBRA, LANZADOR, crear, hora, limpia, archivar, obras, nuevaObra, abrirObra, borrarObra, lanzadorDeEstaPestana };
+  return { VERSION, FORMATO, CLAVES_OBRA, LANZADOR, crear, hora, limpia, archivar, obras, nuevaObra, abrirObra, borrarObra,
+    copiaDe, recuperarCopia, parteBuena, comprobador, ocupado, lanzadorDeEstaPestana };
 });
 
 /* NEXELLdox — la obra activa, común a todas las herramientas (D-40; TASK-UX-RELLENO P1, 19/12/2026).
@@ -716,6 +923,7 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
  *     se cambia. materiales = [{ cap, concepto, ud, cantidad | null, nota, porDefinir, supuesto, supuestoCantidad }], la lista de ese mismo cálculo: la abre
  *     «Materiales y presupuesto»; cantidad null = pendiente, nunca cero)
  *     termica: { fecha, materiales, intervencion: "nueva_construccion" | "reforma" (sin elegir, no va) } }   (25/12/2026: la lista del asistente térmico, con la misma forma y para lo mismo)
+ *     recarga: { fecha, materiales } }   (27/12/2026: la lista del asistente de recarga de vehículo eléctrico, igual)
  *   uso = equivalencia de NOMBRE entre los tipos de cada herramienta (CRITERIO NEXELL: no es norma ni da ningún número;
  *   cada herramienta aplica después su propia norma, ITC-BT-25 o RITE/CTE). «tipo» y «de» guardan el tipo exacto de la
  *   herramienta que lo escribió, para que vuelva tal cual a ella. m2 = superficie escrita; nunca una longitud.
@@ -735,7 +943,8 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
   const MAX_MATERIALES = 300;
   const MAX_UNIFILAR = 1500000;   // caracteres de la ficha del esquema: más no cabe con holgura en el almacén del navegador
   const NOMBRES = { termico: "el asistente térmico", electrico: "el asistente eléctrico", unifilar: "el editor del unifilar",
-    calculadora: "la calculadora de cables", gas: "el asistente de gas" };
+    calculadora: "la calculadora de cables", gas: "el asistente de gas", irve: "el asistente de recarga" };
+  const LISTAS = ["termica", "recarga"];   // listas de materiales sueltas, sin esquema: se tratan igual
 
   const txt = (v) => (typeof v === "string" ? v.trim() : typeof v === "number" && isFinite(v) ? String(v) : "");
   function limpiar(o, claves) {
@@ -755,15 +964,14 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     const n = { titular: titularReal ? t : {}, emplazamiento: e, estancias: limpiarEstancias(d && d.estancias) };
     const u = limpiarUnifilar(d && d.unifilar);
     if (u) n.unifilar = u;
-    const q = limpiarTermica(d && d.termica);
-    if (q) n.termica = q;
+    for (const k of LISTAS) { const q = limpiarLista(k, d && d[k]); if (q) n[k] = q; }
     return n;
   }
   // solo una fecha ISO de verdad (la compara el editor con la de su obra guardada)
   const fechaISO = (x) => { const f = txt(x); return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/.test(f) && !isNaN(Date.parse(f)) ? f : ""; };
-  function limpiarTermica(t) {
+  function limpiarLista(k, t) {
     const m = t && typeof t === "object" ? limpiarMateriales(t.materiales) : null;
-    return m ? { fecha: fechaISO(t.fecha), materiales: m, ...(["nueva_construccion", "reforma"].includes(t.intervencion) ? { intervencion: t.intervencion } : {}) } : null;
+    return m ? { fecha: fechaISO(t.fecha), materiales: m, ...(k === "termica" && ["nueva_construccion", "reforma"].includes(t.intervencion) ? { intervencion: t.intervencion } : {}) } : null;
   }
   // El esquema unifilar que deja el asistente eléctrico: solo si trae su ficha (objeto) y cabe; nada se deduce de ella
   function limpiarUnifilar(u) {
@@ -826,7 +1034,7 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
       const o = JSON.parse(a.getItem(CLAVE));
       if (!o || o.formato !== FORMATO) return null;
       const n = normalizar(o);
-      if (vacio(n.titular) && vacio(n.emplazamiento) && !n.unifilar && !n.termica) return null;
+      if (vacio(n.titular) && vacio(n.emplazamiento) && !n.unifilar && LISTAS.every((k) => !n[k])) return null;
       const r = { formato: FORMATO, actualizado: txt(o.actualizado), desde: txt(o.desde), ...n };
       if (ID_OBRA.test(txt(o.obra))) r.obra = txt(o.obra);
       return r;
@@ -849,7 +1057,7 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     // la misma dirección escrita en las dos (revisión PR 244: dos titulares sin NIF ni dirección no son la misma obra)
     // en la obra abierta (esLaAbierta) consta siempre, aunque se haya corregido el número o la puerta (G2)
     if (!n.unifilar && previa.unifilar && (misma || identificada(n, previa, sinCasilla))) n.unifilar = previa.unifilar;
-    if (!n.termica && previa.termica && (misma || identificada(n, previa, sinCasilla))) n.termica = previa.termica;   // y lo mismo la lista del térmico
+    for (const k of LISTAS) if (!n[k] && previa[k] && (misma || identificada(n, previa, sinCasilla))) n[k] = previa[k];   // y lo mismo las demás listas
     if (n.titular.misma_direccion === "no" && previa.titular.direccion) {
       n.titular.direccion = n.titular.direccion || {};
       pon(n.titular.direccion, previa.titular.direccion, sinCasilla.direccion);
@@ -869,14 +1077,14 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     const sinDatos = (o) => vacio(o.titular) && vacio(o.emplazamiento);
     if (!a) return false;
     const previa = leer();
-    if (sinDatos(n) && !n.unifilar && !n.termica) {
+    if (sinDatos(n) && !n.unifilar && LISTAS.every((k) => !n[k])) {
       // Nada que publicar. Pero si la obra activa tampoco tiene titular ni dirección, la herramienta que declara su lista
       // vacía retira la suya; la de la otra herramienta se queda (Codex, PR 374: seguían equipos ya quitados)
-      const retira = previa && sinDatos(previa) ? ["unifilar", "termica"].filter((k) => previa[k] && datos && Object.prototype.hasOwnProperty.call(datos, k)) : [];
+      const retira = previa && sinDatos(previa) ? ["unifilar", ...LISTAS].filter((k) => previa[k] && datos && Object.prototype.hasOwnProperty.call(datos, k)) : [];
       if (!retira.length) return false;
       for (const k of retira) delete previa[k];
       try {
-        if (previa.unifilar || previa.termica) a.setItem(CLAVE, JSON.stringify({ ...previa, actualizado: new Date().toISOString() }));
+        if (previa.unifilar || LISTAS.some((k) => previa[k])) a.setItem(CLAVE, JSON.stringify({ ...previa, actualizado: new Date().toISOString() }));
         else a.removeItem(CLAVE);
         return true;
       } catch (e) { return false; }
@@ -895,16 +1103,16 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     if (soloEsquema && previa.desde === desde && desde !== "termico" && !n.unifilar && previa.unifilar) n.unifilar = previa.unifilar;
     // las dos sin titular ni dirección: es la obra que está abierta («Nueva obra» la vacía), así que calcular lo térmico no
     // borra lo eléctrico ni al revés; en cuanto una lleve titular, valen las reglas de arriba
-    if (soloEsquema && sinDatos(n)) for (const k of ["unifilar", "termica"]) if (!n[k] && previa[k]) n[k] = previa[k];
+    if (soloEsquema && sinDatos(n)) for (const k of ["unifilar", ...LISTAS]) if (!n[k] && previa[k]) n[k] = previa[k];
     // la herramienta que hace el esquema (el eléctrico) siempre dice el suyo, aunque sea ninguno: nunca hereda uno viejo
     // (3.ª revisión PR 244: sin cálculo válido, el esquema anterior no pasa al titular escrito después)
     if (datos && Object.prototype.hasOwnProperty.call(datos, "unifilar")) {
       const propio = limpiarUnifilar(datos.unifilar);
       if (propio) n.unifilar = propio; else delete n.unifilar;
     }
-    if (datos && Object.prototype.hasOwnProperty.call(datos, "termica")) {   // y el térmico, siempre su lista de ahora
-      const propia = limpiarTermica(datos.termica);
-      if (propia) n.termica = propia; else delete n.termica;
+    for (const k of LISTAS) if (datos && Object.prototype.hasOwnProperty.call(datos, k)) {   // y las demás, siempre su lista de ahora
+      const propia = limpiarLista(k, datos[k]);
+      if (propia) n[k] = propia; else delete n[k];
     }
     if (espera) { n.titular = previa.titular; n.emplazamiento = previa.emplazamiento; }
     const id = obraAbierta();
@@ -1755,6 +1963,26 @@ if (typeof NexellDatos === "undefined") {
   if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", empezar); else empezar();
 })(typeof window !== "undefined" ? window : globalThis);
 
+/* NEXELL — cabecera en el móvil y entradas desde NexellApp (carcasa común; recorrido de primer uso del 25/12/2026).
+ *
+ * El menú «Más» de la cabecera del móvil lo pone plegables.js (auditoría del 27/12/2026, apartado 3).
+ *
+ * Desde NexellApp se llega con una marca en la dirección: «#mi-empresa» abre la ficha de la empresa y «#obra-nueva» empieza
+ * una obra (lo mismo que pulsar «Mi empresa» o «Nueva obra»). La marca se quita de la dirección al usarla.
+ */
+(function (root) {
+  if (!root.document) return;
+  const doc = root.document;
+  function marca() {
+    const m = { "#mi-empresa": "bEmpresa", "#obra-nueva": "bNueva" }[root.location.hash];
+    if (!m) return;
+    try { root.history.replaceState(null, "", root.location.pathname + root.location.search); } catch (e) { /* sin historial */ }
+    root.setTimeout(() => { const b = doc.getElementById(m); if (b) b.click(); }, 0);
+  }
+  const go = () => { marca(); };
+  if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", go); else go();
+})(typeof window !== "undefined" ? window : globalThis);
+
 </script>
 </head>
 <body>
@@ -1837,13 +2065,13 @@ if (typeof NexellDatos === "undefined") {
 
 <script>
 const EXTRA = {"iva": {"_fuente": "Ley 37/1992, de 28 de diciembre, del Impuesto sobre el Valor Añadido: arts. 84.Uno.2.º f), 90.Uno y 91.Uno (2.10.º y 3.1.º). Texto consolidado BOE-A-1992-28740", "opciones": {"general": {"tipo_pct": 21, "cita": "Ley 37/1992, art. 90.Uno", "literal": "Uno. El impuesto se exigirá al tipo del 21 por ciento, salvo lo dispuesto en el artículo siguiente."}, "renovacion": {"tipo_pct": 10, "cita": "Ley 37/1992, art. 91.Uno.2.10.º", "literal": "Uno. Se aplicará el tipo del 10 por ciento a las operaciones siguientes: 10.º Las ejecuciones de obra de renovación y reparación realizadas en edificios o partes de los mismos destinados a viviendas, cuando se cumplan los siguientes requisitos: a) Que el destinatario sea persona física, no actúe como empresario o profesional y utilice la vivienda a que se refieren las obras para su uso particular. No obstante lo dispuesto en el párrafo anterior, también se comprenderán en este número las citadas ejecuciones de obra cuando su destinatario sea una comunidad de propietarios o cuando se trate de viviendas destinadas a su arrendamiento como vivienda habitual, cualquiera que sea la condición del arrendador. La aplicación del tipo reducido queda condicionada a que el importe de la contraprestación de las ejecuciones de obras haya sido satisfecho mediante tarjeta de crédito o débito, transferencia bancaria, cheque nominativo o ingreso en cuentas en entidades de crédito a favor de los sujetos pasivos que las realicen. b) Que la construcción o rehabilitación de la vivienda a que se refieren las obras haya concluido al menos dos años antes del inicio de estas últimas. c) Que la persona que realice las obras no aporte materiales para su ejecución o, en el caso de que los aporte, su coste no exceda del 40 por ciento de la base imponible de la operación.", "materiales_max_pct": 40, "antiguedad_min_anios": 2}, "obra_nueva": {"tipo_pct": 10, "cita": "Ley 37/1992, art. 91.Uno.3.1.º", "literal": "Uno. Se aplicará el tipo del 10 por ciento a las operaciones siguientes: 1.º Las ejecuciones de obras, con o sin aportación de materiales, consecuencia de contratos directamente formalizados entre el promotor y el contratista que tengan por objeto la construcción o rehabilitación de edificaciones o partes de las mismas destinadas principalmente a viviendas, incluidos los locales, anejos, garajes, instalaciones y servicios complementarios en ellos situados. Se considerarán destinadas principalmente a viviendas, las edificaciones en las que al menos el 50 por ciento de la superficie construida se destine a dicha utilización."}, "inversion": {"tipo_pct": null, "cita": "Ley 37/1992, art. 84.Uno.2.º f)", "literal": "2.º Los empresarios o profesionales para quienes se realicen las operaciones sujetas al Impuesto en los supuestos que se indican a continuación: f) Cuando se trate de ejecuciones de obra, con o sin aportación de materiales, así como las cesiones de personal para su realización, consecuencia de contratos directamente formalizados entre el promotor y el contratista que tengan por objeto la urbanización de terrenos o la construcción o rehabilitación de edificaciones. Lo establecido en el párrafo anterior será también de aplicación cuando los destinatarios de las operaciones sean a su vez el contratista principal u otros subcontratistas en las condiciones señaladas."}}}};
-const META = {"source_commit": "7731250b", "pagina": "materiales-presupuesto.html"};
+const META = {"source_commit": "3d364fcd", "pagina": "materiales-presupuesto.html"};
 </script>
 <script>
 /* NEXELLdox — motor de «Materiales y presupuesto» (NexellApp, 24/12/2026). Sin pantalla: solo cuentas y datos.
  *
  * Entran las listas de materiales que dejan los asistentes eléctrico y térmico en la obra activa (nexell_obra.js,
- * unifilar.materiales y termica.materiales) y lo que escribe el instalador; sale el presupuesto con sus importes. Reglas (NEXELL, 10/12/2026):
+ * unifilar.materiales, termica.materiales y recarga.materiales) y lo que escribe el instalador; sale el presupuesto con sus importes. Reglas (NEXELL, 10/12/2026):
  *   - el precio lo pone el instalador: el de su tarifa o el que escribe. El de catálogo es solo una referencia;
  *   - sin precio (o con precio 0) la línea queda «Pendiente» y el total también. Nunca se rellena con cero;
  *   - el precio de la tarifa se COPIA al presupuesto: cambiar la tarifa después no cambia un presupuesto hecho.
@@ -1864,10 +2092,11 @@ const META = {"source_commit": "7731250b", "pagina": "materiales-presupuesto.htm
     // lo que calcula el asistente térmico (web/materiales_termica.js)
     ["generadores", "Generadores de calor y frío"], ["acs", "Producción de agua caliente"], ["distribucion_agua", "Tuberías y equipos hidráulicos"],
     ["emisores", "Emisores"], ["linea_frigorifica", "Línea frigorífica"], ["chimeneas", "Chimeneas"], ["ventilacion", "Ventilación"], ["regulacion", "Regulación y control"],
+    ["recarga", "Recarga de vehículo eléctrico"],   // lo que calcula el asistente de recarga
     ["otros", "Otros materiales"],
     ["mano_obra", "Mano de obra"], ["tramites", "Legalización y trámites"]];
   /** De qué lista es una línea guardada por su clave («partida|concepto»). */
-  const listaDeClave = (k) => (["punto_medida", "derivaciones", "instalacion_interior", "puesta_tierra"].includes(String(k).split("|")[0]) ? "unifilar" : "termica");
+  const listaDeClave = (k) => (["punto_medida", "derivaciones", "instalacion_interior", "puesta_tierra"].includes(String(k).split("|")[0]) ? "unifilar" : String(k).startsWith("recarga|") ? "recarga" : "termica");
   const SIN_MATERIAL = ["mano_obra", "tramites"];
   const UDS = ["ud", "m", "h", "m²", "kg"];
 
@@ -1953,7 +2182,7 @@ const META = {"source_commit": "7731250b", "pagina": "materiales-presupuesto.htm
     r.detalle = e.detalle !== false;
     if (e.vista && typeof e.vista === "object") r.vista = e.vista;
     // qué listas ha tenido este presupuesto (uno guardado antes de apuntarlo: las que estaban en la última lista vista)
-    r.con = ["unifilar", "termica"].filter((k) => (Array.isArray(e.con) ? e.con.includes(k) : Object.keys(r.vista || {}).some((c) => listaDeClave(c) === k)));
+    r.con = ["unifilar", "termica", "recarga"].filter((k) => (Array.isArray(e.con) ? e.con.includes(k) : Object.keys(r.vista || {}).some((c) => listaDeClave(c) === k)));
     // de dónde sale la lista cuando hay cálculo y esquema dibujado; sin elegir, del asistente
     if (e.lista && typeof e.lista === "object") for (const k of ["unifilar", "termica"]) if (e.lista[k] === "dibujo") r.lista[k] = "dibujo";
     // para quién se hizo (titular y dirección de la obra), para avisar si la obra cambia de cliente o de vivienda (G1)
@@ -2406,7 +2635,8 @@ const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&":
 const fechaES = (f) => (/^\d{4}-\d{2}-\d{2}$/.test(f || "") ? f.split("-").reverse().join("/") : "");
 const PEND = '<span class="b pend">Pendiente</span>';
 // direcciones relativas: la página puede estar montada en una subcarpeta
-const ASIS = [["unifilar", "eléctrico", "asistente-instalacion-electrica", "Instalación eléctrica de baja tensión"], ["termica", "térmico", "asistente-instalacion-termica", "Instalación térmica"]];
+const ASIS = [["unifilar", "eléctrico", "asistente-instalacion-electrica", "Instalación eléctrica de baja tensión"], ["termica", "térmico", "asistente-instalacion-termica", "Instalación térmica"],
+  ["recarga", "de la recarga", "asistente-irve", "Recarga de vehículo eléctrico"]];
 // los esquemas dibujados de esta misma obra (web/materiales_dibujo.js)
 const D = NexellMaterialesDibujo, DIB = {
   unifilar: { clave: "nexell.unifilar.obra", href: "esquema-unifilar", nombre: "esquema unifilar", lista: (d) => d.materiales, unir: D.unirElectrico,
@@ -2436,6 +2666,7 @@ const delAsis = (k) => (OBRA && OBRA[k] && OBRA[k].materiales) || [];
 let DIBUJO = {};
 function leeDibujo(k) {
   const vacio = { hay: false, lista: [], fecha: "", titular: "", dir: "", mun: "" }, c = DIB[k], txt = (v) => (typeof v === "string" ? v.trim() : "");
+  if (!c) return vacio;   // la recarga no tiene esquema dibujado aparte
   try {
     const o = JSON.parse(localStorage.getItem(c.clave) || "null");
     if (!o || o.formato !== P.FORMATO || !o.datos) return vacio;
@@ -2501,7 +2732,8 @@ function pintaObra() {
     + ASIS.map(origen).join("")
     + `<div class="acc">${enlaces()}</div>`;
 }
-const enlaces = () => ASIS.map(([k, n, href]) => `<a class="sbtn" href="${href}" data-ir>${delAsis(k).length ? `Cambiar el cálculo ${n}` : `Abrir el asistente ${n}`}</a>`)
+// el de la recarga, solo si la obra la lleva
+const enlaces = () => ASIS.filter(([k]) => k !== "recarga" || delAsis(k).length || E.con.includes(k)).map(([k, n, href]) => `<a class="sbtn" href="${href}" data-ir>${delAsis(k).length ? `Cambiar el cálculo ${n}` : `Abrir el asistente ${n}`}</a>`)
   .concat(ASIS.filter(([k]) => DIBUJO[k].lista.length || usaDibujo(k)).map(([k]) => `<a class="sbtn" href="${DIB[k].href}" data-ir>Cambiar el ${DIB[k].nombre}</a>`)).join(" ");
 // lo que no se entiende se guarda con «!» delante: nunca cuenta como vacío ni como un número
 const lee = (el) => (el.nxTexto != null && el.validity.badInput ? "!" + el.nxTexto : el.value);

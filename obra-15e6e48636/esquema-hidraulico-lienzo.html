@@ -80,7 +80,7 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
 
 .nx-cab .guardado{font-size:10.5px;color:var(--nx-guardado);opacity:1;white-space:nowrap;min-width:150px;text-align:right}
 .nx-cab .guardado.sucio{color:var(--nx-sucio);font-weight:600}.nx-cab .guardado.fallo{color:var(--nx-fallo);font-weight:600}
-dialog.salir{border:1px solid var(--line);border-radius:0;padding:16px;max-width:380px;color:var(--ink)}
+dialog.salir{margin:auto;border:1px solid var(--line);border-radius:0;padding:16px;max-width:380px;color:var(--ink)}   
 dialog.salir::backdrop{background:var(--nx-dlg-fondo)}
 dialog.salir p{margin-bottom:12px;font-size:13px}
 dialog.salir .acc{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
@@ -170,6 +170,8 @@ dialog.nx-obras{margin:auto;max-width:560px;width:calc(100% - 24px);max-height:c
 dialog.nx-obras h2{font-size:16px;margin:0 0 6px}
 dialog.nx-obras .nota{font-size:12px;color:var(--mut)}
 dialog.nx-obras .err{color:var(--nx-fallo);font-size:12.5px}
+dialog.nx-obras .ok{color:var(--nx-ok,#1F6F43);font-size:12.5px}
+dialog.nx-obras .nota b{color:var(--nx-fallo)}
 dialog.nx-obras .lista{list-style:none;margin:0 0 12px;padding:0}
 dialog.nx-obras .lista li{display:flex;align-items:center;gap:6px;padding:7px 0;border-bottom:1px solid var(--line)}
 dialog.nx-obras .lista li span{flex:1;min-width:0}
@@ -338,11 +340,14 @@ button,summary,.pin{touch-action:manipulation}.fi{touch-action:pan-y}
   const FORMATO = 1;
   const PAUSA_AUTOGUARDADO = 1200;
   const CLAVES_OBRA = ["nexell.termico.obra", "nexell.electrico.obra", "nexell.unifilar.obra", "nexell.hidraulico.obra",
-    "nexell.presupuesto.obra", "nexell.gas.obra", "nexell.foto_cuadro.obra", "nexell.foto_instalacion.obra"];
+    "nexell.presupuesto.obra", "nexell.gas.obra", "nexell.foto_cuadro.obra", "nexell.foto_instalacion.obra",
+    "nexell.irve.obra"];
   const ACTIVA = "nexell.obra.activa";
   const INDICE = "nexell.obras.indice", ACTUAL = "nexell.obras.actual", PREF = "nexell.obras.";
   const NOMBRE_HERR = { "nexell.termico.obra": "térmico", "nexell.electrico.obra": "eléctrico", "nexell.unifilar.obra": "unifilar",
-    "nexell.hidraulico.obra": "hidráulico", "nexell.presupuesto.obra": "presupuesto", "nexell.gas.obra": "gas", "nexell.foto_cuadro.obra": "foto del cuadro", "nexell.foto_instalacion.obra": "foto de la instalación" };
+    "nexell.hidraulico.obra": "hidráulico", "nexell.presupuesto.obra": "presupuesto", "nexell.gas.obra": "gas", "nexell.foto_cuadro.obra": "foto del cuadro", "nexell.foto_instalacion.obra": "foto de la instalación",
+    "nexell.irve.obra": "recarga" };
+  CLAVES_OBRA.push("nexell.calculadora_cable.obra"); NOMBRE_HERR["nexell.calculadora_cable.obra"] = "sección de cable";
   function alm() { try { const a = window.localStorage; a.getItem(INDICE); return a; } catch (e) { return null; } }
   function indice(a) {
     try { const l = JSON.parse(a.getItem(INDICE) || "[]"); return Array.isArray(l) ? l.filter((x) => x && typeof x.id === "string") : []; }
@@ -356,20 +361,26 @@ button,summary,.pin{touch-action:manipulation}.fi{touch-action:pan-y}
     } catch (e) {   }
     return "";
   }
-  function archivar() {
-    const a = alm();
-    if (!a) return false;
+  function partesAbiertas(a) {
     const partes = {};
     for (const k of CLAVES_OBRA) { const v = a.getItem(k); if (v !== null) partes[k] = v; }
+    return partes;
+  }
+  function archivar(completa) {
+    const a = alm();
+    if (!a) return false;
+    const partes = partesAbiertas(a);
     const activa = a.getItem(ACTIVA);
     if (!Object.keys(partes).length && activa === null) return true;
     let id = a.getItem(ACTUAL);
     if (!id || !/^[\w-]{1,40}$/.test(id)) id = nuevoId();
+    const ligera = !completa;
     const ahora = new Date().toISOString();
     const claves = [PREF + id, INDICE, ACTUAL], previo = {};
     for (const k of claves) previo[k] = a.getItem(k);
     try {
-      a.setItem(PREF + id, JSON.stringify({ formato: FORMATO, guardado: ahora, activa, partes }));
+      if (ligera) { a.removeItem(PREF + id); a.setItem(PREF + id, JSON.stringify({ formato: FORMATO, guardado: ahora, abierta: true })); }
+      else a.setItem(PREF + id, JSON.stringify({ formato: FORMATO, guardado: ahora, activa, partes }));
       const l = indice(a).filter((x) => x.id !== id);
       l.unshift({ id, nombre: nombreObra(activa), actualizado: ahora, herramientas: Object.keys(partes).map((k) => NOMBRE_HERR[k]) });
       a.setItem(INDICE, JSON.stringify(l));
@@ -400,7 +411,7 @@ button,summary,.pin{touch-action:manipulation}.fi{touch-action:pan-y}
   }
   function nuevaObra() {
     const a = alm();
-    if (!a || !archivar()) return false;
+    if (!a || !archivar(true)) return false;
     vaciarAbierta(a);
     return true;
   }
@@ -410,18 +421,23 @@ button,summary,.pin{touch-action:manipulation}.fi{touch-action:pan-y}
     let o = null;
     try { o = JSON.parse(a.getItem(PREF + id) || "null"); } catch (e) { o = null; }
     if (!o || o.formato !== FORMATO || !o.partes || typeof o.partes !== "object") return false;
-    if (!archivar()) return false;
+    if (!archivar(true)) return false;
     const claves = CLAVES_OBRA.concat([ACTIVA, ACTUAL]), antes = {};
     for (const k of claves) antes[k] = a.getItem(k);
+    const reg = a.getItem(PREF + id);
     try {
       vaciarAbierta(a);
+      a.removeItem(PREF + id);
       for (const k of CLAVES_OBRA) if (typeof o.partes[k] === "string") a.setItem(k, o.partes[k]);
       if (typeof o.activa === "string") a.setItem(ACTIVA, o.activa);
       a.setItem(ACTUAL, id);
+      a.setItem(PREF + id, JSON.stringify({ formato: FORMATO, guardado: new Date().toISOString(), abierta: true }));
       return true;
     } catch (e) {
       try {
         for (const k of claves) a.removeItem(k);
+        a.removeItem(PREF + id);
+        a.setItem(PREF + id, reg);
         for (const k of claves) if (antes[k] !== null) a.setItem(k, antes[k]);
       } catch (e2) {   }
       return false;
@@ -433,8 +449,115 @@ button,summary,.pin{touch-action:manipulation}.fi{touch-action:pan-y}
     try { a.removeItem(PREF + id); a.setItem(INDICE, JSON.stringify(indice(a).filter((x) => x.id !== id))); return true; }
     catch (e) { return false; }
   }
+  const TIPO_COPIA = "nexell.obra-completa", ABIERTA = "abierta-sin-lista";
+  function copiaDe(id) {
+    const a = alm();
+    if (!a) return null;
+    let partes = null, activa = null;
+    if (id === ABIERTA || id === a.getItem(ACTUAL)) { partes = partesAbiertas(a); activa = a.getItem(ACTIVA); }
+    else {
+      let o = null;
+      try { o = JSON.parse(a.getItem(PREF + id) || "null"); } catch (e) { o = null; }
+      if (!o || o.formato !== FORMATO || !o.partes || typeof o.partes !== "object") return null;
+      partes = o.partes; activa = typeof o.activa === "string" ? o.activa : null;
+    }
+    if (!Object.keys(partes).length && activa === null) return null;
+    const fila = indice(a).find((x) => x.id === id) || {};
+    return JSON.stringify({ tipo: TIPO_COPIA, formato: FORMATO, copiada: new Date().toISOString(),
+      nombre: fila.nombre || nombreObra(activa), activa, partes });
+  }
+  function nombreCopia(nombre) {
+    const d = new Date(), dd = (n) => String(n).padStart(2, "0");
+    const n = String(nombre || "obra").replace(/[\\/:*?"<>|\u0000-\u001f]/g, "-").replace(/\s+/g, " ").trim().slice(0, 80) || "obra";
+    return `Obra NEXELL - ${n} - ${d.getFullYear()}-${dd(d.getMonth() + 1)}-${dd(d.getDate())}.nexell`;
+  }
+  const esObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+  const lista = (v, f) => Array.isArray(v) && v.every(f);
+  const FORMAS = {
+    "nexell.electrico.obra": (d) => esObj(d) && esObj(d.campos),
+    "nexell.termico.obra": (d) => { const x = esObj(d) ? d.estado : null;
+      return esObj(x) && esObj(x.E) && lista(x.LOC, esObj) && lista(x.CERR, esObj) && esObj(x.SOLERA) && esObj(x.REFRIG)
+        && esObj(x.E4) && lista(x.E4.generadores, (g) => esObj(g) && Number.isInteger(g.uid) && esObj(g.editado))
+        && esObj(x.E5) && esObj(x.E5.circuitos) && esObj(x.E5.fechas) && esObj(x.E5.medidosPorGen); },
+    "nexell.unifilar.obra": (d) => esObj(d) && esObj(d.E) && Array.isArray(d.E.cuadros) && esObj(d.E.inst),
+    "nexell.hidraulico.obra": (d) => { if (!esObj(d) || !lista(d.piezas, (x) => esObj(x) && typeof x.tipo === "string" && Number.isInteger(x.x) && Number.isInteger(x.y))) return false;
+      const ids = new Set(d.piezas.map((x) => String(x.id))), boca = (k) => typeof k === "string" && k.indexOf(".") > 0 && ids.has(k.slice(0, k.indexOf(".")));
+      return lista(d.tubos, (t) => esObj(t) && boca(t.a) && boca(t.b)); },
+    "nexell.foto_cuadro.obra": (d) => esObj(d) && Array.isArray(d.lista),
+    "nexell.foto_instalacion.obra": (d) => esObj(d) && Array.isArray(d.sala) && Array.isArray(d.colector),
+    "nexell.gas.obra": esObj,
+    "nexell.irve.obra": esObj,
+    "nexell.presupuesto.obra": esObj,
+    "nexell.calculadora_cable.obra": (d) => esObj(d) && d.campos !== null && typeof d.campos === "object",
+  };
+  const SU_PAGINA = { "nexell.hidraulico.obra": "el esquema hidráulico" }, COMPROBADORES = {};
+  function comprobador(clave, fn) { if (typeof fn === "function") COMPROBADORES[clave] = fn; }
+  function parteBuena(clave, pv) {
+    if (!esObj(pv) || pv.formato !== FORMATO || !esObj(pv.datos)) return false;
+    const f = FORMAS[clave];
+    if (f && !f(pv.datos)) return false;
+    if (COMPROBADORES[clave]) { try { return !!COMPROBADORES[clave](JSON.parse(JSON.stringify(pv.datos))); } catch (e) { return false; } }
+    return SU_PAGINA[clave] ? "pendiente" : true;
+  }
+  function recuperarCopia(texto) {
+    const a = alm();
+    if (!a) return { error: "Este navegador no deja guardar obras." };
+    let o = null;
+    try { o = JSON.parse(texto); } catch (e) { o = null; }
+    if (!o || o.tipo !== TIPO_COPIA || !o.partes || typeof o.partes !== "object" || Array.isArray(o.partes))
+      return { error: "Ese archivo no es una copia de obra de «Mis obras»." };
+    if (o.formato !== FORMATO) return { error: "Esa copia es de otra versión de la aplicación y no se puede abrir aquí." };
+    const partes = {}, id = nuevoId(), fuera = [];
+    try {
+      for (const [k, v] of Object.entries(o.partes)) {
+        if (!CLAVES_OBRA.includes(k)) { fuera.push(k); continue; }
+        if (typeof v !== "string") return { error: "La copia está dañada: no se ha recuperado nada." };
+        const pv = JSON.parse(v);
+        const buena = parteBuena(k, pv);
+        if (buena === "pendiente") return { error: `Esta copia lleva ${SU_PAGINA[k]}: recupérala desde «Mis obras» en ${SU_PAGINA[k]}, que es donde se puede comprobar. No se ha recuperado nada.`, pendiente: k };
+        if (!buena) return { error: `La copia está dañada (${NOMBRE_HERR[k] || k}): no se ha recuperado nada.` };
+        partes[k] = JSON.stringify(k === "nexell.electrico.obra" ? sinProto(JSON.parse(v)) : limpia(JSON.parse(v)));
+      }
+      var act = typeof o.activa === "string" ? limpia(JSON.parse(o.activa)) : null;
+      if (o.activa != null && (!act || typeof act !== "object" || Array.isArray(act))) return { error: "La copia está dañada: no se ha recuperado nada." };
+    } catch (e) { return { error: "La copia está dañada: no se ha recuperado nada." }; }
+    if (act && typeof act === "object" && !Array.isArray(act) && "obra" in act) act.obra = id;
+    const activa = act === null ? null : JSON.stringify(act);
+    if (!Object.keys(partes).length && activa === null) return { error: "La copia no tiene datos de ninguna herramienta." };
+    const ahora = new Date().toISOString(), previo = a.getItem(INDICE);
+    const nombre = nombreObra(activa) || (typeof o.nombre === "string" ? neutro(o.nombre).slice(0, 200) : "");
+    try {
+      a.setItem(PREF + id, JSON.stringify({ formato: FORMATO, guardado: ahora, activa, partes }));
+      const l = indice(a);
+      l.unshift({ id, nombre, actualizado: ahora, herramientas: Object.keys(partes).map((k) => NOMBRE_HERR[k]) });
+      a.setItem(INDICE, JSON.stringify(l));
+      return { id, nombre, fuera };
+    } catch (e) {
+      try { a.removeItem(PREF + id); if (previo === null) a.removeItem(INDICE); else a.setItem(INDICE, previo); } catch (e2) {   }
+      return { error: "No cabe en este navegador: descarga una copia de alguna obra vieja, bórrala y vuelve a probar." };
+    }
+  }
+  const TOPE_AVISO = 4 * 1024 * 1024;
+  function ocupado() {
+    const a = alm();
+    if (!a) return 0;
+    let n = 0;
+    try { for (let i = 0; i < a.length; i++) { const k = a.key(i); if (k && k.startsWith("nexell.")) n += 2 * (k.length + (a.getItem(k) || "").length); } }
+    catch (e) {   }
+    return n;
+  }
   const NEUTRO = { "<": "\u2039", ">": "\u203a", '"': "\u201d" };
   const neutro = (t) => t.replace(/[<>"]/g, (c) => NEUTRO[c]);
+  function sinProto(x, prof) {
+    const n = prof || 0;
+    if (n > 40) throw new Error("datos anidados de más");
+    if (typeof x === "number") return Number.isFinite(x) ? x : null;
+    if (Array.isArray(x)) return x.map((v) => sinProto(v, n + 1));
+    if (!x || typeof x !== "object") return x;
+    const o = {};
+    for (const [k, v] of Object.entries(x)) if (!["__proto__", "constructor", "prototype"].includes(k)) o[k] = sinProto(v, n + 1);
+    return o;
+  }
   function limpia(x, prof) {
     const n = prof || 0;
     if (n > 40) throw new Error("datos anidados de más");
@@ -496,7 +619,7 @@ button,summary,.pin{touch-action:manipulation}.fi{touch-action:pan-y}
       t.textContent = cambiada ? "En otra pestaña se ha abierto otra obra: esta ya no se guarda. Recarga la página para seguir"
         : fallo ? "No se ha podido guardar: el navegador no lo permite (¿ventana privada?)"
         : noRecuperada ? "No se ha podido abrir la obra guardada (es de otra versión)"
-        : otra ? "Guardada desde otra pestaña: si guardas aquí, la sustituyes"
+        : otra ? "Esta obra se ha cambiado en otra pestaña: recarga para ver lo último, o guarda aquí para quedarte con esto"
         : lleno ? "Guardada, pero no cabe en «Mis obras»: borra alguna obra vieja"
         : sucio ? "Cambios sin guardar"
         : (op.sinCambios && op.sinCambios()) || (guardadoEn ? "Guardado " + hora(guardadoEn)
@@ -506,7 +629,7 @@ button,summary,.pin{touch-action:manipulation}.fi{touch-action:pan-y}
     }
     let temporizador = null;
     let soloAMano = false;
-    const auto = () => (op.autoguardar === true || (op.obra && op.autoguardar !== false)) && !soloAMano && !cambiada;
+    const auto = () => (op.autoguardar === true || (op.obra && op.autoguardar !== false)) && !soloAMano && !cambiada && !otra;
     function cambio(opc) {
       if (cargando) return;
       soloAMano = !!(opc && opc.sinAutoguardar);
@@ -618,7 +741,7 @@ button,summary,.pin{touch-action:manipulation}.fi{touch-action:pan-y}
       ir(url);
     });
     window.addEventListener("storage", (ev) => {
-      if (ev.key === op.clave) { otra = true; pintar(); }
+      if (ev.key === op.clave) { otra = true; clearTimeout(temporizador); pintar(); }
       if (op.obra && (ev.key === ACTUAL || ev.key === null)) otraObra();
     });
     window.addEventListener("pageshow", () => { saliendo = false; });
@@ -646,20 +769,44 @@ button,summary,.pin{touch-action:manipulation}.fi{touch-action:pan-y}
     document.body.appendChild(d);
     function pintarLista(msg) {
       const l = obras();
+      if (!obraVacia() && !l.some((o) => o.abierta))
+        l.unshift({ id: ABIERTA, nombre: nombreObra(alm() && alm().getItem(ACTIVA)) || "Obra abierta", abierta: true, sinLista: true });
       d.innerHTML = `<h2 id="dlgObrasTit">Mis obras</h2>
         <p class="nota">Cada obra se guarda sola en este navegador, con lo de todas las herramientas. Al abrir una, todas pasan a ella.</p>
         ${msg ? `<p class="err" role="alert">${esc(msg)}</p>` : ""}
         ${l.length ? `<ul class="lista">${l.map((o) => `<li data-id="${esc(o.id)}"><span><b>${esc(o.nombre || "Obra sin titular ni dirección")}</b>
-          <small>${esc(hora(o.actualizado))}${o.herramientas && o.herramientas.length ? " · " + esc(o.herramientas.join(", ")) : ""}</small></span>
+          <small>${o.sinLista ? "No cabe en «Mis obras»: descarga su copia" : esc(hora(o.actualizado))}${o.herramientas && o.herramientas.length ? " · " + esc(o.herramientas.join(", ")) : ""}</small></span>
+          <button type="button" data-obras="copia" title="Descarga un archivo con esta obra entera, para guardarlo fuera del navegador">Copia</button>
           ${o.abierta ? `<em>Abierta</em>` : `<button type="button" data-obras="abrir">Abrir</button><button type="button" data-obras="borrar">Borrar</button>`}</li>`).join("")}</ul>`
           : `<p>Aún no hay obras guardadas.</p>`}
-        <div class="acc"><button type="button" data-obras="cerrar">Cerrar</button></div>`;
+        <p class="nota" data-obras-ocupado>${ocupado() >= TOPE_AVISO
+          ? `<b>El navegador está casi lleno</b> (${(ocupado() / 1048576).toFixed(1).replace(".", ",")} MB de unos 5 MB). Descarga una copia de las obras que ya no uses y bórralas de aquí.`
+          : "Si se borran los datos del navegador, se borran las obras: descarga una copia de las que importen."}</p>
+        <div class="acc"><button type="button" data-obras="recuperar">Recuperar una copia</button>
+          <button type="button" data-obras="cerrar">Cerrar</button></div>
+        <input type="file" data-obras-archivo accept=".nexell,application/json" hidden aria-label="Archivo con la copia de una obra">`;
     }
     d.addEventListener("click", (ev) => {
       const x = ev.target.closest("[data-obras]");
       if (!x) return;
       const acc = x.dataset.obras, li = x.closest("li"), id = li && li.dataset.id;
       if (acc === "cerrar") { d.close(); return; }
+      if (acc === "copia") {
+        const al = alm();
+        if (!antes() && al && (id === ABIERTA || id === al.getItem(ACTUAL)) && li.dataset.copiaSin !== "1") {
+          pintarLista("Los últimos cambios no se han podido guardar (¿el navegador no tiene sitio?): la copia saldría sin ellos.");
+          const b2 = d.querySelector(`li[data-id="${CSS.escape(id)}"] [data-obras="copia"]`);
+          if (b2) { b2.closest("li").dataset.copiaSin = "1"; b2.textContent = "Copia sin esos cambios"; }
+          return;
+        }
+        const t = copiaDe(id), fila = obras().find((o) => o.id === id);
+        if (!t) { pintarLista("Esa obra no tiene datos que copiar."); return; }
+        const url = URL.createObjectURL(new Blob([t], { type: "application/json" })), enl = document.createElement("a");
+        enl.href = url; enl.download = nombreCopia(fila && fila.nombre); document.body.appendChild(enl); enl.click(); enl.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        return;
+      }
+      if (acc === "recuperar") { d.querySelector("[data-obras-archivo]").click(); return; }
       if (acc === "borrar") {
         if (li.dataset.confirmar !== "1") { li.dataset.confirmar = "1"; x.textContent = "¿Borrarla del todo?"; return; }
         pintarLista(borrarObra(id) ? "" : "No se ha podido borrar.");
@@ -671,9 +818,21 @@ button,summary,.pin{touch-action:manipulation}.fi{touch-action:pan-y}
         window.location.href = window.location.pathname + window.location.search;
       }
     });
+    d.addEventListener("change", (ev) => {
+      const f = ev.target.closest("[data-obras-archivo]");
+      if (!f || !f.files || !f.files[0]) return;
+      f.files[0].text().then((t) => {
+        const r = recuperarCopia(t);
+        pintarLista(r.error || "");
+        if (!r.error) {
+          const p = d.querySelector(".nota"); if (p) p.insertAdjacentHTML("afterend", `<p class="ok" role="status">Recuperada: ${esc(r.nombre || "obra sin titular ni dirección")}. Pulsa «Abrir» para trabajar en ella.${r.fuera && r.fuera.length ? ` Se ha dejado fuera lo de ${r.fuera.length === 1 ? "una herramienta" : r.fuera.length + " herramientas"} que esta versión no tiene.` : ""}</p>`);
+        }
+      }, () => pintarLista("No se ha podido leer el archivo."));
+    });
     b.addEventListener("click", () => { pintarLista(antes() ? "" : "Los últimos cambios de esta obra no se han podido guardar todavía."); if (typeof d.showModal === "function") d.showModal(); else d.setAttribute("open", ""); });
   }
-  return { VERSION, FORMATO, CLAVES_OBRA, LANZADOR, crear, hora, limpia, archivar, obras, nuevaObra, abrirObra, borrarObra, lanzadorDeEstaPestana };
+  return { VERSION, FORMATO, CLAVES_OBRA, LANZADOR, crear, hora, limpia, archivar, obras, nuevaObra, abrirObra, borrarObra,
+    copiaDe, recuperarCopia, parteBuena, comprobador, ocupado, lanzadorDeEstaPestana };
 });
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();
@@ -689,7 +848,8 @@ button,summary,.pin{touch-action:manipulation}.fi{touch-action:pan-y}
   const MAX_MATERIALES = 300;
   const MAX_UNIFILAR = 1500000;
   const NOMBRES = { termico: "el asistente térmico", electrico: "el asistente eléctrico", unifilar: "el editor del unifilar",
-    calculadora: "la calculadora de cables", gas: "el asistente de gas" };
+    calculadora: "la calculadora de cables", gas: "el asistente de gas", irve: "el asistente de recarga" };
+  const LISTAS = ["termica", "recarga"];
   const txt = (v) => (typeof v === "string" ? v.trim() : typeof v === "number" && isFinite(v) ? String(v) : "");
   function limpiar(o, claves) {
     const r = {};
@@ -707,14 +867,13 @@ button,summary,.pin{touch-action:manipulation}.fi{touch-action:pan-y}
     const n = { titular: titularReal ? t : {}, emplazamiento: e, estancias: limpiarEstancias(d && d.estancias) };
     const u = limpiarUnifilar(d && d.unifilar);
     if (u) n.unifilar = u;
-    const q = limpiarTermica(d && d.termica);
-    if (q) n.termica = q;
+    for (const k of LISTAS) { const q = limpiarLista(k, d && d[k]); if (q) n[k] = q; }
     return n;
   }
   const fechaISO = (x) => { const f = txt(x); return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/.test(f) && !isNaN(Date.parse(f)) ? f : ""; };
-  function limpiarTermica(t) {
+  function limpiarLista(k, t) {
     const m = t && typeof t === "object" ? limpiarMateriales(t.materiales) : null;
-    return m ? { fecha: fechaISO(t.fecha), materiales: m, ...(["nueva_construccion", "reforma"].includes(t.intervencion) ? { intervencion: t.intervencion } : {}) } : null;
+    return m ? { fecha: fechaISO(t.fecha), materiales: m, ...(k === "termica" && ["nueva_construccion", "reforma"].includes(t.intervencion) ? { intervencion: t.intervencion } : {}) } : null;
   }
   function limpiarUnifilar(u) {
     if (!u || typeof u !== "object" || !u.ficha || typeof u.ficha !== "object" || Array.isArray(u.ficha)) return null;
@@ -764,7 +923,7 @@ button,summary,.pin{touch-action:manipulation}.fi{touch-action:pan-y}
       const o = JSON.parse(a.getItem(CLAVE));
       if (!o || o.formato !== FORMATO) return null;
       const n = normalizar(o);
-      if (vacio(n.titular) && vacio(n.emplazamiento) && !n.unifilar && !n.termica) return null;
+      if (vacio(n.titular) && vacio(n.emplazamiento) && !n.unifilar && LISTAS.every((k) => !n[k])) return null;
       const r = { formato: FORMATO, actualizado: txt(o.actualizado), desde: txt(o.desde), ...n };
       if (ID_OBRA.test(txt(o.obra))) r.obra = txt(o.obra);
       return r;
@@ -778,7 +937,7 @@ button,summary,.pin{touch-action:manipulation}.fi{touch-action:pan-y}
     pon(n.titular, previa.titular, sinCasilla.titular);
     if (!n.estancias.length) n.estancias = previa.estancias.slice();
     if (!n.unifilar && previa.unifilar && (misma || identificada(n, previa, sinCasilla))) n.unifilar = previa.unifilar;
-    if (!n.termica && previa.termica && (misma || identificada(n, previa, sinCasilla))) n.termica = previa.termica;
+    for (const k of LISTAS) if (!n[k] && previa[k] && (misma || identificada(n, previa, sinCasilla))) n[k] = previa[k];
     if (n.titular.misma_direccion === "no" && previa.titular.direccion) {
       n.titular.direccion = n.titular.direccion || {};
       pon(n.titular.direccion, previa.titular.direccion, sinCasilla.direccion);
@@ -793,12 +952,12 @@ button,summary,.pin{touch-action:manipulation}.fi{touch-action:pan-y}
     const sinDatos = (o) => vacio(o.titular) && vacio(o.emplazamiento);
     if (!a) return false;
     const previa = leer();
-    if (sinDatos(n) && !n.unifilar && !n.termica) {
-      const retira = previa && sinDatos(previa) ? ["unifilar", "termica"].filter((k) => previa[k] && datos && Object.prototype.hasOwnProperty.call(datos, k)) : [];
+    if (sinDatos(n) && !n.unifilar && LISTAS.every((k) => !n[k])) {
+      const retira = previa && sinDatos(previa) ? ["unifilar", ...LISTAS].filter((k) => previa[k] && datos && Object.prototype.hasOwnProperty.call(datos, k)) : [];
       if (!retira.length) return false;
       for (const k of retira) delete previa[k];
       try {
-        if (previa.unifilar || previa.termica) a.setItem(CLAVE, JSON.stringify({ ...previa, actualizado: new Date().toISOString() }));
+        if (previa.unifilar || LISTAS.some((k) => previa[k])) a.setItem(CLAVE, JSON.stringify({ ...previa, actualizado: new Date().toISOString() }));
         else a.removeItem(CLAVE);
         return true;
       } catch (e) { return false; }
@@ -810,14 +969,14 @@ button,summary,.pin{touch-action:manipulation}.fi{touch-action:pan-y}
     if (abierta) n = conservar(n, previa, sinCasilla, true);
     else if (previa && (soloEsquema ? previa.desde === desde : mismaObra(n, previa, sinCasilla))) n = conservar(n, previa, sinCasilla);
     if (soloEsquema && previa.desde === desde && desde !== "termico" && !n.unifilar && previa.unifilar) n.unifilar = previa.unifilar;
-    if (soloEsquema && sinDatos(n)) for (const k of ["unifilar", "termica"]) if (!n[k] && previa[k]) n[k] = previa[k];
+    if (soloEsquema && sinDatos(n)) for (const k of ["unifilar", ...LISTAS]) if (!n[k] && previa[k]) n[k] = previa[k];
     if (datos && Object.prototype.hasOwnProperty.call(datos, "unifilar")) {
       const propio = limpiarUnifilar(datos.unifilar);
       if (propio) n.unifilar = propio; else delete n.unifilar;
     }
-    if (datos && Object.prototype.hasOwnProperty.call(datos, "termica")) {
-      const propia = limpiarTermica(datos.termica);
-      if (propia) n.termica = propia; else delete n.termica;
+    for (const k of LISTAS) if (datos && Object.prototype.hasOwnProperty.call(datos, k)) {
+      const propia = limpiarLista(k, datos[k]);
+      if (propia) n[k] = propia; else delete n[k];
     }
     if (espera) { n.titular = previa.titular; n.emplazamiento = previa.emplazamiento; }
     const id = obraAbierta();
@@ -1541,6 +1700,18 @@ if (typeof NexellDatos === "undefined") {
   const empezar = () => doc.querySelectorAll("[data-nx-zoom]").forEach(montar);
   if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", empezar); else empezar();
 })(typeof window !== "undefined" ? window : globalThis);
+(function (root) {
+  if (!root.document) return;
+  const doc = root.document;
+  function marca() {
+    const m = { "#mi-empresa": "bEmpresa", "#obra-nueva": "bNueva" }[root.location.hash];
+    if (!m) return;
+    try { root.history.replaceState(null, "", root.location.pathname + root.location.search); } catch (e) {   }
+    root.setTimeout(() => { const b = doc.getElementById(m); if (b) b.click(); }, 0);
+  }
+  const go = () => { marca(); };
+  if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", go); else go();
+})(typeof window !== "undefined" ? window : globalThis);
 </script>
 <script type="text/plain" id="nx3d"></script>
 <script>const NX_LITERALES={"guia.perdida_max": "La selección del diámetro de las tuberías debería realizarse para una pérdida de presión máxima de 40 mm c.a. por metro lineal de tubería.", "guia.velocidad": "Para evitar ruidos es recomendable que la velocidad del agua en las tuberías sea inferior a 1,2 m/s.", "guia.conducto_perdida": "La selección de los conductos debería realizarse para una pérdida de presión máxima de 0,05 mm c.a. por metro lineal de conducto.", "guia.conducto_velocidad": "Para evitar ruidos es recomendable que la velocidad del aire en los conductos sea inferior a 6 m/s.", "IT 1.2.4.2.5.2": "2. La selección de los equipos de propulsión de los fluidos portadores se realizará de forma que su rendimiento sea máximo en las condiciones calculadas de funcionamiento.", "IT 1.2.4.2.5.4": "4. Se justificará, para cada circuito, la potencia específica de los sistemas de bombeo, denominado SFP y definida como la potencia absorbida por el motor dividida por el caudal de fluido transportado, medida en W/(m³/s).", "IT 1.1.4.2.2": "En función del uso del edificio o local, la categoría de calidad del aire interior (IDA) que se deberá alcanzar será, como mínimo, la siguiente: IDA 1 (aire de óptima calidad): hospitales, clínicas, laboratorios y guarderías. IDA 2 (aire de buena calidad): oficinas, residencias (locales comunes de hoteles y similares, residencias de ancianos y de estudiantes), salas de lectura, museos, salas de tribunales, aulas de enseñanza y asimilables y piscinas. IDA 3 (aire de calidad media): edificios comerciales, cines, teatros, salones de actos, habitaciones de hoteles y similares, restaurantes, cafeterías, bares, salas de fiestas, gimnasios, locales para el deporte (salvo piscinas) y salas de ordenadores. IDA 4 (aire de calidad baja)", "IT 1.1.4.2.3.1.A": "a) Se emplearán los valores de la tabla 1.4.2.1 cuando las personas tengan una actividad metabólica de alrededor 1,2 met, cuando sea baja la producción de sustancias contaminantes por fuentes diferentes del ser humano y cuando no esté permitido fumar.", "IT 1.2.4.2.4.1": "1. Las caídas de presión máximas admisibles serán las siguientes: Baterías de calentamiento: 40 Pa. Baterías de refrigeración en seco: 60 Pa. Baterías de refrigeración y deshumectación: 120 Pa. Atenuadores acústicos: 60 Pa. Unidades terminales de aire: 40 Pa. Rejillas de retorno de aire: 20 Pa. Al ser algunas de las caídas de presión función de las prestaciones del componente, se podrán superar esos valores.", "IT 1.2.4.2.4.2": "2. Las baterías de refrigeración y deshumectación deben ser diseñadas con una velocidad frontal tal que no origine arrastre de gotas de agua. Se prohíbe el uso de separadores de gotas, salvo en casos especiales que deben justificarse.", "IT 1.2.4.2.5.5": "5. Se indicará la categoría a la que pertenece cada sistema, considerando el ventilador de impulsión y el de retorno, de acuerdo con la siguiente clasificación: a) Ventilador de aire de impulsión: Sistemas de acondicionamiento de aire SFP 4. Sistemas de ventilación simple SFP 3. b) Ventilador de aire de extracción: Sistemas de acondicionamiento de aire SFP 3. Sistemas de ventilación simple SFP 2.", "IT 1.2.4.2.5.6": "6. Para los ventiladores, la potencia específica absorbida por cada ventilador de un sistema de climatización, será la indicada en la tabla 2.4.2.7.", "UE 1253.recuperacion": "Todas las unidades de ventilación bidireccionales deberán disponer de un sistema de recuperación de calor.", "UE 1253.baipas": "El sistema de recuperación de calor deberá tener un elemento de baipás térmico.", "IT 1.3.4.2.5.1": "1. Los circuitos cerrados con fluidos calientes dispondrán, además de la válvula de alivio, de una o más válvulas de seguridad. El valor de la presión de tarado, mayor que la presión máxima de ejercicio en el punto de instalación y menor que la de prueba, vendrá determinado por la norma específica del producto. Su descarga estará conducida a un lugar seguro y será visible. En el caso de circuitos cerrados de generación solar térmica, la descarga estará conducida al depósito de llenado de la instalación para garantizar la recuperación del fluido caloportador, en caso de ser técnicamente viable.", "IT 1.3.4.2.4.1": "Los circuitos cerrados de agua o soluciones acuosas estarán equipados con un dispositivo de expansión de tipo cerrado, que permita absorber, sin dar lugar a esfuerzos mecánicos, el volumen de dilatación del fluido.", "IT 1.3.4.2.3.6": "6. Los puntos altos de los circuitos deben estar provistos de un dispositivo de purga de aire, manual o automático. El diámetro nominal del purgador no será menor que 15 mm.", "IT 1.3.4.2.3.3": "3. El vaciado total se hará por el punto accesible más bajo de la instalación a través de una válvula cuy diámetro mínimo, en función de la potencia térmica del circuito, se indica en la tabla 3.4.2.3.", "IT 1.3.4.2.8.1": "1. Cada circuito hidráulico se protegerá mediante un filtro con una luz de 1 mm, como máximo, y se dimensionarán con una velocidad de paso, a filtro limpio, menor o igual que la velocidad del fluido en las tuberías contiguas.", "IT 1.3.4.2.2.1": "1. La alimentación de los circuitos se realizará mediante un dispositivo que servirá para reponer las pérdidas de agua. El dispositivo, denominado desconector, será capaz de evitar el reflujo del agua de forma segura en caso de caída de presión en la red pública, creando una discontinuidad entre el circuito y la misma red pública. Antes de este dispositivo se dispondrá una válvula de cierre, un filtro y un contador, en el orden indicado. El llenado será manual, y se instalará también un presostato que actúe una alarma y pare los equipos. En el tramo que conecta los circuitos cerrados al dispositivo de alimentación se instalará una válvula automática de alivio que tendrá un diámetro mínimo DN 20 y estará tarada a una presión igual a la máxima de servicio en el punto de conexión más 0,2 a 0,3 bar, siempre menor que la presión de prueba. Se exceptúan de estas exigencias las calderas mixtas individuales hasta 70 kW, las cuales dispondrán, del correspondiente marcado CE.", "IT 1.2.4.2.1.1.1": "1. Todas las tuberías y accesorios, así como equipos, aparatos y depósitos de las instalaciones térmicas dispondrán de un aislamiento térmico cuando contengan: a) fluidos refrigerados con temperatura menor que la temperatura del ambiente del local por el que discurran; b) fluidos con temperatura mayor que 40 ºC cuando estén instalados en locales no calefactados, entre los que se deben considerar pasillos, galerías, patinillos, aparcamientos, salas de máquinas, falsos techos y suelos técnicos, entendiendo excluidas las tuberías de torres de refrigeración y las tuberías de descarga de compresores frigoríficos, salvo cuando estén al alcance de las personas.", "IT 1.3.4.2.2.2": "2. El diámetro mínimo de las conexiones en función de la potencia útil nominal de la instalación se elegirá de acuerdo a lo indicado en la tabla 3.4.2.2.", "IT 1.3.4.2.3.4": "4. La conexión entre la válvula de vaciado y el desagüe se hará de forma que el paso de agua resulte visible. Las válvulas se protegerán contra maniobras accidentales.", "IT 1.3.4.2.4.2": "Es válido el diseño y dimensionado de los sistemas de expansión siguiendo los criterios indicados en el capítulo 9 de la norma UNE 100155.", "IT 1.3.4.2.5.2": "2. En el caso de generadores de calor, la válvula de seguridad estará dimensionada por el fabricante del generador.", "IT 1.3.4.2.5.3": "3. Las válvulas de seguridad deben tener un dispositivo de accionamiento manual para pruebas que, cuando sea accionado, no modifique el tarado de las mismas.", "IT 1.3.4.2.5.5": "5. Se dispondrá un dispositivo de seguridad que impidan la puesta en marcha de la instalación si el sistema no tiene la presión de ejercicio de proyecto o memoria técnica.", "IT 1.3.4.2.7.2": "2. En diámetros mayores que DN32 se prohíbe el empleo de válvulas de retención de simple clapeta.", "IT 1.3.4.2.7.3": "3. En diámetros mayores que DN32 y hasta DN150 se podrán utilizar válvulas de retención de disco o de disco partido, con muelle de retorno.", "IT 1.3.4.2.8.2": "2. Las válvulas automáticas de diámetro nominal mayor que DN 15, contadores y aparatos similares se protegerán con filtros de 0,25 mm de luz, como máximo.", "IT 1.3.4.2.8.3": "3. Los elementos filtrantes se dejarán permanentemente en su sitio.", "IT 1.2.4.2.9": "Los emisores térmicos se dimensionarán para temperaturas de entrada en calefacción inferiores a 60 ºC y de entrada en refrigeración superiores a 7 ºC.", "IT 1.1.4.2.4.2": "2. Las clases de filtración mínimas a emplear, en función de la calidad del aire exterior (ODA) y de la calidad del aire interior requerida (IDA), serán las que se indican en la tabla 1.4.2.5", "IT 1.1.4.2.4.4": "4. Se emplearán prefiltros para mantener limpios los componentes de las unidades de ventilación y tratamiento de aire, así como para alargar la vida útil de los filtros finales. Los prefiltros se instalarán en la entrada del aire exterior a la unidad de tratamiento, así como en la entrada del aire de retorno.", "IT 1.1.4.2.4.5": "5. Los filtros finales se instalarán después de la sección de tratamiento y, cuando los locales sean especialmente sensibles a la suciedad (locales en los que haya que evitar la contaminación por mezcla de partículas, como quirófanos o salas limpias, etc.), después del ventilador de impulsión, procurando que la distribución de aire sobre la sección de filtros sea uniforme.", "IT 1.1.4.2.4.8": "8. Los aparatos de recuperación de calor deben estar siempre protegidos con una sección de filtros, cuya clase será la recomendada por el fabricante del recuperador; de no existir recomendación serán como mínimo de clase F6.", "IT 1.1.4.2.4.1": "1. El aire exterior de ventilación, se introducirá debidamente filtrado en los edificios.", "IT 1.2.4.5.2.1": "1. En los sistemas de climatización de los edificios en los que el caudal de aire expulsado al exterior, por medios mecánicos, sea superior a 0,28 m³/s, de acuerdo con lo establecido en el reglamento de diseño ecológico para las unidades de ventilación, se recuperará la energía del aire expulsado.", "IT 1.2.4.3.1.1": "1. Todas las instalaciones térmicas estarán dotadas de los sistemas de control automático necesarios para que se puedan mantener en los locales las condiciones de diseño previstas, ajustando los consumos de energía a las variaciones de la carga térmica.", "IT 1.2.4.3.1.5": "5. Las válvulas de control automático se seleccionarán de manera que, al caudal máximo de proyecto y con la válvula abierta, la pérdida de presión que se producirá en la válvula esté comprendida entre 0,6 y 1,3 veces la pérdida del elemento controlado.", "HS 4 3.2.2.1.3": "Tanto en instalaciones individuales como en instalaciones de producción centralizada, la red de distribución debe estar dotada de una red de retorno cuando la longitud de la tubería de ida al punto de consumo más alejado sea igual o mayor que 15 m."},NX_DATOS={};</script>
@@ -2209,6 +2380,7 @@ if (typeof NexellDatos === "undefined") {
   function guardar(abre) { if (PRAC && modo === "leccion" && !sol) borrador[R.LECCIONES[cual].id] = E; if (modo === "libre") { libre = E; if (SESION && !(abre && !viejo)) SESION.cambio(); } apuntar(); if (SESION) SESION.pintar(); }
   let SESION = null;
   function abrirSesion() {
+    if (cfg.sesion && cfg.sesion.obra && NexellSesion.comprobador) NexellSesion.comprobador(cfg.sesion.clave, valido);
     SESION = NexellSesion.crear({ clave: (cfg.sesion && cfg.sesion.clave) || CLAVE + ".obra", obra: !!(cfg.sesion && cfg.sesion.obra), leer: () => libre || { piezas: [], tubos: [] }, restaurar: (d) => { if (!valido(d)) throw new Error("montaje guardado no válido"); libre = d; },
       sinCambios: () => (apuntado && PRAC && modo === "leccion" && !sol && E.piezas.length ? "Práctica guardada" : ""),
       alGuardar: () => { viejo = null; apuntar(); }, alNueva: () => { viejo = null; apuntar(); },
