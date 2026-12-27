@@ -183,8 +183,24 @@ dialog.salir button.pri{background:var(--nx-dlg-pri);border-color:var(--nx-dlg-p
   .nx-cab .kpis .kpi{display:block!important;flex:1 1 30%;min-width:0;max-width:none}
   .nx-cab .kpi b{white-space:normal;font-size:12.5px}
   .nx-cab .kpi span{white-space:normal}
-  .nx-cab .guardado{flex:1 0 100%;order:8;white-space:normal;text-align:left}
+  .nx-cab .guardado{flex:1 1 0;order:8;min-width:0;margin:0;white-space:normal;text-align:left}
+  /* auditoría 27/12, apartado 3: cabecera más baja (acciones secundarias en «Más», plegables.js) */
+  .nx-cab h1{flex:1 1 calc(100% - 100px)}
+  .nx-cab .bbtn{order:7}.nx-cab .nx-mas-acc{display:inline-block}.nx-cab .nx-mas-acc::after{content:" ▾"}
+  .nx-cab:has(.nx-mas-acc):not(.nx-cab-abierta) .bbtn:not(#bGuardar,.pri,.nx-mas-acc){display:none!important}
 }
+.nx-mas-acc{display:none}
+/* móvil: letra de 16 px en las casillas (con menos, el iPhone amplía la página al tocarlas) y botones de 40 px */
+@media screen and (max-width:760px){
+  input:not([type=checkbox],[type=radio],[type=file],[type=range],[type=color]),select,textarea{font-size:16px!important;min-height:40px}
+  input[type=checkbox],input[type=radio]{min-width:20px;min-height:20px}
+  .bbtn,.sbtn,.tab,.x,dialog button,button[data-z]{min-height:40px}
+}
+/* tamaño de los esquemas (zoom.js) */
+.nx-zoom-barra{display:flex;gap:6px;align-items:center;margin:4px 0 8px}.nx-zoom-barra output{min-width:48px;text-align:center;font-weight:600}
+.nx-zoom-barra .sbtn{min-width:32px}
+@media screen{[data-nx-zoom].nx-ampliado{overflow:auto;max-height:78vh}[data-nx-zoom] svg{width:calc(100%*var(--nx-z,1))!important;max-width:none}}
+@media print{.nx-zoom-barra{display:none!important}}
 @media print{.nx-cab,dialog.salir{display:none!important}}
 
 /* Placa de la cabecera: cuadrado rojo con símbolo blanco, como en la portada (rojo solo de fondo, nunca texto) */
@@ -1075,7 +1091,7 @@ if (typeof NexellDatos === "undefined") {
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
   const LETRAS = "TRWAGMYFPDXBNJZSQVHLCKE", CIF_LETRAS = "ABCDEFGHJNPQRSUVW", CIF_CONTROL = "JABCDEFGHI";
-  const CRIT = " CRITERIO NEXELL, no es norma. Justificación: criterios NEXELL.";
+  const CRIT = " CRITERIO NEXELL, no es norma. Justificación: son datos que piden los impresos (en baja tensión, ITC-BT-04 apdo. 2.2) y, mal escritos, los devuelven.";
   const limpio = (v) => String(v == null ? "" : v).replace(/[\s\-.]/g, "");
   const texto = (v) => String(v == null ? "" : v).trim();
   function nif(valor) {
@@ -1101,6 +1117,9 @@ if (typeof NexellDatos === "undefined") {
     if (!/^\d{5}$/.test(v)) return "debe tener 5 cifras";
     const p = Number(v.slice(0, 2));
     return p < 1 || p > 52 ? "no existe: las dos primeras cifras son la provincia, de 01 a 52" : null;
+  }
+  function numero(valor) {
+    return /^[-−–]/.test(texto(valor)) ? "no puede llevar signo menos: escribe el número, o «S/N» si no tiene" : null;
   }
   function telefono(valor) {
     const v = limpio(valor);
@@ -1176,7 +1195,7 @@ if (typeof NexellDatos === "undefined") {
     el.addEventListener("blur", () => pinta(x, true));
   }
   function repasar() { vigilados.forEach((x) => pinta(x, x.el !== document.activeElement)); }
-  return { CRIT, LETRAS, CIF_LETRAS, ENTIDADES, entidadDeNif, proponPersona, limpio, nif, cp, telefono, correo, cups, nifError, vigilar, repasar };
+  return { CRIT, LETRAS, CIF_LETRAS, ENTIDADES, entidadDeNif, proponPersona, limpio, nif, cp, numero, telefono, correo, cups, nifError, vigilar, repasar };
 });
 
 }
@@ -1412,6 +1431,15 @@ if (typeof NexellDatos === "undefined") {
  *   - el.validity.badInput dice si lo escrito no es un número, y el campo se marca con aria-invalid.
  * Un punto con tres cifras detrás puede ser de miles: «1.500» se leía 1,5 sin avisar (auditoría 22/12, punto 33). Ahora no
  * se toma por número y una nota bajo el campo pregunta cuál de los dos es. «0.125», «20.5» y «1.234,5» no dejan duda y valen.
+ *
+ * Lector único de números de todas las herramientas (auditoría 27/12, 1.2, 2.2 y 2.3). Lo que escribe una persona se lee
+ * siempre con NexellDecimales, también en los campos de texto que cada página lee por su cuenta:
+ *   - numero(texto): el número; null si está vacío; NaN si no se entiende o es ambiguo («1.000»). Nunca una suposición;
+ *   - motivo(texto): por qué no vale, para decirlo junto a la casilla; "" si vale o está vacío;
+ *   - lee(el): el número de una casilla, con las mismas reglas que numero();
+ *   - escrito(x): el número como se enseña, con coma («18,5»);
+ *   - pon(el, v): vuelve a poner lo que la página guardó de una casilla («1.234» guardado es 1,234).
+ * Un texto «1.000» asignado a el.value (relleno automático, asistentes de voz, otro programa) se trata como si se tecleara.
  */
 (function (root) {
   "use strict";
@@ -1426,27 +1454,38 @@ if (typeof NexellDatos === "undefined") {
     if (/^[-+]?[1-9]\d{0,2}(\.\d{3})+,\d+$/.test(t)) return t.replace(/\./g, "").replace(",", ".");   // puntos de miles y coma decimal
     return RE.test(t) ? t.replace(",", ".") : null;
   }
-  const api = { normaliza, esMiles };
+  function numero(t) {
+    if (typeof t === "number") return Number.isFinite(t) ? t : NaN;
+    const n = normaliza(t);
+    return n === "" ? null : n === null ? NaN : Number(n);
+  }
+  const conComa = (x) => (x == null ? "" : String(x).replace(".", ","));
+  function motivo(t) {
+    t = String(t == null ? "" : t).trim();
+    if (normaliza(t) !== null) return "";
+    if (!esMiles(t)) return `«${t}» no es un número. Escribe solo cifras, con coma para los decimales: 1234,5.`;
+    const mil = t.replace(/\./g, ""), una = (t.match(/\./g) || []).length === 1, dec = una ? conComa(t).replace(/0+$/, "").replace(/,$/, "") : "";
+    return `¿${mil}${una ? ` o ${dec}` : ""}? Escribe ${mil} sin punto${una ? ` o ${dec}${dec.includes(",") ? " con coma" : ""}` : ""}.`;
+  }
+  const api = { normaliza, esMiles, numero, motivo, escrito: conComa };
   if (typeof module === "object" && module.exports) { module.exports = api; return; }
   root.NexellDecimales = api;
   if (typeof HTMLInputElement === "undefined" || typeof document === "undefined") return;
   const VAL = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
   const VALIDITY = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "validity");
   const bruto = (el) => VAL.get.call(el);
-  const conComa = (x) => (x == null ? "" : String(x).replace(".", ","));
   function marca(el) {
     if (normaliza(bruto(el)) === null) el.setAttribute("aria-invalid", "true"); else el.removeAttribute("aria-invalid");
   }
-  // nota del punto de miles: en un campo numérico pregunta; en uno de texto decimal (editor, térmico), que lo lee como
-  // decimal, dice cómo se ha leído
-  function notaMiles(el) {
-    const t = bruto(el).trim(), hay = esMiles(t);
+  // nota bajo la casilla: por qué no vale lo escrito. En los campos numéricos, siempre; en los de texto decimal (editor,
+  // térmico), que admiten otras formas («> 500»), solo la del punto de miles. A medio escribir («-», «,») no se dice nada
+  function nota(el) {
+    const t = bruto(el).trim(), txt = /^[-+]?[.,]?$/.test(t) || !(el.__nxNum || esMiles(t)) ? "" : motivo(t);
     let n = el.nextElementSibling;
     if (!n || !n.classList.contains("nx-miles")) n = null;
-    if (!hay) { if (n) n.remove(); return; }
+    if (!txt) { if (n) n.remove(); return; }
     if (!n) { n = document.createElement("small"); n.className = "nx-miles"; n.setAttribute("role", "status"); el.insertAdjacentElement("afterend", n); }
-    const mil = t.replace(/\./g, ""), una = (t.match(/\./g) || []).length === 1, dec = una ? conComa(t).replace(/0+$/, "").replace(/,$/, "") : "";
-    n.textContent = `¿${mil}${una ? ` o ${dec}` : ""}? Escribe ${mil} sin punto${una ? ` o ${dec}${dec.includes(",") ? " con coma" : ""}` : ""}.`;
+    if (n.textContent !== txt) n.textContent = txt;
   }
   // Las filas (estancias, longitudes, potencias…) se repintan desde los datos, y lo ambiguo no llega a los datos: se
   // recuerda aquí por su sitio en la página, para que «1.500» siga escrito con su nota al repintar, guardar y volver.
@@ -1498,13 +1537,19 @@ if (typeof NexellDatos === "undefined") {
     Object.defineProperty(el, "value", {
       configurable: true,
       get() { const n = normaliza(bruto(this)); return n === null ? "" : n; },
-      set(x) { VAL.set.call(this, conComa(x)); marca(this); notaMiles(this); },
+      set(x) {
+        // un número de la página se enseña con coma; un texto que no sea un decimal sin duda («1.000», «1e3», «1.234,5»), tal
+        // cual: antes «1.000» pasaba a «1,000» y se calculaba con 1 (auditoría 27/12, 1.2). Devolver lo leído no cambia nada
+        const s = typeof x === "string" ? x.trim() : null;
+        if (s === null || s === "" || !(s === normaliza(bruto(this)))) VAL.set.call(this, s === null || (s !== "" && normaliza(s) === s) ? conComa(x) : x);
+        marca(this); nota(this);
+      },
     });
     // lo escrito tal cual, también si no es un número: para guardarlo y recuperarlo con su aviso
     Object.defineProperty(el, "nxTexto", {
       configurable: true,
       get() { return bruto(this); },
-      set(x) { VAL.set.call(this, x == null ? "" : String(x)); marca(this); notaMiles(this); },
+      set(x) { VAL.set.call(this, x == null ? "" : String(x)); marca(this); nota(this); },
     });
     Object.defineProperty(el, "valueAsNumber", {
       configurable: true,
@@ -1523,18 +1568,18 @@ if (typeof NexellDatos === "undefined") {
     VAL.set.call(el, conComa(v));
     if (!fijo(el) && v === "" && ambiguos.has(sitio(el))) el.nxTexto = ambiguos.get(sitio(el));
   }
+  api.pon = (el, v) => { const n = el.__nxNum && typeof v === "string" && v.trim() !== "" ? Number(v) : NaN; el.value = Number.isFinite(n) ? n : v == null ? "" : v; };
   const repasa = (raiz) => {
     if (raiz.matches && raiz.matches('input[type="number"]')) mejora(raiz);
     if (raiz.querySelectorAll) raiz.querySelectorAll('input[type="number"]').forEach(mejora);
   };
-  // al escribir: solo cifras, signo, coma y punto (como el campo numérico); lo demás no entra
-  document.addEventListener("beforeinput", (e) => {
-    const el = e.target;
-    if (el && el.__nxNum && typeof e.data === "string" && /[^0-9.,+\-\s]/.test(e.data)) e.preventDefault();
-  }, true);
+  // al escribir entra todo: quitar letras convertía «1e3» en «13» sin decirlo (auditoría 27/12, 2.2). Lo que no es un número
+  // se marca, no se calcula y se explica debajo
   document.addEventListener("input", (e) => { const el = e.target; if (!el) return;
     if (el.__nxNum) { marca(el); recuerda(el); }
-    if (el.__nxNum || (el.tagName === "INPUT" && el.getAttribute("inputmode") === "decimal")) notaMiles(el); }, true);
+    if (el.__nxNum || (el.tagName === "INPUT" && el.getAttribute("inputmode") === "decimal")) nota(el); }, true);
+  // el número de una casilla de la página, sea numérica o de texto decimal: null vacía, NaN si no se entiende o es ambiguo
+  api.lee = (el) => numero(el.__nxNum ? bruto(el) : el.value);
   repasa(document);
   new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => { if (n.nodeType === 1) repasa(n); })))
     .observe(document.documentElement, { childList: true, subtree: true });
@@ -1643,7 +1688,17 @@ if (typeof NexellDatos === "undefined") {
     if (abrir) pan.dataset.nxAbierta = ""; else delete pan.dataset.nxAbierta;
     poner(pan, abrir);
   }
+  // cabecera del móvil (auditoría 27/12, apartado 3: 300 px de alto): a la vista Guardar y la acción principal; el resto, en «Más»
+  function masAcciones() {
+    const cab = doc.querySelector(".nx-cab"), g = doc.getElementById("bGuardar");
+    if (!cab || !g) return;
+    const b = doc.createElement("button");
+    b.type = "button"; b.className = "bbtn nx-mas-acc"; b.textContent = "Más"; b.setAttribute("aria-expanded", "false");
+    b.addEventListener("click", () => b.setAttribute("aria-expanded", String(cab.classList.toggle("nx-cab-abierta"))));
+    cab.append(b);
+  }
   function empezar() {
+    masAcciones();
     doc.addEventListener("click", (ev) => {
       const h = ev.target.closest && ev.target.closest("h2[data-nx-pliega]");
       if (h && !ev.target.closest("button, a, input, select, label")) alternar(h);
@@ -1660,6 +1715,43 @@ if (typeof NexellDatos === "undefined") {
     estrecha.addEventListener("change", ajustar);
     ajustar();
   }
+  if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", empezar); else empezar();
+})(typeof window !== "undefined" ? window : globalThis);
+
+/* NEXELL — tamaño de los esquemas (carcasa común; auditoría del 27/12/2026, apartado 3).
+ *
+ * El unifilar se encogía al ancho de la columna y no se leía. Todo recuadro con «data-nx-zoom» lleva encima − / + / Ajustar:
+ * el dibujo crece y se recorre con la barra, el ratón o el dedo. En el móvil empieza ya ampliado. No toca el dibujo ni lo que
+ * se imprime o se descarga: solo su ancho en pantalla.
+ */
+(function (root) {
+  if (!root.document || !root.matchMedia) return;
+  const doc = root.document, PASO = 1.25, MAX = 5;
+  function montar(caja) {
+    const barra = doc.createElement("div");
+    barra.className = "nx-zoom-barra"; barra.setAttribute("role", "group"); barra.setAttribute("aria-label", "Tamaño del esquema");
+    barra.innerHTML = '<button type="button" class="sbtn" data-z="-" aria-label="Reducir el esquema">−</button><output></output>'
+      + '<button type="button" class="sbtn" data-z="+" aria-label="Ampliar el esquema">+</button><button type="button" class="sbtn" data-z="0">Ajustar al ancho</button>';
+    caja.before(barra);
+    caja.tabIndex = 0; caja.setAttribute("role", "region"); caja.setAttribute("aria-label", "Dibujo del esquema");
+    let z = 1;
+    function poner(nuevo) {
+      const cx = (caja.scrollLeft + caja.clientWidth / 2) / (caja.scrollWidth || 1), cy = (caja.scrollTop + caja.clientHeight / 2) / (caja.scrollHeight || 1);
+      z = Math.min(MAX, Math.max(1, nuevo));
+      caja.style.setProperty("--nx-z", z);
+      caja.classList.toggle("nx-ampliado", z > 1);
+      barra.querySelector("output").textContent = Math.round(z * 100) + " %";
+      barra.querySelector('[data-z="-"]').disabled = z <= 1; barra.querySelector('[data-z="+"]').disabled = z >= MAX;
+      caja.scrollLeft = cx * caja.scrollWidth - caja.clientWidth / 2; caja.scrollTop = cy * caja.scrollHeight - caja.clientHeight / 2;
+    }
+    barra.addEventListener("click", (ev) => {
+      const b = ev.target.closest("[data-z]");
+      if (b) poner(b.dataset.z === "+" ? z * PASO : b.dataset.z === "-" ? z / PASO : 1);
+    });
+    poner(root.matchMedia("(max-width:760px)").matches ? 2.5 : 1);
+    caja.scrollLeft = caja.scrollTop = 0;
+  }
+  const empezar = () => doc.querySelectorAll("[data-nx-zoom]").forEach(montar);
   if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", empezar); else empezar();
 })(typeof window !== "undefined" ? window : globalThis);
 
@@ -1745,7 +1837,7 @@ if (typeof NexellDatos === "undefined") {
 
 <script>
 const EXTRA = {"iva": {"_fuente": "Ley 37/1992, de 28 de diciembre, del Impuesto sobre el Valor Añadido: arts. 84.Uno.2.º f), 90.Uno y 91.Uno (2.10.º y 3.1.º). Texto consolidado BOE-A-1992-28740", "opciones": {"general": {"tipo_pct": 21, "cita": "Ley 37/1992, art. 90.Uno", "literal": "Uno. El impuesto se exigirá al tipo del 21 por ciento, salvo lo dispuesto en el artículo siguiente."}, "renovacion": {"tipo_pct": 10, "cita": "Ley 37/1992, art. 91.Uno.2.10.º", "literal": "Uno. Se aplicará el tipo del 10 por ciento a las operaciones siguientes: 10.º Las ejecuciones de obra de renovación y reparación realizadas en edificios o partes de los mismos destinados a viviendas, cuando se cumplan los siguientes requisitos: a) Que el destinatario sea persona física, no actúe como empresario o profesional y utilice la vivienda a que se refieren las obras para su uso particular. No obstante lo dispuesto en el párrafo anterior, también se comprenderán en este número las citadas ejecuciones de obra cuando su destinatario sea una comunidad de propietarios o cuando se trate de viviendas destinadas a su arrendamiento como vivienda habitual, cualquiera que sea la condición del arrendador. La aplicación del tipo reducido queda condicionada a que el importe de la contraprestación de las ejecuciones de obras haya sido satisfecho mediante tarjeta de crédito o débito, transferencia bancaria, cheque nominativo o ingreso en cuentas en entidades de crédito a favor de los sujetos pasivos que las realicen. b) Que la construcción o rehabilitación de la vivienda a que se refieren las obras haya concluido al menos dos años antes del inicio de estas últimas. c) Que la persona que realice las obras no aporte materiales para su ejecución o, en el caso de que los aporte, su coste no exceda del 40 por ciento de la base imponible de la operación.", "materiales_max_pct": 40, "antiguedad_min_anios": 2}, "obra_nueva": {"tipo_pct": 10, "cita": "Ley 37/1992, art. 91.Uno.3.1.º", "literal": "Uno. Se aplicará el tipo del 10 por ciento a las operaciones siguientes: 1.º Las ejecuciones de obras, con o sin aportación de materiales, consecuencia de contratos directamente formalizados entre el promotor y el contratista que tengan por objeto la construcción o rehabilitación de edificaciones o partes de las mismas destinadas principalmente a viviendas, incluidos los locales, anejos, garajes, instalaciones y servicios complementarios en ellos situados. Se considerarán destinadas principalmente a viviendas, las edificaciones en las que al menos el 50 por ciento de la superficie construida se destine a dicha utilización."}, "inversion": {"tipo_pct": null, "cita": "Ley 37/1992, art. 84.Uno.2.º f)", "literal": "2.º Los empresarios o profesionales para quienes se realicen las operaciones sujetas al Impuesto en los supuestos que se indican a continuación: f) Cuando se trate de ejecuciones de obra, con o sin aportación de materiales, así como las cesiones de personal para su realización, consecuencia de contratos directamente formalizados entre el promotor y el contratista que tengan por objeto la urbanización de terrenos o la construcción o rehabilitación de edificaciones. Lo establecido en el párrafo anterior será también de aplicación cuando los destinatarios de las operaciones sean a su vez el contratista principal u otros subcontratistas en las condiciones señaladas."}}}};
-const META = {"source_commit": "48b07670", "pagina": "materiales-presupuesto.html"};
+const META = {"source_commit": "7731250b", "pagina": "materiales-presupuesto.html"};
 </script>
 <script>
 /* NEXELLdox — motor de «Materiales y presupuesto» (NexellApp, 24/12/2026). Sin pantalla: solo cuentas y datos.

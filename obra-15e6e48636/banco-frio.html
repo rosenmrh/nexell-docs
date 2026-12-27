@@ -93,8 +93,24 @@ dialog.salir button.pri{background:var(--nx-dlg-pri);border-color:var(--nx-dlg-p
   .nx-cab .kpis .kpi{display:block!important;flex:1 1 30%;min-width:0;max-width:none}
   .nx-cab .kpi b{white-space:normal;font-size:12.5px}
   .nx-cab .kpi span{white-space:normal}
-  .nx-cab .guardado{flex:1 0 100%;order:8;white-space:normal;text-align:left}
+  .nx-cab .guardado{flex:1 1 0;order:8;min-width:0;margin:0;white-space:normal;text-align:left}
+  
+  .nx-cab h1{flex:1 1 calc(100% - 100px)}
+  .nx-cab .bbtn{order:7}.nx-cab .nx-mas-acc{display:inline-block}.nx-cab .nx-mas-acc::after{content:" ▾"}
+  .nx-cab:has(.nx-mas-acc):not(.nx-cab-abierta) .bbtn:not(#bGuardar,.pri,.nx-mas-acc){display:none!important}
 }
+.nx-mas-acc{display:none}
+
+@media screen and (max-width:760px){
+  input:not([type=checkbox],[type=radio],[type=file],[type=range],[type=color]),select,textarea{font-size:16px!important;min-height:40px}
+  input[type=checkbox],input[type=radio]{min-width:20px;min-height:20px}
+  .bbtn,.sbtn,.tab,.x,dialog button,button[data-z]{min-height:40px}
+}
+
+.nx-zoom-barra{display:flex;gap:6px;align-items:center;margin:4px 0 8px}.nx-zoom-barra output{min-width:48px;text-align:center;font-weight:600}
+.nx-zoom-barra .sbtn{min-width:32px}
+@media screen{[data-nx-zoom].nx-ampliado{overflow:auto;max-height:78vh}[data-nx-zoom] svg{width:calc(100%*var(--nx-z,1))!important;max-width:none}}
+@media print{.nx-zoom-barra{display:none!important}}
 @media print{.nx-cab,dialog.salir{display:none!important}}
 
 
@@ -176,9 +192,9 @@ html body .app{display:grid;grid-template:minmax(0,1fr) auto auto/236px minmax(0
 .cat,aside{grid-row:1/4;border:1px solid var(--line)}.cat{grid-column:1;background:#fff;overflow-y:auto;padding:10px 12px 20px;user-select:none;-webkit-user-select:none}
 .busca{padding-bottom:6px}.busca input{width:100%;min-height:40px;border:1px solid #C9D1D8;background:#fff;padding:0 10px;font:inherit;font-size:14px}.fi[hidden],.cat .g[hidden]{display:none!important}.cat h2{font-size:14px}.cat .g{border-bottom:1px solid var(--line);padding-bottom:2px}.fam{width:100%;min-height:44px;border:0;background:none;display:flex;align-items:center;gap:8px;text-align:left;font-weight:600;padding:0 2px}.fam small{font-weight:400;font-size:13px;color:var(--mut);margin-left:auto}
 .fam::before{content:"";width:8px;height:8px;border:solid var(--acc);border-width:0 2px 2px 0;transform:rotate(-45deg);flex:none}.fam[aria-expanded=true]::before{transform:rotate(45deg) translate(-1px,-1px)}
-.cat .fichas{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-bottom:10px}
+.cat .fichas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding-bottom:10px}
 .fi{display:flex;flex-direction:column;border:1px solid var(--line);background:#F5F7F9;padding:0 0 6px;text-align:center;font-size:13px;line-height:1.2;touch-action:pan-y;cursor:grab;position:relative}
-.fi canvas{width:100%;aspect-ratio:4/3;display:block;pointer-events:none}.fi span{padding:0 4px;min-height:32px;display:flex;align-items:center;justify-content:center}
+.fi canvas{width:100%;aspect-ratio:4/3;display:block;pointer-events:none}.fi span{padding:0 2px;overflow-wrap:anywhere;hyphens:auto;hyphenate-limit-chars:16;min-height:32px;display:flex;align-items:center;justify-content:center}
 .fi:hover{border-color:var(--acc)}.fi.pide{border:2px solid var(--acc);background:#fff}
 .propio{grid-column:2;grid-row:2;border:1px solid var(--line);background:#fff;overflow:hidden;min-height:180px}
 .guia{grid-column:2;grid-row:3;border:1px solid var(--line);background:#fff;padding:9px 12px;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;font-size:13px}.guia p{font-size:14px;flex:1 1 100%}.guia p b{font-weight:600}
@@ -191,6 +207,7 @@ html body .app{display:grid;grid-template:minmax(0,1fr) auto auto/236px minmax(0
 .lejos .rot.nom{display:none}.rot.boca{background:var(--acc);color:#fff;transform:translate(-50%,-170%)}.rot.boca.baja{transform:translate(-50%,70%)}
 .rot.dato{background:#fff;border-left:1px solid var(--acc);font-weight:400;font-size:12px;line-height:1.25;white-space:pre;transform:translate(-50%,-50%)}
 .campos label{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;margin-top:6px}.campos small,.lect small{display:block;font-size:12px;line-height:1.25;color:var(--mut);font-weight:400}
+.campos small.novale{color:var(--rojo);font-weight:600}.campos input[aria-invalid=true]{border:2px solid var(--rojo)}
 .campos .val{display:flex;align-items:center;gap:5px;flex:none}.campos i{font-style:normal;font-size:13px;color:var(--mut)}.campos input{width:74px;height:36px;border:1px solid #B8C2CA;padding:0 7px;font:inherit;text-align:right}.campos select{width:132px;min-height:36px;font-size:14px;margin:0;padding:0 4px}
 .lect{display:grid;grid-template-columns:auto auto;gap:3px 12px;margin:6px 0 8px;font-size:14px}.lect dt{color:var(--mut)}.lect dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
 .globo{max-height:calc(100% - 76px);overflow-y:auto}
@@ -236,7 +253,7 @@ ul.mal{padding-left:16px;list-style:disc;font-size:13px;color:var(--mut)}ul.mal 
 details summary{cursor:pointer;font-size:13px;color:var(--acc);padding:4px 0}details p{font-size:13px!important;color:var(--mut)}
 .sec p+.nota{margin-top:8px}.nota{font-size:13px;color:var(--mut)}
 @media (hover:none){.fi{cursor:default}}
-@media (max-width:1180px) and (min-width:901px){html body .app{grid-template-columns:196px minmax(0,1fr) 300px}.b.marcha{min-width:0}}
+@media (max-width:1180px) and (min-width:901px){html body .app{grid-template-columns:196px minmax(0,1fr) 300px}.b.marcha{min-width:0}.cat .fichas{gap:4px}.fi{font-size:12px}}
 @media (max-width:900px){
   html body .app{display:block}body{display:block}.propio{height:46dvh!important}
   .b.marcha{flex:none;min-width:0}.esc{height:min(58dvh,100dvh - 384px);min-height:340px}
@@ -945,7 +962,7 @@ if (typeof NexellDatos === "undefined") {
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
   const LETRAS = "TRWAGMYFPDXBNJZSQVHLCKE", CIF_LETRAS = "ABCDEFGHJNPQRSUVW", CIF_CONTROL = "JABCDEFGHI";
-  const CRIT = " CRITERIO NEXELL, no es norma. Justificación: criterios NEXELL.";
+  const CRIT = " CRITERIO NEXELL, no es norma. Justificación: son datos que piden los impresos (en baja tensión, ITC-BT-04 apdo. 2.2) y, mal escritos, los devuelven.";
   const limpio = (v) => String(v == null ? "" : v).replace(/[\s\-.]/g, "");
   const texto = (v) => String(v == null ? "" : v).trim();
   function nif(valor) {
@@ -971,6 +988,9 @@ if (typeof NexellDatos === "undefined") {
     if (!/^\d{5}$/.test(v)) return "debe tener 5 cifras";
     const p = Number(v.slice(0, 2));
     return p < 1 || p > 52 ? "no existe: las dos primeras cifras son la provincia, de 01 a 52" : null;
+  }
+  function numero(valor) {
+    return /^[-−–]/.test(texto(valor)) ? "no puede llevar signo menos: escribe el número, o «S/N» si no tiene" : null;
   }
   function telefono(valor) {
     const v = limpio(valor);
@@ -1045,7 +1065,7 @@ if (typeof NexellDatos === "undefined") {
     el.addEventListener("blur", () => pinta(x, true));
   }
   function repasar() { vigilados.forEach((x) => pinta(x, x.el !== document.activeElement)); }
-  return { CRIT, LETRAS, CIF_LETRAS, ENTIDADES, entidadDeNif, proponPersona, limpio, nif, cp, telefono, correo, cups, nifError, vigilar, repasar };
+  return { CRIT, LETRAS, CIF_LETRAS, ENTIDADES, entidadDeNif, proponPersona, limpio, nif, cp, numero, telefono, correo, cups, nifError, vigilar, repasar };
 });
 }
 (function (root, factory) {
@@ -1265,25 +1285,36 @@ if (typeof NexellDatos === "undefined") {
     if (/^[-+]?[1-9]\d{0,2}(\.\d{3})+,\d+$/.test(t)) return t.replace(/\./g, "").replace(",", ".");
     return RE.test(t) ? t.replace(",", ".") : null;
   }
-  const api = { normaliza, esMiles };
+  function numero(t) {
+    if (typeof t === "number") return Number.isFinite(t) ? t : NaN;
+    const n = normaliza(t);
+    return n === "" ? null : n === null ? NaN : Number(n);
+  }
+  const conComa = (x) => (x == null ? "" : String(x).replace(".", ","));
+  function motivo(t) {
+    t = String(t == null ? "" : t).trim();
+    if (normaliza(t) !== null) return "";
+    if (!esMiles(t)) return `«${t}» no es un número. Escribe solo cifras, con coma para los decimales: 1234,5.`;
+    const mil = t.replace(/\./g, ""), una = (t.match(/\./g) || []).length === 1, dec = una ? conComa(t).replace(/0+$/, "").replace(/,$/, "") : "";
+    return `¿${mil}${una ? ` o ${dec}` : ""}? Escribe ${mil} sin punto${una ? ` o ${dec}${dec.includes(",") ? " con coma" : ""}` : ""}.`;
+  }
+  const api = { normaliza, esMiles, numero, motivo, escrito: conComa };
   if (typeof module === "object" && module.exports) { module.exports = api; return; }
   root.NexellDecimales = api;
   if (typeof HTMLInputElement === "undefined" || typeof document === "undefined") return;
   const VAL = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
   const VALIDITY = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "validity");
   const bruto = (el) => VAL.get.call(el);
-  const conComa = (x) => (x == null ? "" : String(x).replace(".", ","));
   function marca(el) {
     if (normaliza(bruto(el)) === null) el.setAttribute("aria-invalid", "true"); else el.removeAttribute("aria-invalid");
   }
-  function notaMiles(el) {
-    const t = bruto(el).trim(), hay = esMiles(t);
+  function nota(el) {
+    const t = bruto(el).trim(), txt = /^[-+]?[.,]?$/.test(t) || !(el.__nxNum || esMiles(t)) ? "" : motivo(t);
     let n = el.nextElementSibling;
     if (!n || !n.classList.contains("nx-miles")) n = null;
-    if (!hay) { if (n) n.remove(); return; }
+    if (!txt) { if (n) n.remove(); return; }
     if (!n) { n = document.createElement("small"); n.className = "nx-miles"; n.setAttribute("role", "status"); el.insertAdjacentElement("afterend", n); }
-    const mil = t.replace(/\./g, ""), una = (t.match(/\./g) || []).length === 1, dec = una ? conComa(t).replace(/0+$/, "").replace(/,$/, "") : "";
-    n.textContent = `¿${mil}${una ? ` o ${dec}` : ""}? Escribe ${mil} sin punto${una ? ` o ${dec}${dec.includes(",") ? " con coma" : ""}` : ""}.`;
+    if (n.textContent !== txt) n.textContent = txt;
   }
   const ambiguos = new Map();
   function sitio(el) {
@@ -1329,12 +1360,16 @@ if (typeof NexellDatos === "undefined") {
     Object.defineProperty(el, "value", {
       configurable: true,
       get() { const n = normaliza(bruto(this)); return n === null ? "" : n; },
-      set(x) { VAL.set.call(this, conComa(x)); marca(this); notaMiles(this); },
+      set(x) {
+        const s = typeof x === "string" ? x.trim() : null;
+        if (s === null || s === "" || !(s === normaliza(bruto(this)))) VAL.set.call(this, s === null || (s !== "" && normaliza(s) === s) ? conComa(x) : x);
+        marca(this); nota(this);
+      },
     });
     Object.defineProperty(el, "nxTexto", {
       configurable: true,
       get() { return bruto(this); },
-      set(x) { VAL.set.call(this, x == null ? "" : String(x)); marca(this); notaMiles(this); },
+      set(x) { VAL.set.call(this, x == null ? "" : String(x)); marca(this); nota(this); },
     });
     Object.defineProperty(el, "valueAsNumber", {
       configurable: true,
@@ -1353,17 +1388,15 @@ if (typeof NexellDatos === "undefined") {
     VAL.set.call(el, conComa(v));
     if (!fijo(el) && v === "" && ambiguos.has(sitio(el))) el.nxTexto = ambiguos.get(sitio(el));
   }
+  api.pon = (el, v) => { const n = el.__nxNum && typeof v === "string" && v.trim() !== "" ? Number(v) : NaN; el.value = Number.isFinite(n) ? n : v == null ? "" : v; };
   const repasa = (raiz) => {
     if (raiz.matches && raiz.matches('input[type="number"]')) mejora(raiz);
     if (raiz.querySelectorAll) raiz.querySelectorAll('input[type="number"]').forEach(mejora);
   };
-  document.addEventListener("beforeinput", (e) => {
-    const el = e.target;
-    if (el && el.__nxNum && typeof e.data === "string" && /[^0-9.,+\-\s]/.test(e.data)) e.preventDefault();
-  }, true);
   document.addEventListener("input", (e) => { const el = e.target; if (!el) return;
     if (el.__nxNum) { marca(el); recuerda(el); }
-    if (el.__nxNum || (el.tagName === "INPUT" && el.getAttribute("inputmode") === "decimal")) notaMiles(el); }, true);
+    if (el.__nxNum || (el.tagName === "INPUT" && el.getAttribute("inputmode") === "decimal")) nota(el); }, true);
+  api.lee = (el) => numero(el.__nxNum ? bruto(el) : el.value);
   repasa(document);
   new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => { if (n.nodeType === 1) repasa(n); })))
     .observe(document.documentElement, { childList: true, subtree: true });
@@ -1450,7 +1483,16 @@ if (typeof NexellDatos === "undefined") {
     if (abrir) pan.dataset.nxAbierta = ""; else delete pan.dataset.nxAbierta;
     poner(pan, abrir);
   }
+  function masAcciones() {
+    const cab = doc.querySelector(".nx-cab"), g = doc.getElementById("bGuardar");
+    if (!cab || !g) return;
+    const b = doc.createElement("button");
+    b.type = "button"; b.className = "bbtn nx-mas-acc"; b.textContent = "Más"; b.setAttribute("aria-expanded", "false");
+    b.addEventListener("click", () => b.setAttribute("aria-expanded", String(cab.classList.toggle("nx-cab-abierta"))));
+    cab.append(b);
+  }
   function empezar() {
+    masAcciones();
     doc.addEventListener("click", (ev) => {
       const h = ev.target.closest && ev.target.closest("h2[data-nx-pliega]");
       if (h && !ev.target.closest("button, a, input, select, label")) alternar(h);
@@ -1467,6 +1509,36 @@ if (typeof NexellDatos === "undefined") {
     estrecha.addEventListener("change", ajustar);
     ajustar();
   }
+  if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", empezar); else empezar();
+})(typeof window !== "undefined" ? window : globalThis);
+(function (root) {
+  if (!root.document || !root.matchMedia) return;
+  const doc = root.document, PASO = 1.25, MAX = 5;
+  function montar(caja) {
+    const barra = doc.createElement("div");
+    barra.className = "nx-zoom-barra"; barra.setAttribute("role", "group"); barra.setAttribute("aria-label", "Tamaño del esquema");
+    barra.innerHTML = '<button type="button" class="sbtn" data-z="-" aria-label="Reducir el esquema">−</button><output></output>'
+      + '<button type="button" class="sbtn" data-z="+" aria-label="Ampliar el esquema">+</button><button type="button" class="sbtn" data-z="0">Ajustar al ancho</button>';
+    caja.before(barra);
+    caja.tabIndex = 0; caja.setAttribute("role", "region"); caja.setAttribute("aria-label", "Dibujo del esquema");
+    let z = 1;
+    function poner(nuevo) {
+      const cx = (caja.scrollLeft + caja.clientWidth / 2) / (caja.scrollWidth || 1), cy = (caja.scrollTop + caja.clientHeight / 2) / (caja.scrollHeight || 1);
+      z = Math.min(MAX, Math.max(1, nuevo));
+      caja.style.setProperty("--nx-z", z);
+      caja.classList.toggle("nx-ampliado", z > 1);
+      barra.querySelector("output").textContent = Math.round(z * 100) + " %";
+      barra.querySelector('[data-z="-"]').disabled = z <= 1; barra.querySelector('[data-z="+"]').disabled = z >= MAX;
+      caja.scrollLeft = cx * caja.scrollWidth - caja.clientWidth / 2; caja.scrollTop = cy * caja.scrollHeight - caja.clientHeight / 2;
+    }
+    barra.addEventListener("click", (ev) => {
+      const b = ev.target.closest("[data-z]");
+      if (b) poner(b.dataset.z === "+" ? z * PASO : b.dataset.z === "-" ? z / PASO : 1);
+    });
+    poner(root.matchMedia("(max-width:760px)").matches ? 2.5 : 1);
+    caja.scrollLeft = caja.scrollTop = 0;
+  }
+  const empezar = () => doc.querySelectorAll("[data-nx-zoom]").forEach(montar);
   if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", empezar); else empezar();
 })(typeof window !== "undefined" ? window : globalThis);
 </script>
@@ -7150,7 +7222,7 @@ void main() {
     if (SESION.recuperar()) viejo = null;
   }
   function conDatos(e) { const d = modo === "leccion" && !sol && R.LECCIONES[cual].datos; if (!d) return e; const ya = new Set(E.piezas.map((p) => p.id)); return { ...e, piezas: e.piezas.map((p) => (d[p.tipo] && !ya.has(p.id) ? { ...d[p.tipo], ...p } : p)) }; }
-  function poner(e, sinHistoria) { e = conDatos(e); if (!sinHistoria) { atras.push(E); if (atras.length > 80) atras.shift(); delante = []; } const antes = marcha && cfg.cambio ? { rev, e: E } : null; E = e; choque = null; tarjetaChoque(); if (sel && !E.piezas.some((p) => p.id === sel) && !E.tubos.some((t) => t.id === sel)) sel = null; refrescar(); guardar(); iluminar(antes && cfg.cambio(antes, { rev, e: E })); }
+  function poner(e, sinHistoria) { e = conDatos(e); if (!sinHistoria) { atras.push(E); if (atras.length > 80) atras.shift(); delante = []; } const antes = marcha && cfg.cambio ? { rev, e: E } : null; E = e; choque = null; malo = null; tarjetaChoque(); if (sel && !E.piezas.some((p) => p.id === sel) && !E.tubos.some((t) => t.id === sel)) sel = null; refrescar(); guardar(); iluminar(antes && cfg.cambio(antes, { rev, e: E })); }
   let tCambio, luces = null; function iluminar(c, k = 0) {
     clearTimeout(tCambio); const pasos = c && c.pasos && c.pasos.length ? c.pasos : null, n = pasos && pasos.slice(0, k + 1), v = n ? { entra: n.flatMap((x) => x.entra || []), sale: n.flatMap((x) => x.sale || []), texto: `${k + 1} de ${pasos.length}. ${n[k].texto}` } : c;
     const hay = v && (v.entra.length || v.sale.length); luces = hay ? v : null; if (pasos && !k && sel) { sel = null; pintarSel(); } S.cambio(luces); if (V3) V3.pinta(); $("cambio").hidden = !hay;
@@ -7442,15 +7514,18 @@ void main() {
   }
   S.alPintar(() => { colocar(); if (MED) MED.colocar(); });
   const abiertos = new Set();
+  let malo = null;
   function controles(campos, pon) {
+    if (malo && malo.sel !== sel) malo = null;
     const grupos = [...new Set(campos.filter((c) => c.g).map((c) => c.g))]; if (grupos.length) return el("div", {}, controles(campos.filter((c) => !c.g), pon), grupos.map((g) => { const d = el("details", { class: "grupo" }, el("summary", {}, g), controles(campos.filter((c) => c.g === g).map((c) => ({ ...c, g: null })), pon)); d.open = abiertos.has(g); d.ontoggle = () => { if (d.open) abiertos.add(g); else abiertos.delete(g); }; d.firstChild.onclick = () => { if (d.open) abiertos.delete(g); else abiertos.add(g); }; return d; }));
     return el("div", { class: "campos" }, campos.map((c) => {
       const f = c.opciones ? el("select", {}, c.opciones.map(([v, t]) => el("option", { value: v, selected: v === c.v }, t))) : el("input", { type: "text", inputmode: "decimal", placeholder: c.vacio || null, value: c.v === null || c.v === undefined ? "" : String(c.v).replace(".", ",") });
       f.onchange = () => {
-        let v = f.value; if (!c.opciones) { v = v.trim() === "" ? null : Number(v.replace(",", ".")); if (v !== null && (!Number.isFinite(v) || v < c.min || v > c.max)) { dice(`${c.t}: entre ${String(c.min).replace(".", ",")} y ${String(c.max).replace(".", ",")} ${c.u || ""}`.trim() + ".", true); return refrescar(); } }
-        pon({ [c.k]: v });
+        let v = f.value; if (!c.opciones) { v = v.trim() === "" ? null : Number(v.replace(",", ".")); if (v !== null && (!Number.isFinite(v) || v < c.min || v > c.max)) { const coma = (x) => String(x).replace(".", ","), u = c.u ? " " + c.u : "", va = `entre ${coma(c.min)} y ${coma(c.max)}${u}`; malo = { k: c.k, t: c.t, sel, texto: `«${f.value.trim().slice(0, 12)}» no vale: tiene que estar ${va}. ` + (c.v === null || c.v === undefined ? "Sigue sin dato." : `Sigue en ${coma(c.v)}${u}.`) }; dice(`${c.t}: ${va}.`, true); return refrescar(); } }
+        malo = null; pon({ [c.k]: v });
       };
-      return el("label", {}, el("span", {}, c.t, c.nota && el("small", {}, c.nota)), el("span", { class: "val" }, f, c.u && el("i", {}, c.u)));
+      const mal = malo && malo.k === c.k && malo.t === c.t ? malo.texto : null; if (mal) f.setAttribute("aria-invalid", "true");
+      return el("label", {}, el("span", {}, c.t, mal && el("small", { class: "novale", role: "alert" }, mal), c.nota && el("small", {}, c.nota)), el("span", { class: "val" }, f, c.u && el("i", {}, c.u)));
     }));
   }
   let MED = null; const lecturas = (l) => el("dl", { class: "lect" }, l.flatMap(([t, v, n]) => [el("dt", {}, t), el("dd", {}, v, n && el("small", {}, n))]));
@@ -7531,7 +7606,7 @@ void main() {
     const hay = E.piezas.length > 0;
     const ver = visibles(), otra = aplazados(), p = rev.avisos.filter((a) => a.grupo === "proteccion"), s = el("section", { class: "sec" }, el("h2", {}, "Comprobación"));
     if (!hay) { s.append(el("p", {}, "Pon la primera pieza y aquí verás qué funciona y qué falta.")); return s; }
-    if (!ver.length) s.append(el("p", {}, otra.length ? "Lo de esta lección está bien." : rev.circula ? X.bien : (cfg.espera && cfg.espera(rev)) || X.nada));
+    if (!ver.length) s.append(el("p", {}, otra.length ? "Lo de esta lección está bien." : rev.circula ? (cfg.pendiente && cfg.pendiente(rev)) || X.bien : (cfg.espera && cfg.espera(rev)) || X.nada));
     const sueltas = ver.filter((a) => a.codigo === "SUELTA");
     if (sueltas.length) { const n = [...new Set(sueltas.map((a) => a.titulo.split(":")[0]))]; s.append(tarjetaAviso({ ...sueltas[0], piezas: sueltas.flatMap((a) => a.piezas), titulo: (sueltas.length > 1 ? "Piezas sin conectar: " : "Sin conectar: ") + n.join(", ").toLowerCase(), porque: "", arreglo: X.sueltas })); }
     ver.filter((a) => a.codigo !== "SUELTA").forEach((a, i) => s.append(tarjetaAviso(a, i + 1)));
@@ -8826,8 +8901,10 @@ void main() {
   }
   const suyo = (p) => (p.paran > 1 ? `se paran ${p.paran} compresores` : "se para su compresor");
   const frasePara = (p) => (!p.cual ? p.seguro ? p.paran > 1 ? `Saltan protecciones y se paran ${p.paran} compresores; el resto sigue en marcha.` : "Salta una protección de un compresor y se para; el resto sigue en marcha." : "Salta una protección y se para al menos un compresor. Cuál salta antes no se calcula." : (p.paran > 1 ? (p.causa === "alta" ? "Saltan presostatos de alta" : "Saltan termostatos de descarga") : p.causa === "alta" ? "Salta un presostato de alta" : "Salta un termostato de descarga") + (p.seguro ? `: ${suyo(p)} y el resto sigue en marcha.` : ` y ${suyo(p)}. Si después paran los demás no se calcula.`));
+  const porBaja = (parada, marcha) => (!marcha && parada.quieta) || parada.porBaja;
   function enParada(F, dd, hoy, camaras, { reposo, circula, sigue, capilar, dos }) {
     if (!F) return null; const tc = typeof hoy.tamb === "number" ? hoy.tamb : dd.tamb, sat = F.pBurbuja(tc), ts = [...new Set(camaras.map((k) => k.t + (hoy.calor || 0)))], CO = "depende de la carga: a esa temperatura no hay líquido", x = { tc, alta: sat, baja: null, porAlta: sat === null ? CO : "saturación a la temperatura de la calle", porBaja: "" };
+    if (sigue || reposo || !circula) x.quieta = "sin arrancar, depende de dónde quede el líquido";
     if (sigue) x.porBaja = "sin presostato de baja no se sabe dónde queda";
     else if (reposo) x.porBaja = "cerca de donde corta el presostato de baja";
     else if (!circula) x.porBaja = "baja hasta que corta el presostato de baja";
@@ -8841,7 +8918,7 @@ void main() {
     const mira = (canal) => { let pasa = false; for (const [c, q] of Object.entries(canal)) if (c.startsWith(id + ":") && Math.abs(q) > 1e-9) { const [x, y] = c.slice(id.length + 1).split(">"); pasa = pasa || (q > 0 ? y : x) === b; } return pasa; }, quieta = !Object.entries(rev.c.canal).some(([c, q]) => c.startsWith(id + ":") && Math.abs(q) > 1e-9);
     return mira(quieta && rev.ab ? rev.ab.canal : rev.c.canal);
   }
-  const num = (x) => typeof x === "number" && isFinite(x), uno = (x, n) => x.toFixed(n === undefined ? 1 : n).replace(".", ",").replace("-", "−");
+  const num = (x) => typeof x === "number" && isFinite(x), uno = (x, n) => x.toFixed(n === undefined ? 1 : n).replace(/^-(?=0(\.0*)?$)/, "").replace(".", ",").replace("-", "−");
   const parte = (l) => { const c = l.map((p) => ({ ...con(p) })); return (p, k) => { const i = l.findIndex((z) => z.id === p.id); return i < 0 ? 0 : 1 / c[i][k] / c.reduce((s, z) => s + 1 / z[k], 0); }; };
   const corteDescarga = (c, p) => [...rastrear(c, clave(p, "desc"), 1, (e) => e.clase === "cond").values()].some((k) => k === "llave" || k === "solenoide");
   const consumo = (l, r) => { const k = (p) => { const v = (r.vi || []).find((z) => z.id === p.id); return capDe(p) / con(p).etaIs / (v ? v.f : 1); }, s = l.reduce((t, p) => t + k(p), 0); return (p) => k(p) / s; };
@@ -9003,7 +9080,7 @@ void main() {
     }
     return [...m.values()];
   }
-  return { ...base, T, frasePara, saleDe, capDe, viDe, VI, BOT, camDe, gasDe, usar, OFICIO, RSIF, DATOS, PIEZA, EXP, COND, GENERA: new Set(["compresor"]), con, abierta, canales, circular, fases, rastrear, parte, consumo, revisar, proteccion, limites, impide: B.impide, impidePieza: B.impidePieza, nuevas: B.nuevas, propia: B.propia, reves: B.reves, repinta: B.repinta };
+  return { ...base, T, frasePara, porBaja, saleDe, capDe, viDe, VI, BOT, camDe, gasDe, usar, OFICIO, RSIF, DATOS, PIEZA, EXP, COND, GENERA: new Set(["compresor"]), con, abierta, canales, circular, fases, rastrear, parte, consumo, revisar, proteccion, limites, impide: B.impide, impidePieza: B.impidePieza, nuevas: B.nuevas, propia: B.propia, reves: B.reves, repinta: B.repinta };
 });
 
 
@@ -9314,7 +9391,7 @@ void main() {
     }
   }
   const NS = "http://www.w3.org/2000/svg", s = (t, a, x) => { const n = document.createElementNS(NS, t); for (const [k, v] of Object.entries(a || {})) if (v !== null && v !== undefined) n.setAttribute(k, v); if (x !== undefined) n.textContent = x; return n; };
-  const f1 = (x, n) => x.toFixed(n === undefined ? 1 : n).replace(".", ",").replace("-", "−");
+  const f1 = (x, n) => x.toFixed(n === undefined ? 1 : n).replace(/^-(?=0(\.0*)?$)/, "").replace(".", ",").replace("-", "−");
   const FASE = { vapor: "vapor recalentado", liquido: "líquido subenfriado", mezcla: "líquido y vapor", supercritico: "gas a presión supercrítica" };
   function crear(caja) {
     const svg = s("svg", { class: "ph", role: "img", tabindex: 0 }), tip = document.createElement("div"); tip.className = "phtip"; tip.hidden = true; caja.append(svg, tip);
@@ -9364,7 +9441,8 @@ void main() {
     const ev = (e) => { const r = svg.getBoundingClientRect(); lee(e.clientX - r.left, e.clientY - r.top); }; svg.addEventListener("pointermove", ev); svg.addEventListener("pointerdown", ev); svg.addEventListener("pointerleave", () => { tip.hidden = true; const o = svg.querySelector(".cruz"); if (o) o.remove(); });
     return { pintar, get vivo() { return vivo; } };
   }
-  return { curvas, recorrido, crear, COL, f1, FASE };
+  const condensa = (F, c) => { if (c.transcritico) return "no condensa"; const tb = F.tBurbuja(c.pAlta); return c.tc - tb > 0.3 ? `${f1(c.tc)} a ${f1(tb)} °C` : f1(c.tc) + " °C"; };
+  return { curvas, recorrido, crear, COL, f1, condensa, FASE };
 });
 
 
@@ -9586,7 +9664,7 @@ void main() {
 })(typeof self !== "undefined" ? self : this, function (CAT, PROPS, S) {
   "use strict";
   const OFICIO = "Recomendación de Nexell; no es norma", ATM = PROPS.ATM, COL = S.COL;
-  const f1 = (v, d) => { const s = v.toFixed(d === undefined ? 1 : d).replace(".", ","); return s.startsWith("-") ? "−" + s.slice(1) : s; };
+  const f1 = (v, d) => { const s = v.toFixed(d === undefined ? 1 : d).replace(/^-(?=0(\.0*)?$)/, "").replace(".", ","); return s.startsWith("-") ? "−" + s.slice(1) : s; };
   const bar = (v) => f1(v, Math.abs(v) < 10 ? 2 : 1);
   const esCompresor = (p) => CAT[p.tipo] && (p.tipo === "compresor" || CAT[p.tipo].es === "compresor");
   const gira = (p, [x, y]) => { for (let i = 0; i < ((p.rot || 0) & 3); i++) [x, y] = [-y, x]; return { x: p.x + x, y: p.y + y }; };
@@ -9662,6 +9740,7 @@ void main() {
 @media (max-width:1240px) and (min-width:901px){.med .cuerpo .col{width:auto;min-width:0}.med .cuerpo .pun{grid-template-columns:minmax(0,1fr);grid-auto-rows:auto;gap:2px}.med .cuerpo .pun select{min-width:0;width:100%}}
 @media (min-width:901px){.clases{max-width:calc(100% - 126px)!important}.guia{padding:6px 12px;gap:4px 16px}.guia p{flex:1 1 300px}.guia .paso.ok{display:none}.guia ul:empty{display:none}.guia .colores{margin-left:auto;gap:2px 12px;font-size:12px}.guia{min-height:78px}.guia:has(.paso){flex-wrap:nowrap}.guia:has(.paso) p{flex:1 1 54%;font-size:13px;line-height:1.3}.guia:has(.paso) .colores{display:none}.guia:has(.paso) ul{flex:0 1 46%;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding:2px 0}.guia li{flex:none}}
 @media (max-width:900px){#propio{height:auto!important;overflow:visible}.fr{display:block}.fr .gra{height:300px}.fr .man,.fr .lec{border:0;border-top:1px solid var(--line);overflow:visible}.man input[type=range]{height:32px}.fr .amp{width:44px;height:44px}.fr.grande .amp{height:44px}.fr.grande{display:grid;grid-template-columns:1fr;grid-template-rows:minmax(0,1fr)}.fr.grande .gra{height:auto}.fr.grande .man,.fr.grande .lec{display:none}}`));
+  const condensa = G.condensa;
   const datos = (e) => ({ ...M.DATOS, ...(e.datos || {}) }), man = (p) => p - ATM, bar = (p) => f1(man(p), Math.abs(man(p)) < 10 ? 2 : 1);
   const cambiaDatos = (c, h) => { const e = NxBanco.estado, d = datos(e); NxBanco.poner({ ...Z.copia(e), datos: { ...d, ...c, hoy: { ...(d.hoy || {}), ...(h || {}) } } }, true); };
   const recal = (r) => r.ev.map((e) => e.sal.t - NxF(r).tRocio(e.pe)), NxF = () => NxFrioProps.de(NX_DATOS.propiedades, NxBanco.revision ? NxBanco.revision.datos.ref : M.DATOS.ref);
@@ -9686,9 +9765,9 @@ void main() {
   function tablaParada(rev, estado, marcha, n) {
     const P = rev.parada, r = rev.res; if (!P || rev.libres.length || (marcha && r && !rev.para)) return null;
     if (!r && !rev.reposo) { const g = datos(estado).averia ? arreglada(rev, estado) : null; if (g) n = g; else if (!rev.para) return null; }
-    const uno = marcha && rev.parcial, Q = rev.paro, gira = uno || (marcha && rev.sigue && !rev.para), v = (p) => (uno || p === null ? "Pendiente" : "≈ " + bar(p)), f = [["Alta", v(P.alta), n && bar(n.pAlta), P.porAlta], ["Baja", v(P.baja), n && bar(n.pBaja), P.porBaja], ["Frío", uno ? "Pendiente" : "0 kW", n && (n.sinEmpuje ? "pendiente" : f1(n.q0) + " kW")], ["Consumo", gira ? "Pendiente" : "0 kW", n && f1(n.p, 2) + " kW"]];
+    const uno = marcha && rev.parcial, Q = rev.paro, gira = uno || (marcha && rev.sigue && !rev.para), v = (p) => (uno || p === null ? "Pendiente" : "≈ " + bar(p)), f = [["Alta", v(P.alta), n && bar(n.pAlta), P.porAlta], ["Baja", v(P.baja), n && bar(n.pBaja), M.porBaja(P, marcha)], ["Frío", uno ? "Pendiente" : "0 kW", n && (n.sinEmpuje ? "pendiente" : f1(n.q0) + " kW")], ["Consumo", gira ? "Pendiente" : "0 kW", n && f1(n.p, 2) + " kW"]];
     const corta = Q && Q.corta, por = uno ? M.frasePara(Q) + " Con parte de los compresores parada, estos números están pendientes." : !marcha && !(rev.reposo && rev.reposo.para) ? null : rev.para && rev.para !== "descarga" ? `La ha parado el presostato de alta${corta ? `, a ${f1(corta)} bar${r ? `. Si siguiera, llegaría a ${bar(r.pAlta)}` : ""}` : ""}.` : rev.para ? `La ha parado el termostato de descarga: el gas salía a ${f1(r.t2Para, 0)} °C.` : rev.reposo ? (rev.reposo.para ? "En reposo: la cámara está a su temperatura." : "La cámara está a su temperatura y el compresor sigue girando sin líquido.") : marcha ? (gira ? "El refrigerante no pasa y el compresor sigue girando: falta el presostato de baja." : "El refrigerante no pasa: el compresor vacía la baja y se para.") : null;
-    return [el("table", {}, el("thead", {}, el("tr", {}, el("th", {}, UNIDAD), el("th", {}, gira ? "Ahora" : "Parada"), n && el("th", {}, "En marcha"))), el("tbody", {}, f.map(([t, a, b]) => el("tr", {}, el("th", {}, t), el("td", { class: "h" }, a), n && el("td", { class: "n" }, b))))), por && el("p", { class: "nota" }, por), !uno && el("p", { class: "nota" }, `Alta: ${P.porAlta}. Baja: ${P.porBaja}.${P.alta !== null || P.baja !== null ? " Si queda líquido y con tiempo." : ""}`)].filter(Boolean);
+    return [el("table", {}, el("thead", {}, el("tr", {}, el("th", {}, UNIDAD), el("th", {}, gira ? "Ahora" : "Parada"), n && el("th", {}, "En marcha"))), el("tbody", {}, f.map(([t, a, b]) => el("tr", {}, el("th", {}, t), el("td", { class: "h" }, a), n && el("td", { class: "n" }, b))))), por && el("p", { class: "nota" }, por), !uno && el("p", { class: "nota" }, `Alta: ${P.porAlta}. Baja: ${M.porBaja(P, marcha)}.${P.alta !== null || P.baja !== null ? " Si queda líquido y con tiempo." : ""}`)].filter(Boolean);
   }
   function arreglada(rev, estado) { for (const a of rev.avisos) if (a.nivel === "error" && a.auto) { const x = Z.arreglar(estado, a.auto); if (x.estado) { const d = M.revisar(x.estado).dis; if (d) return d.ciclo; } } return null; }
   const UNIDAD = "Bar relativos (manómetro)";
@@ -9705,9 +9784,9 @@ void main() {
     ui.lec.textContent = ""; const quieta = tablaParada(rev, estado, marcha, n); if (quieta) { ui.lec.append(...quieta); return; }
     if (!r) { ui.lec.append(el("p", { class: "nota" }, rev.reposo ? "En reposo: la cámara está a su temperatura." : "Sin circuito en marcha no hay lecturas.")); return; }
     const frena = [r, cambio ? n : null].some((c) => c && c.pComp < c.pBaja * 0.999);
-    const col = (c) => { const sh = c.ev.map((e) => e.sal.t - F.tRocio(e.pe)), tb = c.transcritico ? null : F.tBurbuja(c.pAlta); return [bar(c.pAlta), c.transcritico ? "no condensa" : f1(c.tc) + " °C", c.dos ? bar(c.dos.pm) : null, bar(c.pBaja), frena ? bar(c.pComp || c.pBaja) : null, f1(c.tas) + " °C", f1(Math.max(...sh)) + " K", tb === null ? "—" : f1(tb - c.e3.t) + " K", f1(c.e2.t, 0) + " °C", ...(c.sinEmpuje ? ["pendiente", "pendiente", "pendiente"] : [f1(c.q0) + " kW", f1(c.p, 2) + " kW", f1(c.eer, 2)])]; };
+    const col = (c) => { const sh = c.ev.map((e) => e.sal.t - F.tRocio(e.pe)), tb = c.transcritico ? null : F.tBurbuja(c.pAlta); return [bar(c.pAlta), condensa(F, c), c.dos ? bar(c.dos.pm) : null, bar(c.pBaja), frena ? bar(c.pComp || c.pBaja) : null, f1(c.tas) + " °C", f1(Math.max(...sh)) + " K", tb === null ? "—" : f1(tb - c.e3.t) + " K", f1(c.e2.t, 0) + " °C", ...(c.sinEmpuje ? ["pendiente", "pendiente", "pendiente"] : [f1(c.q0) + " kW", f1(c.p, 2) + " kW", f1(c.eer, 2)])]; };
     const A = col(r), B = cambio ? col(n) : null, num = (c) => [man(c.pAlta), (c.tc || 0) + 40, c.dos ? man(c.dos.pm) : 0, man(c.pBaja), man(c.pComp || c.pBaja), c.tas + 60, 30 + Math.max(...c.ev.map((e) => e.sal.t - F.tRocio(e.pe))), 30 + (c.transcritico ? 0 : F.tBurbuja(c.pAlta) - c.e3.t), c.e2.t + 50, c.q0, c.p, c.eer], a = num(r), b = cambio ? num(n) : null;
-    ui.lec.append(el("table", {}, el("thead", {}, el("tr", {}, el("th", {}, UNIDAD), el("th", {}, "Hoy"), B && el("th", {}, "Normal"))), el("tbody", {}, ["Alta", "Condensa a", "Intermedia", frena ? "Baja, evaporador" : "Baja", "Baja, compresor", "Evapora a", "Recalentam.", "Subenfriam.", "Descarga", "Frío", "Consumo", "Rendimiento"].map((t, i) => A[i] !== null && el("tr", {}, el("th", { title: { Rendimiento: "EER: kW de frío por cada kW eléctrico en el compresor. No incluye ventiladores." }[t] }, t), el("td", { class: "h" + (B && A[i] !== B[i] && Math.abs(a[i] - b[i]) > 0.03 * Math.abs(b[i]) ? " cam" : "") }, A[i]), B && el("td", { class: "n" }, B[i]))))));
+    ui.lec.append(el("table", {}, el("thead", {}, el("tr", {}, el("th", {}, UNIDAD), el("th", {}, "Hoy"), B && el("th", {}, "Normal"))), el("tbody", {}, ["Alta", / a /.test(A[1]) ? "Condensa de" : "Condensa a", "Intermedia", frena ? "Baja, evaporador" : "Baja", "Baja, compresor", "Evapora a", "Recalentam.", "Subenfriam.", "Descarga", "Frío", "Consumo", "Rendimiento"].map((t, i) => A[i] !== null && el("tr", {}, el("th", { title: { Rendimiento: "EER: kW de frío por cada kW eléctrico en el compresor. No incluye ventiladores." }[t] }, t), el("td", { class: "h" + (B && A[i] !== B[i] && Math.abs(a[i] - b[i]) > 0.03 * Math.abs(b[i]) ? " cam" : "") }, A[i]), B && el("td", { class: "n" }, B[i]))))));
   }
   const EJ = "Dato del ejercicio: cámbialo por el de tu ficha", c = (k, t, u, v, min, max, nota) => ({ k, t, u, v, min, max, nota });
   const camaras = (l) => { const t = (e) => f1(M.con(e).t, 0) + " °C", o = [...l].sort((a, b) => b.y - a.y || a.x - b.x); return o.map((e) => [e.id, o.filter((z) => t(z) === t(e)).length > 1 ? `Cámara ${o.indexOf(e) + 1}, de ${t(e)}` : "Cámara de " + t(e)]); };
@@ -9743,14 +9822,14 @@ void main() {
     return [["Parada, va hacia", q.lectura === null ? "Pendiente" : bar(q.lectura + ATM) + " bar", q.lado === "alta" ? rev.parada.porAlta : rev.parada.porBaja]];
   }
   function lecturasDe(x, rev) {
-    const r = rev.res; if (!r) return []; const F = NxFrioProps.de(NX_DATOS.propiedades, rev.datos.ref), N = (k) => rev.nodos[x.id + "." + k], pt = (e) => e && [bar(e.p) + " bar", f1(e.t) + " °C"];
+    const r = rev.res; if (!r) return []; const F = NxFrioProps.de(NX_DATOS.propiedades, rev.datos.ref), deA = (c) => (/ a /.test(condensa(F, c)) ? "Condensa de" : "Condensa a"), N = (k) => rev.nodos[x.id + "." + k], pt = (e) => e && [bar(e.p) + " bar", f1(e.t) + " °C"];
     if (x.a) { const e = rev.nodos[x.a] || rev.nodos[x.b], m = Math.abs(rev.mTubo[x.id] || 0), f = (rev.fases[x.a] || rev.fases[x.b] || "")[0]; if (!e) return []; const l = [["Lleva", FASES[f] || "sin paso"], ["Presión", pt(e)[0]], ["Temperatura", pt(e)[1]], ["Caudal", f1(m * 3600, m < 0.03 ? 1 : 0) + " kg/h"]]; if (x.di && m) l.push(["Velocidad", f1(NxFrioCiclo.tubo(m, x.di, 0, e.d, null, null).v, 2) + " m/s", "Caudal ÷ (densidad × sección)"]); return l; }
     if (x.tipo === "manometro") { const e = N("t"); if (!e) return []; const tr = F.tRocio(e.p), tb = tr === null ? null : F.tBurbuja(e.p), desliz = tr !== null && tr - tb > 0.3; return [["Marca", bar(e.p) + " bar", "sobre la atmosférica"], ...(tr === null ? [["Temperatura de cambio", "no hay", "por encima del punto crítico"]] : desliz ? [["Rocío", f1(tr) + " °C", "para el recalentamiento"], ["Burbuja", f1(tb) + " °C", "para el subenfriamiento"]] : [["Cambia de estado a", f1(tr) + " °C"]])]; }
     if (x.tipo === "termostato") return [["Ahora", x.corta ? "la cámara ha llegado" : "pide frío"]];
     if (x.tipo === "desesc") { const n = (l) => l.map((id) => M.CAT[NxBanco.estado.piezas.find((p) => p.id === id).tipo].n.toLowerCase()).join(" y "); return x.activo && rev.des.length ? [["Ahora", "desescarchando"], ["Cierra", n(rev.corte)], ["Abre", n(rev.abre)]] : [["Ahora", "la cámara enfría"]]; }
     if (M.BOT.has(x.tipo) && r.dos) { const D = r.dos, u = rev.una; return [["Presión intermedia", bar(D.pm) + " bar · " + f1(D.tm) + " °C"], ["Gas de la etapa baja", f1(D.e2b.t) + " °C"], ["Gas a la etapa alta", f1(D.eH.t) + " °C"], ["Líquido a las cámaras", f1(D.eL.t) + " °C"], ...comparaUna(rev)]; }
     if (x.tipo === "gascal") { const m = r.des && r.des.find((e) => M.gasDe(NxBanco.estado, e.id).some((g) => g.id === x.id)); return [["Gas caliente", m ? f1(m.m * 3600) + " kg/h" : "cerrada"]]; }
-    if (x.tipo === "transmisor" || x.tipo === "sonda" || x.tipo === "tdesc" || x.tipo === "ventcond") { const e = N("t"); if (!e) return []; return x.tipo === "transmisor" ? [["Mide", bar(e.p) + " bar"]] : x.tipo === "ventcond" ? [["Condensa a", r.transcritico ? "no condensa" : f1(r.tc) + " °C"], ["Alta", bar(e.p) + " bar"]] : [["Mide", f1(e.t) + " °C"]]; }
+    if (x.tipo === "transmisor" || x.tipo === "sonda" || x.tipo === "tdesc" || x.tipo === "ventcond") { const e = N("t"); if (!e) return []; return x.tipo === "transmisor" ? [["Mide", bar(e.p) + " bar"]] : x.tipo === "ventcond" ? [[deA(r), condensa(F, r)], ["Alta", bar(e.p) + " bar"]] : [["Mide", f1(e.t) + " °C"]]; }
     if (x.tipo === "ctrlevap") { const e = N("t"), tr = e && F.tRocio(e.p); return e && tr !== null ? [["Presión", bar(e.p) + " bar"], ["Temperatura", f1(e.t) + " °C"], ["Recalentamiento", f1(e.t - tr) + " K"]] : []; }
     if (x.tipo === "central") return [["Aspiración", bar(r.pBaja) + " bar · " + f1(r.tas) + " °C"], ["Capacidad", f1((r.cap || 1) * 100, 0) + " %", "la que hace falta ahora"]];
     if (x.tipo === "kvc") return [["Gas caliente", r.mb > 1e-9 ? f1(r.mb * 3600) + " kg/h" : "cerrada", r.mb > 1e-9 ? "da vueltas sin hacer frío" : null]];
@@ -9760,8 +9839,8 @@ void main() {
     if (M.T(x) === "compresor" && !giran.includes(x)) return [];
     const mq = rev.maq[x.id];
     if (M.T(x) === "compresor") return [...(mq.etapa ? [["Etapa", { baja: "primera, de la baja a la intermedia", alta: "segunda, de la intermedia a la alta", dos: "las dos, en un cuerpo" }[mq.etapa]]] : []), ["Aspira", pt(mq.e1).join(" · ")], ["Descarga", pt(mq.e2).join(" · ")], ...(mq.etapa === "dos" ? [["Entre etapas", pt(r.dos.eH).join(" · "), "sin inyección estaría a " + f1(r.dos.e2b.t) + " °C"], ...comparaUna(rev)] : []), ["Descarga, límite", "Pendiente", "lo da la ficha del compresor"], ["Consumo", f1(mq.p, 2) + " kW", mq.n > 1 ? "su parte, según su capacidad; sin ventiladores" : "en el compresor, sin ventiladores"], ["Desplaza", f1(mq.v * 3600) + " m³/h", M.capDe(x) < 1 ? "a plena capacidad" : null], ["Relación de presiones", f1(mq.relacion, 1)], ...(r.cap < 0.999 ? [["Capacidad", f1(r.cap * 100, 0) + " %", "la pone la central"]] : []), ...(vi ? [["Comprime por dentro hasta", bar(vi.p) + " bar", "lo fija su Vi; tiene que llegar a " + bar(mq.alta)], ["Pérdida por la Vi", f1((1 - vi.f) * 100) + " %"]] : [])];
-    if (M.COND.has(x.tipo)) return [["Calor que echa", f1(r.qc * parteC(x)) + " kW", parteC(x) < 0.999 ? "su parte, según el gas que recibe" : "frío + consumo"], [r.transcritico ? "Presión" : "Condensa a", r.transcritico ? bar(r.pAlta) + " bar" : f1(r.tc) + " °C"], ["Sale a", f1(r.e3.t) + " °C"]];
-    if (M.T(x) === "evaporador") { const d = (r.des || []).find((z) => z.id === x.id); if (d) return [["Desescarchando", f1(d.q) + " kW", "calor que suelta el gas al condensar dentro"], ["Condensa a", f1(r.tc) + " °C"], ["Hielo que funde", f1(d.q / FUSION * 3600, 0) + " kg/h", "si todo ese calor llega al hielo"]]; const e = r.ev.find((z) => z.id === x.id); return e ? [["Frío", f1(e.q) + " kW"], ["Evapora a", f1(e.te) + " °C"], ["Entra con", f1((e.ent.x || 0) * 100, 0) + " % de vapor"], ["Sale a", f1(e.sal.t) + " °C"]] : []; }
+    if (M.COND.has(x.tipo)) return [["Calor que echa", f1(r.qc * parteC(x)) + " kW", parteC(x) < 0.999 ? "su parte, según el gas que recibe" : "frío + consumo"], [r.transcritico ? "Presión" : deA(r), r.transcritico ? bar(r.pAlta) + " bar" : condensa(F, r)], ["Sale a", f1(r.e3.t) + " °C"]];
+    if (M.T(x) === "evaporador") { const d = (r.des || []).find((z) => z.id === x.id); if (d) return [["Desescarchando", f1(d.q) + " kW", "calor que suelta el gas al condensar dentro"], [deA(r), condensa(F, r)], ["Hielo que funde", f1(d.q / FUSION * 3600, 0) + " kg/h", "si todo ese calor llega al hielo"]]; const e = r.ev.find((z) => z.id === x.id); return e ? [["Frío", f1(e.q) + " kW"], ["Evapora a", f1(e.te) + " °C"], ["Entra con", f1((e.ent.x || 0) * 100, 0) + " % de vapor"], ["Sale a", f1(e.sal.t) + " °C"]] : []; }
     if (M.EXP.has(M.T(x))) { const a = N("e"), b = N("s"); return a && b ? [["Entra", pt(a).join(" · ")], ["Sale", pt(b).join(" · ")]] : []; }
     if (r.dos && (x.tipo === "seguridad" || x.tipo === "psa") && N("t") && Math.abs(N("t").p / r.dos.pm - 1) < 0.01) return [["Ajuste máximo", "Pendiente", "lo fija la presión máxima de la placa de la botella"]];
     if (x.tipo === "seguridad" || x.tipo === "psa" || x.tipo === "psd") { const l = rev.lim; return l && l.hpMax ? [x.tipo !== "seguridad" ? [x.tipo === "psd" ? "Alta, ajuste máximo" : "Ajuste máximo", f1(l.hpMax) + " bar", (l.alivio ? "0,9 × " : "") + (l.supuesta ? "la presión admisible mínima de la norma; escribe la de la placa en el condensador" : "la presión admisible de la placa")] : ["Ajuste máximo", f1(l.svMax) + " bar", l.supuesta ? "se supone la mínima de la norma; escribe la de la placa en el condensador" : "la presión admisible de la placa"]] : [["Ajuste máximo", "Pendiente", "lo fija la placa de los equipos"]]; }
@@ -9820,18 +9899,20 @@ void main() {
     if (a.rev.reposo && !b.rev.reposo && b.rev.circula) frases.push("Sube la baja y arranca el compresor.");
     return { entra, sale, texto: frases.join(" "), pasos: b.rev.reposo && !a.rev.reposo ? ordenParada(b.rev, b.e, sale) : null };
   }
+  const pendiente = (rev) => (M.proteccion(rev) === "pendiente" ? "Todo conectado. La protección queda pendiente: faltan datos de placa y de ficha. Míralos en «Qué exige la norma en este montaje»." : null);
   function guia(rev, e) {
     const hay = (f) => e.piezas.some((p) => f(M.T(p))), pr = rev.prot, ok = (k) => (!!rev.circula || !!rev.reposo) && pr[k] === true;
     const l = [["Compresor", hay((t) => t === "compresor"), "compresor", "Empieza por el compresor: el de pistones semihermético vale para casi todo."], ["Condensador", hay((t) => M.COND.has(t)), "condensador", "Pon el condensador: echa el calor a la calle."], ["Expansión", hay((t) => M.EXP.has(t)), "vet", "Pon la válvula de expansión: baja la presión del líquido."], ["Evaporador", hay((t) => t === "evaporador"), "evaporador", "Pon el evaporador dentro de la cámara."],
       ["Ciclo cerrado", !!rev.circula || !!rev.reposo, null, "Une las bocas: descarga, condensador, expansión, evaporador y vuelta a la aspiración."], ["Presostato de alta", ok("alta"), "psa", "Pon el presostato de alta en la descarga."], ["Presostato de baja", ok("baja"), "psb", "Pon el presostato de baja en la aspiración."], ["Filtro", ok("filtro"), "filtro", "Pon el filtro deshidratador en la línea de líquido."], ["Visor", ok("visor"), "visor", "Pon el visor detrás del filtro."], ["Manómetros", ok("manometros"), "manometro", "Pon un manómetro en alta y otro en baja."]];
     if (pr.sistema !== undefined || pr.alivio !== undefined) l.push(["Válvula de seguridad", (!!rev.circula || !!rev.reposo) && pr.sistema !== false && pr.alivio !== false, "seguridad", "Pon la válvula de seguridad en el recipiente o en la alta."]);
     const falta = l.find((x) => x[1] === false), mal = rev.avisos.find((a) => a.nivel === "error" && (a.grupo === "circuito" || a.tema === "montaje") && !/^SIN_/.test(a.codigo));
-    return { texto: rev.reposo ? "En reposo: la cámara está a su temperatura. Toca el termostato y elige «Pide frío»." : mal && e.piezas.length ? "Corrige primero: " + mal.titulo + ". " + mal.arreglo : falta ? "Siguiente: " + falta[3] : "Está completo. Prueba a accionar una válvula o el termostato y mira qué cambia.", pasos: l.map((x) => x.slice(0, 3)) };
+    const pte = pendiente(rev);
+    return { texto: rev.reposo ? "En reposo: la cámara está a su temperatura. Toca el termostato y elige «Pide frío»." : mal && e.piezas.length ? "Corrige primero: " + mal.titulo + ". " + mal.arreglo : falta ? "Siguiente: " + falta[3] : pte ? "Están todas las piezas. Faltan datos de placa y de ficha para dar la protección por buena." : "Está completo. Prueba a accionar una válvula o el termostato y mira qué cambia.", pasos: l.map((x) => x.slice(0, 3)) };
   }
   NxPantalla.montar({
     M, Z, retos: NxFrioRetos, dibujos: NxFrioSimbolos, instrumentos: [NxFrioPuente.instrumento(NX_DATOS.propiedades)], practica: true, puentes: true, clases: { t: "Tubería", meta: "Cada tramo, con su tubería", lista: NxFrioSimbolos.CLASES }, clave: "nexell.banco.frio.v1", revisar: M.revisar, abiertas: ["Comprimir", "Condensar", "Expandir", "Evaporar"],
     rotuladas: new Set([...Object.keys(M.CAT).filter((t) => M.CAT[t].es === "compresor"), "inundado", "compresor", "condensador", "condevap", "evaporador", "recipiente", "sepaceite", "sepasp", "ila", "botella", "botella_c"]), altas: new Set(["condensador", "condevap"]),
-    cambio, guia, leyenda: [["D", "Gas caliente, alta"], ["L", "Líquido, alta"], ["M", "Líquido y vapor, baja"], ["S", "Vapor frío, baja"], ["aceite", "Aceite"]].map(([k, t]) => [NxFrioSimbolos.COL[k], t]),
+    cambio, guia, pendiente, leyenda: [["D", "Gas caliente, alta"], ["L", "Líquido, alta"], ["M", "Líquido y vapor, baja"], ["S", "Vapor frío, baja"], ["aceite", "Aceite"]].map(([k, t]) => [NxFrioSimbolos.COL[k], t]),
     campos, lecturas, etiquetas, seccion, propio: { alto: "clamp(230px,30dvh,380px)", pintar: pintarPanel },
     tramo: { ficha: { como: "En marcha se ve lo que lleva dentro: rojo, gas caliente; verde, líquido; azul, vapor frío. Son los colores que pide el RSIF para señalizar las tuberías.", mal: [["Si la aspiración no va aislada:", "condensa agua, coge calor y se pierde frío."], ["Si es de cobre y lleva amoníaco:", "se corroe."]], norma: [["RSIF IF-18 apdo. 3.3", "colores"], ["RSIF IF-05 apdo. 3.1", "aislamiento"], ["RSIF IF-05 apdo. 2.3.1", "cobre_amoniaco"]] } },
     acciones(p, { cambia }) {
