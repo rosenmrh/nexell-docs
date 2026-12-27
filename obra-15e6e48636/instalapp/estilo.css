@@ -108,3 +108,13 @@ a.tarjeta:hover, a.tarjeta:focus-visible { border-color:var(--azul); outline:non
   .formulario { grid-template-columns:minmax(0,1fr); padding:18px; }
   .acciones { margin-left:0; }
 }
+/* Empezar una obra y aviso de Mi empresa (recorrido de primer uso, 25/12/2026) */
+.empezar .ayuda { background:none; border:0; padding:0; margin:0 0 12px; }
+.acciones-obra { display:flex; flex-wrap:wrap; gap:10px; }
+.acciones-obra .boton { text-decoration:none; font-size:17px; padding:16px 26px; flex:1 1 220px; text-align:center; }
+.aviso-empresa { background:var(--fondo); border:1px solid var(--linea); border-left:4px solid #D9A21B; border-radius:6px; padding:14px 16px; margin:0 0 22px; }
+.aviso-empresa[hidden] { display:none; }
+.aviso-empresa h2 { font-size:16px; margin:0 0 4px; }
+.aviso-empresa p { margin:0 0 10px; font-size:14px; color:var(--gris); }
+.aviso-empresa .acciones { display:flex; flex-wrap:wrap; gap:8px; }
+.aviso-empresa .boton { text-decoration:none; }

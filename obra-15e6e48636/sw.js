@@ -13,17 +13,17 @@
  *  - Ningún dato de la obra pasa por aquí: las obras siguen en el almacenamiento del navegador de cada herramienta.
  */
 "use strict";
-const VERSION = "a20c7ee8dabe";
+const VERSION = "66d51c204b42";
 const BASE = "/obra-15e6e48636/";
-const PAGINAS = ["app/", "logo-nexell-h.png", "aviso-legal", "politica-privacidad", "esquema-hidraulico-lienzo", "instalapp/estilo.css", "instalapp/cabecera.svg", "asistente-instalacion-electrica", "asistente-instalacion-termica", "calculadora-seccion-cable", "esquema-unifilar", "esquema-hidraulico", "materiales-presupuesto"];
-const MOTOR = ["motor/LICENCIAS.txt", "motor/gas.zip", "motor/generador.zip", "motor/pyodide-lock.json", "motor/pyodide.asm.mjs", "motor/pyodide.asm.wasm", "motor/pyodide.mjs", "motor/python_stdlib.zip", "motor/trabajador-gas.mjs", "motor/trabajador.mjs"];
+const PAGINAS = ["app/", "logo-nexell-h.png", "aviso-legal", "politica-privacidad", "esquema-hidraulico-lienzo", "instalapp/estilo.css", "instalapp/cabecera.svg", "asistente-instalacion-electrica", "asistente-instalacion-termica", "asistente-gas", "asistente-irve", "agente-obra", "foto-cuadro", "foto-instalacion", "calculadora-seccion-cable", "esquema-unifilar", "esquema-hidraulico", "materiales-presupuesto"];
+const MOTOR = ["motor/LICENCIAS.txt", "motor/gas.zip", "motor/generador.zip", "motor/irve.zip", "motor/pyodide-lock.json", "motor/pyodide.asm.mjs", "motor/pyodide.asm.wasm", "motor/pyodide.mjs", "motor/python_stdlib.zip", "motor/trabajador-gas.mjs", "motor/trabajador-irve.mjs", "motor/trabajador.mjs"];
 const BANCOS = ["banco-electricidad", "banco-hidraulico", "banco-frio"];
-const HUELLAS = {"app/": "a0794be444ccb0b65334585f45c3947322a1caf8ee2f6d59704964177a6ebad7", "logo-nexell-h.png": "6527d4144b9684190037387c1c43a995a32bc24dbcbc034ea66b611f5789b719", "aviso-legal": "e2b918a8fe5a5b4db2d4fe022d011c69b243ecf0c3ab4f4a6fba01aabaaafc1d", "politica-privacidad": "293f8fe7fc36c01dfd53018f45c017727d9cf0a81bc607f3ed71ea8d720be6db", "esquema-hidraulico-lienzo": "5870a0ec04feabd4eba9e9df5c82ca3b2e7cde0cf8d80c4abf623e18b8df16d8", "instalapp/estilo.css": "049fff885c5bbb37bc86e6ce648a98245ac5e35a8ca3e4e12dabc097049a7e7d", "instalapp/cabecera.svg": "55bece70ee9b69e7644a8b0c958a86339af675c742edabc7c71b4d7e359fd0cb", "asistente-instalacion-electrica": "0b6d258fb355f632f52835d56d8bf098f221c4bfe0e5531a4dd672aca5634a99", "asistente-instalacion-termica": "0772346bfb958fa4b6eebf84fbc0944f3f7ada478e9d71471005cb5c61ad2ae1", "calculadora-seccion-cable": "e5a0891428621f9c572b6bce4ef22ca6e46ec74298de07b883b3ca613f3cd5b6", "esquema-unifilar": "93d0613629d77eea446ef255947cf4be8b40701063ee8641649ea2287d72aa76", "esquema-hidraulico": "928703c06ddd58ba53c84d92c14e04af02575972b4ad67dc54955147d8159312", "materiales-presupuesto": "2c7ed26793c1337416593a8c1c49d880bb5607d5023453494ae1ecd4b049f7e6", "banco-electricidad": "bfe608236052af555d39c8d73e162338d1892ec96c871e59a5509e85a8a47382", "banco-hidraulico": "3dc20aa5de6ef8596306748d3cc5a23bbe96815d54fade50ef921640c10612cc", "banco-frio": "8254a18671e3dade85febf0f2fc8adc4685307b1575545e05ed5ab3022a4f871", "motor/LICENCIAS.txt": "dbc3a3e647c727abacf1f2207a010a83810e8e4b2171c87f958fb873f41d0abd", "motor/gas.zip": "7649f6716518faf936e4e55988e10def55a601d0ff1e0efbcb7a456e7db5d7a9", "motor/generador.zip": "e868bd996e3e998e3b8bfdd025748479913c21e6de5b03b6ff99e0dc35180ce1", "motor/pyodide-lock.json": "5dc2fc119108bc148c7457dc86e7675b5c87e1cafd420b9c34c1eaef7b36c010", "motor/pyodide.asm.mjs": "22514b8be6980e28a02c8b1d6387ce8dfe666fc4edf8d547cff5dce29ff4d972", "motor/pyodide.asm.wasm": "e14d49ceca9b4a0e274ea918f3a898de2d3880b6e5573a6cfe1a2267ecc70329", "motor/pyodide.mjs": "1bb8cc14f9405aaa7cd4e00c12edd0a8539de9cc026618d6ee5a9663f367dc70", "motor/python_stdlib.zip": "2bd3394a145bfbbe5bbc9d9d6ab9136abbb986c6fef6c142b3a2962227aa5c28", "motor/trabajador-gas.mjs": "1f842908c16ba4351df9219441aff3fdf5a6b351db17d4c291832979ebd4c38d", "motor/trabajador.mjs": "9b60144b8969457ccdd2af04903b564a8f2cbb8705395dc3d13ce058952c0b26"};   // SHA-256 de cada archivo al montar: solo para reconocer los que no han cambiado
+const HUELLAS = {"app/": "71cc7c0a1f4138421f028e90a61954071a47cabc7d6e77e186b122a32e3c311b", "logo-nexell-h.png": "6527d4144b9684190037387c1c43a995a32bc24dbcbc034ea66b611f5789b719", "aviso-legal": "e2b918a8fe5a5b4db2d4fe022d011c69b243ecf0c3ab4f4a6fba01aabaaafc1d", "politica-privacidad": "293f8fe7fc36c01dfd53018f45c017727d9cf0a81bc607f3ed71ea8d720be6db", "esquema-hidraulico-lienzo": "4f9c7b01b0660f84dff8625e0ea5bf68a6beb56dfe78091d0a1e2ab8f5d502bf", "instalapp/estilo.css": "e8facdb143327defe781b2802ebbedf232318d3172ce439ad9f0decfe8e2394f", "instalapp/cabecera.svg": "55bece70ee9b69e7644a8b0c958a86339af675c742edabc7c71b4d7e359fd0cb", "asistente-instalacion-electrica": "5ca27fe8c75cbe9237fb7d81ee305ce7683f1f5760d0ecb40a078476f420bbc3", "asistente-instalacion-termica": "e2d3110116238695332a80d09e9f7a5ab7c866ec583e3560f0c113c8bdff524a", "asistente-gas": "6ae3978ed4cd2f7104bf4f1febb8aaa9022114c853fb637c815eed120ba9d228", "asistente-irve": "8b6d39efef1dccc3c427f4c7c8f33d888da9aa44299212765e497b48079bcdf5", "agente-obra": "0dc0353f75acd9b03de3c7a915988d4e0ddfe870262f58bc20d0eec6e20cac77", "foto-cuadro": "489a0a98758fb2dca815c06569fe2a6d7729e7b0498a97652723c4acc7c22595", "foto-instalacion": "b1885df6b60bc1856617988d83041cb6f9433a0fbacb9e0c8428931cfcca6ae5", "calculadora-seccion-cable": "5159da122db1c6d754c729f82359803b78b252a7eb27b01e78ce5c77f6be2359", "esquema-unifilar": "ecf429ec867a2f16cece044b1c193975b5ec00b4d330bd4c91f826130e89a98f", "esquema-hidraulico": "5ef90e3b18d497961972fdd85df0744a59448881052f7c5da6055b1bd657baef", "materiales-presupuesto": "b7299f9b3a64b655ad36cae0cda457ee46c683d01a3a12667b8427386e3783ad", "banco-electricidad": "191cf43838595d577d1424dbb1bf64ad60d983ea071405f9f495beed5d89867e", "banco-hidraulico": "7391a64d9f413777e1215ca551c5162c82a773a653592ba06e90b66cf30175d7", "banco-frio": "5af15ddd84cd3b88bb03413c1184269115fc271dd8d646e609e10b3c360d85a1", "motor/LICENCIAS.txt": "dbc3a3e647c727abacf1f2207a010a83810e8e4b2171c87f958fb873f41d0abd", "motor/gas.zip": "7649f6716518faf936e4e55988e10def55a601d0ff1e0efbcb7a456e7db5d7a9", "motor/generador.zip": "53d5d298d09b879c79b6b19bee047ca008a2d594bff45c604455d78f88e14cc9", "motor/irve.zip": "29b6c42eadcbdf40a844049ff0e384b828aa9e1ca4bea91ab710138dcf90b95f", "motor/pyodide-lock.json": "5dc2fc119108bc148c7457dc86e7675b5c87e1cafd420b9c34c1eaef7b36c010", "motor/pyodide.asm.mjs": "22514b8be6980e28a02c8b1d6387ce8dfe666fc4edf8d547cff5dce29ff4d972", "motor/pyodide.asm.wasm": "e14d49ceca9b4a0e274ea918f3a898de2d3880b6e5573a6cfe1a2267ecc70329", "motor/pyodide.mjs": "1bb8cc14f9405aaa7cd4e00c12edd0a8539de9cc026618d6ee5a9663f367dc70", "motor/python_stdlib.zip": "2bd3394a145bfbbe5bbc9d9d6ab9136abbb986c6fef6c142b3a2962227aa5c28", "motor/trabajador-gas.mjs": "1f842908c16ba4351df9219441aff3fdf5a6b351db17d4c291832979ebd4c38d", "motor/trabajador-irve.mjs": "fb545989da26236649454bff3e49b0fcbafb343fb2ec97abdfeb7f45203f270d", "motor/trabajador.mjs": "4ca592051b592672a4e9c0ae75c86c19e3c597727c8bd71e151e8a9c9b93c281"};   // SHA-256 de cada archivo al montar: solo para reconocer los que no han cambiado
 const CACHE = "instalapp-" + VERSION;
 const PREFIJO_MOTOR = "instalapp-motor-";
 const PREFIJO_BANCOS = "instalapp-bancos-";
-const CACHE_MOTOR = "instalapp-motor-9281c045ac0f";   // cambia solo si cambia el motor
-const CACHE_BANCOS = "instalapp-bancos-ec139b874559";   // cambia solo si cambia un banco
+const CACHE_MOTOR = "instalapp-motor-ed720c9d75bd";   // cambia solo si cambia el motor
+const CACHE_BANCOS = "instalapp-bancos-01418754454f";   // cambia solo si cambia un banco
 const ESPERA_MS = 3000;        // lo que se espera a la red cuando hay copia guardada
 const MALA_RED_MS = 30000;     // tras una espera agotada, lo siguiente (estilo, dibujos…) sale de la copia sin volver a esperar
 let malaRedHasta = 0;
@@ -32,6 +32,10 @@ let caducada = false;          // la última página pedida respondió con un sa
 const nueva = (p) => new Request(BASE + p, { cache: "reload" });
 // una sola copia por página, se abra como «/x», «/x.html» o «/x?ejemplo»
 const clave = (url) => url.origin + url.pathname.replace(/\/index\.html$/, "/").replace(/\.html$/, "");
+
+// Una respuesta a la que se llegó con un salto («/» lleva a «app/») no sirve para abrir una página: el navegador la rechaza
+// y dice que el sitio no está disponible. El contenido es bueno: se devuelve sin la marca del salto.
+const sinSalto = (r) => (r && r.redirected ? new Response(r.body, { status: r.status, statusText: r.statusText, headers: r.headers }) : r);
 
 async function huella(r) {
   const h = await crypto.subtle.digest("SHA-256", await r.arrayBuffer());
@@ -42,7 +46,7 @@ async function huella(r) {
 async function reutiliza(c, p, anteriores) {
   for (const k of anteriores) {
     const g = await (await caches.open(k)).match(BASE + p, { ignoreSearch: true });
-    if (g && await huella(g.clone()) === HUELLAS[p]) { await c.put(BASE + p, g); return true; }
+    if (g && await huella(g.clone()) === HUELLAS[p]) { await c.put(BASE + p, sinSalto(g)); return true; }
   }
   return false;
 }
@@ -56,7 +60,7 @@ async function completa(nombre, lista, anteriores, maximo = Infinity) {
     if (maximo-- <= 0) { faltan++; continue; }
     const r = await fetch(nueva(p));
     if (!r.ok) throw new Error(p + ": " + r.status);
-    await c.put(BASE + p, r);      // si la descarga se corta, falla aquí y no queda guardado a medias
+    await c.put(BASE + p, sinSalto(r));      // si la descarga se corta, falla aquí y no queda guardado a medias
   }
   return faltan;
 }
@@ -140,7 +144,7 @@ async function pagina(e, req, url) {
   let guardado = Promise.resolve();
   const red = fetch(req).then((r) => {
     if (req.mode === "navigate") caducada = r.type === "opaqueredirect";   // solo las páginas distinguen el salto
-    if (r.ok && r.type === "basic") guardado = c.put(k, r.clone()).catch(() => { /* cortada o sin sitio: queda la copia que había */ });
+    if (r.ok && r.type === "basic" && !r.redirected) guardado = c.put(k, r.clone()).catch(() => { /* cortada o sin sitio: queda la copia que había */ });
     return r;
   });
   if (!copia) {
@@ -166,7 +170,7 @@ async function pagina(e, req, url) {
   const r = await Promise.race([entera, new Promise((bien) => setTimeout(bien, espera, null))]);
   if (r) { malaRedHasta = 0; return r; }
   if (!cortada) malaRedHasta = Date.now() + MALA_RED_MS;
-  return copia;
+  return sinSalto(copia);
 }
 
 self.addEventListener("fetch", (e) => {

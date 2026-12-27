@@ -3,8 +3,8 @@
 // los archivos hechos.
 import { loadPyodide } from "./pyodide.mjs";
 
-const VERSION = "46594bc5edd3";
-const TAMANOS = {"generador.zip": 10386418, "pyodide.asm.wasm": 9597892, "python_stdlib.zip": 2545550};   // bytes de cada archivo grande, para decir por dónde va la descarga
+const VERSION = "20685fa128a6";
+const TAMANOS = {"generador.zip": 10732528, "pyodide.asm.wasm": 9597892, "python_stdlib.zip": 2545550};   // bytes de cada archivo grande, para decir por dónde va la descarga
 let listo = null;
 const avisa = (texto) => postMessage({ progreso: texto });
 
@@ -52,6 +52,9 @@ def _generar(entrada, logo):
             r = navegador.generar_termico(d["ficha"], d["empresa"])
         elif d.get("servicio") == "agua":
             r = navegador.generar_agua(d["ficha"], d["empresa"])
+        elif d.get("servicio") == "recarga":
+            from nexell.legalizacion import irve
+            r = irve.generar(d["ficha"], d["empresa"], logo.to_bytes() if logo is not None else None, **d["opciones"])
         else:
             r = navegador.generar(d["ficha"], d["empresa"], logo.to_bytes() if logo is not None else None)
     except Exception as e:
@@ -64,13 +67,13 @@ def _generar(entrada, logo):
 }
 
 onmessage = async (ev) => {
-  const { id, ficha, empresa, logo, servicio } = ev.data;
+  const { id, ficha, empresa, logo, servicio, opciones } = ev.data;
   try {
     listo = listo || preparar();
     const py = await listo;
-    avisa({ termico: "Rellenando el IT 3.1.5 y el IT 3.1.8…", agua: "Haciendo la memoria, el A1 y el A2 del agua…" }[servicio] || "Rellenando el CIE y la MTD…");
+    avisa({ termico: "Rellenando el IT 3.1.5 y el IT 3.1.8…", agua: "Haciendo la memoria, el A1 y el A2 del agua…", recarga: "Rellenando los impresos de la recarga…" }[servicio] || "Rellenando el CIE y la MTD…");
     const f = py.globals.get("_generar");
-    const res = f(JSON.stringify({ ficha, empresa, servicio }), logo || undefined);
+    const res = f(JSON.stringify({ ficha, empresa, servicio, opciones }), logo || undefined);
     const [json, archivos] = res.toJs();
     res.destroy(); f.destroy();
     postMessage({ id, ...JSON.parse(json), archivos: archivos.map(([nombre, bytes]) => ({ nombre, bytes: bytes.slice() })) });
