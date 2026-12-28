@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-42vJDO2CpGrE/+ntLTSJKK8bhuFNZgDsgA+EEtWyPtk=' 'sha256-OLoGXdxqBQDKy/BJ1cC/UXmHLUkgz7RrNP98yT+gRLU=' 'sha256-My70tYBlHly7MbvnEKLS+RXu51V5/WYYB11lRIU8PKs=' 'sha256-31J/n0gKUFDnkTVVm4u6ZrxUSfwyaOnywYk55tb2/lw='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://api-processes.idee.es https://www.cartociudad.es; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-wlfERq4o4gvcUhf2vBookJV3UCnPBKyH+WdHfqveuJQ=' 'sha256-mXPGnAlM/yU1WZN3BbvwJbegqb0CzMdVXPdeV7Rokcs=' 'sha256-eQr8kwBNx7T3Z20XghVNaYwlmrOH9oxzu2i3mBYvc5E=' 'sha256-2jrPKrsJ14Jm2U0wsMJj3iSJRI3xB5lmV9VKDiktup8='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://api-processes.idee.es https://www.cartociudad.es; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Materiales y presupuesto de la instalación | Nexell Instalaciones</title>
 <meta name="description" content="La lista de materiales de tu obra, ya calculada, con tus precios: sale el presupuesto para el cliente. Lo que no tiene precio queda como pendiente.">
@@ -156,6 +156,27 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
 }
 @media (min-width:1181px){.app{height:calc(100vh - 99px)}}
 
+/* Herramientas de tarjetas (aumento, recarga, fotovoltaica, gas, presupuesto): el mismo número, casillas, «Propuesto», botones y
+   lista de lo que falta que el térmico (petición de aspecto idéntico, D-49; repaso de la sexta, 28/12/2026) */
+.pan h2 .n1{display:inline-grid;place-items:center;flex:none;width:17px;height:17px;background:var(--ink);color:#fff;font-size:10px}
+body:has(.n1) :is(input,select,textarea).pend{border-color:#B8C2CA;background:#fff}
+body:has(.n1) :is(input,select).prop{font-style:italic;color:#34507a;background:#F3F6FB}
+.p-prop{background:#eef3e2;color:#3d5a0c}
+.tar{border-radius:0}.tar:hover{border-color:var(--mut)}
+.falta-elegir .tar{border-color:#B8C2CA;background:#fff}
+.tar[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);background:#F2FAEC}
+body:has(.n1) .b.pend{background:#E9EDF0;color:var(--mut)}
+.finds button.ir{text-decoration:none}.finds button.ir::after{content:" →";color:var(--acc);font-weight:700}
+.finds li:has(>button.ir):hover{background:#F0F4F8}
+#resumen .estado b{font-size:13px;font-weight:800;letter-spacing:.02em}
+#resumen[data-estado=err] .estado b{color:#C62828}#resumen[data-estado=ko] .estado b{color:#A86200}#resumen[data-estado=ok] .estado b{color:#2E6B0F}
+#elige-obra:empty{display:none}#elige-obra{background:var(--pan);border:1px solid var(--line);padding:9px 10px}#elige-obra>.preg{margin:0!important}
+/* dirección en cuatro columnas: número, bloque, escalera, piso y puerta en casillas cortas, como en el térmico */
+@media (min-width:761px){
+  .nx-dir{grid-template-columns:repeat(4,1fr)}.nx-dir>*{grid-column:span 2}.nx-dir>.ancho{grid-column:1/-1}
+  .nx-dir>:has(>[id$="-numero"],>[id$="-bloque"],>[id$="-portal"],>[id$="-escalera"],>[id$="-piso"],>[id$="-puerta"]){grid-column:span 1}
+}
+
 </style>
 <style>
 /* ===== Carcasa común de las herramientas NEXELL (D-49, 10/12/2026): cabecera, logotipo = Inicio, guardado y diálogo de
@@ -170,6 +191,8 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
 .nx-cab .nx-inicio .logo{height:32px;width:auto;display:block;background:none;border-radius:0;padding:0}
 /* ancho fijo: al pasar de «Sin cambios» a «Guardado…» los botones no se mueven bajo el ratón (se perdía el primer clic) */
 .nx-cab .guardado{font-size:10.5px;color:var(--nx-guardado);opacity:1;white-space:nowrap;min-width:150px;text-align:right}
+.nx-cab .nx-safari{flex:1 1 220px;max-width:46ch;font-size:12px;line-height:1.35;color:var(--nx-sucio)}
+.nx-cab .nx-safari button{border:0;background:none;padding:12px 2px;margin:-12px 0;font:inherit;font-weight:700;color:inherit;text-decoration:underline;cursor:pointer}   /* 40 px para el dedo sin abrir la línea */
 .nx-cab .guardado.sucio{color:var(--nx-sucio);font-weight:600}.nx-cab .guardado.fallo{color:var(--nx-fallo);font-weight:600}
 dialog.salir{margin:auto;border:1px solid var(--line);border-radius:0;padding:16px;max-width:380px;color:var(--ink)}   /* centrado aunque la página ponga margin:0 a todo */
 dialog.salir::backdrop{background:var(--nx-dlg-fondo)}
@@ -185,6 +208,7 @@ dialog.salir button.pri{background:var(--nx-dlg-pri);border-color:var(--nx-dlg-p
   .nx-cab .kpi b{white-space:normal;font-size:12.5px}
   .nx-cab .kpi span{white-space:normal}
   .nx-cab .guardado{flex:1 1 0;order:8;min-width:0;margin:0;white-space:normal;text-align:left}
+  .nx-cab .nx-safari{order:8;flex:1 0 100%;max-width:none}
   /* auditoría 27/12, apartado 3: cabecera más baja (acciones secundarias en «Más», plegables.js) */
   .nx-cab h1{flex:1 1 calc(100% - 100px)}
   .nx-cab .bbtn{order:7}.nx-cab .nx-mas-acc{display:inline-block}.nx-cab .nx-mas-acc::after{content:" ▾"}
@@ -326,7 +350,14 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
   }
 
   // ---------- «Mis obras»: archivo de obras en este navegador ----------
-  function alm() { try { const a = window.localStorage; a.getItem(INDICE); return a; } catch (e) { return null; } }
+  // Antes de leer o escribir nada, un cambio de obra que se quedó a medias (se cerró el navegador) se acaba: ver «cambio de obra».
+  let rehaciendo = false;
+  function alm() {
+    let a = null;
+    try { a = window.localStorage; a.getItem(INDICE); } catch (e) { return null; }
+    if (!rehaciendo && aMedias(a)) { rehaciendo = true; try { rehacer(a); } catch (e) { /* sigue apuntado: se vuelve a probar */ } finally { rehaciendo = false; } }
+    return a;
+  }
   function indice(a) {
     try { const l = JSON.parse(a.getItem(INDICE) || "[]"); return Array.isArray(l) ? l.filter((x) => x && typeof x.id === "string") : []; }
     catch (e) { return []; }
@@ -355,10 +386,16 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
   function archivar(completa) {
     const a = alm();
     if (!a) return false;
+    if (aMedias(a)) return false;                       // un cambio de obra que no se ha podido acabar: lo que hay en las herramientas no es una obra
     const partes = partesAbiertas(a);
     const activa = a.getItem(ACTIVA);
-    if (!Object.keys(partes).length && activa === null) return true;          // nada escrito: nada que archivar
     let id = a.getItem(ACTUAL);
+    // nada escrito: nada que archivar. Salvo que la obra tenga ya actuaciones (todas terminadas): sin guardarla entera, al dejarla
+    // se quedaba solo apuntada y no se podía volver a abrir
+    if (!Object.keys(partes).length && activa === null) {
+      const e0 = id && /^[\w-]{1,40}$/.test(id) ? esqueletoAbierta(a, id) : null;
+      if (!e0 || !e0.actuaciones.length) return true;
+    }
     if (!id || !/^[\w-]{1,40}$/.test(id)) id = nuevoId();
     // mientras sigue abierta (también la primera vez, sin número aún) solo se apunta: los datos ya están en las herramientas
     // (Codex E-20261227-38: la primera vez se guardaba entera y la obra quedaba dos veces)
@@ -378,20 +415,18 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
       }
     }
     // si falla un paso, se deja todo como estaba: ni archivo huérfano fuera de la lista ni índice a medias (Codex PR 264)
-    const claves = [PREF + id, INDICE, ACTUAL], previo = {};
+    const claves = [PREF + id, ESQ + id, INDICE, ACTUAL], previo = {};
     for (const k of claves) previo[k] = a.getItem(k);
     try {
-      // la ligera se escribe en el mismo sitio y antes de nada se quita la entera: así cabe aunque el navegador vaya justo
+      // la ligera se escribe encima de la entera, de una vez: ocupa menos y nunca falta el registro (Codex E-20261228-118)
       // la ligera apunta también las actuaciones nuevas (una herramienta que guarda por primera vez): así cada actuación
       // tiene la misma id mientras la obra sigue abierta (entrega 2: «Terminar» y «Nueva actuación» la buscan por ella)
       if (ligera) { try { esq = esqueleto(aFormato2({ activa, partes, guardado: ahora }, esq)); } catch (e) { /* obra activa que no se entiende: como estaba */ }
-        a.removeItem(PREF + id); apuntarAbierta(a, id, esq, ahora); }
+        apuntarAbierta(a, id, esq, ahora); }
       else {
         const t = JSON.stringify(lleno);
         a.setItem(PREF + id, t);
         if (a.getItem(PREF + id) !== t) throw new Error("no se ha guardado igual");   // se vuelve a leer antes de darla por guardada
-        // entera en el formato nuevo, ya no hace falta la clave propia (con la de antes se queda: guarda sus actuaciones)
-        if (lleno.formato === FORMATO_OBRA) { try { a.removeItem(ESQ + id); } catch (e) { /* no estorba */ } }
       }
       const l = indice(a).filter((x) => x.id !== id);
       l.unshift({ id, nombre: nombreObra(activa), actualizado: ahora, herramientas: trabajadas(partes) });
@@ -399,9 +434,7 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
       a.setItem(ACTUAL, id);
       return true;
     } catch (e) {
-      for (const k of claves) {
-        try { if (previo[k] === null) a.removeItem(k); else a.setItem(k, previo[k]); } catch (e2) { /* lo de antes ya cabía */ }
-      }
+      try { poner(a, previo); } catch (e2) { /* lo de antes ya cabía */ }
       return false;
     }
   }
@@ -413,9 +446,110 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     return indice(a).slice().sort((x, y) => String(y.actualizado).localeCompare(String(x.actualizado)))
       .map((x) => ({ ...x, abierta: x.id === act }));
   }
-  function vaciarAbierta(a) {
-    for (const k of CLAVES_OBRA) a.removeItem(k);
-    a.removeItem(ACTIVA); a.removeItem(ACTUAL);
+  // ---------- cambio de obra: de todo o nada (Codex E-20261228-118) ----------
+  // El navegador escribe cada clave entera o no la escribe, pero entre una y otra se puede cerrar. Por eso, antes de tocar las
+  // herramientas se apunta en CAMBIO a qué obra se va («a») y de cuál se viene («de»), con las dos enteras en «Mis obras».
+  // Ningún registro se quita hasta comprobar que lo suyo está en las herramientas. Si se corta, al volver a entrar se acaba el
+  // cambio; si no cabe, se vuelve a la obra de la que se venía. Lo mismo, dentro de una obra, al terminar o empezar una actuación.
+  const CAMBIO = "nexell.obras_cambio", HUECOS = CLAVES_OBRA.concat([ACTIVA, ACTUAL]);
+  function aMedias(a) { try { return a.getItem(CAMBIO) !== null; } catch (e) { return false; } }
+  function leeJson(a, k) { try { return JSON.parse(a.getItem(k) || "null"); } catch (e) { return null; } }
+  /** Escribe esos valores (null: quitar), primero lo que libera sitio, y los vuelve a leer. Lanza si alguno no queda igual. */
+  function poner(a, valores) {
+    const l = Object.entries(valores).map(([k, v]) => { const t = a.getItem(k); return { k, v, t, crece: v === null ? -Infinity : v.length - (t === null ? 0 : t.length) }; })
+      .filter((x) => x.v !== x.t).sort((x, y) => (x.crece < y.crece ? -1 : x.crece > y.crece ? 1 : 0));
+    for (const { k, v } of l) { if (v === null) a.removeItem(k); else a.setItem(k, v); }
+    for (const [k, v] of Object.entries(valores)) if (a.getItem(k) !== v) throw new Error("no se ha guardado igual");
+  }
+  /** Lo que tiene que haber en las herramientas con la obra `id` abierta, de su registro entero: {huecos, esq}, o null si no está entero. */
+  function registroEntero(a, id) {
+    const o = id === null ? null : leeJson(a, PREF + id);
+    let d = null, esq = null;
+    if (v2Lleno(o)) { d = desplegar(o); esq = esqueleto(o); }
+    // la de antes: si una versión anterior la guardó encima, sus actuaciones están en la clave propia
+    else if (esObj(o) && o.formato === FORMATO && esObj(o.partes)) { d = { activa: o.activa, partes: o.partes }; esq = esqueletoGuardado(a, id); }
+    else return null;
+    const huecos = vacios();
+    for (const k of CLAVES_OBRA) if (typeof d.partes[k] === "string") huecos[k] = d.partes[k];
+    if (typeof d.activa === "string") huecos[ACTIVA] = d.activa;
+    return { huecos, esq };
+  }
+  function vacios() { const h = {}; for (const k of CLAVES_OBRA) h[k] = null; h[ACTIVA] = null; return h; }
+  function soloApuntada(a, id) { const o = leeJson(a, PREF + id); return esObj(o) && o.abierta === true; }
+  /** Pone la obra `id` en todas las herramientas y, solo cuando está comprobado, la deja apuntada en «Mis obras». Lanza si no cabe. */
+  function colocar(a, id) {
+    if (id === null) { a.removeItem(ACTUAL); poner(a, vacios()); return; }
+    const r = registroEntero(a, id);
+    if (!r) throw new Error("la obra no está entera");
+    // mientras dura, ninguna obra consta como abierta: si aquí entra una versión anterior de la app, que no conoce la nota, lo que
+    // guarde va a una obra aparte y no encima de una de estas dos
+    a.removeItem(ACTUAL);
+    poner(a, r.huecos);
+    if (r.esq) { try { a.setItem(ESQ + id, JSON.stringify(r.esq)); } catch (e) { /* cabrá con el apunte */ } }
+    try { a.setItem(ACTUAL, id); } catch (e) { a.removeItem(ESQ + id); a.setItem(ACTUAL, id); }   // el registro sigue entero
+    apuntarAbierta(a, id, r.esq, new Date().toISOString());
+  }
+  /** Acaba el cambio de obra apuntado, o lo deshace si no cabe. true si ya no queda nada a medias. */
+  function rehacer(a) {
+    const c = leeJson(a, CAMBIO), fin = () => { a.removeItem(CAMBIO); return true; };
+    const esId = (x) => typeof x === "string" && /^[\w-]{1,40}$/.test(x);
+    if (!esObj(c) || !(c.a === null || esId(c.a)) || !(c.de === null || esId(c.de))) return fin();
+    // hay otra obra abierta, que no es ninguna de las dos: se ha seguido con una versión anterior de la app. No se toca
+    const act = a.getItem(ACTUAL);
+    if (act !== null && act !== c.a && act !== c.de) return fin();
+    // ya apuntada: lo suyo está en las herramientas (o, dentro de la misma obra, no se llegó a empezar). Solo falta quitar la nota
+    if (c.a !== null && soloApuntada(a, c.a)) {
+      const e = leeJson(a, PREF + c.a).esqueleto;
+      if (e) { try { a.setItem(ESQ + c.a, JSON.stringify(e)); } catch (x) { /* al guardar se vuelve a intentar, y se dice */ } }
+      return fin();
+    }
+    // la de la que se venía ya no está entera: otra versión de la app ha seguido trabajando en ella. Se queda como la dejó
+    if (c.de !== null && c.de !== c.a && !registroEntero(a, c.de)) return fin();
+    // no hay de dónde sacar ninguna de las dos: lo que hay en las herramientas no se toca
+    if (c.a !== null && c.de === null && !registroEntero(a, c.a)) return fin();
+    // la que se deja está entera: su clave propia ya no hace falta (en el formato de antes sí: guarda sus actuaciones). Se quita
+    // cuando ya no consta como abierta: hasta entonces la necesitaría una versión anterior de la app
+    if (c.de !== null && c.de !== c.a && v2Lleno(leeJson(a, PREF + c.de))) { a.removeItem(ACTUAL); a.removeItem(ESQ + c.de); }
+    try { colocar(a, c.a); return fin(); } catch (e) { /* no cabe: atrás */ }
+    // empezar una actuación no cabe: la obra vuelve a quedar sin ella
+    if (c.a === c.de && typeof c.quita === "string") {
+      const o = leeJson(a, PREF + c.a);
+      if (v2Lleno(o)) a.setItem(PREF + c.a, JSON.stringify({ ...o, actuaciones: o.actuaciones.filter((x) => x.id !== c.quita) }));
+    }
+    const vuelta = c.a === c.de ? c.a : c.de;
+    if (vuelta !== c.a) a.setItem(CAMBIO, JSON.stringify({ a: vuelta, de: null }));
+    try { colocar(a, vuelta); }
+    catch (e) {
+      // en las herramientas y además entera en «Mis obras»: ocupa más, pero está bien (se apunta al guardar)
+      const r = registroEntero(a, vuelta);
+      if (!r || CLAVES_OBRA.concat([ACTIVA]).some((k) => a.getItem(k) !== r.huecos[k])) return false;
+      a.setItem(ACTUAL, vuelta);
+    }
+    return fin();
+  }
+  /** Pasa de la obra abierta (ya entera en «Mis obras») a `id`; null: a una vacía. false: se sigue en la de antes. */
+  function cambiarDeObra(a, id) {
+    const act = a.getItem(ACTUAL), de = act !== null && registroEntero(a, act) ? act : null;
+    try { a.setItem(CAMBIO, JSON.stringify({ a: id, de })); } catch (e) { return false; }
+    try { rehacer(a); } catch (e) { return false; }
+    return !aMedias(a) && a.getItem(ACTUAL) === id && (id === null || soloApuntada(a, id));
+  }
+  /** La obra abierta `id` pasa a ser `r` (con una actuación terminada o empezada). false: todo queda como estaba. */
+  function cambiarLaAbierta(a, id, r, quita) {
+    const herr = {}, apunte = {};
+    for (const k of HUECOS) herr[k] = a.getItem(k);
+    for (const k of [PREF + id, ESQ + id]) apunte[k] = a.getItem(k);
+    try {
+      a.setItem(CAMBIO, JSON.stringify({ a: id, de: id, ...(quita ? { quita } : {}) }));   // mientras siga solo apuntada, vale lo de antes; en cuanto está entera, lo nuevo
+      poner(a, { [PREF + id]: JSON.stringify(r) });
+      colocar(a, id);
+      a.removeItem(CAMBIO);
+      return true;
+    } catch (e) {
+      // primero las herramientas y al final el registro: si se corta aquí, sigue valiendo el entero
+      try { poner(a, herr); poner(a, apunte); a.removeItem(CAMBIO); } catch (e2) { /* cabía antes; si no, se acaba al volver a entrar */ }
+      return false;
+    }
   }
   /** ¿Está vacía la obra abierta en todas las herramientas? (ninguna ha guardado nada ni hay datos comunes de la obra) */
   function obraVacia() {
@@ -426,60 +560,27 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
   /** Otra obra vacía en todas las herramientas; la de ahora queda en «Mis obras». false si no se pudo archivar. */
   function nuevaObra() {
     const a = alm();
-    if (!a || !archivar(true)) return false;
-    vaciarAbierta(a);
-    return true;
+    return !!a && archivar(true) && cambiarDeObra(a, null);
   }
   /** Abre una obra de la lista en todas las herramientas (la de ahora queda archivada antes). La primera vez que se abre
    *  una obra guardada en el formato de antes, pasa al nuevo (migrar); si no se puede, se abre como hasta ahora. */
   function abrirObra(id) {
     const a = alm();
     if (!a) return false;
+    const suelta = obraSuelta(a, id);
+    if (suelta) { try { a.setItem(PREF + id, JSON.stringify(suelta)); } catch (e) { return false; } }
     const pasada = migrar(a, id);
-    let o = null;
-    try { o = JSON.parse(a.getItem(PREF + id) || "null"); } catch (e) { o = null; }
-    let d = null, esq = null;
-    if (v2Lleno(o)) { d = desplegar(o); esq = esqueleto(o); }
-    else if (esObj(o) && o.formato === FORMATO && esObj(o.partes)) d = { activa: typeof o.activa === "string" ? o.activa : null, partes: o.partes };
-    else return false;
-    if (!archivar(true)) return false;
-    if (!ponerEnHerramientas(a, id, d, esq)) return false;
+    if (!registroEntero(a, id) || !archivar(true) || !cambiarDeObra(a, id)) return false;
     // «Mis obras» dice que esta sigue en el formato de antes (diseño, «Migración», paso 5)
     if (!pasada) { try { a.setItem(INDICE, JSON.stringify(indice(a).map((x) => (x.id === id ? { ...x, sinPasar: true } : x)))); } catch (e) { /* solo es el aviso */ } }
-    return true;
-  }
-  /** Pone la obra `id` en todas las herramientas: sus partes en los huecos de siempre y, en «Mis obras», solo apuntada
-   *  (abierta) con sus actuaciones sin los datos. Si algo no cabe, todo queda como estaba. */
-  function ponerEnHerramientas(a, id, d, esq) {
-    // si algo no cabe a medias, se vuelve a dejar la obra de antes tal cual: nunca queda una mezcla (Codex PR 264)
-    const claves = CLAVES_OBRA.concat([ACTIVA, ACTUAL]), antes = {};
-    for (const k of claves) antes[k] = a.getItem(k);
-    // la obra que se abre pasa a las herramientas y en «Mis obras» queda solo apuntada (abierta) con sus actuaciones sin los
-    // datos: así no está dos veces (Codex E-20261227-38). Su registro entero se quita antes de escribir las partes, para que
-    // quepan, y se repone si algo falla
-    const reg = a.getItem(PREF + id);
-    try {
-      vaciarAbierta(a);
-      a.removeItem(PREF + id);
-      for (const k of CLAVES_OBRA) if (typeof d.partes[k] === "string") a.setItem(k, d.partes[k]);
-      if (typeof d.activa === "string") a.setItem(ACTIVA, d.activa);
-      a.setItem(ACTUAL, id);
-      apuntarAbierta(a, id, esq, new Date().toISOString());
-    } catch (e) {
-      try {
-        for (const k of claves) a.removeItem(k);
-        a.removeItem(PREF + id);
-        a.setItem(PREF + id, reg);
-        for (const k of claves) if (antes[k] !== null) a.setItem(k, antes[k]);
-      } catch (e2) { /* lo de antes ya cabía: no debería fallar */ }
-      return false;
-    }
     return true;
   }
   /** Borra una obra de la lista. La que está abierta no se borra desde aquí («Nueva obra» primero). */
   function borrarObra(id) {
     const a = alm();
     if (!a || a.getItem(ACTUAL) === id) return false;
+    // con un cambio de obra sin acabar por falta de sitio, borrar otra es la salida; ninguna de las dos que cambian
+    if (aMedias(a)) { const c = leeJson(a, CAMBIO); if (!esObj(c) || c.a === id || c.de === id) return false; }
     try { a.removeItem(PREF + id); a.removeItem(COPIA_PREVIA + id); a.removeItem(ESQ + id); a.setItem(INDICE, JSON.stringify(indice(a).filter((x) => x.id !== id))); return true; }
     catch (e) { return false; }
   }
@@ -727,7 +828,7 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
       r.actuaciones.push(b); enCurso.push(b);
     }
     const deTipo = (t) => enCurso.find((b) => b.tipo === t);
-    // entrega 2: una actuación del eléctrico puede ser de otro tipo (fotovoltaica, aumento de potencia); lo de su familia de
+    // entrega 2: una actuación del eléctrico puede ser de otro tipo (ampliación); lo de su familia de
     // herramientas (unifilar, calculadora, foto del cuadro, su lista de materiales) va con la que tiene ya una de ellas
     const deFamilia = (t) => enCurso.find((b) => (FAMILIA[t] || []).some((c) => c in b.partes)) || deTipo(t);
     const crear = (t) => {
@@ -844,12 +945,27 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     try { e = JSON.parse(a.getItem(ESQ + id) || "null"); } catch (x) { e = null; }
     return esObj(e) && esObj(e.instalacion) && Array.isArray(e.actuaciones) && e.actuaciones.every(esObj) ? e : null;
   }
-  /** Apunta en «Mis obras» la obra abierta con sus actuaciones, y las guarda también en su clave propia. Lanza si el apunte no
-   *  cabe; la clave propia, si no cabe, se quita (no puede quedar una vieja que contradiga el apunte). */
+  /** Apunta en «Mis obras» la obra abierta con sus actuaciones, y las guarda también en su clave propia. O las dos o ninguna: si
+   *  algo no cabe, deja lo que había y lanza (sin la clave propia, una versión anterior de la app perdería las terminadas,
+   *  Codex E-20261228-118). En cada paso el registro está: o el de antes, o el apunte. */
   function apuntarAbierta(a, id, esq, ahora) {
-    a.setItem(PREF + id, JSON.stringify({ formato: FORMATO_OBRA, guardado: ahora, abierta: true, esqueleto: esq }));
-    try { if (esq) a.setItem(ESQ + id, JSON.stringify(esq)); else a.removeItem(ESQ + id); }
-    catch (e) { try { a.removeItem(ESQ + id); } catch (e2) { /* nada */ } }
+    const kp = PREF + id, ke = ESQ + id, antes = { [kp]: a.getItem(kp), [ke]: a.getItem(ke) };
+    const t = JSON.stringify({ formato: FORMATO_OBRA, guardado: ahora, abierta: true, esqueleto: esq }), e = esq ? JSON.stringify(esq) : null;
+    try {
+      let puesta = e === null;
+      if (!puesta) { try { a.setItem(ke, e); puesta = true; } catch (x) { /* cabrá cuando el apunte sustituya al registro entero */ } }
+      a.setItem(kp, t);
+      if (!puesta) a.setItem(ke, e);
+      if (e === null) a.removeItem(ke);
+      if (a.getItem(kp) !== t || a.getItem(ke) !== e) throw new Error("no se ha guardado igual");
+    } catch (x) { poner(a, antes); throw x; }
+  }
+  /** Una obra que una versión anterior dejó solo apuntada al cambiar a otra, con todo terminado: entera, o null si no es el caso
+   *  o si le falta lo que estaba en curso. */
+  function obraSuelta(a, id) {
+    const o = id === a.getItem(ACTUAL) || aMedias(a) ? null : leeJson(a, PREF + id), e = esObj(o) && o.abierta === true ? o.esqueleto || esqueletoGuardado(a, id) : null;
+    if (!esObj(e) || !Array.isArray(e.actuaciones) || !e.actuaciones.length || !e.actuaciones.every((x) => esObj(x) && x.estado === "terminada")) return null;
+    try { const r = aFormato2({ activa: null, partes: {}, guardado: o.guardado }, e); return v2Lleno(r) ? r : null; } catch (x) { return null; }
   }
   /** La obra `id` en el formato nuevo, sin escribir nada (para «Mis obras» y la copia). null si no se entiende. */
   function obraDe(a, id) {
@@ -861,7 +977,7 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     try { o = JSON.parse(a.getItem(PREF + id) || "null"); } catch (e) { o = null; }
     if (v2Lleno(o)) return o;
     if (v1Bueno(o)) { try { const r = aFormato2(o, esqueletoGuardado(a, id)); return cuadra(o, r) ? r : null; } catch (e) { return null; } }
-    return null;
+    return obraSuelta(a, id);
   }
   /** Las actuaciones de una obra para pintarlas en «Mis obras», la más reciente primero. */
   function actuaciones(id) {
@@ -903,15 +1019,10 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     const act = nuevaActuacion(tipo, ahora, titular, o.r.instalacion);
     const I = Inst(), semilla = I && clave === I.ELECTRICO ? I.parteElectrico(tipo, o.r.instalacion, ahora) : null;
     const esq = esqueleto(o.r);
-    esq.actuaciones.push({ ...act, claves: semilla ? [clave] : [], listas: [] });
-    const previo = { r: a.getItem(PREF + o.id), p: a.getItem(clave) };
-    try {
-      if (semilla) a.setItem(clave, semilla);
-      apuntarAbierta(a, o.id, esq, ahora);
-    } catch (e) {
-      try { a.setItem(PREF + o.id, previo.r); if (previo.p === null) a.removeItem(clave); else a.setItem(clave, previo.p); } catch (e2) { /* cabía antes */ }
-      return { error: "No cabe en el navegador: no se ha empezado la actuación." };
-    }
+    esq.actuaciones.push({ ...act, claves: [], listas: [] });
+    const noCabe = { error: "No cabe en el navegador: no se ha empezado la actuación." };
+    if (semilla) { o.r.actuaciones.push({ ...act, partes: { [clave]: semilla } }); if (!cambiarLaAbierta(a, o.id, o.r, act.id)) return noCabe; }
+    else { try { apuntarAbierta(a, o.id, esq, ahora); } catch (e) { return noCabe; } }
     return { pagina: PAGINA_DE_TIPO[tipo], actuacion: act.id };
   }
   /** Termina una actuación en curso de la obra abierta: queda como foto fija y lo suyo pasa a la instalación actual, con
@@ -937,24 +1048,31 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
       catch (e) { return { error: `Lo del ${NOMBRE_HERR[k]} en esta actuación no se entiende: no se termina.` }; }
     }
     // un presupuesto de todo junto se queda entero con la que se termina, y las que siguen conservan el suyo con sus precios
-    const pj = b.partes[PRESUPUESTO], sigue = r.actuaciones.find((y) => y.estado === "en_curso" && Object.keys(y.materiales).length);
-    if (sigue && typeof pj === "string" && presupuestoJunto(pj)) sigue.partes[PRESUPUESTO] = pj;
+    // (el de todo junto está en el hueco de la eléctrica: puede tenerlo otra actuación, y entonces pasa entero a la que se termina)
+    const enCurso = r.actuaciones.filter((y) => y.estado === "en_curso"), tiene = b.partes[PRESUPUESTO] ? b : enCurso.find((y) => y.partes[PRESUPUESTO]);
+    const pj = tiene && tiene.partes[PRESUPUESTO], sigue = tiene !== b ? tiene : enCurso.find((y) => Object.keys(y.materiales).length);
+    if (typeof pj === "string" && presupuestoJunto(pj) && (tiene === b || llevaAlgo(pj, Object.keys(b.materiales)))) {
+      if (tiene !== b) { for (const k of Object.values(PRESUPUESTO_DE)) delete b.partes[k]; b.partes[PRESUPUESTO] = pj; }
+      if (sigue) sigue.partes[PRESUPUESTO] = sinComunes(pj);
+    } else if (typeof pj === "string" && !presupuestoJunto(pj) && llevaAlgo(pj, ["unifilar"])) {
+      // suelto, ese hueco es el de la eléctrica: si se empezó después lo guardaba otra actuación, y se iba o se quedaba con la que no era
+      const e = [b, ...enCurso].find((y) => y.materiales.unifilar);
+      if (e && e !== tiene) { e.partes[PRESUPUESTO] = pj; delete tiene.partes[PRESUPUESTO]; }
+    }
     r.guardado = ahora;
     if (!obraBuena(r)) return { error: "No se ha podido terminar la actuación." };
-    const previo = a.getItem(PREF + o.id), huecos = {};
-    for (const k of CLAVES_OBRA.concat([ACTIVA])) huecos[k] = a.getItem(k);
-    try {
-      const t = JSON.stringify(r);
-      a.setItem(PREF + o.id, t);
-      if (a.getItem(PREF + o.id) !== t) throw new Error("no se ha guardado igual");
-    } catch (e) { try { a.setItem(PREF + o.id, previo); } catch (e2) { /* cabía antes */ } return { error: "No cabe en el navegador: la actuación sigue en curso." }; }
-    // la terminada ya no está en las herramientas: se vuelven a poner solo las en curso
-    if (!ponerEnHerramientas(a, o.id, desplegar(r), esqueleto(r))) {
-      try { a.setItem(PREF + o.id, previo); for (const [k, v] of Object.entries(huecos)) { if (v === null) a.removeItem(k); else a.setItem(k, v); } } catch (e) { /* cabía antes */ }
-      return { error: "No cabe en el navegador: la actuación sigue en curso." };
-    }
+    // la terminada ya no está en las herramientas: quedan solo las en curso
+    if (!cambiarLaAbierta(a, o.id, r)) return { error: "No cabe en el navegador: la actuación sigue en curso." };
     return true;
   }
+  /** Lo escrito en «Todo junto» para toda la obra (sin dueño) ya va en el que se termina: en el que sigue no se vuelve a cobrar. Lo que nadie rellenó, sigue. */
+  function sinComunes(t) {
+    const o = JSON.parse(t), vacia = (p) => !p.precio && (p.id === "mo" ? !p.cantidad : p.id === "leg" && String(p.cantidad) === "1");
+    if (Array.isArray(o.datos.propias)) o.datos.propias = o.datos.propias.filter((p) => p && ((p.de && !p.comun) || vacia(p)));
+    return JSON.stringify(o);
+  }
+  /** ¿El de todo junto cuenta con alguna de esas listas? Una actuación empezada después, sin abrirlo, no está en él. */
+  function llevaAlgo(t, listas) { try { const c = JSON.parse(t).datos.con; return !Array.isArray(c) || listas.some((k) => c.includes(k)); } catch (e) { return false; } }
   function presupuestoJunto(t) { try { return JSON.parse(t).datos.junto === true; } catch (e) { return false; } }
   /** Las actuaciones terminadas de la obra abierta con lo suyo para el presupuesto, de la primera a la última terminada:
    *  [{ id, tipo, nombre, terminada, titular, listas: { unifilar… }, partes }] (materiales-presupuesto; solo lee). */
@@ -1073,6 +1191,32 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     win.addEventListener("input", (ev) => { if (ev.target.setAttribute) ev.target.setAttribute("autocomplete", "off"); }, true);
   }
 
+  // ---------- lo que el navegador borra por su cuenta ----------
+  // Safari, y todos los navegadores del iPhone y el iPad, borran lo que guarda una web si pasan 7 días de uso del navegador sin tocar
+  // esa web; la que está añadida a la pantalla de inicio queda fuera de esa regla y tiene su almacén aparte, que empieza vacío.
+  // WebKit, «Tracking Prevention in WebKit», «7-Day Cap on All Script-Writeable Storage»: https://webkit.org/tracking-prevention/
+  // y «Full Third-Party Cookie Blocking and More»: https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/
+  // (consultadas el 28/12/2026). La solución de fondo, las obras en la nube, está pendiente.
+  const AVISO_SAFARI = "Safari puede borrar lo guardado si pasan 7 días sin usar la app: descarga la copia en «Mis obras» o añade la app a la pantalla de inicio.";
+  /** ¿iPhone o iPad con la web abierta en el navegador, sin instalar? El iPad se presenta como un Mac, pero con pantalla táctil. */
+  function borraALos7Dias(nav, win) {
+    try {
+      const movil = /iP(hone|ad|od)/.test(nav.userAgent || "") || (/Macintosh/.test(nav.userAgent || "") && nav.maxTouchPoints > 1);
+      return movil && nav.standalone !== true && !(win.matchMedia && win.matchMedia("(display-mode: standalone)").matches);
+    } catch (e) { return false; }
+  }
+  let pedido = null;
+  /** Pide al navegador que no borre lo guardado cuando le falte sitio; true si lo concede. WebKit lo admite desde Safari 17 y decide él
+   *  (https://webkit.org/blog/14403/updates-to-storage-policy/). En WebKitGTK 2.52 contesta que no (28/12/2026); no dice que libre de la regla de los 7 días: el aviso sigue igual.
+   *  En Firefox no se pide: sacaría una pregunta en mitad del trabajo. */
+  function almacenFijo(nav) {
+    if (pedido) return pedido;
+    const s = nav && nav.storage;
+    if (!s || !s.persist || !s.persisted || /Firefox\//.test(nav.userAgent || "")) return Promise.resolve(false);
+    pedido = Promise.resolve().then(() => s.persisted()).then((ya) => ya || s.persist()).then(Boolean).catch(() => false);
+    return pedido;
+  }
+
   /* op = {
    *   clave: nombre del hueco en el navegador (uno por herramienta),
    *   leer(): lo que se guarda (datos serializables),
@@ -1094,6 +1238,7 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     } catch (e) { /* sin sessionStorage: el Inicio de siempre */ }
     let sucio = false, guardadoEn = null, cargando = false, saliendo = false, destino = null, falloPropio = false, visto = null, chocando = false, otra = false, noRecuperada = false, lleno = false, traida = false;
     let almacen = null;
+    if (op.obra) alm();                                     // un cambio de obra que se quedó a medias se acaba antes de leer nada
     try { almacen = window.localStorage; almacen.getItem(op.clave); } catch (e) { almacen = null; }
     // la obra que tiene esta pestaña («Mis obras»): si otra pestaña abre o empieza otra, esta deja de guardar, para no
     // escribir una obra encima de otra (Codex PR 264). Sin obra todavía (null), adopta la primera que se guarde.
@@ -1130,6 +1275,7 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
       t.classList.toggle("fallo", fallo);
       t.textContent = terminadaAqui ? "Actuación terminada: lo de esta página ya no se guarda. Empieza otra desde «Mis obras»"
         : cambiada ? "En otra pestaña se ha abierto otra obra: esta ya no se guarda. Recarga la página para seguir"
+        : fallo && op.obra && almacen && aMedias(almacen) ? "No se ha podido guardar: el navegador no tiene sitio. Borra alguna obra vieja en «Mis obras»"
         : fallo ? "No se ha podido guardar: el navegador no lo permite (¿ventana privada?)"
         : noRecuperada ? "No se ha podido abrir la obra guardada (es de otra versión)"
         : otra && op.alChocar ? "Otra pestaña ha guardado cambios distintos. Pulsa «Guardar» y elige con cuál te quedas, o conserva los dos"
@@ -1138,10 +1284,23 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
         : sucio ? "Cambios sin guardar"
         : (op.sinCambios && op.sinCambios()) || (guardadoEn ? "Guardado " + hora(guardadoEn)
         : "Sin cambios");
+      pintarSafari();
       t.classList.toggle("fallo", terminadaAqui || cambiada || fallo || noRecuperada || otra || lleno);
       el.indicador.dataset.estado = cambiada ? "otra_obra" : fallo ? "fallo" : noRecuperada ? "no_recuperada" : otra ? "otra_pestana" : sucio ? "sucio" : guardadoEn ? "guardado" : "vacio";
     }
     PINTORES.push(pintar);
+    // junto a «Guardado», los dos remedios (solo iPhone y iPad sin instalar, y con algo guardado)
+    let nota = null;
+    function pintarSafari() {
+      if (!op.obra || !guardadoEn || nota || !el.indicador.after || !borraALos7Dias(window.navigator, window)) return;
+      nota = doc.createElement("span"); nota.className = "nx-safari"; nota.id = "nxSafari";
+      // «Mis obras» se pulsa aquí mismo: en el móvil su botón está plegado en «Más»
+      const [antes, despues] = AVISO_SAFARI.split("«Mis obras»"), b = doc.createElement("button");
+      b.type = "button"; b.textContent = "«Mis obras»";
+      b.addEventListener("click", () => { const m = doc.getElementById("bObras"); if (m) m.click(); });
+      nota.append(antes, b, despues);
+      el.indicador.after(nota);
+    }
     let temporizador = null;
     // datos que llegan sin que el instalador escriba (un enlace compartido): no se guardan solos encima de su obra;
     // en cuanto escribe algo, vuelven a guardarse solos
@@ -1180,6 +1339,7 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     }
     /** `despues`: lo que se iba a hacer al guardar (salir), por si antes hay que preguntar. `encima`: lo escrito que ya se ha elegido sustituir; si mientras tanto ha cambiado, se vuelve a preguntar. */
     function guardar(despues, encima) {
+      if (op.obra && (!alm() || aMedias(almacen))) { falloPropio = true; pintar(); return false; }   // un cambio de obra a medias se acaba antes de escribir
       if (terminadaAqui) { pintar(); return false; }       // lo de esta página es de una actuación ya terminada: foto fija
       chocando = false;
       if (otraObra()) return false;                         // otra obra abierta en otra pestaña: no se escribe encima
@@ -1206,6 +1366,7 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
         const primera = obraId === null; obraId = actualAhora();      // la primera vez, la obra recién archivada
         if (primera && obraId && typeof window !== "undefined" && window.dispatchEvent) window.dispatchEvent(new CustomEvent("nexell-obra-creada", { detail: obraId }));   // la página sabe que esa obra es la suya
       }
+      if (op.obra) almacenFijo(window.navigator);
       if (op.fallo) pintar();                               // alGuardar vuelve a probar lo que la página no pudo escribir
       return true;
     }
@@ -1299,11 +1460,11 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
           el.dialogo.querySelector("[data-texto]").textContent = cambiada
             ? "En otra pestaña se ha abierto otra obra: recarga la página antes de empezar otra."
             : "No se han podido guardar los últimos cambios (el navegador no tiene sitio): no se empieza otra obra para no perderlos. Borra alguna obra vieja en «Mis obras».";
-          return;
+          b.hidden = true; return;             // repetirlo no haría nada
         }
         if (!nuevaObra()) {   // si la de ahora no cabe en «Mis obras», no se tira: se dice y se sigue en ella
           el.dialogo.querySelector("[data-texto]").textContent = "No se puede archivar esta obra: el navegador no tiene sitio. Borra alguna obra vieja en «Mis obras».";
-          return;
+          b.hidden = true; return;             // repetirlo no haría nada
         }
       } else if (acc === "nueva" && almacen) { try { almacen.removeItem(op.clave); } catch (e) { /* nada que borrar */ } }
       // otra obra: la activa deja de serlo, para que las demás herramientas no traigan el titular de la anterior
@@ -1372,7 +1533,7 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
           ? `<b>El navegador está casi lleno</b> (${(ocupado() / 1048576).toFixed(1).replace(".", ",")} MB de unos 5 MB). Descarga una copia de las obras que ya no uses y bórralas de aquí.`
           : "Si se borran los datos del navegador, se borran las obras: descarga una copia de las que importen."}</p>
         <div class="acc"><button type="button" data-obras="recuperar">Recuperar una copia</button>
-          <button type="button" data-obras="cerrar">Cerrar</button></div>
+          <button type="button" data-obras="cerrar" autofocus>Cerrar</button></div>
         <input type="file" data-obras-archivo accept=".nexell,application/json" hidden aria-label="Archivo con la copia de una obra">`;
     }
     d.addEventListener("click", (ev) => {
@@ -1394,7 +1555,7 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
         if (!t) { pintarLista("Esa obra no tiene datos que copiar."); return; }
         const url = URL.createObjectURL(new Blob([t], { type: "application/json" })), enl = document.createElement("a");
         enl.href = url; enl.download = nombreCopia(fila && fila.nombre); document.body.appendChild(enl); enl.click(); enl.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
         return;
       }
       if (acc === "recuperar") { d.querySelector("[data-obras-archivo]").click(); return; }
@@ -1448,8 +1609,9 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     b.addEventListener("click", () => { pintarLista(antes() ? "" : "Los últimos cambios de esta obra no se han podido guardar todavía."); if (typeof d.showModal === "function") d.showModal(); else d.setAttribute("open", ""); });
   }
 
+  if (typeof window !== "undefined") alm();                 // al cargar cualquier página: antes de que otra pieza lea la obra
   return { VERSION, FORMATO, FORMATO_OBRA, TIPOS, CLAVES_OBRA, actuaciones, desplegar, empezarActuacion, terminarActuacion, instalacionDe, fichaActual, terminadas, PRESUPUESTO_DE, PAGINA_DE_TIPO, LANZADOR, crear, hora, limpia, archivar, obras, nuevaObra, abrirObra, borrarObra,
-    copiaDe, recuperarCopia, parteBuena, comprobador, ocupado, lanzadorDeEstaPestana, taparPagina };
+    copiaDe, recuperarCopia, parteBuena, comprobador, ocupado, lanzadorDeEstaPestana, taparPagina, borraALos7Dias, almacenFijo };
 });
 
 /* NEXELLdox — la obra activa, común a todas las herramientas (D-40; TASK-UX-RELLENO P1, 19/12/2026).
@@ -1955,9 +2117,9 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
   // lo que pone cada tipo de actuación nueva en el eléctrico. CRITERIO NEXELL: un aumento de potencia o una ampliación sobre una
   // instalación existente se declara en el CIE como «Ampliación con o sin modif.» (lista EXPEDIENTE del modelo 1134FO1), con la
   // potencia original = la máxima admisible que dio el eléctrico en la actuación anterior; el instalador lo cambia si su obra
-  // es otra cosa (una modificación sin aumento). La fotovoltaica abre la sección de autoconsumo (ITC-BT-40) del eléctrico.
+  // es otra cosa (una modificación sin aumento). La fotovoltaica tiene su asistente.
   const AMPLIA = "Ampliación con o sin modif.";
-  const DE_TIPO = { ampliacion: { obra: AMPLIA }, aumento_potencia: { obra: AMPLIA }, fotovoltaica: { "fv-on": true } };
+  const DE_TIPO = { ampliacion: { obra: AMPLIA }, aumento_potencia: { obra: AMPLIA } };
 
   const esObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
   const lleno = (v) => (typeof v === "string" ? v.trim() !== "" : typeof v === "number" ? Number.isFinite(v) : typeof v === "boolean");
@@ -2039,10 +2201,14 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     }
     return datos;
   }
-  function deAumento(pv) {
-    const d = esObj(pv) && esObj(pv.datos) && esObj(pv.datos.despues) ? pv.datos.despues : {}, datos = {};
+  function deAumento(pv, instalacion) {
+    const d = esObj(pv) && esObj(pv.datos) && esObj(pv.datos.despues) ? pv.datos.despues : {}, datos = {}, antes = esObj(instalacion) && esObj(instalacion.datos) ? instalacion.datos : {};
     const rot = (k) => (CAMPOS[k] || MOTOR[k] || [null, OTROS_ROT[k] || k])[1];
     for (const k of DEL_AUMENTO) if (lleno(d[k])) datos[k] = { v: typeof d[k] === "string" ? d[k].trim() : d[k], auto: false, rotulo: rot(k) };
+    // si el aumento cambió los diferenciales, el de una recarga anterior también queda cambiado
+    const dif = esObj(datos["cuadro.diferencial_a"]) ? Number(datos["cuadro.diferencial_a"].v) : 0, r = esObj(antes["circuitos.recarga"]) ? antes["circuitos.recarga"] : {}, corto = (c) => esObj(c) && esObj(c._diferencial) && Number(c._diferencial.in_a) < dif;
+    const vivienda = esObj(instalacion) && esObj(instalacion.ficha) && esObj(instalacion.ficha.instalacion) && instalacion.ficha.instalacion.tipo === "VIVIENDA";
+    if (vivienda && dif > 0 && Array.isArray(r.v) && r.v.some(corto)) datos["circuitos.recarga"] = { v: r.v.map((c) => (corto(c) ? { ...c, _diferencial: { ...c._diferencial, in_a: dif } } : c)), auto: true, rotulo: OTROS_ROT["circuitos.recarga"], motor: true };
     return { datos: traduce(datos) };
   }
   // lo que deja una recarga que sale del cuadro de la obra: sus circuitos (columnas de la ficha) y, si el instalador corrigió el
@@ -2051,6 +2217,11 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
   function deRecarga(pv, instalacion) {
     const d = esObj(pv) && esObj(pv.datos) && esObj(pv.datos.despues) ? pv.datos.despues : {}, datos = {}, antes = esObj(instalacion) && esObj(instalacion.datos) ? instalacion.datos : {};
     if (Array.isArray(d.circuitos) && d.circuitos.length) datos["circuitos.recarga"] = { v: (esObj(antes["circuitos.recarga"]) && Array.isArray(antes["circuitos.recarga"].v) ? antes["circuitos.recarga"].v : []).concat(d.circuitos), auto: true, rotulo: OTROS_ROT["circuitos.recarga"], motor: true };
+    // en una vivienda, el diferencial de la recarga cuenta como los demás (ITC-BT-25 apdo. 2.1): si es el menor, es el que se mira al subir el general.
+    // En un local protege solo su circuito. Sin saberse el menor de antes, sigue sin saberse
+    const f = esObj(instalacion) && esObj(instalacion.ficha) ? instalacion.ficha : {}, menor = esObj(antes["cuadro.diferencial_a"]) ? Number(antes["cuadro.diferencial_a"].v) : 0;
+    const suyos = (Array.isArray(d.circuitos) ? d.circuitos : []).map((c) => (esObj(c) && esObj(c._diferencial) ? Number(c._diferencial.in_a) : 0)).filter((x) => x > 0);
+    if (esObj(f.instalacion) && f.instalacion.tipo === "VIVIENDA" && menor > 0 && suyos.length && Math.min(...suyos) < menor) datos["cuadro.diferencial_a"] = { v: String(Math.min(...suyos)), auto: true, rotulo: ROT_DIF, motor: true };
     const iga = d["cuadro.iga"], tenia = esObj(antes["cuadro.iga"]) ? String(antes["cuadro.iga"].v) : "";
     if (lleno(iga) && String(iga) !== tenia) {
       datos["cuadro.iga"] = { v: String(iga), auto: false, rotulo: CAMPOS["cuadro.iga"][1] };
@@ -2115,7 +2286,7 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
   /** La parte con la que empieza una actuación nueva del eléctrico (lo que se propone), o null si no es del eléctrico.
    *  `instalacion` = { datos, electrico } de la obra. Titular y emplazamiento no van: los trae la obra activa (nexell_obra.js). */
   function parteElectrico(tipo, instalacion, ahora) {
-    if (!["electrica", "ampliacion", "aumento_potencia", "fotovoltaica"].includes(tipo)) return null;
+    if (!["electrica", "ampliacion", "aumento_potencia"].includes(tipo)) return null;
     const ins = esObj(instalacion) ? instalacion : {}, previo = esObj(ins.electrico) && esObj(ins.electrico.datos) ? ins.electrico.datos : {};
     const datos = JSON.parse(JSON.stringify(previo)), campos = esObj(datos.campos) ? datos.campos : {};
     for (const id of Object.keys(campos)) if (DE_LA_ACTUACION.test(id)) delete campos[id];
@@ -2124,11 +2295,14 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     for (const [clave, [id]] of Object.entries(CAMPOS)) {
       const x = esObj(ins.datos) ? ins.datos[clave] : null;
       if (clave === "derivacion.instalacion" && esObj(x) && !["B1", "B2", "ENT"].includes(x.v)) continue;   // las que tiene su desplegable
-      if (esObj(x) && lleno(x.v)) campos[id] = { v: x.v, auto: x.auto === true ? true : null };
+      if (esObj(x) && lleno(x.v)) campos[id] = { v: x.v, auto: x.auto === true ? true : id === "iga" ? false : null };   // el general puesto: sin «false», la página lo volvía a proponer desde cero
     }
     // una recarga anterior del cuadro es ya un circuito de la vivienda (C13): marcada y con sus metros
     const rec = esObj(ins.datos) && esObj(ins.datos["circuitos.recarga"]) ? ins.datos["circuitos.recarga"].v : null;
     if (Array.isArray(rec) && rec.length) { campos.irve = { v: true, auto: null }; if (lleno(rec[0].L_max_m)) campos.lrecarga = { v: String(rec[0].L_max_m), auto: null }; }
+    // el C4 y el C5 siguen repartidos (C4.1, C4.2…) o en uno solo, como quedaron: en una ampliación, la página los proponía juntos
+    const hechos = esObj(ins.ficha) && Array.isArray(ins.ficha.circuitos) ? ins.ficha.circuitos.map((c) => String((esObj(c) && c.nombre) || "")) : [];
+    for (const c of ["C4", "C5"]) if (hechos.some((t) => t.startsWith(c + "."))) campos["des" + c] = { v: "ramas", auto: null }; else if (hechos.some((t) => t.trim() === c || t.startsWith(c + " "))) campos["des" + c] = { v: "comun", auto: null };
     for (const [id, v] of Object.entries(DE_TIPO[tipo] || {})) campos[id] = { v, auto: null };
     const pmax = esObj(ins.datos) ? ins.datos["instalacion.potencia_max_kw"] : null;
     const pnum = esObj(pmax) ? (typeof pmax.v === "number" ? pmax.v : typeof pmax.v === "string" && /^\d+([.,]\d+)?$/.test(pmax.v.trim()) ? Number(pmax.v.trim().replace(",", ".")) : null) : null;
@@ -2502,7 +2676,8 @@ const NexellCierre = (() => {
   function situacion(d) {
     d = d || {};
     if (d.situacion === "incumple" || [d.incumple, d.errores, d.sin_propuesta].some((x) => x && x.length)) return "incumple";
-    return d.completo && !(d.faltan_obra || []).length && d.situacion !== "pendiente" ? "completo" : "pendiente";
+    const vacias = [d.faltan_filas, d.pendientes, d.pendientes_obra].some((x) => x && x.length);
+    return d.completo && !vacias && !(d.faltan_obra || []).length && d.situacion !== "pendiente" ? "completo" : "pendiente";
   }
   const rotulo = (d) => ROTULO[situacion(d)];
   const borrador = (d) => situacion(d) !== "completo";
@@ -2520,7 +2695,12 @@ const NexellCierre = (() => {
     const li = [...mal, ...sueltos, ...falta].join("");
     return li ? `<ul class="finds">${li}</ul>` : "";
   }
-  return { situacion, rotulo, borrador, nombre, lista };
+  /** Las casillas que se quedan vacías con razón, cerradas: no hay nada que hacer con ellas. ``docs``: estados de los documentos. */
+  function vacias(docs) {
+    const v = [...new Map(docs.flatMap((d) => (d || {}).vacias || []).map((x) => [x.casilla + x.motivo, x])).values()];
+    return v.length ? `<details class="mas avisos"><summary>Casillas vacías con motivo · ${v.length}</summary><ul class="finds">${v.map((x) => `<li class="i">${esc(x.casilla)}: ${esc(x.motivo)}</li>`).join("")}</ul></details>` : "";
+  }
+  return { situacion, rotulo, borrador, nombre, lista, vacias };
 })();
 if (typeof module !== "undefined") module.exports = NexellCierre;
 
@@ -2696,6 +2876,36 @@ if (typeof module !== "undefined") module.exports = NexellCierre;
   document.addEventListener("DOMContentLoaded", () => repasa(document));
 })(typeof self !== "undefined" ? self : this);
 
+/* NEXELL — casilla que admite varios códigos de una lista (los de la tabla de grupos de la UDIT, Baleares): se añaden por su nombre o
+ * se escriben. La usan el eléctrico, la recarga y el aumento de potencia. «06.1» es «G.06.1», como lo lee territorios/baleares.py. */
+(function (root) {
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const leer = (v) => String(v || "").split(/[,;\s]+/).filter(Boolean).map((x) => (/^G\./i.test(x) ? x.toUpperCase() : `G.${x}`));
+  const lista = (id) => root.document.querySelector(`[data-anade="${id}"]`);
+  const nombres = (id) => new Map([...lista(id).options].filter((o) => o.value).map((o) => [o.value, o.textContent.replace(/ \([^()]*\)$/, "")]));
+  const api = {
+    leer,
+    html: (id, c, noms, attrs) => `<input id="${id}" type="text" ${attrs || ""}><select data-anade="${id}" aria-label="Añadir: ${esc(c.rotulo)}"><option value="">— añadir de la lista —</option>${c.opciones.map((o) => `<option value="${esc(o)}">${esc(`${noms[o]} (${o})`)}</option>`).join("")}</select><p class="hint" data-dice></p>`,
+    /** Escribe debajo el nombre de cada código y devuelve los que no están en la lista. */
+    repasa(id, v) {
+      const n = nombres(id), cods = leer(v);
+      lista(id).parentElement.querySelector("[data-dice]").textContent = cods.filter((x) => n.has(x)).map((x) => `${x}: ${n.get(x)}`).join(" · ");
+      return cods.filter((x) => !n.has(x));
+    },
+    mensaje: (mal) => `${mal.map((x) => `«${x}»`).join(", ")} no está en la lista. Elígelo de ella.`,
+  };
+  root.NexellVarios = api;
+  if (root.document) root.document.addEventListener("change", (ev) => {   // lo elegido se suma a lo que ya hay
+    const s = ev.target, e = s.dataset && s.dataset.anade ? root.document.getElementById(s.dataset.anade) : null, v = s.value;
+    if (!e) return;
+    ev.stopImmediatePropagation();
+    if (!v) return;
+    s.value = "";
+    const hay = leer(e.value);
+    if (!hay.includes(v)) { e.value = [...hay, v].join(", "); e.dispatchEvent(new Event("input", { bubbles: true })); e.dispatchEvent(new Event("change", { bubbles: true })); }
+  }, true);
+})(typeof self !== "undefined" ? self : this);
+
 /* NEXELL — una línea por aviso, el detalle desplegable (carcasa común; auditoría del 22/12/2026, punto 16).
  *
  * Cada <li> de las listas de avisos (ul.finds, ul.find, ul.avisos) se ve en una línea (dos en el móvil). Si no cabe, lleva un
@@ -2722,10 +2932,13 @@ if (typeof module !== "undefined") module.exports = NexellCierre;
     const lis = [];
     doc.querySelectorAll(LISTAS).forEach((ul) => {
       if (!vistas.has(ul)) { vistas.add(ul); tam.observe(ul); }
-      for (const li of ul.children) if (li.offsetParent) { delete li.dataset.nxAbierto; lis.push(li); }
+      for (const li of ul.children) if (li.offsetParent) { delete li.dataset.nxAbierto; delete li.dataset.nxLargo; lis.push(li); }
     });
+    // siempre se mide sin la marca: en el térmico la marca quita la flecha del final, el aviso pasaba a caber y se remedía en cada fotograma
     // primero se mide todo y después se escribe, para no recalcular la página en cada aviso
-    const largos = lis.map((li) => li.scrollHeight > li.clientHeight + 2);
+    // un aviso con su solución (esquema hidráulico) corta cada parte por separado: también cuenta la parte cortada
+    const corta = (x) => x.scrollHeight > x.clientHeight + 2;
+    const largos = lis.map((li) => corta(li) || [...li.querySelectorAll(":scope > .av, :scope > .sol")].some(corta));
     lis.forEach((li, i) => {
       marca(li, "nxLargo", largos[i]);
       const abierto = largos[i] && abiertos.has(clave(li));
@@ -2764,6 +2977,67 @@ if (typeof module !== "undefined") module.exports = NexellCierre;
   }
   if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", empezar); else empezar();
 })(typeof window !== "undefined" ? window : globalThis);
+
+// ---------- actividad, tipo de instalación y plantas del impreso de la comunidad (común a todas las herramientas) ----------
+// Lo mismo que el motor de los impresos, con su tabla (contrato()["uso_obra"]): qué se propone según la
+// obra y si lo elegido cuadra con ella. Lo usan el eléctrico, el aumento de potencia, la recarga y la fotovoltaica.
+// Clase de la obra: "unif", "piso", "vivienda" (una de las dos), "local", "publica" o null (otra cosa: ni se propone ni se compara).
+var NexellUso = (() => {
+  /** { valor, aviso } que se propone para la casilla `clave` (codigo_actividad, codigo_instalacion). T: pantalla de la comunidad. */
+  function propuesta(U, clave, cls, T) {
+    const c = ((U.propone[clave] || {})[cls]) || "";
+    if (!c) return { valor: "", aviso: "" };
+    if (clave === "codigo_instalacion")
+      return { valor: c, aviso: `SUPUESTO: tipo de instalación ${c} «${(T.usos || {})[c] || c}», ${T.usos_fuente || ""} El impreso solo dice «según tabla»: compruébalo antes de firmar.` };
+    if (clave === "codigo_actividad" && c === "A.03")
+      return { valor: c, aviso: `SUPUESTO: actividad ${c} «${(T.opciones || {})[c] || c}» (${U.fuente[clave]}). Si es un edificio administrativo, elige A.06.` };
+    return { valor: c, aviso: "" };
+  }
+  /** Lo ya escrito para `clave` en el eléctrico de esta misma obra (su ficha, en «territorio»); "" si no hay. Manda sobre la propuesta:
+   *  si no, recarga, aumento y placas proponen otra cosa y salen impresos de la misma casa con datos distintos. */
+  function deLaObra(ficha, clave) {
+    const x = ficha && ficha.territorio ? ficha.territorio[clave] : null;
+    return x === null || x === undefined || typeof x === "object" ? "" : String(x).trim();
+  }
+  /** Como propuesta(), con lo escrito en el eléctrico delante, y su aviso si no cuadra con la obra de aquí. */
+  function propuestaObra(U, clave, cls, T, ficha) {
+    const e = deLaObra(ficha, clave);
+    return e ? { valor: e, aviso: coherencia(U, clave, e, cls) } : propuesta(U, clave, cls, T);
+  }
+  /** Aviso si el código elegido no cuadra con la obra; "" si cuadra, si no se sabe la obra o si el código no es de la tabla. */
+  function coherencia(U, clave, valor, cls) {
+    const encaja = ((U.encaja[clave] || {})[String(valor || "").trim()]);
+    if (!encaja || !cls || encaja.includes(cls)) return "";
+    const buena = (U.propone[clave] || {})[cls], N = U.nombre, [que, cambia] = U.que[clave];
+    const arreglo = cls === "publica" ? "es para obras que no son de pública concurrencia"
+      : buena ? `para ${N[cls]} es ${buena}${U.otra[`${clave}|${cls}`] || ""}` : `es para ${encaja.map((x) => N[x]).join(" o ")}`;
+    return `${que} ${valor} no cuadra con la obra, que es ${N[cls]}: ${arreglo} (${U.fuente[clave]}). ${cambia} si no es un error.`;
+  }
+  /** { valor, aviso } del número de plantas (impreso de Canarias). `escritas`: las de la vivienda, si quien instala ya las puso. */
+  function plantas(cls, escritas) {
+    if (!cls) return { valor: "", aviso: "" };
+    if (cls === "unif" && String(escritas ?? "").trim()) return { valor: String(escritas).trim(), aviso: "" };
+    if (cls === "unif") return { valor: 1, aviso: "SUPUESTO, no es norma: número de plantas 1, porque no lo has escrito. Justificación: el impreso de Canarias lo pide. Cámbialo si la vivienda tiene más." };
+    return { valor: 1, aviso: "SUPUESTO, no es norma: número de plantas 1, las que ocupa este local o esta vivienda. Cámbialo si la tuya tiene más o si te piden las del edificio." };
+  }
+  /** Aviso si el número de plantas no vale, o si en una unifamiliar no es el de la vivienda. */
+  function plantasCoherencia(valor, cls, escritas) {
+    const v = String(valor ?? "").trim();
+    if (!v) return "";
+    const n = Number(v.replace(",", "."));
+    if (!(Number.isInteger(n) && n >= 1)) return `Número de plantas «${v}»: tiene que ser un número entero de 1 o más (casilla «Número de plantas» del impreso de Canarias).`;
+    const e = Number(String(escritas ?? "").trim().replace(",", "."));
+    if (cls === "unif" && String(escritas ?? "").trim() && Number.isFinite(e) && e !== n)
+      return `CRITERIO NEXELL (coherencia de datos, no es norma): el impreso de Canarias dirá ${n} ${n === 1 ? "planta" : "plantas"} y en el paso de la vivienda has puesto ${e}. Justificación: es la misma casa; deja el número bueno en los dos sitios.`;
+    return "";
+  }
+  /** Plantas con lo escrito en el eléctrico de esta obra delante; si no hay, la propuesta de plantas(). */
+  function plantasObra(cls, ficha) {
+    const e = deLaObra(ficha, "plantas");
+    return e ? { valor: e, aviso: plantasCoherencia(e, cls, "") } : plantas(cls, "");
+  }
+  return { propuesta, propuestaObra, deLaObra, coherencia, plantas, plantasObra, plantasCoherencia };
+})();
 
 /* NEXELL — secciones plegables en el móvil (carcasa común; auditoría del 22/12/2026, punto 15).
  *
@@ -2911,6 +3185,35 @@ if (typeof module !== "undefined") module.exports = NexellCierre;
   if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", go); else go();
 })(typeof window !== "undefined" ? window : globalThis);
 
+/* NEXELL — estado de la obra en las herramientas de tarjetas (carcasa común, D-49): el mismo que el del térmico.
+ * Primer indicador «Estado» (PENDIENTE · n, ERROR · n o CUMPLE LO COMPROBADO), color de la línea de estado y número de datos en
+ * «Lo que falta». Solo pinta lo que cada herramienta ya ha contado: aquí no se calcula ni se decide nada.
+ */
+const NexellEstado = (() => {
+  const P = "Pendiente", GRANDE = "PENDIENTE";
+  // errores y faltan: cuántos hay. otro: rótulo cuando no hay ninguno y no es «cumple» (necesita proyecto, con supuestos). bien: el rótulo bueno. kpis: [[valor, rótulo]]
+  function pinta({ errores = 0, faltan = 0, otro = "", bien = "CUMPLE LO COMPROBADO", kpis = [] }) {
+    const $ = (id) => document.getElementById(id), clase = errores ? "err" : faltan || otro ? "ko" : "ok";
+    const rotulo = errores ? `ERROR · ${errores}` : faltan ? `${GRANDE} · ${faltan}` : otro || bien;
+    $("kpis").replaceChildren(...[[rotulo, "Estado", clase], ...kpis].map(([valor, nombre, c], i) => {
+      const k = document.createElement("div"), b = document.createElement("b"), s = document.createElement("span");
+      k.className = "kpi" + (c ? " " + c : ""); if (i) b.className = "mono"; else k.id = "kEstado";
+      b.textContent = valor === P ? GRANDE : valor; s.textContent = nombre; k.append(b, s); return k;
+    }));
+    $("resumen").dataset.estado = clase;
+    for (const td of $("resumen").querySelectorAll(".res td:last-child")) if (td.textContent === P) td.textContent = GRANDE;
+    if ($("h-falta")) $("h-falta").textContent = faltan ? `Lo que falta · ${faltan}` : "Lo que falta";
+  }
+  // mientras no hay resultado (cargando, un dato mal escrito): sin indicadores ni cuenta
+  function limpia() {
+    document.getElementById("kpis").replaceChildren(); document.getElementById("h-falta").textContent = "Lo que falta";
+    delete document.getElementById("resumen").dataset.estado;
+  }
+  // la dirección de la obra sin empezar es un dato que falta, no un error; mal escrita o que no casa, sí lo es. Da la pregunta, o nada
+  const sinLugar = (dir, lugar, cita) => (lugar.estado === "falta" && !dir.provincia && !dir.cp ? NexellComunidadObra.texto(lugar, cita) : "");
+  return { pinta, limpia, sinLugar };
+})();
+
 </script>
 </head>
 <body>
@@ -2931,11 +3234,11 @@ if (typeof module !== "undefined") module.exports = NexellCierre;
 <div class="app">
   <div class="col left">
     <section class="pan" aria-labelledby="h-obra">
-      <h2 id="h-obra">Obra</h2>
+      <h2 id="h-obra"><span class="n1">1</span><svg class="ico-t" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#545454" stroke-width="1.6" stroke-linecap="butt" stroke-linejoin="miter"> <path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 0 1 14 0Z"/> <circle cx="12" cy="10" r="2.5"/> </svg>Obra</h2>
       <div id="obra"></div>
     </section>
     <section class="pan" aria-labelledby="h-dat">
-      <h2 id="h-dat">Datos del presupuesto</h2>
+      <h2 id="h-dat"><span class="n1">2</span><svg class="ico-t" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#545454" stroke-width="1.6" stroke-linecap="butt" stroke-linejoin="miter"> <path d="M14 3H5v18h14V8l-5-5Zm0 0v5h5M8 12h8m-8 4h6"/> </svg>Datos del presupuesto</h2>
       <div class="g2">
         <div><label class="f" for="p-numero">Número</label><input id="p-numero" maxlength="40"></div>
         <div><label class="f" for="p-fecha">Fecha</label><input id="p-fecha" type="date"></div>
@@ -2948,7 +3251,7 @@ if (typeof module !== "undefined") module.exports = NexellCierre;
       <label class="hint" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="p-detalle" style="width:auto;height:auto"> Imprimir cada material con su precio</label>
     </section>
     <section class="pan" aria-labelledby="h-tar">
-      <h2 id="h-tar">Mi tarifa</h2>
+      <h2 id="h-tar"><span class="n1">3</span><svg class="ico-t" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#545454" stroke-width="1.6" stroke-linecap="butt" stroke-linejoin="miter"> <circle cx="12" cy="11" r="8"/> <path d="M9 18.5V21h6v-2.5M7 11h1m0-4 .8.8M12 6v1m4-1-.8.8M17 11h-1M12 11l3.5-3.5"/> <circle cx="12" cy="11" r="1" fill="#545454" stroke="none"/> </svg>Mi tarifa</h2>
       <p id="tar-estado"></p>
       <div class="acc">
         <button class="sbtn" type="button" id="bGuardaTarifa">Guardar estos precios en mi tarifa</button>
@@ -2963,7 +3266,7 @@ if (typeof module !== "undefined") module.exports = NexellCierre;
   </div>
   <div class="col center">
     <section class="pan" aria-labelledby="h-lin">
-      <h2 id="h-lin">Materiales y trabajos</h2>
+      <h2 id="h-lin"><span class="n1">4</span><svg class="ico-t" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#545454" stroke-width="1.6" stroke-linecap="butt" stroke-linejoin="miter"> <path d="m12 2.5 9 5v9l-9 5-9-5v-9l9-5Zm-9 5 9 5 9-5M12 12.5v9"/> <path d="m7.5 5 9 5v3"/> </svg>Materiales y trabajos</h2>
       <div id="cambios"></div>
       <div id="tabla"></div>
       <div class="acc" id="anade">
@@ -2993,7 +3296,7 @@ if (typeof module !== "undefined") module.exports = NexellCierre;
 
 <script>
 const EXTRA = {"iva": {"_fuente": "Ley 37/1992, de 28 de diciembre, del Impuesto sobre el Valor Añadido: arts. 84.Uno.2.º f), 90.Uno y 91.Uno (2.10.º y 3.1.º). Texto consolidado BOE-A-1992-28740", "opciones": {"general": {"tipo_pct": 21, "cita": "Ley 37/1992, art. 90.Uno", "literal": "Uno. El impuesto se exigirá al tipo del 21 por ciento, salvo lo dispuesto en el artículo siguiente."}, "renovacion": {"tipo_pct": 10, "cita": "Ley 37/1992, art. 91.Uno.2.10.º", "literal": "Uno. Se aplicará el tipo del 10 por ciento a las operaciones siguientes: 10.º Las ejecuciones de obra de renovación y reparación realizadas en edificios o partes de los mismos destinados a viviendas, cuando se cumplan los siguientes requisitos: a) Que el destinatario sea persona física, no actúe como empresario o profesional y utilice la vivienda a que se refieren las obras para su uso particular. No obstante lo dispuesto en el párrafo anterior, también se comprenderán en este número las citadas ejecuciones de obra cuando su destinatario sea una comunidad de propietarios o cuando se trate de viviendas destinadas a su arrendamiento como vivienda habitual, cualquiera que sea la condición del arrendador. La aplicación del tipo reducido queda condicionada a que el importe de la contraprestación de las ejecuciones de obras haya sido satisfecho mediante tarjeta de crédito o débito, transferencia bancaria, cheque nominativo o ingreso en cuentas en entidades de crédito a favor de los sujetos pasivos que las realicen. b) Que la construcción o rehabilitación de la vivienda a que se refieren las obras haya concluido al menos dos años antes del inicio de estas últimas. c) Que la persona que realice las obras no aporte materiales para su ejecución o, en el caso de que los aporte, su coste no exceda del 40 por ciento de la base imponible de la operación.", "materiales_max_pct": 40, "antiguedad_min_anios": 2}, "obra_nueva": {"tipo_pct": 10, "cita": "Ley 37/1992, art. 91.Uno.3.1.º", "literal": "Uno. Se aplicará el tipo del 10 por ciento a las operaciones siguientes: 1.º Las ejecuciones de obras, con o sin aportación de materiales, consecuencia de contratos directamente formalizados entre el promotor y el contratista que tengan por objeto la construcción o rehabilitación de edificaciones o partes de las mismas destinadas principalmente a viviendas, incluidos los locales, anejos, garajes, instalaciones y servicios complementarios en ellos situados. Se considerarán destinadas principalmente a viviendas, las edificaciones en las que al menos el 50 por ciento de la superficie construida se destine a dicha utilización."}, "inversion": {"tipo_pct": null, "cita": "Ley 37/1992, art. 84.Uno.2.º f)", "literal": "2.º Los empresarios o profesionales para quienes se realicen las operaciones sujetas al Impuesto en los supuestos que se indican a continuación: f) Cuando se trate de ejecuciones de obra, con o sin aportación de materiales, así como las cesiones de personal para su realización, consecuencia de contratos directamente formalizados entre el promotor y el contratista que tengan por objeto la urbanización de terrenos o la construcción o rehabilitación de edificaciones. Lo establecido en el párrafo anterior será también de aplicación cuando los destinatarios de las operaciones sean a su vez el contratista principal u otros subcontratistas en las condiciones señaladas."}}}};
-const META = {"source_commit": "11588d2f3", "pagina": "materiales-presupuesto.html"};
+const META = {"source_commit": "bf4f1e885e", "pagina": "materiales-presupuesto.html"};
 </script>
 <script>
 /* NEXELLdox — motor de «Materiales y presupuesto» (NexellApp, 24/12/2026). Sin pantalla: solo cuentas y datos.
@@ -3110,11 +3413,15 @@ const META = {"source_commit": "11588d2f3", "pagina": "materiales-presupuesto.ht
         while (ids.has(id)) id += "x";
         ids.add(id);
         return precio(x, { id, cap: CAPITULOS.some(([c]) => c === x.cap) ? x.cap : "otros", concepto: T(x.concepto, 200),
-          ud: UDS.includes(x.ud) ? x.ud : "ud", cantidad: T(x.cantidad, 20), ...(x.tocada === true ? { tocada: true } : {}), ...(NOMBRE_DE[x.de] ? { de: x.de } : {}) });
+          ud: UDS.includes(x.ud) ? x.ud : "ud", cantidad: T(x.cantidad, 20), ...(x.tocada === true ? { tocada: true } : {}), ...(Array.isArray(x.comun) && x.comun.some((k) => NOMBRE_DE[k]) ? { comun: x.comun.filter((k) => NOMBRE_DE[k]), hasta: T(x.hasta, 30) } : {}), ...(NOMBRE_DE[x.de] ? { de: x.de } : {}) });
       });
     }
     for (const [k, n] of [["iva", 20], ["merma", 10], ["numero", 40], ["validez", 5], ["notas", 2000]]) if (typeof e[k] === "string") r[k] = e[k].slice(0, n);
     if (/^\d{4}-\d{2}-\d{2}$/.test(e.fecha)) r.fecha = e.fecha;
+    // «Todo junto»: el IVA y la merma con los que se juntó. Si se cambian allí, al separar llegan a cada uno; si no, cada uno sigue con los suyos
+    if (e.antes && typeof e.antes === "object") r.antes = { iva: T(e.antes.iva, 20), merma: T(e.antes.merma, 10) };
+    // «Todo junto»: cuándo se juntó. Una actuación terminada después ya no es la que hay ahora en esa lista
+    if (T(e.hasta, 30)) r.hasta = T(e.hasta, 30);
     r.detalle = e.detalle !== false;
     if (e.vista && typeof e.vista === "object") r.vista = e.vista;
     // qué listas ha tenido este presupuesto (uno guardado antes de apuntarlo: las que estaban en la última lista vista)
@@ -3131,23 +3438,42 @@ const META = {"source_commit": "11588d2f3", "pagina": "materiales-presupuesto.ht
   // ---------- de un presupuesto por actuación a «Todo junto», y al revés: la suma tiene que ser la misma ----------
   const enBlanco = (p) => !p.precio && !p.tocada && (p.id === "mo" ? !p.cantidad : p.id === "leg" && p.cantidad === "1");
   const cola = (k) => ` · ${NOMBRE_DE[k]}`, copia = (d, claves, a) => { for (const k of claves) if (Object.prototype.hasOwnProperty.call(d, k)) Object.defineProperty(a, k, { value: { ...d[k] }, enumerable: true, writable: true, configurable: true }); };
+  /** «mo» o «leg» si la línea se puso para varias actuaciones (sin dueño, o con las que cubre apuntadas); si no, "". */
+  const lineaComun = (p) => (!p.de || p.comun ? COMUNES.find((c) => p.id === c || p.id === `${p.de}-${c}`) || "" : "");
   /** partes = [{ k, datos, claves }]: cada actuación en curso con su presupuesto y las líneas de su lista. Devuelve {filas, propias} de todas: cada una
    *  conserva su mano de obra, su legalización y lo que se le añadió. Las que nadie ha rellenado salen una sola vez. */
+  const COMUNES = ["mo", "leg"];
   function juntar(partes) {
     const ps = partes.map((x) => ({ ...x, datos: limpiar(x.datos) })), filas = {}, propias = [];
     for (const { datos, claves } of ps) copia(datos.filas, claves, filas);
     const enUso = (id) => ps.some((x) => x.datos.propias.some((p) => p.id === id && !enBlanco(p))), puestas = new Set();
     for (const { k, datos } of ps) for (const p of datos.propias) {
+      if (p.comun && k === ps[0].k) { propias.push(p); continue; }          // la que se puso en «Todo junto» para toda la obra sigue siendo de todas
       if (enBlanco(p) && !enUso(p.id)) { if (!puestas.has(p.id)) { puestas.add(p.id); propias.push(p); } continue; }
       propias.push({ ...p, id: (k === "unifilar" ? p.id : `${k}-${p.id}`).slice(0, 40), concepto: ps.length > 1 ? (p.concepto + cola(k)).slice(0, 200) : p.concepto, de: k });
     }
     return { filas, propias };
   }
-  /** Lo contrario: lo que «Todo junto» tiene de la actuación `k`, sobre su propio presupuesto. Lo que no dice de quién es se queda en el de la eléctrica. */
-  function separar(todo, k, suyo, claves) {
-    const j = limpiar(todo), r = limpiar(suyo), t = cola(k), suyas = j.propias.filter((p) => p.de === k || (k === "unifilar" && !p.de));
+  /** En «Todo junto» ya hecho entran actuaciones nuevas (`nuevas`; `hay`: las que están en curso). Las suyas piden su mano de obra y su legalización; lo
+   *  que era de la anterior del mismo tipo se fue con ella; y lo ya puesto para toda la obra sigue siendo solo de las que había. */
+  function conNuevas(todo, nuevas, hay) {
+    const d = limpiar(todo), antes = hay.filter((k) => !nuevas.includes(k) && d.con.includes(k));
+    let l = d.propias.filter((p) => !p.de || !nuevas.includes(p.de)).map((p) => (!p.de && !p.comun && COMUNES.includes(p.id) && !enBlanco(p) ? { ...p, comun: d.con, hasta: d.hasta || "" } : p));
+    const con = (p, k) => ({ ...p, id: (k === "unifilar" ? p.id : `${k}-${p.id}`).slice(0, 40), concepto: (p.concepto + cola(k)).slice(0, 200), de: k });
+    if (nuevas.includes("unifilar") && antes.length) l = l.map((p) => (!p.de && !(COMUNES.includes(p.id) && enBlanco(p)) ? con(p, antes[0]) : p));
+    for (const k of nuevas) for (const p of nuevo().propias) if (!l.some((x) => x.id === p.id && !x.de && enBlanco(x))) l.push(hay.length > 1 ? con(p, k) : p);
+    return { ...todo, propias: l };
+  }
+  /** Lo contrario: lo que «Todo junto» tiene de la actuación `k`, sobre su propio presupuesto. Lo que no dice de quién es, como una línea
+   *  añadida a mano, se queda en el de la eléctrica y, si no hay, en el de la primera actuación en curso (`dueno`). */
+  function separar(todo, k, suyo, claves, dueno) {
+    const j = limpiar(todo), r = limpiar(suyo), t = cola(k), suya = dueno || (j.con.includes("unifilar") ? "unifilar" : j.con[0]) || "unifilar";
     copia(j.filas, claves, r.filas);
-    if (suyas.length) r.propias = suyas.map(({ de, ...p }) => ({ ...p, id: de && k !== "unifilar" ? p.id.slice(k.length + 1) || p.id : p.id, concepto: de && p.concepto.endsWith(t) ? p.concepto.slice(0, -t.length) : p.concepto }));
+    if (k !== "unifilar" && !j.con.includes(k)) return r;                 // no estaba en «Todo junto»: lo suyo sigue como estaba
+    // la mano de obra y la legalización sin dueño: rellenas, son de toda la obra y las lleva `suya`; en blanco, vuelven a cada una que las tenía
+    const tenia = new Set(r.propias.map((p) => p.id)), va = (p) => (p.de ? p.de === k : COMUNES.includes(p.id) && enBlanco(p) ? k === suya || tenia.has(p.id) : k === suya);
+    r.propias = j.propias.filter(va).map(({ de, ...p }) => ({ ...p, id: de && k !== "unifilar" ? p.id.slice(k.length + 1) || p.id : p.id, concepto: de && p.concepto.endsWith(t) ? p.concepto.slice(0, -t.length) : p.concepto,
+      ...(!de && COMUNES.includes(p.id) && !enBlanco(p) && !p.comun && j.con.length > 1 ? { comun: j.con, hasta: j.hasta || "" } : {}) }));
     return r;
   }
 
@@ -3187,10 +3513,10 @@ const META = {"source_commit": "11588d2f3", "pagina": "materiales-presupuesto.ht
     r.protector.push(...r.unifilar.filter((f) => f.papel === "sobretensiones"));
     return r;
   }
-  /** Los diferenciales que cambia el aumento: salen de la lista tantos como pone, primero los iguales y después los de menos calibre. */
+  /** Los diferenciales que cambia el aumento: salen de la lista tantos como pone, primero los de menos calibre, que son los que no llegan, y después los iguales. */
   function quitaDiferenciales(filas, nuevo) {
     let n = nuevo.cantidad; const a = amperios(nuevo.concepto), tocadas = [];
-    const difs = filas.filter((f) => papel(f, "unifilar") === "diferencial" && f.cantidad !== null && amperios(f.concepto) <= a && amperios(f.concepto) > 0).sort((x, y) => amperios(y.concepto) - amperios(x.concepto));
+    const difs = filas.filter((f) => papel(f, "unifilar") === "diferencial" && f.cantidad !== null && amperios(f.concepto) <= a && amperios(f.concepto) > 0).sort((x, y) => amperios(x.concepto) - amperios(y.concepto));
     for (const f of difs) { const v = Math.min(f.cantidad, n || 0); if (v) { f.cantidad -= v; n -= v; tocadas.push([f, v]); } }
     return tocadas;
   }
@@ -3210,7 +3536,8 @@ const META = {"source_commit": "11588d2f3", "pagina": "materiales-presupuesto.ht
     const queda = ya.unifilar.map((f) => ({ ...f })), au = l("aumento"), uni = [];
     for (const f0 of l("unifilar")) {
       const f = { ...f0, ...(f0.de ? { de: { ...f0.de } } : {}) }, id = ident(f, "unifilar"), dif = papel(f, "unifilar") === "diferencial";
-      const v = queda.find((x) => x.id === id && !x.usada) || (dif && queda.find((x) => !x.usada && x.papel === "diferencial" && (x.id.endsWith("|") || id.endsWith("|")) && x.id.replace(/\|\w*$/, "") === id.replace(/\|\w*$/, "")));
+      const busca = () => queda.find((x) => x.id === id && !x.usada) || (dif && queda.find((x) => !x.usada && x.papel === "diferencial" && (x.id.endsWith("|") || id.endsWith("|")) && x.id.replace(/\|\w*$/, "") === id.replace(/\|\w*$/, "")));
+      const v = busca();
       if (!v) { uni.push(f); continue; }
       const pon = (cantidad) => puestas.unifilar.push({ concepto: f.concepto, ud: f.ud, cantidad });
       if (f.cantidad === null && v.cantidad === null) { v.usada = true; pon(null); continue; }
@@ -3223,6 +3550,13 @@ const META = {"source_commit": "11588d2f3", "pagina": "materiales-presupuesto.ht
       pon(n); f.cantidad = (cent(f.cantidad) - cent(n)) / 100; v.cantidad = (cent(v.cantidad) - cent(n)) / 100;
       if (!v.cantidad) v.usada = true;
       for (const [o, parte] of Object.entries(f.de || {})) if (parte !== true) f.de[o] = Math.min(f.cantidad, Math.max(0, cent(parte) - cent((v.de && v.de[o]) || 0)) / 100);
+      // los diferenciales pueden estar en dos líneas: los que había y los que puso el aumento
+      for (let w; dif && f.cantidad && (w = busca()) && w.cantidad !== null;) {
+        const m = Math.min(cent(f.cantidad), cent(w.cantidad)) / 100;
+        pon(m); f.cantidad = (cent(f.cantidad) - cent(m)) / 100; w.cantidad = (cent(w.cantidad) - cent(m)) / 100;
+        if (w.cantidad) break;
+        w.usada = true;
+      }
       if (f.cantidad) uni.push(f);
     }
     // 2. lo que cambia el aumento sale del eléctrico
@@ -3234,7 +3568,13 @@ const META = {"source_commit": "11588d2f3", "pagina": "materiales-presupuesto.ht
     // cuánto tiene la otra lista: null = no se sabe, la línea entera es suya; 0 = nada
     const hay = { recarga: l("recarga").length || ya.recarga.length ? null : 0, fotovoltaica: l("fotovoltaica").length || ya.fotovoltaica.length ? null : 0 };
     const protege = [...au.filter((f) => papel(f, "aumento") === "sobretensiones"), ...l("unifilar").filter((f) => papel(f, "unifilar") === "sobretensiones")];
-    const tapa = (f, x) => !(polosDe(f.concepto) === 4 && polosDe(x.concepto) === 2);   // uno de 2 polos no hace de uno de 4
+    // si el protector `x` hace de `f`: uno de 2 polos no hace de uno de 4, ni uno solo de transitorias de uno de permanentes; "duda" si no consta
+    const contra = (t) => { const p = /permanente|temporal|combinad/i.test(t), s = /transitori|combinad|tipo [123]/i.test(t); return p === s ? "" : p ? "permanentes" : "transitorias"; };
+    const tapa = (f, x) => {
+      const pf = polosDe(f.concepto), px = polosDe(x.concepto), a = contra(f.concepto), b = contra(x.concepto);
+      if ((pf === 4 && px === 2) || (b && a !== b && /permanente|temporal|transitori|combinad|tipo [123]/i.test(f.concepto))) return "no";
+      return x.cantidad === null || (pf === 4 && !px) ? "duda" : "si";
+    };
     // el aparato, por su marca y modelo; "" si le falta el modelo: entonces no se puede decir que sea el mismo
     const ref = (f) => (f.porDefinir ? "" : clave(f.concepto.replace(/^\S+\s*/, ""))), gen = new Map();
     const deTermica = l("termica").filter((f) => /^(Caldera|Generador)\b/.test(f.concepto)), deGas = l("gas").filter((f) => /^(Caldera|Calentador)\b/.test(f.concepto));
@@ -3247,9 +3587,11 @@ const META = {"source_commit": "11588d2f3", "pagina": "materiales-presupuesto.ht
       let q = f.cantidad, fuera = false, toca = false;
       const { de, ...resto } = f;
       if (k !== "unifilar" && k !== "aumento" && papel(f, k) === "sobretensiones") {
-        if (protege.some((x) => tapa(f, x))) { quitadas[k].push(f.concepto); continue; }
-        if (ya.protector.some((x) => tapa(f, x))) { puestas[k].push({ concepto: f.concepto, ud: f.ud, cantidad: f.cantidad }); continue; }
-        protege.push(f); porLista[k].push(resto); continue;
+        if (protege.some((x) => tapa(f, x) !== "no")) { quitadas[k].push(f.concepto); continue; }
+        if (ya.protector.some((x) => tapa(f, x) === "si")) { puestas[k].push({ concepto: f.concepto, ud: f.ud, cantidad: f.cantidad }); continue; }
+        protege.push(f);
+        porLista[k].push(ya.protector.some((x) => tapa(f, x) === "duda") ? { ...resto, cantidad: null, nota: `${resto.nota ? resto.nota + " " : ""}Ya hay un protector, sin sus polos o su cantidad: si sirve, quita esta línea.` } : resto);
+        continue;
       }
       // una lista guardada antes de que hubiera `de`: esa línea siempre la deja la eléctrica
       for (const [otra, parte] of Object.entries(de || (f.concepto === "Equipos de la instalación fotovoltaica" ? { fotovoltaica: true } : {}))) {
@@ -3465,7 +3807,7 @@ const META = {"source_commit": "11588d2f3", "pagina": "materiales-presupuesto.ht
     return r;
   }
 
-  return { juntar, separar, CLAVE, CLAVE_TARIFA, FORMATO, DEC_PRECIO, DEC_CANT, CAPITULOS, SIN_MATERIAL, UDS, MAX_CSV, MAX_TARIFA, COLUMNAS, aEntero, motivo, aTexto, aCampo, euros, normal, claveFila, hoy,
+  return { juntar, separar, conNuevas, lineaComun, enBlanco, CLAVE, CLAVE_TARIFA, FORMATO, DEC_PRECIO, DEC_CANT, CAPITULOS, SIN_MATERIAL, UDS, MAX_CSV, MAX_TARIFA, COLUMNAS, aEntero, motivo, aTexto, aCampo, euros, normal, claveFila, hoy,
     nuevo, limpiar, instalado, repartir, sinRepetir, ponTarifa, cambiaMaterial, foto, cambios, calcular, limpiaTarifa, buscaTarifa, aTarifa, csv, leerCSV };
 });
 
@@ -3877,10 +4219,13 @@ let E = P.nuevo(), OBRA = null, MAT = [], REPETIDAS = [], PUESTAS = [], TARIFA =
 
 // ---------- de qué actuación es este presupuesto (tasks/TASK-PRESUPUESTO/CASOS_OBRA_CRECE.md, C) ----------
 const CLAVE_DE = { unifilar: P.CLAVE, ...NexellSesion.PRESUPUESTO_DE };
-const datosDe = (t) => { try { const o = JSON.parse(t || "null"); return o && o.formato === P.FORMATO && o.datos && typeof o.datos === "object" ? o.datos : null; } catch (e) { return null; } };
+// uno de todo junto guardado antes de apuntar cuándo se juntó: vale cuándo se guardó
+const conHasta = (o) => (o.datos.junto !== false && !o.datos.hasta ? { ...o, datos: { ...o.datos, hasta: o.guardado || "" } } : o);
+const datosDe = (t) => { try { const o = JSON.parse(t || "null"); return o && o.formato === P.FORMATO && o.datos && typeof o.datos === "object" ? conHasta(o).datos : null; } catch (e) { return null; } };
 const guardado = (k) => { try { return datosDe(localStorage.getItem(CLAVE_DE[k])); } catch (e) { return null; } };
 // las terminadas que dejaron presupuesto se pueden leer e imprimir, tal como quedaron
-const TERMINADAS = NexellSesion.terminadas().map((t) => { const c = Object.values(CLAVE_DE).find((x) => datosDe(t.partes[x])); return { ...t, datos: c ? datosDe(t.partes[c]) : null }; });
+// el de una terminada: el conjunto si se terminó desde él; si no, el suyo. Sin eléctrica, el hueco del conjunto puede haber quedado con uno vacío
+const TERMINADAS = NexellSesion.terminadas().map((t) => { const l = Object.keys(CLAVE_DE), c = [...((datosDe(t.partes[P.CLAVE]) || {}).junto ? [P.CLAVE] : []), ...l.filter((k) => t.listas[k]).map((k) => CLAVE_DE[k]), ...Object.values(CLAVE_DE)].find((x) => datosDe(t.partes[x])); return { ...t, datos: c ? datosDe(t.partes[c]) : null }; });
 let QUE = "unifilar", FIJA = null;   // la lista de su actuación, o "junto"; FIJA = la terminada que se está leyendo
 const alcance = () => ASIS.map(([k]) => k).filter((k) => QUE === "junto" || QUE === k);
 
@@ -3939,6 +4284,7 @@ function listasDe(t) {
   return r;
 }
 const puestoAntes = (l) => P.instalado(l.map((t) => ({ listas: listasDe(t) })));
+const reparto = () => P.repartir(Object.fromEntries(ASIS.map(([k]) => [k, listaDe(k)])), puestoAntes(TERMINADAS));
 function leeObra() {
   OBRA = NexellObra.leer(); DIBUJO = Object.fromEntries(ASIS.map(([k]) => [k, leeDibujo(k)]));
   if (FIJA) {
@@ -3947,7 +4293,7 @@ function leeObra() {
     MAT = mat.length ? mat : P.sinRepetir(listasDe(FIJA), puestoAntes(TERMINADAS.slice(0, i))).filas; REPETIDAS = []; PUESTAS = [];
     return;
   }
-  const r = P.repartir(Object.fromEntries(ASIS.map(([k]) => [k, listaDe(k)])), puestoAntes(TERMINADAS)), de = (x) => alcance().flatMap((k) => x[k]);
+  const r = reparto(), de = (x) => alcance().flatMap((k) => x[k]);
   MAT = de(r.porLista); REPETIDAS = de(r.quitadas); PUESTAS = de(r.puestas);
 }
 /** Qué presupuesto se abre: el que se pide (?de=), el de todo junto si es el que hay, el del asistente del que se viene, o el primero que haya. */
@@ -3972,23 +4318,52 @@ function elige() {
   QUE = [pide, viene].find((k) => l.includes(k)) || l[0] || "unifilar";
 }
 const conTodas = () => ASIS.map(([k]) => k).filter((k) => listaDe(k).length);
+// las memorias que llevan un solo importe (aumento: tanda 6)
+const UN_IMPORTE = ["recarga", "fotovoltaica", "aumento"], MTD = NexellPresupuestoMTD;
+/** ¿La actuación en curso de la lista `k` es posterior a `hasta`? Lo es si después se terminó otra con esa misma lista. */
+const renovada = (k, hasta) => TERMINADAS.some((t) => t.listas[k] && String(t.terminada) > (hasta || ""));
+/** ¿Cuenta con `k` esa línea puesta en «Todo junto» para toda la obra? */
+const cubre = (p, d, k) => (p.comun || (d.junto && !p.de ? d.con : [])).includes(k) && !renovada(k, p.comun ? p.hasta : d.hasta);
+/** ¿Quién lleva la línea `id` («mo» o «leg») de toda la obra, puesta sin dueño en «Todo junto»? Mira los presupuestos en curso y los terminados. */
+function laLleva(id) {
+  const yo = conLista(), suya = (t) => { const d = t && P.limpiar(t); return !!d && d.propias.some((p) => P.lineaComun(p) === id && !P.enBlanco(p) && yo.length && yo.every((k) => cubre(p, d, k))); };
+  const k = conTodas().find((x) => !alcance().includes(x) && suya(guardado(x))), t = !k && TERMINADAS.find((x) => suya(x.datos));
+  return k ? ASIS.find(([x]) => x === k)[3] : t ? t.nombre : "";
+}
+/** Lo que pasa a su memoria técnica un presupuesto suelto, sin abrirlo. */
+function resumenSuelto(k, datos, filas, comun) {
+  const d = P.limpiar(datos), v = P.calcular(d, filas, IVAS), otro = MTD.difiere(d.para && d.para.huella, MTD.quien(OBRA), 0, 4), a = delAsis(k);
+  return k === "unifilar" ? { mtd: MTD.resumen(v, a, comun, otro) } : UN_IMPORTE.includes(k) ? { ["mtd_" + k]: MTD.resumenRecarga(v, a, comun, otro, k) } : {};
+}
 /** El hueco del de la eléctrica es también el de todo junto. Al pasar de uno a otro, cada actuación conserva sus precios, su mano de obra y su
  *  legalización: la suma de los sueltos es la del conjunto. false si no se ha podido guardar. */
 function convierte(junto) {
   try {
-    const t = localStorage.getItem(P.CLAVE), o = JSON.parse(t || "null") || { formato: P.FORMATO, guardado: new Date().toISOString(), datos: P.nuevo() }, d = P.limpiar(o.datos), ks = conTodas();
-    if (d.junto === junto) return true;
-    const claves = (k) => listaDe(k).map(P.claveFila);
+    const t = localStorage.getItem(P.CLAVE), o = conHasta(JSON.parse(t || "null") || { formato: P.FORMATO, guardado: new Date().toISOString(), datos: P.nuevo() }), ks = conTodas();
+    let d = P.limpiar(o.datos);
+    // una actuación empezada después de juntarlos, también si es del mismo tipo que otra que ya estaba
+    const nuevas = d.junto ? ks.filter((k) => !d.con.includes(k) || renovada(k, d.hasta)) : [];
+    if (nuevas.length) d = P.limpiar({ ...P.conNuevas(d, nuevas, ks), con: ks, hasta: new Date().toISOString() });
+    if (d.junto === junto) { if (nuevas.length || (junto && !JSON.parse(t).datos.hasta)) localStorage.setItem(P.CLAVE, JSON.stringify({ ...o, datos: { ...o.datos, propias: d.propias, con: d.con, hasta: d.hasta } })); return true; }
+    const claves = (k) => listaDe(k).map(P.claveFila), otras = ks.filter((k) => k !== "unifilar").map(guardado).filter(Boolean).map(P.limpiar);
+    // sin eléctrica, si todos llevan el mismo IVA o la misma merma, el conjunto también
+    const igual = (c) => (!ks.includes("unifilar") && otras.length && otras.every((x) => x[c] === otras[0][c]) ? otras[0][c] : d[c]);
+    const porLista = reparto().porLista;
     if (junto) {
-      const partes = ks.map((k) => ({ k, datos: k === "unifilar" ? t && d : guardado(k), claves: claves(k) })).filter((x) => x.datos), x = P.juntar(partes);
-      localStorage.setItem(P.CLAVE, JSON.stringify({ ...o, datos: { ...d, filas: { ...d.filas, ...x.filas }, propias: partes.length ? x.propias : d.propias, junto, lista: Object.assign({}, ...ASIS.map(([k]) => (guardado(k) || {}).lista || {})), con: ks } }));
+      const partes = ks.map((k) => ({ k, datos: k === "unifilar" ? t && d : guardado(k), claves: claves(k) })), x = P.juntar(partes.map((p) => ({ ...p, datos: p.datos || P.nuevo() })));   // el que nadie ha abierto también pide su mano de obra y su legalización
+      localStorage.setItem(P.CLAVE, JSON.stringify({ ...o, datos: { ...d, filas: { ...d.filas, ...x.filas }, propias: partes.some((p) => p.datos) ? x.propias : d.propias, iva: igual("iva"), merma: igual("merma"), antes: { iva: igual("iva"), merma: igual("merma") }, hasta: new Date().toISOString(), junto, lista: Object.assign({}, ...ASIS.map(([k]) => (guardado(k) || {}).lista || {})), con: ks, mat: ks.flatMap((k) => porLista[k]) } }));
       return true;
     }
-    for (const k of ks) if (k !== "unifilar" && (guardado(k) || d.propias.some((p) => p.de === k))) {
-      const suyo = JSON.parse(localStorage.getItem(CLAVE_DE[k]) || "null") || { formato: P.FORMATO, guardado: o.guardado, datos: { ...d, filas: {}, propias: P.nuevo().propias, vista: null, con: [k], junto: false } };
-      localStorage.setItem(CLAVE_DE[k], JSON.stringify({ ...suyo, datos: { ...suyo.datos, ...P.separar(d, k, suyo.datos, claves(k)), mtd: undefined, mtd_recarga: undefined, mtd_fotovoltaica: undefined } }));
+    const dueno = ks.includes("unifilar") ? "unifilar" : ks[0] || "unifilar";
+    const comun = (k) => ks.length > 1 && d.propias.some((p) => P.lineaComun(p) === "mo" && !P.enBlanco(p) && cubre(p, d, k));
+    const todos = (c) => (d.antes && d.antes[c] !== d[c] ? { [c]: d[c] } : {});
+    for (const k of ks) if (k !== "unifilar") {
+      const suyo = JSON.parse(localStorage.getItem(CLAVE_DE[k]) || "null") || { formato: P.FORMATO, guardado: o.guardado, datos: { ...d, antes: undefined, hasta: undefined, numero: "", notas: "", filas: {}, propias: P.nuevo().propias, vista: null, con: [k], junto: false } };
+      const datos = { ...suyo.datos, ...P.separar(d, k, suyo.datos, claves(k), dueno), ...todos("iva"), ...todos("merma"), mat: porLista[k], mtd: undefined, mtd_recarga: undefined, mtd_fotovoltaica: undefined, mtd_aumento: undefined };
+      localStorage.setItem(CLAVE_DE[k], JSON.stringify({ ...suyo, datos: { ...datos, ...resumenSuelto(k, datos, porLista[k], comun(k)) } }));
     }
-    localStorage.setItem(P.CLAVE, JSON.stringify({ ...o, datos: { ...d, propias: P.separar(d, "unifilar", d, []).propias, junto, con: ks.includes("unifilar") ? ["unifilar"] : [], vista: null } }));
+    const suya = { ...d, antes: undefined, hasta: undefined, propias: ks.includes("unifilar") ? P.separar(d, "unifilar", d, [], dueno).propias : P.nuevo().propias, junto, con: ks.includes("unifilar") ? ["unifilar"] : [], vista: null, mat: ks.includes("unifilar") ? porLista.unifilar : [] };
+    localStorage.setItem(P.CLAVE, JSON.stringify({ ...o, datos: { ...suya, ...(ks.includes("unifilar") ? resumenSuelto("unifilar", suya, porLista.unifilar, comun("unifilar")) : {}) } }));
     return true;
   } catch (e) { return false; }
 }
@@ -4086,8 +4461,7 @@ function pintaResumen() {
   filas.push(["<b>Base</b>", P.euros(R.base)], [pct, R.iva && R.iva.tipo_pct == null && R.base !== null ? "Lo declara el cliente" : P.euros(R.cuota)]);
   $("resumen").innerHTML = `<table class="res">${filas.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join("")}<tr class="tot"><td>Total</td><td id="total">${P.euros(R.total)}</td></tr></table>`
     + (R.pendientes.length && R.conocido ? `<p class="hint">Lo que ya tiene precio suma ${P.euros(R.conocido)} sin IVA.</p>` : "");
-  $("kpis").innerHTML = [[P.euros(R.total), "Total"], [String(R.pendientes.length), "Pendientes"]]
-    .map(([v, t]) => `<div class="kpi"><b class="mono">${esc(v)}</b><span>${t}</span></div>`).join("");
+  NexellEstado.pinta({ faltan: R.pendientes.length + perdidas().length, bien: "COMPLETO", kpis: [[P.euros(R.total), "Total"]] });
 }
 function pintaAvisos() {
   const l = [], n = (x) => R.pendientes.filter((p) => p.falta.includes(x)).length, hay = (k, t) => (alcance().includes(k) ? listaDe(k) : []).filter((m) => t.test(m.concepto) && R.lineas.some((x) => x.clave === P.claveFila(m) && !x.excluida));
@@ -4109,6 +4483,11 @@ function pintaAvisos() {
     if (otro.length) l.push(["i", `Aquí el IVA y la merma son los mismos para todo. Por separado, ${otro.join(", ")} ${otro.length > 1 ? "llevan" : "lleva"} otros.`]);
   }
   if (REPETIDAS.length) l.push(["i", `${QUE === "junto" ? "Lo que calculan dos asistentes va una sola vez en el presupuesto" : "Va en el presupuesto de otra actuación de esta obra"}: ${[...new Set(REPETIDAS)].map(esc).join("; ")}.`]);
+  // la mano de obra o la legalización de toda la obra, en el presupuesto de otra actuación: aquí no salen, y se dice
+  if (!FIJA) for (const [id, cap, n] of [["mo", "mano_obra", "La mano de obra"], ["leg", "tramites", "La legalización"]]) {
+    const quien = !R.lineas.some((x) => x.cap === cap && !x.excluida) && laLleva(id);
+    if (quien) l.push(["i", `${n} de toda la obra va en el presupuesto de «${esc(quien)}».`]);
+  }
   const m = R.limite;
   // la ley mira el coste (art. 91.Uno.2.10.º c): «su coste no exceda del 40 por ciento») y aquí solo se conoce el precio de venta: se dice el tope y quien compra lo comprueba
   if (m && m.estado === "supera") l.push(["w", `Tus materiales suman ${P.euros(R.material)} a precio de venta, ${P.euros(m.exceso)} más que el ${m.max} % de la base (${P.euros(m.tope)}). Lo que cuenta es lo que te cuestan a ti: hasta ${P.euros(m.tope)}, esta condición del 10 % se cumple; si te cuestan más, aplica el 21 % (${esc(R.iva.cita)}, letra c).`]);
@@ -4204,10 +4583,10 @@ function pintaImpreso() {
 }
 
 // la parte eléctrica, para la página 2 de la memoria técnica (la lee el asistente eléctrico): siempre con las cuentas de ahora
-const conOtras = (mia) => { const o = alcance().filter((k) => k !== mia && (listaDe(k).length > 0 || E.con.includes(k))); return o.length > 0 && o; };   // la mano de obra y «Otros» son de todas las instalaciones del presupuesto
+// la mano de obra que se puso en «Todo junto» para toda la obra tampoco es solo de esta actuación
+const manoComun = () => E.propias.some((p) => p.id === "mo" && p.comun && !P.enBlanco(p)) || (!E.propias.some((p) => p.cap === "mano_obra") && !!laLleva("mo"));
+const conOtras = (mia) => { const o = alcance().filter((k) => k !== mia && (listaDe(k).length > 0 || E.con.includes(k))); return o.length > 0 ? o : manoComun(); };   // la mano de obra y «Otros» son de todas las instalaciones del presupuesto
 const resumenMTD = () => NexellPresupuestoMTD.resumen(P.calcular(E, MAT, IVAS), delAsis("unifilar"), conOtras("unifilar"), otroCliente() || perdidas().some(([k]) => k === "unifilar"));   // de otro cliente, hasta que se confirme, no pasa a su memoria
-// las memorias que llevan un solo importe: la de la recarga y la de la fotovoltaica
-const UN_IMPORTE = ["recarga", "fotovoltaica"];
 const resumenDe = (de) => NexellPresupuestoMTD.resumenRecarga(P.calcular(E, MAT, IVAS), delAsis(de), conOtras(de), otroCliente() || perdidas().some(([k]) => k === de), de);
 
 // ---------- lo que hace el instalador ----------
@@ -4239,13 +4618,16 @@ $("tabla").addEventListener("input", (ev) => {
 $("tabla").addEventListener("change", (ev) => {
   const tr = ev.target.closest("tr[data-linea]"), l = tr && linea(tr.dataset.linea);
   if (!l) return;
+  notasDe(tr, l);
+  const c = tr.querySelector("[data-cant]");
+  if (!l.aMano && c.value === "" && l.cantidad !== null) c.value = P.aCampo(l.cantidad, 2);   // vaciada: vuelve la del cálculo
+});
+function notasDe(tr, l) {
   const t = document.createElement("tbody"); t.innerHTML = pintaFila(l);
   const td = tr.cells[0], viejo = td.querySelector("small"), nuevo = t.querySelector("small");
   if (viejo && nuevo) { if (viejo.innerHTML !== nuevo.innerHTML) viejo.innerHTML = nuevo.innerHTML; }
   else if (nuevo) td.appendChild(nuevo); else if (viejo) viejo.remove();
-  const c = tr.querySelector("[data-cant]");
-  if (!l.aMano && c.value === "" && l.cantidad !== null) c.value = P.aCampo(l.cantidad, 2);   // vaciada: vuelve la del cálculo
-});
+}
 $("tabla").addEventListener("click", (ev) => {
   const q = ev.target.closest("[data-quita]"), c = ev.target.closest("[data-calc]");
   if (q) {
@@ -4274,7 +4656,8 @@ $("cambios").addEventListener("click", (ev) => {
   if (ev.target.id === "bMismoCliente") { E.para = { huella: huella(OBRA), texto: NexellObra.resumen(OBRA) }; SESION.cambio(); pintaCambios(); pintaCuentas(); }
 });
 for (const k of ["numero", "fecha", "validez", "merma", "notas", "iva"]) $("p-" + k).addEventListener("input", (ev) => { E[k] = lee(ev.target); SESION.cambio(); pintaCuentas(); });
-$("p-merma").addEventListener("change", () => { calcula(); pintaTabla(); });
+// solo cambian las cantidades: si se rehiciera la tabla, el clic que ha sacado del campo se perdería, y lo que se escribe detrás también
+$("p-merma").addEventListener("change", () => { pintaCuentas(); document.querySelectorAll("tr[data-linea]").forEach((tr) => { const l = linea(tr.dataset.linea); if (!l) return; if (!l.aMano) tr.querySelector("[data-cant]").value = l.cantidad === null ? "" : P.aCampo(l.cantidad, 2); notasDe(tr, l); }); });
 $("p-detalle").addEventListener("change", (ev) => { E.detalle = ev.target.checked; SESION.cambio(); pintaCuentas(); });
 
 const avisaTarifa = (l) => { $("tar-avisos").innerHTML = l.map(([c, t]) => `<li class="${c}">${esc(t)}</li>`).join(""); };
@@ -4302,7 +4685,7 @@ $("bLista").addEventListener("click", () => {
   }
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([P.csv(filas)], { type: "text/csv;charset=utf-8" })); a.download = nombreDoc("Lista de precios") + ".csv";
-  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 });
 $("bTrae").addEventListener("click", () => $("fTarifa").click());
 $("fTarifa").addEventListener("change", async (ev) => {

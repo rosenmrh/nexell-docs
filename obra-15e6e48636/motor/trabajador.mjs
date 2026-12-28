@@ -3,8 +3,9 @@
 // los archivos hechos.
 import { loadPyodide } from "./pyodide.mjs";
 
-const VERSION = "8a6cdb1aae45";
-const TAMANOS = {"generador.zip": 17022737, "pyodide.asm.wasm": 9597892, "python_stdlib.zip": 2545550};   // bytes de cada archivo grande, para decir por dónde va la descarga
+const VERSION = "6435f230073a";
+const TAMANOS = {"generador.zip": 4479480, "impresos-1.zip": 9992845, "impresos-2.zip": 9204450, "impresos-3.zip": 3497543, "pyodide.asm.wasm": 9597892, "python_stdlib.zip": 2545550};   // bytes de cada archivo grande, para decir por dónde va la descarga
+const PAQUETES = ["generador.zip", "impresos-1.zip", "impresos-2.zip", "impresos-3.zip"];   // el generador y los modelos oficiales, repartidos
 let listo = null;
 const avisa = (texto) => postMessage({ progreso: texto });
 
@@ -34,12 +35,12 @@ async function preparar() {
 
 async function arrancar() {
   const base = new URL("./", import.meta.url).href;
-  const [py, zip] = await Promise.all([
+  const [py, ...zips] = await Promise.all([
     loadPyodide({ indexURL: base }),
-    fetch(`${base}generador.zip?v=${VERSION}`).then((r) => { if (!r.ok) throw new Error(`generador.zip: ${r.status}`); return r.arrayBuffer(); }),
+    ...PAQUETES.map((n) => fetch(`${base}${n}?v=${VERSION}`).then((r) => { if (!r.ok) throw new Error(`${n}: ${r.status}`); return r.arrayBuffer(); })),
   ]);
   avisa("Arrancando el generador…");
-  py.unpackArchive(new Uint8Array(zip), "zip", { extractDir: "/nexell" });
+  for (const zip of zips) py.unpackArchive(new Uint8Array(zip), "zip", { extractDir: "/nexell" });
   py.runPython(`
 import json, sys
 sys.path.insert(0, "/nexell")
