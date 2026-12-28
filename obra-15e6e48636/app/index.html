@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-WeOsdJQEqAMaAwVeEjAi0LUBCA8KsxS8+uMAHMmQR9Q=' 'sha256-2dM3/zw+S2XlYQSdEAXuyMagiPK4vtMX8hLU69jN/yM='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://api-processes.idee.es https://www.cartociudad.es; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3MpeE532e0gYGXST49faKc5tP1XVf5BvgppnbP6ubfo=' 'sha256-WeOsdJQEqAMaAwVeEjAi0LUBCA8KsxS8+uMAHMmQR9Q=' 'sha256-My1+2ruWgNXRzM3tyh+uBLFqgfTdlWmRJMe8JOkF598='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://api-processes.idee.es https://www.cartociudad.es; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>NexellApp</title>
@@ -16,68 +16,115 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="/obra-15e6e48636/instalapp/estilo.css">
 </head>
-<body>
+<body class="lanzador">
 <div class="pagina">
 <header class="cab">
   <img src="/obra-15e6e48636/logo-nexell-h.png" alt="NEXELL" width="120" height="64">
-  <span class="etiqueta">En pruebas</span>
+  <span class="app-nombre">NexellApp <span class="etiqueta">En pruebas</span></span>
+  <a class="boton claro" id="mi-empresa" href="/obra-15e6e48636/asistente-instalacion-electrica#mi-empresa">Mi empresa</a>
 </header>
-<section class="nx-cristal heroe"><span class="nx-luz a" aria-hidden="true"></span><span class="nx-luz b" aria-hidden="true"></span>
-  <div class="texto">
-    <span class="antetitulo">Herramientas del instalador</span>
-    <h1>NexellApp</h1>
-    <p>Tú instalas. El papeleo se rellena solo: calcula con el REBT y el RITE, dibuja los esquemas y rellena los impresos.</p>
-  </div>
-  <div class="dibujo"><img src="/obra-15e6e48636/instalapp/cabecera.svg" width="1400" height="788" alt="Vivienda con paneles FV, bomba de calor y punto de recarga, dibujada a trazo"></div>
-</section>
 <main class="cuerpo">
-  <p class="ayuda" id="instala-antes" hidden><b>Antes de tu primera obra, instala la app.</b> Safari puede borrar lo guardado si pasan
-    7 días sin usarla; instalada, no. En Safari, pulsa «Compartir» y «Añadir a pantalla de inicio», y ábrela desde su icono para empezar allí.</p>
-  <p class="ayuda" id="ayuda-ios" hidden>Safari puede borrar lo guardado si pasan 7 días sin usar la app. Descarga la copia de cada obra en
-    <a href="/obra-15e6e48636/asistente-instalacion-electrica#mis-obras">«Mis obras»</a> y después instala la app: en Safari, «Compartir» y «Añadir a pantalla de inicio».
-    Instalada empieza vacía: recupera allí las copias.</p>
-  <p class="ayuda" id="recupera-copia" hidden>Aquí todavía no hay obras. Si tenías alguna en Safari o en otro equipo,
-    <a href="/obra-15e6e48636/asistente-instalacion-electrica#mis-obras">recupera su copia en «Mis obras»</a>.</p>
-  <section class="aviso-empresa primeros" id="aviso-empresa" hidden aria-labelledby="t-empresa">
-    <h2 id="t-empresa">Empieza en dos pasos</h2>
-    <p class="que-hace">Los cálculos valen en toda España, y el boletín eléctrico sale con el impreso de tu comunidad autónoma.
-      Tú solo escribes lo que sabes de tu empresa y de la obra: lo demás lo propone la app, con su norma.</p>
-    <ol class="pasos">
-      <li id="paso-empresa"><h3><span class="num" aria-hidden="true">1</span> Tu empresa <span class="hecho" hidden>✓ guardada</span></h3>
-        <p class="ayuda-paso">Una sola vez: sale en todos tus impresos. Carnés, logotipo y técnico, cuando quieras, en «Mi empresa».</p>
-        <form class="empresa-rapida" id="empresa-rapida" novalidate>
-          <div class="rej" id="empresa-campos"></div>
-          <p class="err" id="empresa-err" role="alert" hidden></p>
-          <span class="acciones"><button type="submit" class="boton">Guardar y seguir</button>
-            <button type="button" class="boton claro" id="empresa-luego">Más tarde</button></span>
-        </form>
-        <p class="cambiar" hidden><a href="/obra-15e6e48636/asistente-instalacion-electrica#mi-empresa">Cambiar o completar Mi empresa</a></p>
-      </li>
-      <li id="paso-obra"><h3><span class="num" aria-hidden="true">2</span> Tu primera obra</h3>
-        <p class="ayuda-paso">Elige qué vas a legalizar. Se abre su herramienta con la obra nueva.</p>
-        <div class="acciones-obra" id="primera-obra"></div>
-      </li>
-    </ol>
+  <section class="tus-obras" aria-labelledby="t-obras">
+    <div class="fila"><h1 id="t-obras">Tus obras</h1>
+      <button type="button" class="boton" id="nueva" aria-haspopup="dialog" hidden>+ Nueva obra</button></div>
+    <div class="ultima nx-cristal" id="ultima" hidden><span class="nx-luz a" aria-hidden="true"></span>
+      <div class="cual"><span class="antetitulo" id="ultima-rotulo">Última obra abierta</span>
+        <h2 id="ultima-nombre"></h2><p id="ultima-que"></p><p class="cuando" id="ultima-cuando"></p></div>
+      <button type="button" class="boton lima" id="continuar" aria-describedby="ultima-nombre">Continuar obra <span aria-hidden="true">→</span></button>
+    </div>
+    <div class="ultima nx-cristal" id="primera" hidden><span class="nx-luz a" aria-hidden="true"></span>
+      <div class="cual"><h2>Empieza tu primera obra</h2>
+        <p>Elige qué vas a legalizar. Tú escribes los datos de la obra; los cálculos y los impresos los hace la app.</p></div>
+      <button type="button" class="boton lima" id="crear-primera" aria-haspopup="dialog">Crear mi primera obra <span aria-hidden="true">→</span></button>
+    </div>
+    <div class="fallo-obras" id="fallo-obras" role="alert" hidden><h2>No se pueden leer tus obras</h2><p id="fallo-texto"></p>
+      <button type="button" class="boton" id="reintentar">Reintentar</button></div>
+    <p class="err" id="obras-aviso" role="alert" hidden></p>
+    <div class="fila pie-obras"><span id="obras" aria-live="polite">Tus obras se guardan en este dispositivo.</span>
+      <button type="button" class="enlace" id="ver-obras" aria-haspopup="dialog" hidden>Ver las obras</button></div>
+    <p class="ayuda aviso-red" id="sin-red" role="status" hidden><b>Sin conexión.</b> Puedes seguir con tus obras. Lo que necesita conexión lo dice debajo de su nombre.</p>
+    <p class="ayuda" id="entrar" hidden>Tu sesión ha caducado. Puedes seguir con lo guardado;
+      <a href="/obra-15e6e48636/app/?entrar">vuelve a entrar</a> para recibir las novedades.</p>
+    <p class="ayuda" id="instala-antes" hidden><b>Antes de tu primera obra, instala la app.</b> Safari puede borrar lo guardado si pasan
+      7 días sin usarla; instalada, no. En Safari, pulsa «Compartir» y «Añadir a pantalla de inicio», y ábrela desde su icono para empezar allí.</p>
+    <p class="ayuda" id="ayuda-ios" hidden>Safari puede borrar lo guardado si pasan 7 días sin usar la app. Descarga la copia de cada obra en
+      <a href="/obra-15e6e48636/asistente-instalacion-electrica#mis-obras">«Mis obras»</a> y después instala la app: en Safari, «Compartir» y «Añadir a pantalla de inicio».
+      Instalada empieza vacía: recupera allí las copias.</p>
+    <p class="ayuda" id="recupera-copia" hidden>Aquí todavía no hay obras. Si tenías alguna en Safari o en otro equipo,
+      <a href="/obra-15e6e48636/asistente-instalacion-electrica#mis-obras">recupera su copia en «Mis obras»</a>.</p>
   </section>
-  <section class="estado" id="estado" aria-live="polite">
-    <span><span class="punto" aria-hidden="true"></span><b id="red">Con conexión</b></span>
-    <span id="obras">Tus obras se guardan en este dispositivo.</span>
-    <span id="bancos" hidden></span>
-    <span class="acciones">
-      <button type="button" class="boton" id="instalar" hidden>Instalar la aplicación</button>
-      <button type="button" class="boton claro" id="preparar">Preparar para usar sin conexión</button>
-    </span>
-  </section>
-  <p class="ayuda" id="entrar" hidden>Tu sesión ha caducado. Puedes seguir con lo guardado;
-    <a href="/obra-15e6e48636/app/?entrar">vuelve a entrar</a> para recibir las novedades.</p>
 
-  <nav class="categorias" aria-label="Especialidades">
-    <a href="#cat-todas">Para todas</a><a href="#cat-electrico">Eléctrico</a><a href="#cat-fotovoltaico">Fotovoltaico</a><a href="#cat-irve">Recarga (IRVE)</a>
-    <a href="#cat-termico">Térmico</a><a href="#cat-hidraulico">Hidráulico</a><a href="#cat-gas">Gas</a><a href="#cat-frio">Frío</a>
-  </nav>
-  <section class="seccion empezar" aria-labelledby="t-empezar"><h2 id="t-empezar">Empezar una obra</h2>
-  <p class="ayuda">Elige qué vas a legalizar. La obra se guarda en este dispositivo y la abren también las demás herramientas.</p>
-  <div class="acciones-obra">
+  <section class="herramientas" id="herramientas" aria-labelledby="t-herr"><h2 id="t-herr">Herramientas</h2>
+    <div class="buscador" role="search"><input id="buscar" type="search" aria-label="Buscar herramienta" autocomplete="off" enterkeyhint="search"
+      placeholder="Unifilar, boletín, aerotermia…"><button type="button" class="boton claro" id="limpiar" hidden>Limpiar</button></div>
+    <div class="especialidades" role="group" aria-label="Especialidad">
+      <button type="button" data-cat="todas" aria-pressed="true">Todas</button><button type="button" data-cat="electrico" aria-pressed="false">Eléctrico</button>
+      <button type="button" data-cat="fotovoltaico" aria-pressed="false">Fotovoltaico</button><button type="button" data-cat="irve" aria-pressed="false">Recarga (IRVE)</button>
+      <button type="button" data-cat="termico" aria-pressed="false">Térmico</button><button type="button" data-cat="hidraulico" aria-pressed="false">Hidráulico</button>
+      <button type="button" data-cat="gas" aria-pressed="false">Gas</button><button type="button" data-cat="frio" aria-pressed="false">Frío</button>
+    </div>
+    <p class="ayuda" id="hallado" role="status" hidden></p>
+    <div class="grupo" id="g-calculos"><h3>Cálculos</h3><div class="rejilla">
+      <a class="herr tarjeta" href="/obra-15e6e48636/calculadora-seccion-cable" data-cat="electrico" data-buscar="cables conductor hilo intensidad caida tension rebt magnetotermico"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><circle fill="#FFFFFF" cx="20" cy="18" r="13"/><circle fill="#FF0000" cx="15" cy="14.5" r="3.5"/><circle fill="#FF0000" cx="25" cy="14.5" r="3.5"/><circle fill="#FF0000" cx="20" cy="23" r="3.5"/><rect fill="#FFFFFF" x="6" y="34" width="28" height="3" rx="1.5"/></svg></span><b>Calcular sección de cable</b><span class="texto">Intensidad admisible y caída de tensión, con la tabla del REBT.</span><span class="esp">Eléctrico</span></a>
+      <a class="herr tarjeta" href="/obra-15e6e48636/asistente-instalacion-termica" data-cat="termico" data-buscar="aerotermia bomba de calor caldera calefaccion climatizacion aire acondicionado split suelo radiante radiadores acs ventilacion conductos cargas rite memoria certificado fontaneria"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#FFFFFF" d="M14 6a4 4 0 0 1 8 0v16.5a8 8 0 1 1-8 0z"/><rect fill="#FFFFFF" x="25" y="8" width="9" height="3" rx="1.5"/><rect fill="#FFFFFF" x="25" y="14" width="7" height="3" rx="1.5"/><rect fill="#FFFFFF" x="25" y="20" width="9" height="3" rx="1.5"/></svg></span><b>Calcular instalación térmica</b><span class="texto">Cargas, generador, emisores, agua e impresos del RITE.</span><span class="esp">Térmico</span></a>
+      <a class="herr tarjeta" href="/obra-15e6e48636/aumento-de-potencia" data-cat="electrico" data-buscar="subir potencia ampliacion contratada boletin cie"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#FFFFFF" d="M4 30h7v6H4zM14 24h7v12h-7zM24 17h7v19h-7z"/><path fill="#FFFFFF" d="M27 3l9 9h-6v3h-6v-3h-6z"/></svg></span><b>Estudiar un aumento de potencia</b><span class="texto">Qué hay que cambiar en una obra que ya existe, con su cálculo e impresos.</span><span class="esp">Eléctrico</span></a>
+    </div></div>
+    <div class="grupo" id="g-esquemas"><h3>Esquemas</h3><div class="rejilla">
+      <a class="herr tarjeta" href="/obra-15e6e48636/esquema-unifilar" data-cat="electrico" data-buscar="esquema electrico cuadro circuitos protecciones diferencial"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><rect fill="#FFFFFF" x="18.5" y="3" width="3" height="8"/><rect fill="#FFFFFF" x="6" y="11" width="28" height="3"/><rect fill="#FFFFFF" x="7" y="14" width="3" height="20"/><rect fill="#FFFFFF" x="18.5" y="14" width="3" height="20"/><rect fill="#FFFFFF" x="30" y="14" width="3" height="20"/><rect fill="#FFFFFF" x="4.5" y="20" width="8" height="6" rx="1"/><rect fill="#FFFFFF" x="16" y="20" width="8" height="6" rx="1"/><rect fill="#FFFFFF" x="27.5" y="20" width="8" height="6" rx="1"/></svg></span><b>Dibujar unifilar</b><span class="texto">Cuadros y circuitos dibujados desde tus datos, listos para el boletín.</span><span class="esp">Eléctrico</span></a>
+      <a class="herr tarjeta" href="/obra-15e6e48636/esquema-hidraulico" data-cat="hidraulico" data-buscar="esquema de principio sala tecnica aerotermia suelo radiante inercia valvulas calefaccion tuberias"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><rect fill="#FFFFFF" x="3" y="9" width="34" height="3"/><rect fill="#FFFFFF" x="3" y="28" width="34" height="3"/><rect fill="#FFFFFF" x="3" y="9" width="3" height="22"/><rect fill="#FFFFFF" x="34" y="9" width="3" height="22"/><circle fill="#FFFFFF" cx="20" cy="29.5" r="7"/><path fill="#FF0000" d="M17 25.5v8l6-4z"/><rect fill="#FFFFFF" x="15" y="4" width="10" height="10" rx="1"/></svg></span><b>Dibujar esquema hidráulico</b><span class="texto">Generador, bombas, vasos, inercia y emisores, desde los datos del térmico.</span><span class="esp">Hidráulico</span></a>
+      <a class="herr tarjeta" href="/obra-15e6e48636/foto-cuadro" data-cat="electrico" data-buscar="fotografia camara imagen unifilar cuadro electrico"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#FFFFFF" d="M4 11h8l3-4h10l3 4h8v18H4z"/><circle fill="#FF0000" cx="20" cy="20" r="7"/><path fill="#FFFFFF" d="M21 15l-4 6h3l-1 5 4-6h-3z"/><rect fill="#FFFFFF" x="6" y="33" width="28" height="3" rx="1.5"/></svg></span><b>Leer un cuadro con una foto</b><span class="texto">Aparatos, protecciones y unifilar del cuadro a partir de una foto.</span><span class="esp">Eléctrico</span></a>
+      <a class="herr tarjeta" href="/obra-15e6e48636/foto-instalacion" data-cat="termico" data-buscar="fotografia camara imagen colector suelo radiante instalacion hidraulico" data-busqueda hidden><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#FFFFFF" d="M4 11h8l3-4h10l3 4h8v18H4z"/><circle fill="#FF0000" cx="20" cy="20" r="7"/><circle fill="#FFFFFF" cx="20" cy="20" r="3"/><path fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" d="M6 34c3.5-3 7-3 10.5 0s7 3 10.5 0 5-2 7-1"/></svg></span><b>Leer una sala técnica con una foto</b><span class="texto">Sala técnica y colector de suelo radiante a partir de una foto.</span><span class="esp">Térmico</span></a>
+    </div></div>
+    <div class="grupo" id="g-documentos"><h3>Documentos</h3><div class="rejilla">
+      <a class="herr tarjeta" href="/obra-15e6e48636/asistente-instalacion-electrica" data-cat="electrico" data-buscar="cie certificado mtd memoria tecnica legalizar rebt autoconsumo instalacion electrica industria"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#FFFFFF" d="M23 2 8 23h10l-3 15 17-22H22z"/></svg></span><b>Preparar boletín eléctrico</b><span class="texto">Vivienda y local. Memoria técnica y certificado rellenos.</span><span class="esp">Eléctrico</span></a>
+      <a class="herr tarjeta" href="/obra-15e6e48636/asistente-fv" data-cat="fotovoltaico" data-buscar="paneles solares placas autoconsumo inversor bateria boletin cie memoria"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#FFFFFF" d="M9 16h22l5 18H4z"/><path fill="none" stroke="#FF0000" stroke-width="2" d="M20 16v18M14 16l-3 18M26 16l3 18M6.5 25h27"/><circle fill="#FFFFFF" cx="20" cy="7" r="4"/></svg></span><b>Legalizar una fotovoltaica</b><span class="texto">Placas y baterías: equipos, cadenas, protecciones y certificado.</span><span class="esp">Fotovoltaico</span></a>
+      <a class="herr tarjeta" href="/obra-15e6e48636/asistente-irve" data-cat="irve" data-buscar="cargador coche electrico vehiculo wallbox garaje boletin cie memoria"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><rect fill="#FFFFFF" x="12" y="4" width="3" height="9" rx="1.5"/><rect fill="#FFFFFF" x="25" y="4" width="3" height="9" rx="1.5"/><path fill="#FFFFFF" d="M8 12h24v6a12 12 0 0 1-24 0z"/><path fill="#FF0000" d="M21 14l-5 8h4l-1 6 5-8h-4z"/><rect fill="#FFFFFF" x="18" y="29" width="4" height="8" rx="2"/></svg></span><b>Legalizar un punto de recarga</b><span class="texto">Punto de recarga del vehículo eléctrico: cálculo e impresos.</span><span class="esp">Recarga (IRVE)</span></a>
+      <a class="herr tarjeta" href="/obra-15e6e48636/asistente-gas" data-cat="gas" data-buscar="butano propano gas natural irg caldera boletin receptora"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#FFFFFF" d="M20 4c2 6 10 10 10 19a10 10 0 0 1-20 0c0-5 3-8 5-11 0 4 2 6 4 6-1-5 0-10 1-14z"/><circle fill="#FF0000" cx="20" cy="26" r="4"/><rect fill="#FFFFFF" x="6" y="35" width="28" height="3" rx="1.5"/></svg></span><b>Certificar una instalación de gas</b><span class="texto">Certificado de la instalación receptora y su croquis.</span><span class="esp">Gas</span></a>
+      <a class="herr tarjeta" href="/obra-15e6e48636/agente-obra" data-cat="todas" data-buscar="voz dictar hablar microfono agente asistente" data-busqueda hidden><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#FFFFFF" d="M6 6h28a2 2 0 0 1 2 2v17a2 2 0 0 1-2 2H17l-8 7v-7H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><circle fill="#FF0000" cx="13" cy="16.5" r="2.5"/><circle fill="#FF0000" cx="20" cy="16.5" r="2.5"/><circle fill="#FF0000" cx="27" cy="16.5" r="2.5"/></svg></span><b>Crear la obra hablando</b><span class="texto">Cuéntala y se rellenan los datos y los documentos. Necesita conexión.</span><span class="esp">Para todas</span></a>
+      <a class="herr tarjeta" href="/obra-15e6e48636/asistente-instalacion-electrica#mis-obras" data-cat="todas" data-buscar="obras guardadas copia seguridad recuperar abrir borrar" data-busqueda hidden><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#FFFFFF" d="M4 9h12l3 3h17v22H4z"/><path fill="#FF0000" d="M20 16l8 7h-2.5v7h-11v-7H12z"/><rect fill="#FFFFFF" x="18" y="25" width="4" height="5"/></svg></span><b>Mis obras</b><span class="texto">Copiar, recuperar y borrar las obras guardadas en este dispositivo.</span><span class="esp">Para todas</span></a>
+    </div></div>
+    <div class="grupo" id="g-presupuestos"><h3>Presupuestos</h3><div class="rejilla">
+      <a class="herr tarjeta" href="/obra-15e6e48636/materiales-presupuesto" data-cat="todas" data-buscar="precio precios materiales mano de obra oferta mediciones coste"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#FFFFFF" fill-rule="evenodd" d="M8 3h24v34H8zm3 3v28h18V6z"/><rect fill="#FFFFFF" x="14" y="10" width="12" height="3"/><rect fill="#FFFFFF" x="14" y="16" width="12" height="3"/><rect fill="#FFFFFF" x="14" y="22" width="5" height="3"/><rect fill="#FFFFFF" x="20" y="27" width="6" height="4"/></svg></span><b>Preparar presupuesto</b><span class="texto">La lista de la obra ya calculada y, con tus precios, el presupuesto del cliente.</span><span class="esp">Para todas</span></a>
+    </div></div>
+  </section>
+
+  <section class="bancos" id="g-bancos" aria-labelledby="t-bancos"><h2 id="t-bancos">Bancos de pruebas</h2>
+  <div class="rejilla-bancos">
+    <a class="herr tarjeta banco" href="/obra-15e6e48636/banco-electricidad" data-cat="electrico" data-buscar="banco de pruebas simulador averia cuadro motor practicar"><svg class="dibujo-banco" viewBox="0 0 320 150" role="img" aria-label="Cuadro eléctrico con interruptor general, diferencial y cinco circuitos"><rect x="28" y="16" width="264" height="118" rx="8" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="#5E7A90"/><path d="M40 74H280" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="#5E7A90"/><path d="M64 16V45" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="#86C61E"/><rect x="45" y="45" width="38" height="58" rx="3" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="#E3E7EB"/><rect x="59" y="60" width="10" height="17" rx="2" fill="#86C61E"/><text x="64" y="96" text-anchor="middle" font-size="11" fill="#E3E7EB">IGA</text><path d="M64 103V127" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="#86C61E"/><rect x="87" y="45" width="38" height="58" rx="3" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="#E3E7EB"/><rect x="101" y="60" width="10" height="17" rx="2" fill="#86C61E"/><text x="106" y="96" text-anchor="middle" font-size="11" fill="#E3E7EB">ID</text><path d="M106 103V127" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="#86C61E"/><rect x="129" y="45" width="26" height="58" rx="3" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="#E3E7EB"/><rect x="137" y="60" width="10" height="17" rx="2" fill="#86C61E"/><text x="142" y="96" text-anchor="middle" font-size="11" fill="#E3E7EB">C1</text><path d="M142 103V127" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="#86C61E"/><rect x="159" y="45" width="26" height="58" rx="3" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="#E3E7EB"/><rect x="167" y="60" width="10" height="17" rx="2" fill="#86C61E"/><text x="172" y="96" text-anchor="middle" font-size="11" fill="#E3E7EB">C2</text><path d="M172 103V127" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="#86C61E"/><rect x="189" y="45" width="26" height="58" rx="3" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="#E3E7EB"/><rect x="197" y="60" width="10" height="17" rx="2" fill="#86C61E"/><text x="202" y="96" text-anchor="middle" font-size="11" fill="#E3E7EB">C3</text><path d="M202 103V127" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="#86C61E"/><rect x="219" y="45" width="26" height="58" rx="3" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="#E3E7EB"/><rect x="227" y="60" width="10" height="17" rx="2" fill="#86C61E"/><text x="232" y="96" text-anchor="middle" font-size="11" fill="#E3E7EB">C4</text><path d="M232 103V127" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="#86C61E"/><rect x="249" y="45" width="26" height="58" rx="3" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="#E3E7EB"/><rect x="257" y="60" width="10" height="17" rx="2" fill="#86C61E"/><text x="262" y="96" text-anchor="middle" font-size="11" fill="#E3E7EB">C5</text><path d="M262 103V127" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="#86C61E"/></svg><b>Baja tensión</b><span class="texto">Simula averías en cuadros, circuitos, tierras y arranque de motores.</span><span class="esp">Eléctrico</span></a>
+    <a class="herr tarjeta banco" href="/obra-15e6e48636/banco-hidraulico" data-cat="hidraulico" data-buscar="banco de pruebas simulador averia bomba caudal calefaccion climatizadora cta practicar termico"><svg class="dibujo-banco" viewBox="0 0 320 150" role="img" aria-label="Circuito de calefacción: generador, bomba, válvula y radiador, con ida y retorno"><rect x="24" y="40" width="62" height="78" rx="5" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="#E3E7EB"/><circle cx="55" cy="79" r="19" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="#E3E7EB"/><path d="M55 79L55 63M55 79L69 87M55 79L41 87" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="#E3E7EB"/><path d="M86 55H146M178 55H232" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="#86C61E"/><circle cx="162" cy="55" r="16" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="#86C61E"/><path d="M155 46L171 55L155 64Z" fill="#86C61E"/><path d="M232 103H176M148 103H86" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="#4FB3F0"/><path d="M148 94V112L176 94V112Z" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="#4FB3F0"/><path d="M116 103V122" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="#4FB3F0"/><circle cx="116" cy="132" r="10" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="#4FB3F0"/><rect x="232" y="40" width="11" height="78" rx="5" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="#E3E7EB"/><rect x="246" y="40" width="11" height="78" rx="5" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="#E3E7EB"/><rect x="260" y="40" width="11" height="78" rx="5" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="#E3E7EB"/><rect x="274" y="40" width="11" height="78" rx="5" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="#E3E7EB"/><text x="100" y="45" font-size="11" fill="#E3E7EB">Ida</text><text x="183" y="120" font-size="11" fill="#E3E7EB">Retorno</text></svg><b>Hidráulica</b><span class="texto">Simula calefacción y agua: generador, bombas, válvulas y emisores.</span><span class="esp">Hidráulico</span></a>
+    <a class="herr tarjeta banco" href="/obra-15e6e48636/banco-frio" data-cat="frio" data-buscar="banco de pruebas simulador averia mollier refrigerante compresor evaporador condensador practicar"><svg class="dibujo-banco" viewBox="0 0 320 150" role="img" aria-label="Ciclo frigorífico de cuatro puntos sobre la campana del diagrama de Mollier, presión y entalpía"><path d="M34 14V134H300" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="#5E7A90"/><path d="M75 134C95 88 130 24 175 24S245 88 258 134" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="#4FB3F0"/><path d="M272 108L300 48H110V108Z" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="#86C61E"/><circle cx="272" cy="108" r="4" fill="#FFFFFF"/><circle cx="300" cy="48" r="4" fill="#FFFFFF"/><circle cx="110" cy="48" r="4" fill="#FFFFFF"/><circle cx="110" cy="108" r="4" fill="#FFFFFF"/><text x="40" y="22" font-size="11" fill="#E3E7EB">log p</text><text x="304" y="138" font-size="11" fill="#E3E7EB">h</text><text x="278" y="122" font-size="11" fill="#E3E7EB">1</text><text x="305" y="44" font-size="11" fill="#E3E7EB">2</text><text x="97" y="44" font-size="11" fill="#E3E7EB">3</text><text x="97" y="122" font-size="11" fill="#E3E7EB">4</text></svg><b>Frío industrial</b><span class="texto">Simula el ciclo frigorífico sobre el diagrama de Mollier, con averías.</span><span class="esp">Frío</span></a>
+  </div></section>
+
+  <section class="segundo" id="empresa" aria-labelledby="t-segundo"><h2 id="t-segundo">Empresa y aplicación</h2>
+    <div class="bloque" id="aviso-empresa" hidden><h3>Mi empresa <span class="hecho" hidden>✓ completa</span></h3>
+      <p id="empresa-texto">Completa los datos de empresa para incorporarlos a tus impresos.</p>
+      <span class="acciones"><button type="button" class="boton claro" id="empresa-abrir" aria-expanded="false" aria-controls="empresa-rapida">Completar los datos</button>
+        <a class="enlace cambiar" href="/obra-15e6e48636/asistente-instalacion-electrica#mi-empresa">Carnés, logotipo y técnico</a></span>
+      <form class="empresa-rapida" id="empresa-rapida" novalidate hidden>
+        <div class="rej" id="empresa-campos"></div>
+        <span class="acciones"><button type="submit" class="boton">Guardar</button></span>
+      </form>
+      <p class="err" id="empresa-err" role="alert" hidden></p>
+    </div>
+    <div class="bloque" id="estado"><h3>Uso sin conexión</h3>
+      <p><span class="punto" aria-hidden="true"></span><b id="red">Con conexión</b></p>
+      <p id="listo" hidden></p>
+      <p id="bancos" hidden></p>
+      <span class="acciones"><button type="button" class="boton claro" id="preparar">Preparar para usar sin conexión</button>
+        <button type="button" class="boton claro" id="instalar" hidden>Instalar la aplicación</button></span>
+    </div>
+    <div class="bloque"><h3 id="t-fallo">¿Algo no va bien?</h3>
+      <p>Cuéntanos qué ha pasado y lo corregimos. Se abre tu correo con lo que necesitamos saber; no pongas datos de tu cliente.</p>
+      <span class="acciones"><a class="boton claro" id="avisar-fallo" href="mailto:nexell@nexell.es?subject=Fallo%20en%20NexellApp%2083a69c87d655&body=Herramienta%3A%0AQu%C3%A9%20estabas%20haciendo%3A%0AQu%C3%A9%20ha%20pasado%3A%0AQu%C3%A9%20esperabas%20que%20pasara%3A%0AM%C3%B3vil%20u%20ordenador%2C%20y%20navegador%3A%0A%0ASi%20puedes%2C%20adjunta%20una%20captura%20de%20la%20pantalla.%20No%20escribas%20datos%20de%20tu%20cliente%20%28nombre%2C%20DNI%2C%20direcci%C3%B3n%2C%20CUPS%29.%0A%0AVersi%C3%B3n%3A%2083a69c87d655">Avisar de un fallo</a></span></div>
+  </section>
+</main>
+<footer class="pie">Versión en pruebas 83a69c87d655 · <a href="/obra-15e6e48636/aviso-legal">Aviso legal</a> ·
+  <a href="/obra-15e6e48636/politica-privacidad">Privacidad</a></footer>
+</div>
+<dialog class="ventana" id="dlg-nueva" aria-labelledby="t-nueva">
+  <div class="fila"><h2 id="t-nueva">Nueva obra</h2><button type="button" class="boton claro" data-cerrar>Cerrar</button></div>
+  <p>Elige qué vas a legalizar. La obra se guarda en este dispositivo y la abren también las demás herramientas.</p>
+  <section class="empezar"><div class="acciones-obra">
     <a class="boton" href="/obra-15e6e48636/asistente-instalacion-electrica#obra-nueva">Instalación eléctrica</a>
     <a class="boton" href="/obra-15e6e48636/asistente-fv#obra-nueva">Instalación fotovoltaica</a>
     <a class="boton" href="/obra-15e6e48636/asistente-irve#obra-nueva">Recarga de vehículo eléctrico</a>
@@ -85,56 +132,1385 @@
     <a class="boton" href="/obra-15e6e48636/asistente-gas#obra-nueva">Instalación de gas</a>
     <a class="boton" href="/obra-15e6e48636/aumento-de-potencia#obra-nueva">Aumento de potencia</a>
   </div></section>
+  <section class="empezar otras"><h3>O empieza sin escribir</h3><div class="acciones-obra">
+    <a class="boton claro" href="/obra-15e6e48636/agente-obra#obra-nueva">Hablando <small>Necesita conexión</small></a>
+    <a class="boton claro" href="/obra-15e6e48636/foto-instalacion#obra-nueva">Foto de la sala técnica <small>O del colector de suelo radiante</small></a>
+    <a class="boton claro" href="/obra-15e6e48636/foto-cuadro#obra-nueva">Foto del cuadro eléctrico <small>Aparatos y unifilar</small></a>
+  </div></section>
+</dialog>
+<dialog class="ventana" id="dlg-obras" aria-labelledby="t-lista">
+  <div class="fila"><h2 id="t-lista">Obras en este dispositivo</h2><button type="button" class="boton claro" data-cerrar>Cerrar</button></div>
+  <p class="err" id="lista-err" role="alert" hidden></p>
+  <ul class="lista-obras" id="lista-obras"></ul>
+  <p><a href="/obra-15e6e48636/asistente-instalacion-electrica#mis-obras" id="gestionar">Copiar, recuperar o borrar obras</a></p>
+</dialog>
+<script>(function (root, factory) {
+  if (typeof module === "object" && module.exports) module.exports = factory();
+  else root.NexellSesion = factory();
+})(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+  const VERSION = "1.0.0";
+  const FORMATO = 1;                                   // versión del contenido guardado (cambia si cambia su forma)
+  const PAUSA_AUTOGUARDADO = 1200;                     // ms sin escribir antes de guardar solo
+  const BANCOS = ["nexell.banco.v1.obra", "nexell.banco.frio.v1.obra", "nexell.bancobt.v1.obra"];
+  const CLAVES_OBRA = ["nexell.termico.obra", "nexell.electrico.obra", "nexell.unifilar.obra", "nexell.hidraulico.obra",
+    "nexell.presupuesto.obra", "nexell.gas.obra", "nexell.foto_cuadro.obra", "nexell.foto_instalacion.obra",
+    "nexell.irve.obra", "nexell.fv.obra", "nexell.aumento.obra",   // aumento: herramienta del aumento de potencia (hilo del eléctrico, entrega 2)
+    ...BANCOS];
+  const ACTIVA = "nexell.obra.activa";                 // titular, dirección, estancias y esquema comunes (nexell_obra.js)
+  const INDICE = "nexell.obras.indice", ACTUAL = "nexell.obras.actual", PREF = "nexell.obras.";
+  const NOMBRE_HERR = { "nexell.termico.obra": "térmico", "nexell.electrico.obra": "eléctrico", "nexell.unifilar.obra": "unifilar",
+    "nexell.hidraulico.obra": "hidráulico", "nexell.presupuesto.obra": "presupuesto", "nexell.gas.obra": "gas", "nexell.foto_cuadro.obra": "foto del cuadro", "nexell.foto_instalacion.obra": "foto de la instalación", "nexell.aumento.obra": "aumento de potencia",
+    "nexell.banco.v1.obra": "banco hidráulico", "nexell.banco.frio.v1.obra": "banco de frío", "nexell.bancobt.v1.obra": "banco de baja tensión",
+    "nexell.irve.obra": "recarga", "nexell.fv.obra": "fotovoltaica" };
+  CLAVES_OBRA.push("nexell.calculadora_cable.obra"); NOMBRE_HERR["nexell.calculadora_cable.obra"] = "sección de cable";
+  const PRESUPUESTO = "nexell.presupuesto.obra", PRESUPUESTO_DE = { recarga: "nexell.presupuesto_recarga.obra", aumento: "nexell.presupuesto_aumento.obra",
+    fotovoltaica: "nexell.presupuesto_fotovoltaica.obra", termica: "nexell.presupuesto_termica.obra", gas: "nexell.presupuesto_gas.obra" };
+  for (const [k, n] of [["recarga", "de la recarga"], ["aumento", "del aumento de potencia"], ["fotovoltaica", "de la fotovoltaica"], ["termica", "de la térmica"], ["gas", "del gas"]]) {
+    CLAVES_OBRA.push(PRESUPUESTO_DE[k]); NOMBRE_HERR[PRESUPUESTO_DE[k]] = "presupuesto " + n;
+  }
 
-  <!-- por especialidades (27/12/2026): lo que sirve para todas arriba; cada banco y cada editor, en la suya -->
-  <section class="seccion" id="cat-todas"><h2>Para todas las obras</h2>
-  <div class="rejilla">
-    <a class="herr tarjeta" href="/obra-15e6e48636/asistente-instalacion-electrica#mis-obras"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#FFFFFF" d="M4 9h12l3 3h17v22H4z"/><path fill="#FF0000" d="M20 16l8 7h-2.5v7h-11v-7H12z"/><rect fill="#FFFFFF" x="18" y="25" width="4" height="5"/></svg></span><b>Mis obras</b><span class="texto">Las obras guardadas en este dispositivo: abrir, copiar y recuperar.</span><span class="abrir">Abrir →</span></a>
-    <a class="herr tarjeta" href="/obra-15e6e48636/agente-obra"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#FFFFFF" d="M6 6h28a2 2 0 0 1 2 2v17a2 2 0 0 1-2 2H17l-8 7v-7H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><circle fill="#FF0000" cx="13" cy="16.5" r="2.5"/><circle fill="#FF0000" cx="20" cy="16.5" r="2.5"/><circle fill="#FF0000" cx="27" cy="16.5" r="2.5"/></svg></span><b>Crear la obra hablando</b><span class="texto">Cuéntala y se rellenan los datos y los documentos. Necesita conexión.</span><span class="abrir">Abrir →</span></a>
-    <a class="herr tarjeta" href="/obra-15e6e48636/foto-instalacion"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#FFFFFF" d="M4 11h8l3-4h10l3 4h8v18H4z"/><circle fill="#FF0000" cx="20" cy="20" r="7"/><circle fill="#FFFFFF" cx="20" cy="20" r="3"/><path fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" d="M6 34c3.5-3 7-3 10.5 0s7 3 10.5 0 5-2 7-1"/></svg></span><b>Instalación con una foto</b><span class="texto">Sala técnica y colector de suelo radiante a partir de una foto.</span><span class="abrir">Abrir →</span></a>
-    <a class="herr tarjeta" href="/obra-15e6e48636/materiales-presupuesto"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#FFFFFF" fill-rule="evenodd" d="M8 3h24v34H8zm3 3v28h18V6z"/><rect fill="#FFFFFF" x="14" y="10" width="12" height="3"/><rect fill="#FFFFFF" x="14" y="16" width="12" height="3"/><rect fill="#FFFFFF" x="14" y="22" width="5" height="3"/><rect fill="#FFFFFF" x="20" y="27" width="6" height="4"/></svg></span><b>Materiales y presupuesto</b><span class="texto">La lista de la obra ya calculada y, con tus precios, el presupuesto del cliente.</span><span class="abrir">Abrir →</span></a>
-  </div></section>
-  <section class="seccion" id="cat-electrico"><h2>Eléctrico</h2>
-  <div class="rejilla">
-    <a class="herr tarjeta" href="/obra-15e6e48636/asistente-instalacion-electrica"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#FFFFFF" d="M23 2 8 23h10l-3 15 17-22H22z"/></svg></span><b>Asistente eléctrico</b><span class="texto">Vivienda y local. Memoria técnica y certificado rellenos.</span><span class="abrir">Abrir →</span></a>
-    <a class="herr tarjeta" href="/obra-15e6e48636/aumento-de-potencia"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#FFFFFF" d="M4 30h7v6H4zM14 24h7v12h-7zM24 17h7v19h-7z"/><path fill="#FFFFFF" d="M27 3l9 9h-6v3h-6v-3h-6z"/></svg></span><b>Aumento de potencia</b><span class="texto">Qué hay que cambiar en una obra que ya existe, con su cálculo e impresos.</span><span class="abrir">Abrir →</span></a>
-    <a class="herr tarjeta" href="/obra-15e6e48636/esquema-unifilar"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><rect fill="#FFFFFF" x="18.5" y="3" width="3" height="8"/><rect fill="#FFFFFF" x="6" y="11" width="28" height="3"/><rect fill="#FFFFFF" x="7" y="14" width="3" height="20"/><rect fill="#FFFFFF" x="18.5" y="14" width="3" height="20"/><rect fill="#FFFFFF" x="30" y="14" width="3" height="20"/><rect fill="#FFFFFF" x="4.5" y="20" width="8" height="6" rx="1"/><rect fill="#FFFFFF" x="16" y="20" width="8" height="6" rx="1"/><rect fill="#FFFFFF" x="27.5" y="20" width="8" height="6" rx="1"/></svg></span><b>Esquema unifilar</b><span class="texto">Cuadros y circuitos dibujados desde tus datos, listos para el boletín.</span><span class="abrir">Abrir →</span></a>
-    <a class="herr tarjeta" href="/obra-15e6e48636/calculadora-seccion-cable"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><circle fill="#FFFFFF" cx="20" cy="18" r="13"/><circle fill="#FF0000" cx="15" cy="14.5" r="3.5"/><circle fill="#FF0000" cx="25" cy="14.5" r="3.5"/><circle fill="#FF0000" cx="20" cy="23" r="3.5"/><rect fill="#FFFFFF" x="6" y="34" width="28" height="3" rx="1.5"/></svg></span><b>Sección de cable</b><span class="texto">Intensidad admisible y caída de tensión, con la tabla del REBT.</span><span class="abrir">Abrir →</span></a>
-    <a class="herr tarjeta" href="/obra-15e6e48636/foto-cuadro"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#FFFFFF" d="M4 11h8l3-4h10l3 4h8v18H4z"/><circle fill="#FF0000" cx="20" cy="20" r="7"/><path fill="#FFFFFF" d="M21 15l-4 6h3l-1 5 4-6h-3z"/><rect fill="#FFFFFF" x="6" y="33" width="28" height="3" rx="1.5"/></svg></span><b>Cuadro con una foto</b><span class="texto">Aparatos, protecciones y unifilar del cuadro a partir de una foto.</span><span class="abrir">Abrir →</span></a>
-    <a class="herr tarjeta" href="/obra-15e6e48636/banco-electricidad"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#FFFFFF" d="M23 2 8 23h10l-3 15 17-22H22z"/></svg></span><b>Banco de baja tensión</b><span class="texto">Cuadros, circuitos, tierras y arranque de motores.</span><span class="abrir">Abrir →</span></a>
-  </div></section>
-  <section class="seccion" id="cat-fotovoltaico"><h2>Fotovoltaico</h2>
-  <div class="rejilla">
-    <a class="herr tarjeta" href="/obra-15e6e48636/asistente-fv"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#FFFFFF" d="M9 16h22l5 18H4z"/><path fill="none" stroke="#FF0000" stroke-width="2" d="M20 16v18M14 16l-3 18M26 16l3 18M6.5 25h27"/><circle fill="#FFFFFF" cx="20" cy="7" r="4"/></svg></span><b>Asistente de fotovoltaica</b><span class="texto">Placas y baterías: equipos, cadenas, protecciones y certificado.</span><span class="abrir">Abrir →</span></a>
-  </div></section>
-  <section class="seccion" id="cat-irve"><h2>Recarga de vehículo eléctrico (IRVE)</h2>
-  <div class="rejilla">
-    <a class="herr tarjeta" href="/obra-15e6e48636/asistente-irve"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><rect fill="#FFFFFF" x="12" y="4" width="3" height="9" rx="1.5"/><rect fill="#FFFFFF" x="25" y="4" width="3" height="9" rx="1.5"/><path fill="#FFFFFF" d="M8 12h24v6a12 12 0 0 1-24 0z"/><path fill="#FF0000" d="M21 14l-5 8h4l-1 6 5-8h-4z"/><rect fill="#FFFFFF" x="18" y="29" width="4" height="8" rx="2"/></svg></span><b>Asistente de recarga</b><span class="texto">Punto de recarga del vehículo eléctrico: cálculo e impresos.</span><span class="abrir">Abrir →</span></a>
-  </div></section>
-  <section class="seccion" id="cat-termico"><h2>Térmico</h2>
-  <div class="rejilla">
-    <a class="herr tarjeta" href="/obra-15e6e48636/asistente-instalacion-termica"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#FFFFFF" d="M14 6a4 4 0 0 1 8 0v16.5a8 8 0 1 1-8 0z"/><rect fill="#FFFFFF" x="25" y="8" width="9" height="3" rx="1.5"/><rect fill="#FFFFFF" x="25" y="14" width="7" height="3" rx="1.5"/><rect fill="#FFFFFF" x="25" y="20" width="9" height="3" rx="1.5"/></svg></span><b>Asistente térmico</b><span class="texto">Impresos del RITE: cargas, generador, emisores y pruebas.</span><span class="abrir">Abrir →</span></a>
-  </div></section>
-  <section class="seccion" id="cat-hidraulico"><h2>Hidráulico</h2>
-  <div class="rejilla">
-    <a class="herr tarjeta" href="/obra-15e6e48636/esquema-hidraulico"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><rect fill="#FFFFFF" x="3" y="9" width="34" height="3"/><rect fill="#FFFFFF" x="3" y="28" width="34" height="3"/><rect fill="#FFFFFF" x="3" y="9" width="3" height="22"/><rect fill="#FFFFFF" x="34" y="9" width="3" height="22"/><circle fill="#FFFFFF" cx="20" cy="29.5" r="7"/><path fill="#FF0000" d="M17 25.5v8l6-4z"/><rect fill="#FFFFFF" x="15" y="4" width="10" height="10" rx="1"/></svg></span><b>Esquema de principio hidráulico</b><span class="texto">Generador, bombas, vasos, inercia y emisores, desde los datos del térmico.</span><span class="abrir">Abrir →</span></a>
-    <a class="herr tarjeta" href="/obra-15e6e48636/banco-hidraulico"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#FFFFFF" d="M20 3c6 8 11 13 11 20a11 11 0 0 1-22 0C9 16 14 11 20 3z"/><path fill="#FF0000" d="M17 18v10l8-5z"/></svg></span><b>Banco hidráulico</b><span class="texto">Calefacción y agua: generador, bombas, válvulas y emisores.</span><span class="abrir">Abrir →</span></a>
-  </div></section>
-  <section class="seccion" id="cat-gas"><h2>Gas</h2>
-  <div class="rejilla">
-    <a class="herr tarjeta" href="/obra-15e6e48636/asistente-gas"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#FFFFFF" d="M20 4c2 6 10 10 10 19a10 10 0 0 1-20 0c0-5 3-8 5-11 0 4 2 6 4 6-1-5 0-10 1-14z"/><circle fill="#FF0000" cx="20" cy="26" r="4"/><rect fill="#FFFFFF" x="6" y="35" width="28" height="3" rx="1.5"/></svg></span><b>Asistente de gas</b><span class="texto">Certificado de la instalación receptora y su croquis.</span><span class="abrir">Abrir →</span></a>
-  </div></section>
-  <section class="seccion" id="cat-frio"><h2>Frío</h2>
-  <div class="rejilla">
-    <a class="herr tarjeta" href="/obra-15e6e48636/banco-frio"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><g stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" fill="none"><path d="M20 4v32M6.1 12l27.8 16M6.1 28l27.8-16"/><path d="M15 6l5 5 5-5M15 34l5-5 5 5M6 19l6.500-2-1.500-6.500M34 21l-6.500 2 1.500 6.500M6 21l6.500 2-1.500 6.500M34 19l-6.500-2 1.500-6.500"/></g></svg></span><b>Banco de frío industrial</b><span class="texto">Ciclo frigorífico, diagrama de Mollier, lecciones y averías.</span><span class="abrir">Abrir →</span></a>
-  </div></section>
-  <section class="seccion fallo" aria-labelledby="t-fallo"><h2 id="t-fallo">¿Algo no va bien?</h2>
-  <p class="ayuda">Cuéntanos qué ha pasado y lo corregimos. Se abre tu correo con lo que necesitamos saber; no pongas datos de tu cliente.</p>
-  <a class="boton claro" id="avisar-fallo" href="mailto:nexell@nexell.es?subject=Fallo%20en%20NexellApp%20c7849d46dfe3&body=Herramienta%3A%0AQu%C3%A9%20estabas%20haciendo%3A%0AQu%C3%A9%20ha%20pasado%3A%0AQu%C3%A9%20esperabas%20que%20pasara%3A%0AM%C3%B3vil%20u%20ordenador%2C%20y%20navegador%3A%0A%0ASi%20puedes%2C%20adjunta%20una%20captura%20de%20la%20pantalla.%20No%20escribas%20datos%20de%20tu%20cliente%20%28nombre%2C%20DNI%2C%20direcci%C3%B3n%2C%20CUPS%29.%0A%0AVersi%C3%B3n%3A%20c7849d46dfe3">Avisar de un fallo</a></section>
-</main>
-<footer class="pie">Versión en pruebas c7849d46dfe3 · <a href="/obra-15e6e48636/aviso-legal">Aviso legal</a> ·
-  <a href="/obra-15e6e48636/politica-privacidad">Privacidad</a></footer>
-</div>
+  let rehaciendo = false;
+  function alm() {
+    let a = null;
+    try { a = window.localStorage; a.getItem(INDICE); } catch (e) { return null; }
+    if (!rehaciendo && aMedias(a)) { rehaciendo = true; try { rehacer(a); } catch (e) { /* sigue apuntado: se vuelve a probar */ } finally { rehaciendo = false; } }
+    return a;
+  }
+  function indice(a) {
+    try { const l = JSON.parse(a.getItem(INDICE) || "[]"); return Array.isArray(l) ? l.filter((x) => x && typeof x.id === "string") : []; }
+    catch (e) { return []; }
+  }
+  const nuevoId = () => "o" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  function nombreObra(activaRaw) {
+    try {
+      const o = JSON.parse(activaRaw || "null"), O = typeof NexellObra !== "undefined" ? NexellObra : null;
+      if (o && O) { const r = O.resumen(O.normalizar(o)); if (r) return r; }
+    } catch (e) { /* sin nombre */ }
+    return "";
+  }
+  function partesAbiertas(a) {
+    const partes = {};
+    for (const k of CLAVES_OBRA) { const v = a.getItem(k); if (v !== null) partes[k] = v; }
+    return partes;
+  }
+  const trabajadas = (partes) => Object.keys(partes).filter((k) => !/^\{[^{]*"traida":true/.test(partes[k])).map((k) => NOMBRE_HERR[k]);
+  function archivar(completa) {
+    const a = alm();
+    if (!a) return false;
+    if (aMedias(a)) return false;                       // un cambio de obra que no se ha podido acabar: lo que hay en las herramientas no es una obra
+    const partes = partesAbiertas(a);
+    const activa = a.getItem(ACTIVA);
+    let id = a.getItem(ACTUAL);
+    if (!Object.keys(partes).length && activa === null) {
+      const e0 = id && /^[\w-]{1,40}$/.test(id) ? esqueletoAbierta(a, id) : null;
+      if (!e0 || !e0.actuaciones.length) return true;
+    }
+    if (!id || !/^[\w-]{1,40}$/.test(id)) id = nuevoId();
+    const ligera = !completa;
+    const ahora = new Date().toISOString();
+    let esq = esqueletoAbierta(a, id);
+    let lleno = null;
+    if (!ligera) {
+      const v = { activa, partes, guardado: ahora };
+      try { lleno = aFormato2(v, esq); } catch (e) { lleno = null; }
+      if (!lleno || !cuadra(v, lleno)) {
+        if (esq && esq.actuaciones.some((x) => x.estado === "terminada")) return false;
+        lleno = { formato: FORMATO, guardado: ahora, activa, partes };
+      }
+    }
+    const claves = [PREF + id, ESQ + id, INDICE, ACTUAL], previo = {};
+    for (const k of claves) previo[k] = a.getItem(k);
+    try {
+      if (ligera) { try { esq = esqueleto(aFormato2({ activa, partes, guardado: ahora }, esq)); } catch (e) { /* obra activa que no se entiende: como estaba */ }
+        apuntarAbierta(a, id, esq, ahora); }
+      else {
+        const t = JSON.stringify(lleno);
+        a.setItem(PREF + id, t);
+        if (a.getItem(PREF + id) !== t) throw new Error("no se ha guardado igual");   // se vuelve a leer antes de darla por guardada
+      }
+      const l = indice(a).filter((x) => x.id !== id);
+      l.unshift({ id, nombre: nombreObra(activa), actualizado: ahora, herramientas: trabajadas(partes) });
+      a.setItem(INDICE, JSON.stringify(l));
+      a.setItem(ACTUAL, id);
+      return true;
+    } catch (e) {
+      try { poner(a, previo); } catch (e2) { /* lo de antes ya cabía */ }
+      return false;
+    }
+  }
+  function obras() {
+    const a = alm();
+    if (!a) return [];
+    const act = a.getItem(ACTUAL);
+    return indice(a).slice().sort((x, y) => String(y.actualizado).localeCompare(String(x.actualizado)))
+      .map((x) => ({ ...x, abierta: x.id === act }));
+  }
+  const CAMBIO = "nexell.obras_cambio", HUECOS = CLAVES_OBRA.concat([ACTIVA, ACTUAL]);
+  function aMedias(a) { try { return a.getItem(CAMBIO) !== null; } catch (e) { return false; } }
+  function leeJson(a, k) { try { return JSON.parse(a.getItem(k) || "null"); } catch (e) { return null; } }
+  function poner(a, valores) {
+    const l = Object.entries(valores).map(([k, v]) => { const t = a.getItem(k); return { k, v, t, crece: v === null ? -Infinity : v.length - (t === null ? 0 : t.length) }; })
+      .filter((x) => x.v !== x.t).sort((x, y) => (x.crece < y.crece ? -1 : x.crece > y.crece ? 1 : 0));
+    for (const { k, v } of l) { if (v === null) a.removeItem(k); else a.setItem(k, v); }
+    for (const [k, v] of Object.entries(valores)) if (a.getItem(k) !== v) throw new Error("no se ha guardado igual");
+  }
+  function registroEntero(a, id) {
+    const o = id === null ? null : leeJson(a, PREF + id);
+    let d = null, esq = null;
+    if (v2Lleno(o)) { d = desplegar(o); esq = esqueleto(o); }
+    else if (esObj(o) && o.formato === FORMATO && esObj(o.partes)) { d = { activa: o.activa, partes: o.partes }; esq = esqueletoGuardado(a, id); }
+    else return null;
+    const huecos = vacios();
+    for (const k of CLAVES_OBRA) if (typeof d.partes[k] === "string") huecos[k] = d.partes[k];
+    if (typeof d.activa === "string") huecos[ACTIVA] = d.activa;
+    return { huecos, esq };
+  }
+  function vacios() { const h = {}; for (const k of CLAVES_OBRA) h[k] = null; h[ACTIVA] = null; return h; }
+  function soloApuntada(a, id) { const o = leeJson(a, PREF + id); return esObj(o) && o.abierta === true; }
+  function colocar(a, id) {
+    if (id === null) { a.removeItem(ACTUAL); poner(a, vacios()); return; }
+    const r = registroEntero(a, id);
+    if (!r) throw new Error("la obra no está entera");
+    a.removeItem(ACTUAL);
+    poner(a, r.huecos);
+    if (r.esq) { try { a.setItem(ESQ + id, JSON.stringify(r.esq)); } catch (e) { /* cabrá con el apunte */ } }
+    try { a.setItem(ACTUAL, id); } catch (e) { a.removeItem(ESQ + id); a.setItem(ACTUAL, id); }   // el registro sigue entero
+    apuntarAbierta(a, id, r.esq, new Date().toISOString());
+  }
+  function rehacer(a) {
+    const c = leeJson(a, CAMBIO), fin = () => { a.removeItem(CAMBIO); return true; };
+    const esId = (x) => typeof x === "string" && /^[\w-]{1,40}$/.test(x);
+    if (!esObj(c) || !(c.a === null || esId(c.a)) || !(c.de === null || esId(c.de))) return fin();
+    const act = a.getItem(ACTUAL);
+    if (act !== null && act !== c.a && act !== c.de) return fin();
+    if (c.a !== null && soloApuntada(a, c.a)) {
+      const e = leeJson(a, PREF + c.a).esqueleto;
+      if (e) { try { a.setItem(ESQ + c.a, JSON.stringify(e)); } catch (x) { /* al guardar se vuelve a intentar, y se dice */ } }
+      return fin();
+    }
+    if (c.de !== null && c.de !== c.a && !registroEntero(a, c.de)) return fin();
+    if (c.a !== null && c.de === null && !registroEntero(a, c.a)) return fin();
+    if (c.de !== null && c.de !== c.a && v2Lleno(leeJson(a, PREF + c.de))) { a.removeItem(ACTUAL); a.removeItem(ESQ + c.de); }
+    try { colocar(a, c.a); return fin(); } catch (e) { /* no cabe: atrás */ }
+    if (c.a === c.de && typeof c.quita === "string") {
+      const o = leeJson(a, PREF + c.a);
+      if (v2Lleno(o)) a.setItem(PREF + c.a, JSON.stringify({ ...o, actuaciones: o.actuaciones.filter((x) => x.id !== c.quita) }));
+    }
+    const vuelta = c.a === c.de ? c.a : c.de;
+    if (vuelta !== c.a) a.setItem(CAMBIO, JSON.stringify({ a: vuelta, de: null }));
+    try { colocar(a, vuelta); }
+    catch (e) {
+      const r = registroEntero(a, vuelta);
+      if (!r || CLAVES_OBRA.concat([ACTIVA]).some((k) => a.getItem(k) !== r.huecos[k])) return false;
+      a.setItem(ACTUAL, vuelta);
+    }
+    return fin();
+  }
+  function cambiarDeObra(a, id) {
+    const act = a.getItem(ACTUAL), de = act !== null && registroEntero(a, act) ? act : null;
+    try { a.setItem(CAMBIO, JSON.stringify({ a: id, de })); } catch (e) { return false; }
+    try { rehacer(a); } catch (e) { return false; }
+    return !aMedias(a) && a.getItem(ACTUAL) === id && (id === null || soloApuntada(a, id));
+  }
+  function cambiarLaAbierta(a, id, r, quita) {
+    const herr = {}, apunte = {};
+    for (const k of HUECOS) herr[k] = a.getItem(k);
+    for (const k of [PREF + id, ESQ + id]) apunte[k] = a.getItem(k);
+    try {
+      a.setItem(CAMBIO, JSON.stringify({ a: id, de: id, ...(quita ? { quita } : {}) }));   // mientras siga solo apuntada, vale lo de antes; en cuanto está entera, lo nuevo
+      poner(a, { [PREF + id]: JSON.stringify(r) });
+      colocar(a, id);
+      a.removeItem(CAMBIO);
+      return true;
+    } catch (e) {
+      try { poner(a, herr); poner(a, apunte); a.removeItem(CAMBIO); } catch (e2) { /* cabía antes; si no, se acaba al volver a entrar */ }
+      return false;
+    }
+  }
+  function obraVacia() {
+    const a = alm();
+    if (!a) return true;
+    return CLAVES_OBRA.every((k) => a.getItem(k) === null) && a.getItem(ACTIVA) === null;
+  }
+  function nuevaObra() {
+    const a = alm();
+    return !!a && archivar(true) && cambiarDeObra(a, null);
+  }
+  function abrirObra(id) {
+    const a = alm();
+    if (!a) return false;
+    const suelta = obraSuelta(a, id);
+    if (suelta) { try { a.setItem(PREF + id, JSON.stringify(suelta)); } catch (e) { return false; } }
+    const pasada = migrar(a, id);
+    if (!registroEntero(a, id) || !archivar(true) || !cambiarDeObra(a, id)) return false;
+    if (!pasada) { try { a.setItem(INDICE, JSON.stringify(indice(a).map((x) => (x.id === id ? { ...x, sinPasar: true } : x)))); } catch (e) { /* solo es el aviso */ } }
+    return true;
+  }
+  function borrarObra(id) {
+    const a = alm();
+    if (!a || a.getItem(ACTUAL) === id) return false;
+    if (aMedias(a)) { const c = leeJson(a, CAMBIO); if (!esObj(c) || c.a === id || c.de === id) return false; }
+    try { a.removeItem(PREF + id); a.removeItem(COPIA_PREVIA + id); a.removeItem(ESQ + id); a.setItem(INDICE, JSON.stringify(indice(a).filter((x) => x.id !== id))); return true; }
+    catch (e) { return false; }
+  }
+
+  const TIPO_COPIA = "nexell.obra-completa", ABIERTA = "abierta-sin-lista";
+  function copiaDe(id) {
+    const a = alm();
+    if (!a) return null;
+    const r = obraDe(a, id);
+    if (r) {
+      const d = desplegar(r);
+      if (!r.actuaciones.length && d.activa === null) return null;
+      const fila = indice(a).find((x) => x.id === id) || {};
+      return JSON.stringify({ tipo: TIPO_COPIA, formato: FORMATO_OBRA, copiada: new Date().toISOString(),
+        nombre: fila.nombre || nombreObra(d.activa), obra: { propiedad: r.propiedad, instalacion: r.instalacion, actuaciones: r.actuaciones } });
+    }
+    return copiaAntigua(a, id);
+  }
+  function copiaAntigua(a, id) {
+    let partes = null, activa = null;
+    if (id === ABIERTA || id === a.getItem(ACTUAL)) { partes = partesAbiertas(a); activa = a.getItem(ACTIVA); }
+    else {
+      let o = null;
+      try { o = JSON.parse(a.getItem(PREF + id) || "null"); } catch (e) { o = null; }
+      if (!o || o.formato !== FORMATO || !o.partes || typeof o.partes !== "object") return null;
+      partes = o.partes; activa = typeof o.activa === "string" ? o.activa : null;
+    }
+    if (!Object.keys(partes).length && activa === null) return null;
+    const fila = indice(a).find((x) => x.id === id) || {};
+    return JSON.stringify({ tipo: TIPO_COPIA, formato: FORMATO, copiada: new Date().toISOString(),
+      nombre: fila.nombre || nombreObra(activa), activa, partes });
+  }
+  function nombreCopia(nombre) {
+    const d = new Date(), dd = (n) => String(n).padStart(2, "0");
+    const n = String(nombre || "obra").replace(/[\\/:*?"<>|\u0000-\u001f]/g, "-").replace(/\s+/g, " ").trim().slice(0, 80) || "obra";
+    return `Obra NEXELL - ${n} - ${d.getFullYear()}-${dd(d.getMonth() + 1)}-${dd(d.getDate())}.nexell`;
+  }
+  const esObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+  const lista = (v, f) => Array.isArray(v) && v.every(f);
+  const FORMAS = {
+    "nexell.electrico.obra": (d) => esObj(d) && esObj(d.campos),
+    "nexell.termico.obra": (d) => { const x = esObj(d) ? d.estado : null;
+      return esObj(x) && esObj(x.E) && lista(x.LOC, esObj) && lista(x.CERR, esObj) && esObj(x.SOLERA) && esObj(x.REFRIG)
+        && esObj(x.E4) && lista(x.E4.generadores, (g) => esObj(g) && Number.isInteger(g.uid) && esObj(g.editado))
+        && esObj(x.E5) && esObj(x.E5.circuitos) && esObj(x.E5.fechas) && esObj(x.E5.medidosPorGen); },
+    "nexell.unifilar.obra": (d) => esObj(d) && esObj(d.E) && Array.isArray(d.E.cuadros) && esObj(d.E.inst),
+    "nexell.hidraulico.obra": (d) => { if (!esObj(d) || !lista(d.piezas, (x) => esObj(x) && typeof x.tipo === "string" && Number.isInteger(x.x) && Number.isInteger(x.y))) return false;
+      const ids = new Set(d.piezas.map((x) => String(x.id))), boca = (k) => typeof k === "string" && k.indexOf(".") > 0 && ids.has(k.slice(0, k.indexOf(".")));
+      return lista(d.tubos, (t) => esObj(t) && boca(t.a) && boca(t.b)); },
+    "nexell.foto_cuadro.obra": (d) => esObj(d) && Array.isArray(d.lista),
+    "nexell.foto_instalacion.obra": (d) => esObj(d) && Array.isArray(d.sala) && Array.isArray(d.colector),
+    "nexell.gas.obra": esObj,
+    "nexell.irve.obra": esObj,
+    "nexell.aumento.obra": esObj,
+    "nexell.fv.obra": esObj,
+    "nexell.presupuesto.obra": esObj,
+    "nexell.calculadora_cable.obra": (d) => esObj(d) && d.campos !== null && typeof d.campos === "object",
+  };
+  for (const k of BANCOS) FORMAS[k] = FORMAS["nexell.hidraulico.obra"];
+  for (const k of Object.values(PRESUPUESTO_DE)) FORMAS[k] = FORMAS[PRESUPUESTO];
+  const SU_PAGINA = { "nexell.hidraulico.obra": "el esquema hidráulico" }, COMPROBADORES = {};
+  function comprobador(clave, fn) { if (typeof fn === "function") COMPROBADORES[clave] = fn; }
+  function parteBuena(clave, pv) {
+    if (!esObj(pv) || pv.formato !== FORMATO || !esObj(pv.datos)) return false;
+    const f = FORMAS[clave];
+    if (f && !f(pv.datos)) return false;
+    if (COMPROBADORES[clave]) { try { return !!COMPROBADORES[clave](JSON.parse(JSON.stringify(pv.datos))); } catch (e) { return false; } }
+    return SU_PAGINA[clave] ? "pendiente" : true;
+  }
+  function partesDeCopia(entrada) {
+    const partes = {}, fuera = [];
+    if (!esObj(entrada)) return { error: "La copia está dañada: no se ha recuperado nada." };
+    try {
+      for (const [k, v] of Object.entries(entrada)) {
+        if (!CLAVES_OBRA.includes(k)) { fuera.push(k); continue; }       // de otra versión: se dice, no entra
+        if (typeof v !== "string") return { error: "La copia está dañada: no se ha recuperado nada." };
+        const pv = JSON.parse(v);
+        const buena = parteBuena(k, pv);
+        if (buena === "pendiente") return { error: `Esta copia lleva ${SU_PAGINA[k]}: recupérala desde «Mis obras» en ${SU_PAGINA[k]}, que es donde se puede comprobar. No se ha recuperado nada.`, pendiente: k };
+        if (!buena) return { error: `La copia está dañada (${NOMBRE_HERR[k] || k}): no se ha recuperado nada.` };
+        partes[k] = JSON.stringify(k === "nexell.electrico.obra" ? sinProto(JSON.parse(v)) : limpia(JSON.parse(v)));
+      }
+    } catch (e) { return { error: "La copia está dañada: no se ha recuperado nada." }; }
+    return { partes, fuera };
+  }
+  function recuperarCopia(texto) {
+    const a = alm();
+    if (!a) return { error: "Este navegador no deja guardar obras." };
+    let o = null;
+    try { o = JSON.parse(texto); } catch (e) { o = null; }
+    const noEs = { error: "Ese archivo no es una copia de obra de «Mis obras»." }, danada = { error: "La copia está dañada: no se ha recuperado nada." };
+    const sinDatos = { error: "La copia no tiene datos de ninguna herramienta." };
+    if (!esObj(o) || o.tipo !== TIPO_COPIA) return noEs;
+    const id = nuevoId(), ahora = new Date().toISOString();
+    let r = null, fuera = [];
+    if (o.formato === FORMATO) {
+      if (!esObj(o.partes)) return noEs;
+      const p = partesDeCopia(o.partes);
+      if (p.error) return p;
+      fuera = p.fuera;
+      let act = null;
+      try { act = typeof o.activa === "string" ? limpia(JSON.parse(o.activa)) : null; } catch (e) { return danada; }
+      if (o.activa != null && !esObj(act)) return danada;
+      if (act && "obra" in act) act.obra = id;
+      const v = { activa: act === null ? null : JSON.stringify(act), partes: p.partes, guardado: ahora };
+      if (!Object.keys(v.partes).length && v.activa === null) return sinDatos;
+      try { r = aFormato2(v, null); if (!cuadra(v, r)) r = null; } catch (e) { r = null; }
+      if (!r) r = { formato: FORMATO, guardado: ahora, activa: v.activa, partes: v.partes };
+    } else if (o.formato === FORMATO_OBRA) {
+      const ob = o.obra;
+      if (!esObj(ob) || !Array.isArray(ob.actuaciones)) return noEs;
+      if (!obraBuena(ob)) return danada;
+      const acts = [];
+      for (const x of ob.actuaciones) {
+        const p = partesDeCopia(x.partes);
+        if (p.error) return p;
+        fuera = fuera.concat(p.fuera.filter((k) => !fuera.includes(k)));
+        try {
+          acts.push({ id: x.id, tipo: x.tipo, fecha: neutro(x.fecha), estado: x.estado, titular: esObj(x.titular) ? limpia(x.titular) : {},
+            amplia: typeof x.amplia === "string" && ID_ACT.test(x.amplia) ? x.amplia : null, base: esObj(x.base) ? limpia(x.base) : {},
+            partes: p.partes, materiales: limpia(x.materiales), impresos: Array.isArray(x.impresos) ? limpia(x.impresos) : [] });
+        } catch (e) { return danada; }
+      }
+      let prop = null, inst = null;
+      try { prop = ob.propiedad === null ? null : limpia(ob.propiedad); inst = limpia(ob.instalacion);
+        if (esObj(ob.instalacion) && esObj(ob.instalacion.electrico) && esObj(ob.instalacion.electrico.datos))
+          inst.electrico = { datos: sinProto(ob.instalacion.electrico.datos), origen: limpia(ob.instalacion.electrico.origen || {}) };
+      } catch (e) { return danada; }
+      if (prop && "obra" in prop) prop.obra = id;
+      r = { formato: FORMATO_OBRA, guardado: ahora, propiedad: prop, instalacion: inst, actuaciones: acts };
+      if (!obraBuena(r)) return danada;
+      if (prop === null && !acts.some((x) => Object.keys(x.partes).length || Object.keys(x.materiales).length)) return sinDatos;
+    } else return { error: "Esa copia es de otra versión de la aplicación y no se puede abrir aquí." };
+    const d = r.formato === FORMATO_OBRA ? desplegar(r) : r, previo = a.getItem(INDICE);
+    const nombre = nombreObra(d.activa) || (typeof o.nombre === "string" ? neutro(o.nombre).slice(0, 200) : "");
+    try {
+      a.setItem(PREF + id, JSON.stringify(r));
+      const l = indice(a);
+      l.unshift({ id, nombre, actualizado: ahora, herramientas: trabajadas(d.partes) });
+      a.setItem(INDICE, JSON.stringify(l));
+      return { id, nombre, fuera };
+    } catch (e) {
+      try { a.removeItem(PREF + id); if (previo === null) a.removeItem(INDICE); else a.setItem(INDICE, previo); } catch (e2) { /* nada */ }
+      return { error: "No cabe en este navegador: descarga una copia de alguna obra vieja, bórrala y vuelve a probar." };
+    }
+  }
+  const FORMATO_OBRA = 2, COPIA_PREVIA = "nexell.obras_copia.";
+  const ESQ = "nexell.obras_esq.";
+  const TIPOS = { electrica: "Eléctrica", ampliacion: "Ampliación o reforma", aumento_potencia: "Aumento de potencia",
+    termica: "Térmica", gas: "Gas", recarga: "Recarga de vehículo eléctrico", fotovoltaica: "Fotovoltaica", sin_tipo: "Sin tipo" };
+  const ESTADOS = { en_curso: "en curso", terminada: "terminada" };
+  const TIPO_DE = { "nexell.electrico.obra": "electrica", "nexell.unifilar.obra": "electrica", "nexell.calculadora_cable.obra": "electrica",
+    "nexell.foto_cuadro.obra": "electrica", "nexell.termico.obra": "termica", "nexell.hidraulico.obra": "termica",
+    "nexell.gas.obra": "gas", "nexell.irve.obra": "recarga", "nexell.aumento.obra": "aumento_potencia", "nexell.fv.obra": "fotovoltaica",
+    [PRESUPUESTO_DE.recarga]: "recarga", [PRESUPUESTO_DE.aumento]: "aumento_potencia", [PRESUPUESTO_DE.fotovoltaica]: "fotovoltaica",
+    [PRESUPUESTO_DE.termica]: "termica", [PRESUPUESTO_DE.gas]: "gas" };
+  const LISTA_DE = { unifilar: "electrica", termica: "termica", recarga: "recarga", aumento: "aumento_potencia", fotovoltaica: "fotovoltaica", gas: "gas" };
+  const FAMILIA = { electrica: ["nexell.electrico.obra", "nexell.unifilar.obra", "nexell.calculadora_cable.obra", "nexell.foto_cuadro.obra"],
+    termica: ["nexell.termico.obra", "nexell.hidraulico.obra"], recarga: ["nexell.irve.obra"], gas: ["nexell.gas.obra"],
+    aumento_potencia: ["nexell.aumento.obra"], fotovoltaica: ["nexell.fv.obra"] };
+  const ID_ACT = /^[\w-]{1,40}$/;
+  const clon = (x) => JSON.parse(JSON.stringify(x));
+  function canon(x) {
+    if (Array.isArray(x)) return "[" + x.map(canon).join(",") + "]";
+    if (x && typeof x === "object") return "{" + Object.keys(x).sort().map((k) => JSON.stringify(k) + ":" + canon(x[k])).join(",") + "}";
+    return JSON.stringify(x === undefined ? null : x);
+  }
+  const fechaBuena = (f) => typeof f === "string" && !isNaN(new Date(f));
+  function fechaParte(v) { try { const g = JSON.parse(v).guardado; return fechaBuena(g) ? g : null; } catch (e) { return null; } }
+  function nuevaActuacion(tipo, fecha, titular, instalacion) {
+    return { id: "a" + nuevoId().slice(1), tipo, fecha, estado: "en_curso", titular: clon(titular || {}), amplia: null,
+      base: clon((instalacion && instalacion.datos) || {}), partes: {}, materiales: {}, impresos: [] };
+  }
+  function aFormato2(v, esq) {
+    let act = null;
+    if (typeof v.activa === "string") { act = JSON.parse(v.activa); if (!esObj(act)) throw new Error("obra activa con otra forma"); }
+    else if (v.activa != null) throw new Error("obra activa con otra forma");
+    const propiedad = act ? {} : null, listas = {};
+    if (act) for (const [k, x] of Object.entries(act)) { if (k in LISTA_DE) listas[k] = x; else propiedad[k] = x; }
+    const titular = propiedad && esObj(propiedad.titular) ? propiedad.titular : {};
+    const ahora = fechaBuena(v.guardado) ? v.guardado : new Date().toISOString();
+    const r = { formato: FORMATO_OBRA, guardado: ahora, propiedad,
+      instalacion: esq && esObj(esq.instalacion) ? clon(esq.instalacion) : { datos: {} }, actuaciones: [] };
+    const enCurso = [];
+    for (const a of (esq && Array.isArray(esq.actuaciones) ? esq.actuaciones : [])) {
+      if (a.estado === "terminada") { r.actuaciones.push(clon(a)); continue; }   // foto fija: tal cual
+      const { claves, listas: ls, ...resto } = a;
+      const b = { ...clon(resto), partes: {}, materiales: {} };
+      Object.defineProperty(b, "_c", { value: { claves: claves || [], listas: ls || [] } });
+      r.actuaciones.push(b); enCurso.push(b);
+    }
+    const deTipo = (t) => enCurso.find((b) => b.tipo === t);
+    const deFamilia = (t) => enCurso.find((b) => (FAMILIA[t] || []).some((c) => c in b.partes)) || deTipo(t);
+    const crear = (t) => {
+      const b = nuevaActuacion(t, null, titular, r.instalacion);
+      for (let i = 1; r.actuaciones.some((x) => x.id === b.id) || i === 1; i++) b.id = "a-" + t + (i > 1 ? "-" + i : "");
+      Object.defineProperty(b, "_c", { value: { claves: [], listas: [], nueva: true } });
+      r.actuaciones.push(b); enCurso.push(b); return b;
+    };
+    const sueltas = [];
+    for (const k of CLAVES_OBRA) {
+      if (typeof v.partes[k] !== "string") continue;
+      const b = enCurso.find((x) => x._c.claves.includes(k)) || (TIPO_DE[k] && (deFamilia(TIPO_DE[k]) || crear(TIPO_DE[k])));
+      if (b) b.partes[k] = v.partes[k]; else sueltas.push(k);
+    }
+    for (const [n, x] of Object.entries(listas)) {
+      const b = enCurso.find((y) => y._c.listas.includes(n)) || deFamilia(LISTA_DE[n]) || crear(LISTA_DE[n]);
+      b.materiales[n] = x;
+    }
+    for (const k of sueltas) (deFamilia("electrica") || enCurso[0] || crear("sin_tipo")).partes[k] = v.partes[k];
+    for (const b of enCurso) if (b._c.nueva) {
+      const fs = Object.values(b.partes).map(fechaParte).filter(Boolean).sort();
+      b.fecha = fs.length ? fs[fs.length - 1] : ahora;
+    }
+    r.actuaciones = r.actuaciones.filter((b) => b.estado === "terminada" || Object.keys(b.partes).length || Object.keys(b.materiales).length);
+    return JSON.parse(JSON.stringify(r));
+  }
+  function desplegar(r) {
+    const partes = {}, listas = {};
+    for (const a of r.actuaciones) if (a.estado === "en_curso") { Object.assign(partes, a.partes); Object.assign(listas, a.materiales); }
+    const activa = r.propiedad ? JSON.stringify({ ...r.propiedad, ...listas }) : Object.keys(listas).length ? JSON.stringify(listas) : null;
+    return { activa, partes };
+  }
+  function cuadra(v, r) {
+    const d = desplegar(r), pa = (t) => (typeof t === "string" ? JSON.parse(t) : null);
+    try { return canon({ a: pa(v.activa), p: v.partes || {} }) === canon({ a: pa(d.activa), p: d.partes }); } catch (e) { return false; }
+  }
+  function esqueleto(r) {
+    return { instalacion: clon(r.instalacion), actuaciones: r.actuaciones.map((a) => a.estado === "terminada" ? clon(a)
+      : { ...clon(a), partes: {}, materiales: {}, claves: Object.keys(a.partes), listas: Object.keys(a.materiales) }) };
+  }
+  function obraBuena(r) {
+    if (!esObj(r) || !(r.propiedad === null || esObj(r.propiedad)) || !esObj(r.instalacion) || !Array.isArray(r.actuaciones)) return false;
+    const vistas = new Set(), ids = new Set();
+    for (const a of r.actuaciones) {
+      if (!esObj(a) || typeof a.id !== "string" || !ID_ACT.test(a.id) || ids.has(a.id) || !(a.tipo in TIPOS) || !(a.estado in ESTADOS)
+        || !fechaBuena(a.fecha) || !esObj(a.partes) || !esObj(a.materiales)) return false;
+      ids.add(a.id);
+      if (!Object.values(a.partes).every((x) => typeof x === "string") || !Object.keys(a.materiales).every((n) => n in LISTA_DE)) return false;
+      if (a.estado === "en_curso") for (const k of Object.keys(a.partes).concat(Object.keys(a.materiales).map((n) => "lista." + n))) {
+        if (vistas.has(k)) return false; vistas.add(k);
+      }
+    }
+    return true;
+  }
+  const v1Bueno = (o) => esObj(o) && o.formato === FORMATO && esObj(o.partes) && Object.values(o.partes).every((x) => typeof x === "string");
+  const v2Lleno = (o) => esObj(o) && o.formato === FORMATO_OBRA && !o.abierta && obraBuena(o);
+  function migrar(a, id) {
+    const k = PREF + id, kc = COPIA_PREVIA + id;
+    const lee = (c) => { try { return JSON.parse(a.getItem(c) || "null"); } catch (e) { return null; } };
+    const previa = a.getItem(kc), vp = previa === null ? null : lee(kc);
+    if (previa !== null) {
+      const ahora = lee(k), legible = v1Bueno(ahora) || v2Lleno(ahora) || (esObj(ahora) && ahora.abierta === true);
+      if (legible) { try { a.removeItem(kc); } catch (e) { /* se queda: no estorba, y la próxima vez se vuelve a mirar */ } }
+      else if (v1Bueno(vp)) { try { a.setItem(k, previa); a.removeItem(kc); } catch (e) { return false; } }
+    }
+    const raw = a.getItem(k), v = lee(k);
+    if (v2Lleno(v)) return true;
+    if (!v1Bueno(v)) return false;
+    let r = null;
+    try { r = aFormato2(v, esqueletoGuardado(a, id)); } catch (e) { return false; }
+    if (!cuadra(v, r)) return false;
+    try {
+      a.setItem(kc, raw);
+      if (a.getItem(kc) !== raw) throw new Error("la copia previa no cuadra");
+      a.setItem(k, JSON.stringify(r));
+      const leido = lee(k);
+      if (!leido || canon(leido) !== canon(r) || !cuadra(v, leido)) throw new Error("la obra nueva no cuadra");
+      a.removeItem(kc);
+      try { a.removeItem(ESQ + id); } catch (e) { /* no estorba */ }
+      return true;
+    } catch (e) {
+      try { a.setItem(k, raw); } catch (e2) { try { a.removeItem(kc); a.setItem(k, raw); } catch (e3) { /* cabía antes */ } return false; }
+      try { a.removeItem(kc); } catch (e4) { /* la copia previa se queda: la próxima vez manda ella */ }
+      return false;
+    }
+  }
+  function esqueletoAbierta(a, id) {
+    let o = null;
+    try { o = JSON.parse(a.getItem(PREF + id) || "null"); } catch (e) { o = null; }
+    if (esObj(o) && o.formato === FORMATO_OBRA && o.abierta && esObj(o.esqueleto)) return o.esqueleto;
+    if (v2Lleno(o)) return esqueleto(o);
+    return esqueletoGuardado(a, id);
+  }
+  function esqueletoGuardado(a, id) {
+    let e = null;
+    try { e = JSON.parse(a.getItem(ESQ + id) || "null"); } catch (x) { e = null; }
+    return esObj(e) && esObj(e.instalacion) && Array.isArray(e.actuaciones) && e.actuaciones.every(esObj) ? e : null;
+  }
+  function apuntarAbierta(a, id, esq, ahora) {
+    const kp = PREF + id, ke = ESQ + id, antes = { [kp]: a.getItem(kp), [ke]: a.getItem(ke) };
+    const t = JSON.stringify({ formato: FORMATO_OBRA, guardado: ahora, abierta: true, esqueleto: esq }), e = esq ? JSON.stringify(esq) : null;
+    try {
+      let puesta = e === null;
+      if (!puesta) { try { a.setItem(ke, e); puesta = true; } catch (x) { /* cabrá cuando el apunte sustituya al registro entero */ } }
+      a.setItem(kp, t);
+      if (!puesta) a.setItem(ke, e);
+      if (e === null) a.removeItem(ke);
+      if (a.getItem(kp) !== t || a.getItem(ke) !== e) throw new Error("no se ha guardado igual");
+    } catch (x) { poner(a, antes); throw x; }
+  }
+  function obraSuelta(a, id) {
+    const o = id === a.getItem(ACTUAL) || aMedias(a) ? null : leeJson(a, PREF + id), e = esObj(o) && o.abierta === true ? o.esqueleto || esqueletoGuardado(a, id) : null;
+    if (!esObj(e) || !Array.isArray(e.actuaciones) || !e.actuaciones.length || !e.actuaciones.every((x) => esObj(x) && x.estado === "terminada")) return null;
+    try { const r = aFormato2({ activa: null, partes: {}, guardado: o.guardado }, e); return v2Lleno(r) ? r : null; } catch (x) { return null; }
+  }
+  function obraDe(a, id) {
+    if (id === ABIERTA || id === a.getItem(ACTUAL)) {
+      try { return aFormato2({ activa: a.getItem(ACTIVA), partes: partesAbiertas(a) }, id === ABIERTA ? null : esqueletoAbierta(a, id)); }
+      catch (e) { return null; }
+    }
+    let o = null;
+    try { o = JSON.parse(a.getItem(PREF + id) || "null"); } catch (e) { o = null; }
+    if (v2Lleno(o)) return o;
+    if (v1Bueno(o)) { try { const r = aFormato2(o, esqueletoGuardado(a, id)); return cuadra(o, r) ? r : null; } catch (e) { return null; } }
+    return obraSuelta(a, id);
+  }
+  function actuaciones(id) {
+    const a = alm(), r = a && obraDe(a, id);
+    if (!r) return [];
+    return r.actuaciones.slice().sort((x, y) => String(y.fecha).localeCompare(String(x.fecha))).map((x) => ({
+      id: x.id, tipo: x.tipo, nombre: TIPOS[x.tipo], estado: x.estado, fecha: x.fecha,
+      herramientas: Object.keys(x.partes).map((k) => NOMBRE_HERR[k] || k) }));
+  }
+
+  const HERR_DE_TIPO = { electrica: "nexell.electrico.obra", ampliacion: "nexell.electrico.obra", aumento_potencia: "nexell.aumento.obra",
+    fotovoltaica: "nexell.fv.obra", recarga: "nexell.irve.obra", termica: "nexell.termico.obra", gas: "nexell.gas.obra" };
+  const PAGINA_DE_TIPO = { electrica: "asistente-instalacion-electrica", ampliacion: "asistente-instalacion-electrica",
+    aumento_potencia: "aumento-de-potencia", fotovoltaica: "asistente-fv",
+    recarga: "asistente-irve", termica: "asistente-instalacion-termica", gas: "asistente-gas" };
+  const Inst = () => (typeof NexellInstalacion !== "undefined" ? NexellInstalacion : null);
+  let terminadaAqui = false;   // en esta pestaña se ha terminado la actuación que tenía la página: ya no guarda (foto fija)
+  const PINTORES = [];          // los indicadores de guardado de esta página, para decirlo al momento
+  function abiertaEntera(a) {
+    const id = a.getItem(ACTUAL);
+    if (!id || !ID_ACT.test(id)) return null;
+    try { const r = aFormato2({ activa: a.getItem(ACTIVA), partes: partesAbiertas(a) }, esqueletoAbierta(a, id)); return obraBuena(r) ? { id, r } : null; }
+    catch (e) { return null; }
+  }
+  function empezarActuacion(tipo) {
+    const a = alm();
+    if (!a || !(tipo in HERR_DE_TIPO)) return { error: "Ese tipo de actuación no se puede empezar aquí." };
+    if (!archivar()) return { error: "No se ha podido guardar la obra (¿el navegador no tiene sitio?): no se empieza otra actuación." };
+    const o = abiertaEntera(a);
+    if (!o) return { error: "Abre antes la obra en la que va la actuación." };
+    const clave = HERR_DE_TIPO[tipo], ya = o.r.actuaciones.find((x) => x.estado === "en_curso" && clave in x.partes);
+    if (ya) return { error: `«${TIPOS[ya.tipo]}» sigue en curso en esta obra: termínala antes de empezar otra con la misma herramienta.` };
+    const ahora = new Date().toISOString(), titular = o.r.propiedad && esObj(o.r.propiedad.titular) ? o.r.propiedad.titular : {};
+    const act = nuevaActuacion(tipo, ahora, titular, o.r.instalacion);
+    const I = Inst(), semilla = I && clave === I.ELECTRICO ? I.parteElectrico(tipo, o.r.instalacion, ahora) : null;
+    const esq = esqueleto(o.r);
+    esq.actuaciones.push({ ...act, claves: [], listas: [] });
+    const noCabe = { error: "No cabe en el navegador: no se ha empezado la actuación." };
+    if (semilla) { o.r.actuaciones.push({ ...act, partes: { [clave]: semilla } }); if (!cambiarLaAbierta(a, o.id, o.r, act.id)) return noCabe; }
+    else { try { apuntarAbierta(a, o.id, esq, ahora); } catch (e) { return noCabe; } }
+    return { pagina: PAGINA_DE_TIPO[tipo], actuacion: act.id };
+  }
+  function terminarActuacion(actId) {
+    const a = alm();
+    if (!a) return { error: "Este navegador no deja guardar obras." };
+    if (!archivar()) return { error: "No se ha podido guardar la obra (¿el navegador no tiene sitio?): no se termina nada." };
+    const o = abiertaEntera(a), x = o && o.r.actuaciones.find((y) => y.id === actId);
+    if (!x || x.estado !== "en_curso") return { error: "Esa actuación no está en curso en la obra abierta." };
+    const ahora = new Date().toISOString(), r = clon(o.r), b = r.actuaciones.find((y) => y.id === actId);
+    b.estado = "terminada"; b.terminada = ahora;
+    const I = Inst(), origen = { actuacion: b.id, tipo: b.tipo, fecha: ahora };
+    for (const [k, de] of [["nexell.electrico.obra", "deElectrico"], ["nexell.irve.obra", "deRecarga"], ["nexell.aumento.obra", "deAumento"], ["nexell.fv.obra", "deFotovoltaica"]]) {
+      const pe = b.partes[k];
+      if (!I || typeof pe !== "string") continue;
+      try {
+        const cambios = I[de](JSON.parse(pe), r.instalacion), u = b.materiales.unifilar;
+        if (k === I.ELECTRICO && esObj(u) && esObj(u.ficha)) cambios.ficha = I.fichaLimpia(u.ficha);   // la ficha de su esquema: la que leen las demás
+        r.instalacion = I.aplicar(r.instalacion, cambios, origen);
+      }
+      catch (e) { return { error: `Lo del ${NOMBRE_HERR[k]} en esta actuación no se entiende: no se termina.` }; }
+    }
+    const enCurso = r.actuaciones.filter((y) => y.estado === "en_curso"), tiene = b.partes[PRESUPUESTO] ? b : enCurso.find((y) => y.partes[PRESUPUESTO]);
+    const pj = tiene && tiene.partes[PRESUPUESTO], sigue = tiene !== b ? tiene : enCurso.find((y) => Object.keys(y.materiales).length);
+    if (typeof pj === "string" && presupuestoJunto(pj) && (tiene === b || llevaAlgo(pj, Object.keys(b.materiales)))) {
+      if (tiene !== b) { for (const k of Object.values(PRESUPUESTO_DE)) delete b.partes[k]; b.partes[PRESUPUESTO] = pj; }
+      if (sigue) sigue.partes[PRESUPUESTO] = sinComunes(pj);
+    } else if (typeof pj === "string" && !presupuestoJunto(pj) && llevaAlgo(pj, ["unifilar"])) {
+      const e = [b, ...enCurso].find((y) => y.materiales.unifilar);
+      if (e && e !== tiene) { e.partes[PRESUPUESTO] = pj; delete tiene.partes[PRESUPUESTO]; }
+    }
+    r.guardado = ahora;
+    if (!obraBuena(r)) return { error: "No se ha podido terminar la actuación." };
+    if (!cambiarLaAbierta(a, o.id, r)) return { error: "No cabe en el navegador: la actuación sigue en curso." };
+    return true;
+  }
+  function sinComunes(t) {
+    const o = JSON.parse(t), vacia = (p) => !p.precio && (p.id === "mo" ? !p.cantidad : p.id === "leg" && String(p.cantidad) === "1");
+    if (Array.isArray(o.datos.propias)) o.datos.propias = o.datos.propias.filter((p) => p && ((p.de && !p.comun) || vacia(p)));
+    return JSON.stringify(o);
+  }
+  function llevaAlgo(t, listas) { try { const c = JSON.parse(t).datos.con; return !Array.isArray(c) || listas.some((k) => c.includes(k)); } catch (e) { return false; } }
+  function presupuestoJunto(t) { try { return JSON.parse(t).datos.junto === true; } catch (e) { return false; } }
+  function terminadas() {
+    const a = alm(), o = a && abiertaEntera(a);
+    if (!o) return [];
+    return clon(o.r.actuaciones.filter((x) => x.estado === "terminada")).sort((x, y) => String(x.terminada || x.fecha).localeCompare(String(y.terminada || y.fecha)))
+      .map((x) => ({ id: x.id, tipo: x.tipo, nombre: TIPOS[x.tipo], terminada: x.terminada || x.fecha, titular: x.titular, listas: x.materiales, partes: x.partes }));
+  }
+  function instalacionDe(id) { const a = alm(), r = a && obraDe(a, id); return r ? clon(r.instalacion) : null; }
+  function fichaActual() {
+    try { const a = alm(), id = a && a.getItem(ACTUAL), I = Inst(), i = id && I ? instalacionDe(id) : null; return i ? I.fichaDe(i) : null; } catch (e) { return null; }
+  }
+
+  const TOPE_AVISO = 4 * 1024 * 1024;
+  function ocupado() {
+    const a = alm();
+    if (!a) return 0;
+    let n = 0;
+    try { for (let i = 0; i < a.length; i++) { const k = a.key(i); if (k && k.startsWith("nexell.")) n += 2 * (k.length + (a.getItem(k) || "").length); } }
+    catch (e) { /* lo contado */ }
+    return n;
+  }
+
+  const NEUTRO = { "<": "\u2039", ">": "\u203a", '"': "\u201d" };
+  const neutro = (t) => t.replace(/[<>"]/g, (c) => NEUTRO[c]);
+  function sinProto(x, prof) {
+    const n = prof || 0;
+    if (n > 40) throw new Error("datos anidados de más");
+    if (typeof x === "number") return Number.isFinite(x) ? x : null;
+    if (Array.isArray(x)) return x.map((v) => sinProto(v, n + 1));
+    if (!x || typeof x !== "object") return x;
+    const o = {};
+    for (const [k, v] of Object.entries(x)) if (!["__proto__", "constructor", "prototype"].includes(k)) o[k] = sinProto(v, n + 1);
+    return o;
+  }
+  function limpia(x, prof) {
+    const n = prof || 0;
+    if (n > 40) throw new Error("datos anidados de más");
+    if (typeof x === "string") return neutro(x);
+    if (typeof x === "number") return Number.isFinite(x) ? x : null;
+    if (x == null || typeof x === "boolean") return x;
+    if (Array.isArray(x)) return x.map((v) => limpia(v, n + 1));
+    if (typeof x !== "object") return null;
+    const o = {};
+    for (const [k, v] of Object.entries(x)) if (!["__proto__", "constructor", "prototype"].includes(k)) o[neutro(k)] = limpia(v, n + 1);
+    return o;
+  }
+
+  function hora(iso) {
+    const d = new Date(iso);
+    if (isNaN(d)) return "";
+    const dd = (n) => String(n).padStart(2, "0");
+    return `${dd(d.getDate())}/${dd(d.getMonth() + 1)}/${d.getFullYear()} ${dd(d.getHours())}:${dd(d.getMinutes())}`;
+  }
+
+  const LANZADOR = "nexell.lanzador";
+  function lanzadorDeEstaPestana(loc, referente, almacen) {
+    let d = null;
+    try { d = JSON.parse(almacen.getItem(LANZADOR) || "null"); } catch (e) { return null; }
+    if (!d || typeof d.url !== "string" || !Array.isArray(d.paginas)) return null;
+    let ref = null;
+    try { ref = referente ? new URL(referente) : null; } catch (e) { ref = null; }
+    const aqui = loc.pathname;
+    const dentro = ref
+      ? ref.origin === loc.origin && (ref.pathname === d.url || d.paginas.indexOf(ref.pathname) >= 0)
+      : d.paginas.indexOf(aqui) >= 0 || d.url === aqui;
+    try {
+      if (!dentro) { almacen.removeItem(LANZADOR); return null; }
+      if (d.paginas.indexOf(aqui) < 0) { d.paginas.push(aqui); almacen.setItem(LANZADOR, JSON.stringify(d)); }
+    } catch (e) { /* sin almacenamiento: se usa igualmente */ }
+    return d.url;
+  }
+
+  function taparPagina(doc, guardada, sinGuardar, alSeguir) {
+    if (doc.getElementById("nxOtraObra")) return;
+    const hoja = doc.createElement("style");
+    hoja.textContent = "body>:not(#nxOtraObra){display:none!important}"
+      + "#nxOtraObra{max-width:34rem;margin:12vh auto;padding:0 20px;font:1rem/1.5 'Helvetica Neue',Helvetica,Arial,sans-serif;color:#0F2436}"
+      + "#nxOtraObra h1{font-size:1.4rem;line-height:1.25;margin:0 0 12px;color:inherit}#nxOtraObra p{margin:0 0 20px}"
+      + "#nxOtraObra button{font:inherit;font-weight:600;min-height:44px;padding:10px 18px;border:0;border-radius:4px;background:#0F2436;color:#FFF;cursor:pointer}"
+      + "body{display:block!important;background:#FFF!important}";
+    const caja = doc.createElement("main"), h = doc.createElement("h1"), p = doc.createElement("p"), b = doc.createElement("button");
+    caja.id = "nxOtraObra"; caja.setAttribute("role", "alert");
+    h.textContent = "Ahora tienes abierta otra obra";
+    p.textContent = (guardada ? "La que había aquí sigue en «Mis obras»." : "La que había aquí ya no se ve en esta página.")
+      + (sinGuardar ? " Lo último que escribiste en ella no llegó a guardarse." : "");
+    b.type = "button"; b.textContent = "Ver aquí la obra abierta ahora";
+    b.addEventListener("click", () => { alSeguir(); doc.defaultView.location.reload(); });
+    caja.append(h, p, b);
+    doc.querySelectorAll("dialog[open]").forEach((x) => x.close());   // una ventana abierta dejaría el botón sin poder pulsarse
+    if (doc.activeElement && doc.activeElement.blur) doc.activeElement.blur();
+    doc.head.append(hoja); doc.body.prepend(caja); b.focus();
+  }
+
+  function sinRecordar(win) {
+    const todos = () => win.document.querySelectorAll("input, select, textarea, form").forEach((e) => e.setAttribute("autocomplete", "off"));
+    win.addEventListener("pagehide", todos, true); win.addEventListener("beforeunload", todos, true);
+    win.addEventListener("input", (ev) => { if (ev.target.setAttribute) ev.target.setAttribute("autocomplete", "off"); }, true);
+  }
+
+  const AVISO_SAFARI = "Safari puede borrar lo guardado si pasan 7 días sin usar la app: descarga la copia en «Mis obras» o añade la app a la pantalla de inicio.";
+  function borraALos7Dias(nav, win) {
+    try {
+      const movil = /iP(hone|ad|od)/.test(nav.userAgent || "") || (/Macintosh/.test(nav.userAgent || "") && nav.maxTouchPoints > 1);
+      return movil && nav.standalone !== true && !(win.matchMedia && win.matchMedia("(display-mode: standalone)").matches);
+    } catch (e) { return false; }
+  }
+  let pedido = null;
+  function almacenFijo(nav) {
+    if (pedido) return pedido;
+    const s = nav && nav.storage;
+    if (!s || !s.persist || !s.persisted || /Firefox\//.test(nav.userAgent || "")) return Promise.resolve(false);
+    pedido = Promise.resolve().then(() => s.persisted()).then((ya) => ya || s.persist()).then(Boolean).catch(() => false);
+    return pedido;
+  }
+
+  function crear(op) {
+    const doc = document, el = op.el;
+    if (doc.querySelectorAll && window.addEventListener) sinRecordar(window);
+    let inicio = op.inicio;
+    try {
+      const lz = lanzadorDeEstaPestana(window.location, doc.referrer, window.sessionStorage);
+      if (lz) { inicio = lz; el.inicio.setAttribute("href", lz); el.inicio.title = "Inicio: vuelve a la aplicación (si hay cambios sin guardar, pregunta antes de salir)"; }
+    } catch (e) { /* sin sessionStorage: el Inicio de siempre */ }
+    let sucio = false, guardadoEn = null, cargando = false, saliendo = false, destino = null, falloPropio = false, visto = null, chocando = false, otra = false, noRecuperada = false, lleno = false, traida = false;
+    let almacen = null;
+    if (op.obra) alm();                                     // un cambio de obra que se quedó a medias se acaba antes de leer nada
+    try { almacen = window.localStorage; almacen.getItem(op.clave); } catch (e) { almacen = null; }
+    const actualAhora = () => { try { return almacen ? almacen.getItem(ACTUAL) : null; } catch (e) { return null; } };
+    let obraId = op.obra ? actualAhora() : null, cambiada = false;
+    const otraObra = () => {
+      if (!op.obra || cambiada) return cambiada;
+      const act = actualAhora();
+      if (obraId === null) { obraId = act; return false; }
+      if (act !== obraId) { cambiada = true; clearTimeout(temporizador); pintar(); tapar(); }
+      return cambiada;
+    };
+    function tapar() {
+      if (saliendo) return;                                 // esta misma pestaña cambia de obra: ya se está yendo
+      taparPagina(document, obras().some((o) => o.id === obraId), sucio, () => { saliendo = true; });
+      window.dispatchEvent(new CustomEvent("nexell-otra-obra"));   // «Crear la obra hablando» lleva la herramienta en un marco
+    }
+
+    const escrito = () => { try { return almacen ? almacen.getItem(op.clave) : null; } catch (e) { return null; } };
+    const datosDe = (raw) => { try { const o = JSON.parse(raw); return o && o.formato === FORMATO && o.datos ? o : null; } catch (e) { return null; } };
+    function ajeno() {
+      const raw = escrito();
+      if (!op.alChocar || raw === null || raw === visto) return null;
+      const otro = datosDe(raw);
+      return otro && JSON.stringify(otro.datos) === JSON.stringify(op.leer()) ? null : { raw, otro };
+    }
+
+    function pintar() {
+      const t = el.indicador, fallo = falloPropio || !!(op.fallo && op.fallo());
+      t.classList.toggle("sucio", sucio);
+      t.classList.toggle("fallo", fallo);
+      t.textContent = terminadaAqui ? "Actuación terminada: lo de esta página ya no se guarda. Empieza otra desde «Mis obras»"
+        : cambiada ? "En otra pestaña se ha abierto otra obra: esta ya no se guarda. Recarga la página para seguir"
+        : fallo && op.obra && almacen && aMedias(almacen) ? "No se ha podido guardar: el navegador no tiene sitio. Borra alguna obra vieja en «Mis obras»"
+        : fallo ? "No se ha podido guardar: el navegador no lo permite (¿ventana privada?)"
+        : noRecuperada ? "No se ha podido abrir la obra guardada (es de otra versión)"
+        : otra && op.alChocar ? "Otra pestaña ha guardado cambios distintos. Pulsa «Guardar» y elige con cuál te quedas, o conserva los dos"
+        : otra ? "Esta obra se ha cambiado en otra pestaña: recarga para ver lo último, o guarda aquí para quedarte con esto"
+        : lleno ? "Guardada, pero no cabe en «Mis obras»: borra alguna obra vieja"
+        : sucio ? "Cambios sin guardar"
+        : (op.sinCambios && op.sinCambios()) || (guardadoEn ? "Guardado " + hora(guardadoEn)
+        : "Sin cambios");
+      pintarSafari();
+      t.classList.toggle("fallo", terminadaAqui || cambiada || fallo || noRecuperada || otra || lleno);
+      el.indicador.dataset.estado = cambiada ? "otra_obra" : fallo ? "fallo" : noRecuperada ? "no_recuperada" : otra ? "otra_pestana" : sucio ? "sucio" : guardadoEn ? "guardado" : "vacio";
+    }
+    PINTORES.push(pintar);
+    let nota = null;
+    function pintarSafari() {
+      if (!op.obra || !guardadoEn || nota || !el.indicador.after || !borraALos7Dias(window.navigator, window)) return;
+      nota = doc.createElement("span"); nota.className = "nx-safari"; nota.id = "nxSafari";
+      const [antes, despues] = AVISO_SAFARI.split("«Mis obras»"), b = doc.createElement("button");
+      b.type = "button"; b.textContent = "«Mis obras»";
+      b.addEventListener("click", () => { const m = doc.getElementById("bObras"); if (m) m.click(); });
+      nota.append(antes, b, despues);
+      el.indicador.after(nota);
+    }
+    let temporizador = null;
+    let soloAMano = false;
+    const auto = () => (op.autoguardar === true || (op.obra && op.autoguardar !== false)) && !soloAMano && !cambiada && !otra;
+    let tocada = false;
+    const soloMirando = () => {
+      if (tocada || !op.obra || !almacen) return false;
+      try {
+        if (almacen.getItem(op.clave) !== null) return false;
+        const id = almacen.getItem(ACTUAL), r = id && obraDe(almacen, id);
+        if (!r || !r.actuaciones.length) return false;
+        return !([PRESUPUESTO, ...Object.values(PRESUPUESTO_DE)].includes(op.clave) && r.actuaciones.some((x) => x.estado === "en_curso"));
+      } catch (e) { return false; }
+    };
+    const toca = (ev) => {
+      const t = ev.target, b = ev.type === "click" ? t && t.closest && t.closest("button, label, [role=button]") : t;
+      if (b && ![el.inicio, el.nueva].includes(b) && !(el.dialogo && el.dialogo.contains(b))) tocada = true;
+    };
+    for (const n of ["input", "change", "click"]) if (doc.addEventListener) doc.addEventListener(n, toca, true);
+    function cambio(opc) {
+      if (cargando || soloMirando()) return;
+      soloAMano = !!(opc && opc.sinAutoguardar);
+      traida = !!(opc && opc.traida) && !guardadoEn;
+      if (!sucio) { sucio = true; pintar(); }
+      clearTimeout(temporizador);
+      if (auto()) temporizador = setTimeout(() => { if (sucio && auto()) guardar(); }, PAUSA_AUTOGUARDADO);
+    }
+    function guardar(despues, encima) {
+      if (op.obra && (!alm() || aMedias(almacen))) { falloPropio = true; pintar(); return false; }   // un cambio de obra a medias se acaba antes de escribir
+      if (terminadaAqui) { pintar(); return false; }       // lo de esta página es de una actuación ya terminada: foto fija
+      chocando = false;
+      if (otraObra()) return false;                         // otra obra abierta en otra pestaña: no se escribe encima
+      if (!almacen) { falloPropio = true; pintar(); return false; }
+      const suyo = ajeno();
+      if (suyo && suyo.raw !== encima) { chocando = true; if (suyo.otro) otra = true; pintar(); op.alChocar({ ...suyo, despues: typeof despues === "function" ? despues : null }); return false; }
+      const ahora = new Date().toISOString();
+      try {
+        const pv = { formato: FORMATO, guardado: ahora, ...(traida ? { traida: true } : {}), datos: op.leer() };
+        const ins = typeof NexellInstalacion !== "undefined" ? NexellInstalacion.foto(op.clave) : null;
+        if (ins) pv.instalacion = ins;
+        const raw = JSON.stringify(pv);
+        almacen.setItem(op.clave, raw); visto = raw;
+      } catch (e) { falloPropio = true; pintar(); return false; }
+      clearTimeout(temporizador);
+      falloPropio = false; sucio = false; soloAMano = false; otra = false; noRecuperada = false; guardadoEn = ahora; pintar();
+      if (typeof op.alGuardar === "function") { try { op.alGuardar(); } catch (e) { /* la obra ya está guardada */ } }
+      if (op.obra && !archivar()) { lleno = true; pintar(); } else lleno = false;
+      if (op.obra) {
+        const primera = obraId === null; obraId = actualAhora();      // la primera vez, la obra recién archivada
+        if (primera && obraId && typeof window !== "undefined" && window.dispatchEvent) window.dispatchEvent(new CustomEvent("nexell-obra-creada", { detail: obraId }));   // la página sabe que esa obra es la suya
+      }
+      if (op.obra) almacenFijo(window.navigator);
+      if (op.fallo) pintar();                               // alGuardar vuelve a probar lo que la página no pudo escribir
+      return true;
+    }
+    function leerGuardado() {
+      if (!almacen) return null;
+      let raw = null;
+      try { raw = almacen.getItem(op.clave); } catch (e) { return null; }
+      if (raw === null) return null;
+      try {
+        const o = JSON.parse(raw);
+        return o && o.formato === FORMATO && o.datos ? o : { ilegible: true };
+      } catch (e) { return { ilegible: true }; }
+    }
+    function recuperar() {
+      const o = leerGuardado(), raw = escrito();
+      if (!o) { pintar(); return false; }
+      if (o.ilegible) { noRecuperada = true; pintar(); return false; }
+      cargando = true;
+      try { op.restaurar(o.datos); }
+      catch (e) { noRecuperada = true; pintar(); return false; }       // la copia se queda como está: no se borra nada
+      finally { cargando = false; }
+      visto = raw; if (op.alChocar) { otra = false; noRecuperada = false; falloPropio = false; }
+      sucio = false; guardadoEn = o.guardado; traida = o.traida === true; pintar();
+      return true;
+    }
+    function apartar() {
+      if (!sucio && !guardadoEn) return true;
+      if (sucio && !guardar()) return false;
+      if (otraObra() || !nuevaObra()) return false;
+      obraId = null; guardadoEn = null; sucio = false; otra = false; traida = false; pintar();
+      return true;
+    }
+    function reabrir(id) {
+      if (sucio && !guardar()) return false;
+      if (otraObra() || !abrirObra(id)) return false;
+      obraId = actualAhora(); otra = false; lleno = false;
+      return recuperar();
+    }
+    function ir(url) { saliendo = true; window.location.href = url; }
+    let modo = null;
+    function abrir(m, texto) {
+      modo = m;
+      const d = el.dialogo;
+      d.querySelector("[data-texto]").textContent = texto;
+      d.querySelector('[data-acc="guardar_salir"]').hidden = m !== "salir";
+      d.querySelector('[data-acc="salir"]').hidden = m !== "salir";
+      d.querySelector('[data-acc="nueva"]').hidden = m !== "nueva";
+      d.querySelector('[data-acc="nueva"]').textContent = op.obra ? "Empezar otra obra" : "Borrar y empezar otra";
+      d.querySelector('[data-acc="cancelar"]').textContent = m === "nueva" ? "Seguir con esta obra" : "Seguir en la obra";
+      if (typeof d.showModal === "function") d.showModal(); else d.setAttribute("open", "");
+    }
+    function cerrarDialogo() { modo = null; if (typeof el.dialogo.close === "function") el.dialogo.close(); else el.dialogo.removeAttribute("open"); }
+    function pedirSalida(url) {
+      if (sucio && auto()) guardar();     // autoguardado: se guarda y se sale
+      if (!sucio) return ir(url);
+      destino = url;
+      abrir("salir", "Tienes cambios sin guardar en esta obra. ¿Qué quieres hacer?");
+    }
+
+    el.inicio.addEventListener("click", (ev) => { ev.preventDefault(); pedirSalida(inicio); });
+    el.guardar.addEventListener("click", () => { guardar(); });
+    el.guardarSalir.addEventListener("click", () => { if (guardar(() => ir(inicio))) ir(inicio); });   // el de la cabecera siempre va al inicio (Codex PR 252)
+    if (el.nueva) el.nueva.addEventListener("click", () => {
+      if (!sucio && !guardadoEn && (!op.obra || obraVacia())) return;
+      if (sucio && auto()) guardar();
+      abrir("nueva", op.obra ? "¿Empezar otra obra? Esta queda guardada en «Mis obras» y todas las herramientas empiezan otra vacía."
+        : "¿Empezar otra obra? Se borra la obra guardada en este navegador" + (sucio ? " y los cambios sin guardar." : "."));
+    });
+    el.dialogo.addEventListener("click", (ev) => {
+      const b = ev.target.closest("button[data-acc]");
+      if (!b) return;
+      const acc = b.dataset.acc;
+      if (acc === "cancelar") { destino = null; return cerrarDialogo(); }   // la salida cancelada no se queda pendiente
+      if (acc === "guardar_salir" && !guardar(() => ir(destino || inicio))) {           // si no se pudo guardar, no se sale y se dice aquí mismo
+        if (chocando) return cerrarDialogo();                // lo pregunta la página (alChocar)
+        el.dialogo.querySelector("[data-texto]").textContent = "No se ha podido guardar: el navegador no lo permite (¿ventana privada?). Puedes salir sin guardar o seguir en la obra.";
+        return;
+      }
+      if (acc === "nueva" && op.obra) {
+        if (sucio && !guardar()) {   // los últimos cambios no se han guardado: no se archiva una copia vieja (Codex PR 264)
+          el.dialogo.querySelector("[data-texto]").textContent = cambiada
+            ? "En otra pestaña se ha abierto otra obra: recarga la página antes de empezar otra."
+            : "No se han podido guardar los últimos cambios (el navegador no tiene sitio): no se empieza otra obra para no perderlos. Borra alguna obra vieja en «Mis obras».";
+          b.hidden = true; return;             // repetirlo no haría nada
+        }
+        if (!nuevaObra()) {   // si la de ahora no cabe en «Mis obras», no se tira: se dice y se sigue en ella
+          el.dialogo.querySelector("[data-texto]").textContent = "No se puede archivar esta obra: el navegador no tiene sitio. Borra alguna obra vieja en «Mis obras».";
+          b.hidden = true; return;             // repetirlo no haría nada
+        }
+      } else if (acc === "nueva" && almacen) { try { almacen.removeItem(op.clave); } catch (e) { /* nada que borrar */ } }
+      if (acc === "nueva" && typeof op.alNueva === "function") { try { op.alNueva(); } catch (e) { /* nada */ } }
+      const url = acc === "nueva" ? window.location.pathname + window.location.search : destino;
+      cerrarDialogo();
+      ir(url);
+    });
+    window.addEventListener("storage", (ev) => {
+      if (op.alChocar && (ev.key === op.clave || ev.key === null)) {
+        if (escrito() === null && guardadoEn) { guardadoEn = visto = null; otra = false; sucio = true; }   // la otra lo ha borrado: aquí ya no está guardado
+        else otra = !!ajeno();
+        pintar();
+      } else if (ev.key === op.clave) { otra = true; clearTimeout(temporizador); pintar(); }
+      if (op.obra && (ev.key === ACTUAL || ev.key === null)) otraObra();
+    });
+    window.addEventListener("pageshow", () => { saliendo = false; if (op.obra) otraObra(); });
+    window.addEventListener("pagehide", () => { if (sucio && auto()) guardar(); });
+    window.addEventListener("beforeunload", (ev) => {
+      if (sucio && auto() && !saliendo) guardar();
+      if (!sucio || saliendo) return;
+      ev.preventDefault();
+      ev.returnValue = "";                                  // el navegador muestra su propio aviso
+      return "";
+    });
+    pintar();
+    if (op.obra) montarObras(el, () => !sucio || guardar());
+    else { const b = document.getElementById("bObras"); if (b) b.hidden = true; }   // la calculadora no es una obra
+    const obraDeEstaPestana = () => { if (!op.obra) return null; otraObra(); return obraId; };
+    return { cambio, guardar, guardarEncima: (raw, despues) => guardar(despues, raw), recuperar, pedirSalida, apartar, reabrir, pintar, get sucio() { return sucio; }, get guardadoEn() { return guardadoEn; }, get obra() { return obraDeEstaPestana(); } };
+  }
+
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  function montarObras(el, antes) {
+    const b = document.getElementById("bObras");
+    if (!b || b.dataset.montado) return;
+    b.dataset.montado = "1";
+    const d = document.createElement("dialog");
+    d.className = "salir nx-obras"; d.id = "dlgObras"; d.setAttribute("aria-labelledby", "dlgObrasTit");
+    document.body.appendChild(d);
+    function pintarLista(msg) {
+      const l = obras();
+      if (!obraVacia() && !l.some((o) => o.abierta))
+        l.unshift({ id: ABIERTA, nombre: nombreObra(alm() && alm().getItem(ACTIVA)) || "Obra abierta", abierta: true, sinLista: true });
+      d.innerHTML = `<h2 id="dlgObrasTit">Mis obras</h2>
+        <p class="nota">Cada obra se guarda sola en este navegador, con lo de todas las herramientas. Al abrir una, todas pasan a ella.</p>
+        ${msg ? `<p class="err" role="alert">${esc(msg)}</p>` : ""}
+        ${l.length ? `<ul class="lista">${l.map((o) => { const acts = actuaciones(o.id); return `<li data-id="${esc(o.id)}"><span><b>${esc(o.nombre || "Obra sin titular ni dirección")}</b>
+          <small>${o.sinLista ? "No cabe en «Mis obras»: descarga su copia" : esc(hora(o.actualizado))}${!acts.length && o.herramientas && o.herramientas.length ? " · " + esc(o.herramientas.join(", ")) : ""}</small>
+          ${o.sinPasar ? `<small data-obras-sin-pasar>No se ha podido pasar al formato con actuaciones (¿el navegador no tiene sitio?): se abre como siempre y no se ha borrado nada.</small>` : ""}
+          ${acts.map((x) => `<small class="actuacion" data-actuacion="${esc(x.id)}">${esc(x.nombre)} · ${esc(ESTADOS[x.estado])} · ${esc(hora(x.fecha).slice(0, 10))}${x.herramientas.length ? " · " + esc(x.herramientas.join(", ")) : ""}${o.abierta && !o.sinLista && x.estado === "en_curso" ? ` <button type="button" data-obras="terminar" data-act="${esc(x.id)}" title="La deja como está (foto fija) y pasa sus datos a la instalación actual de la obra">Terminar</button>` : ""}</small>`).join("")}
+          ${o.abierta && !o.sinLista ? `<span class="nueva-actuacion"><label>Nueva actuación <select data-obras-tipo>${Object.keys(PAGINA_DE_TIPO).map((t) => `<option value="${t}">${esc(TIPOS[t])}</option>`).join("")}</select></label>
+            <button type="button" data-obras="actuacion" title="Abre su asistente con el titular, la dirección y la instalación actual ya puestos">Empezar</button></span>` : ""}</span>
+          <button type="button" data-obras="copia" title="Descarga un archivo con esta obra entera, para guardarlo fuera del navegador">Copia</button>
+          ${o.abierta ? `<em>Abierta</em>` : `<button type="button" data-obras="abrir">Abrir</button><button type="button" data-obras="borrar">Borrar</button>`}</li>`; }).join("")}</ul>`
+          : `<p>Aún no hay obras guardadas.</p>`}
+        <p class="nota" data-obras-ocupado>${ocupado() >= TOPE_AVISO
+          ? `<b>El navegador está casi lleno</b> (${(ocupado() / 1048576).toFixed(1).replace(".", ",")} MB de unos 5 MB). Descarga una copia de las obras que ya no uses y bórralas de aquí.`
+          : "Si se borran los datos del navegador, se borran las obras: descarga una copia de las que importen."}</p>
+        <div class="acc"><button type="button" data-obras="recuperar">Recuperar una copia</button>
+          <button type="button" data-obras="cerrar" autofocus>Cerrar</button></div>
+        <input type="file" data-obras-archivo accept=".nexell,application/json" hidden aria-label="Archivo con la copia de una obra">`;
+    }
+    d.addEventListener("click", (ev) => {
+      const x = ev.target.closest("[data-obras]");
+      if (!x) return;
+      const acc = x.dataset.obras, li = x.closest("li"), id = li && li.dataset.id;
+      if (acc === "cerrar") { d.close(); return; }
+      if (acc === "copia") {
+        const al = alm();
+        if (!antes() && al && (id === ABIERTA || id === al.getItem(ACTUAL)) && li.dataset.copiaSin !== "1") {
+          pintarLista("Los últimos cambios no se han podido guardar (¿el navegador no tiene sitio?): la copia saldría sin ellos.");
+          const b2 = d.querySelector(`li[data-id="${CSS.escape(id)}"] [data-obras="copia"]`);
+          if (b2) { b2.closest("li").dataset.copiaSin = "1"; b2.textContent = "Copia sin esos cambios"; }
+          return;
+        }
+        const t = copiaDe(id), fila = obras().find((o) => o.id === id);
+        if (!t) { pintarLista("Esa obra no tiene datos que copiar."); return; }
+        const url = URL.createObjectURL(new Blob([t], { type: "application/json" })), enl = document.createElement("a");
+        enl.href = url; enl.download = nombreCopia(fila && fila.nombre); document.body.appendChild(enl); enl.click(); enl.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+        return;
+      }
+      if (acc === "recuperar") { d.querySelector("[data-obras-archivo]").click(); return; }
+      if (acc === "terminar") {
+        if (x.dataset.confirmar !== "1") { x.dataset.confirmar = "1"; x.textContent = "¿Terminarla? Queda fija"; return; }
+        if (!antes()) { pintarLista("Los últimos cambios no se han podido guardar (¿el navegador no tiene sitio?): no se termina nada."); return; }
+        const t = terminarActuacion(x.dataset.act);
+        if (t !== true) { pintarLista(t.error); return; }
+        terminadaAqui = true;
+        for (const f of PINTORES) { try { f(); } catch (e) { /* solo es el indicador */ } }
+        pintarLista("");
+        const p = d.querySelector(".nota");
+        if (p) p.insertAdjacentHTML("afterend", `<p class="ok" role="status" data-obras-terminada>Terminada. Sus datos están en la instalación actual de la obra: la siguiente actuación parte de ellos.</p>`);
+        return;
+      }
+      if (acc === "actuacion") {
+        const tipo = d.querySelector("[data-obras-tipo]").value;
+        if (!terminadaAqui && !antes()) { pintarLista("Los últimos cambios no se han podido guardar (¿el navegador no tiene sitio?): no se empieza otra actuación."); return; }
+        const r = empezarActuacion(tipo);
+        if (r.error) { pintarLista(r.error); return; }
+        terminadaAqui = true;   // esta página ya no escribe: la nueva actuación la abre su asistente
+        const [pag, marca] = r.pagina.split("#"), ext = /\.html$/.test(window.location.pathname) ? ".html" : "";
+        const url = new URL(pag + ext + (marca ? "#" + marca : ""), window.location.href);
+        if (url.pathname === window.location.pathname) { window.location.href = url.href; window.location.reload(); }
+        else window.location.href = url.href;
+      }
+      if (acc === "borrar") {
+        if (li.dataset.confirmar !== "1") { li.dataset.confirmar = "1"; x.textContent = "¿Borrarla del todo?"; return; }
+        pintarLista(borrarObra(id) ? "" : "No se ha podido borrar.");
+        return;
+      }
+      if (acc === "abrir") {
+        if (!antes()) { pintarLista("Los últimos cambios de esta obra no se han podido guardar (¿el navegador no tiene sitio?): no se abre otra hasta que se guarden."); return; }
+        if (!abrirObra(id)) { pintarLista("No se ha podido abrir esa obra (¿el navegador no tiene sitio?). La de ahora sigue igual."); return; }
+        window.location.href = window.location.pathname + window.location.search;   // la herramienta abre la obra elegida
+      }
+    });
+    d.addEventListener("change", (ev) => {
+      const f = ev.target.closest("[data-obras-archivo]");
+      if (!f || !f.files || !f.files[0]) return;
+      f.files[0].text().then((t) => {
+        const r = recuperarCopia(t);
+        pintarLista(r.error || "");
+        if (!r.error) {
+          const p = d.querySelector(".nota"); if (p) p.insertAdjacentHTML("afterend", `<p class="ok" role="status">Recuperada: ${esc(r.nombre || "obra sin titular ni dirección")}. Pulsa «Abrir» para trabajar en ella.${r.fuera && r.fuera.length ? ` Se ha dejado fuera lo de ${r.fuera.length === 1 ? "una herramienta" : r.fuera.length + " herramientas"} que esta versión no tiene.` : ""}</p>`);
+        }
+      }, () => pintarLista("No se ha podido leer el archivo."));
+    });
+    b.addEventListener("click", () => { pintarLista(antes() ? "" : "Los últimos cambios de esta obra no se han podido guardar todavía."); if (typeof d.showModal === "function") d.showModal(); else d.setAttribute("open", ""); });
+  }
+
+  if (typeof window !== "undefined") alm();                 // al cargar cualquier página: antes de que otra pieza lea la obra
+  return { VERSION, FORMATO, FORMATO_OBRA, TIPOS, CLAVES_OBRA, actuaciones, desplegar, empezarActuacion, terminarActuacion, instalacionDe, fichaActual, terminadas, PRESUPUESTO_DE, PAGINA_DE_TIPO, LANZADOR, crear, hora, limpia, archivar, obras, nuevaObra, abrirObra, borrarObra,
+    copiaDe, recuperarCopia, parteBuena, comprobador, ocupado, lanzadorDeEstaPestana, taparPagina, borraALos7Dias, almacenFijo };
+});
+
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) module.exports = factory();
+  else root.NexellObra = factory();
+})(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+  const CLAVE = "nexell.obra.activa";
+  const FORMATO = 1;
+  const DIRECCION = ["tipo_via", "via", "numero", "bloque", "portal", "escalera", "piso", "puerta", "localidad", "provincia", "cp"];
+  const EMPLAZAMIENTO = [...DIRECCION, "referencia_catastral"];
+  const TITULAR = ["tipo_persona", "nif", "nombre", "apellido1", "apellido2", "movil", "telefono", "correo", "misma_direccion"];
+  const USOS = ["dormitorio", "estar", "cocina", "bano", "paso", "exterior", "mixto"];
+  const MAX_ESTANCIAS = 500;
+  const MAX_MATERIALES = 300;
+  const MAX_UNIFILAR = 1500000;   // caracteres de la ficha del esquema: más no cabe con holgura en el almacén del navegador
+  const NOMBRES = { termico: "el asistente térmico", electrico: "el asistente eléctrico", unifilar: "el editor del unifilar",
+    calculadora: "la calculadora de cables", gas: "el asistente de gas", irve: "el asistente de recarga", fv: "el asistente de fotovoltaica", aumento: "el aumento de potencia" };
+  const LISTAS = ["termica", "recarga", "aumento", "fotovoltaica", "gas"];   // listas de materiales sueltas, sin esquema: se tratan igual
+
+  const txt = (v) => (typeof v === "string" ? v.trim() : typeof v === "number" && isFinite(v) ? String(v) : "");
+  function limpiar(o, claves) {
+    const r = {};
+    if (!o || typeof o !== "object") return r;
+    for (const k of claves) { const v = txt(o[k]); if (v) r[k] = v; }
+    return r;
+  }
+  const vacio = (o) => !o || Object.keys(o).length === 0;
+  function normalizar(d) {
+    const t = limpiar(d && d.titular, TITULAR);
+    const dir = limpiar(d && d.titular && d.titular.direccion, DIRECCION);
+    if (!vacio(dir) && t.misma_direccion === "no") t.direccion = dir;   // la del titular solo si es otra que la de la obra
+    const e = limpiar(d && d.emplazamiento, EMPLAZAMIENTO);
+    const titularReal = Object.keys(t).some((k) => k !== "misma_direccion" && k !== "tipo_persona");
+    const n = { titular: titularReal ? t : {}, emplazamiento: e, estancias: limpiarEstancias(d && d.estancias) };
+    const u = limpiarUnifilar(d && d.unifilar);
+    if (u) n.unifilar = u;
+    for (const k of LISTAS) { const q = limpiarLista(k, d && d[k]); if (q) n[k] = q; }
+    return n;
+  }
+  function centimetros(x) {
+    if (typeof x !== "number" || !isFinite(x) || x <= 0) return null;
+    const [m, e] = x.toPrecision(14).split("e");
+    return Math.round(Number(`${m}e${Number(e || 0) + 2}`)) / 100 || null;
+  }
+  const fechaISO = (x) => { const f = txt(x); return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/.test(f) && !isNaN(Date.parse(f)) ? f : ""; };
+  function limpiarLista(k, t) {
+    const m = t && typeof t === "object" ? limpiarMateriales(t.materiales) : null;
+    return m ? { fecha: fechaISO(t.fecha), materiales: m, ...(k === "termica" && ["nueva_construccion", "reforma"].includes(t.intervencion) ? { intervencion: t.intervencion } : {}) } : null;
+  }
+  function limpiarUnifilar(u) {
+    if (!u || typeof u !== "object" || !u.ficha || typeof u.ficha !== "object" || Array.isArray(u.ficha)) return null;
+    try { if (JSON.stringify(u.ficha).length > MAX_UNIFILAR) return null; } catch (e) { return null; }
+    const r = { ficha: u.ficha, fecha: fechaISO(u.fecha) };
+    if (u.calc && typeof u.calc === "object" && !Array.isArray(u.calc)) r.calc = u.calc;
+    const m = limpiarMateriales(u.materiales);
+    if (m) r.materiales = m;
+    return r;
+  }
+  function juntaDe(a, b) {
+    const x = a.de || {}, y = b.de || {}, r = {}, parte = (f, v) => (v === true ? f.cantidad : v) || 0;
+    for (const k of new Set([...Object.keys(x), ...Object.keys(y)])) {
+      const v = x[k] === true && y[k] === true ? true : centimetros(parte(a, x[k]) + parte(b, y[k]));
+      if (v) r[k] = v;
+    }
+    return Object.keys(r).length ? r : null;
+  }
+  function limpiarMateriales(l) {
+    if (!Array.isArray(l) || !l.length || l.length > MAX_MATERIALES) return null;
+    const out = [];
+    for (const x of l) {
+      if (!x || typeof x !== "object" || !/^[a-z_]{1,40}$/.test(x.cap) || !txt(x.concepto) || txt(x.concepto).length > 300 || !["ud", "m"].includes(x.ud)) return null;
+      const q = x.cantidad;
+      if (q !== null && !(typeof q === "number" && isFinite(q) && q > 0)) return null;
+      const r = { cap: x.cap, concepto: txt(x.concepto), ud: x.ud, cantidad: x.ud === "m" ? centimetros(q) : q };
+      if (txt(x.nota)) r.nota = txt(x.nota).slice(0, 300);
+      if (x.porDefinir === true) r.porDefinir = true;
+      if (txt(x.supuesto)) { r.supuesto = txt(x.supuesto).slice(0, 200); if (x.supuestoCantidad === true) r.supuestoCantidad = true; }
+      if (x.de && typeof x.de === "object") {
+        const de = Object.fromEntries(Object.entries(x.de).filter(([k, v]) => (k === "unifilar" || LISTAS.includes(k)) && (v === true || (typeof v === "number" && isFinite(v) && v > 0))));
+        if (!vacio(de)) r.de = de;
+      }
+      out.push(r);
+    }
+    return out;
+  }
+  function limpiarEstancias(l) {
+    if (!Array.isArray(l) || l.length > MAX_ESTANCIAS) return [];
+    const out = [];
+    for (const x of l) {
+      if (!x || typeof x !== "object" || !USOS.includes(x.uso)) continue;
+      const r = { id: /^[\w~-]{1,40}$/.test(txt(x.id)) ? txt(x.id) : nuevoId(), uso: x.uso, tipo: txt(x.tipo), de: txt(x.de), nombre: txt(x.nombre) };
+      if (typeof x.m2 === "number" && isFinite(x.m2) && x.m2 > 0) r.m2 = x.m2;
+      if (Number.isInteger(x.cantidad) && x.cantidad > 1 && x.cantidad <= 1000) r.cantidad = x.cantidad;
+      out.push(r);
+    }
+    return out;
+  }
+  function nuevoId() { return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); }
+  const ACTUAL = "nexell.obras.actual", ID_OBRA = /^[\w-]{1,40}$/;
+  function obraAbierta() { const a = almacen(); try { const v = a && a.getItem(ACTUAL); return v && ID_OBRA.test(v) ? v : null; } catch (e) { return null; } }
+  function esLaAbierta(previa) { const id = obraAbierta(); return !!(previa && id && (!previa.obra || previa.obra === id)); }
+  function almacen() { try { const a = window.localStorage; a.getItem(CLAVE); return a; } catch (e) { return null; } }
+
+  function leer() {
+    const a = almacen();
+    if (!a) return null;
+    try {
+      const o = JSON.parse(a.getItem(CLAVE));
+      if (!o || o.formato !== FORMATO) return null;
+      const n = normalizar(o);
+      if (vacio(n.titular) && vacio(n.emplazamiento) && !n.unifilar && LISTAS.every((k) => !n[k])) return null;
+      const r = { formato: FORMATO, actualizado: txt(o.actualizado), desde: txt(o.desde), ...n };
+      if (ID_OBRA.test(txt(o.obra))) r.obra = txt(o.obra);
+      return r;
+    } catch (e) { return null; }
+  }
+  function conservar(n, previa, sinCasilla, misma) {
+    if (!previa) return n;
+    sinCasilla = sinCasilla || {};
+    const pon = (dest, orig, claves) => { for (const k of claves || []) if (!dest[k] && orig && orig[k]) dest[k] = orig[k]; };
+    pon(n.emplazamiento, previa.emplazamiento, sinCasilla.emplazamiento);
+    pon(n.titular, previa.titular, sinCasilla.titular);
+    if (!n.estancias.length) n.estancias = previa.estancias.slice();
+    if (!n.unifilar && previa.unifilar && (misma || identificada(n, previa, sinCasilla))) n.unifilar = previa.unifilar;
+    for (const k of LISTAS) if (!n[k] && previa[k] && (misma || identificada(n, previa, sinCasilla))) n[k] = previa[k];   // y lo mismo las demás listas
+    if (n.titular.misma_direccion === "no" && previa.titular.direccion) {
+      n.titular.direccion = n.titular.direccion || {};
+      pon(n.titular.direccion, previa.titular.direccion, sinCasilla.direccion);
+    }
+    return n;
+  }
+  const PENDIENTE = {};
+  const huellaId = (o) => JSON.stringify([o.titular, o.emplazamiento]);
+  function publicar(desde, datos, sinCasilla) {
+    const a = almacen();
+    let n = normalizar(datos);
+    const sinDatos = (o) => vacio(o.titular) && vacio(o.emplazamiento);
+    if (!a) return false;
+    const previa = leer();
+    if (sinDatos(n) && !n.unifilar && LISTAS.every((k) => !n[k])) {
+      const retira = previa && sinDatos(previa) ? ["unifilar", ...LISTAS].filter((k) => previa[k] && datos && Object.prototype.hasOwnProperty.call(datos, k)) : [];
+      if (!retira.length) return false;
+      for (const k of retira) delete previa[k];
+      try {
+        if (previa.unifilar || LISTAS.some((k) => previa[k])) a.setItem(CLAVE, JSON.stringify({ ...previa, actualizado: new Date().toISOString() }));
+        else a.removeItem(CLAVE);
+        return true;
+      } catch (e) { return false; }
+    }
+    if (sinDatos(n) && previa && !sinDatos(previa)) return false;
+    const abierta = esLaAbierta(previa), soloEsquema = previa && sinDatos(previa) && !abierta;
+    const espera = abierta && PENDIENTE[desde] && PENDIENTE[desde] === huellaId(n);
+    if (!espera) delete PENDIENTE[desde];
+    const misma = abierta || (previa && !soloEsquema && mismaObra(n, previa, sinCasilla));
+    if (abierta) n = conservar(n, previa, sinCasilla, true);
+    else if (previa && (soloEsquema ? previa.desde === desde : misma)) n = conservar(n, previa, sinCasilla);
+    const rc = datos && datos.emplazamiento && Object.prototype.hasOwnProperty.call(datos.emplazamiento, "referencia_catastral");
+    if (misma && !rc && previa.emplazamiento.referencia_catastral && !n.emplazamiento.referencia_catastral) n.emplazamiento.referencia_catastral = previa.emplazamiento.referencia_catastral;
+    if (soloEsquema && previa.desde === desde && desde !== "termico" && !n.unifilar && previa.unifilar) n.unifilar = previa.unifilar;
+    if (soloEsquema && sinDatos(n)) for (const k of ["unifilar", ...LISTAS]) if (!n[k] && previa[k]) n[k] = previa[k];
+    if (datos && Object.prototype.hasOwnProperty.call(datos, "unifilar")) {
+      const propio = limpiarUnifilar(datos.unifilar);
+      if (propio) n.unifilar = propio; else delete n.unifilar;
+    }
+    for (const k of LISTAS) if (datos && Object.prototype.hasOwnProperty.call(datos, k)) {   // y las demás, siempre su lista de ahora
+      const propia = limpiarLista(k, datos[k]);
+      if (propia) n[k] = propia; else delete n[k];
+    }
+    if (espera) { n.titular = previa.titular; n.emplazamiento = previa.emplazamiento; }
+    const id = obraAbierta();
+    try { a.setItem(CLAVE, JSON.stringify({ formato: FORMATO, actualizado: new Date().toISOString(), desde, ...(id ? { obra: id } : {}), ...n })); }
+    catch (e) { return false; }
+    try { if (!espera && typeof document !== "undefined" && document.querySelectorAll) document.querySelectorAll(".nx-obra-aviso").forEach((x) => { if (x.querySelector("[data-obra-activa]")) x.remove(); }); }
+    catch (e) { /* sin página */ }
+    return true;
+  }
+  function olvidar() { const a = almacen(); if (a) { try { a.removeItem(CLAVE); } catch (e) { /* nada */ } } }
+
+  const DIR_IDENTIDAD = ["via", "numero", "bloque", "portal", "escalera", "piso", "puerta", "cp"];
+  function mismaObra(x, y, sinCasilla) {
+    const a = normalizar(x), b = normalizar(y);
+    const n = (s) => txt(s).toUpperCase().replace(/[\s.\-]/g, "");
+    const fuera = new Set((sinCasilla && sinCasilla.emplazamiento) || []);
+    if (a.titular.nif && b.titular.nif && n(a.titular.nif) !== n(b.titular.nif)) return false;
+    for (const k of DIR_IDENTIDAD) {
+      if (fuera.has(k)) continue;
+      if ((a.emplazamiento[k] || b.emplazamiento[k]) && n(a.emplazamiento[k]) !== n(b.emplazamiento[k])) return false;
+    }
+    return true;
+  }
+  function identificada(x, y, sinCasilla) {
+    const a = normalizar(x), b = normalizar(y);
+    const n = (s) => txt(s).toUpperCase().replace(/[\s.\-]/g, "");
+    if (!mismaObra(a, b, sinCasilla)) return false;
+    const la = a.emplazamiento.localidad, lb = b.emplazamiento.localidad;
+    if (la && lb && n(la) !== n(lb)) return false;
+    if (a.titular.nif && b.titular.nif) return n(a.titular.nif) === n(b.titular.nif);
+    if (a.titular.nif || b.titular.nif) return false;   // NIF en una sola: no consta que sea el mismo titular
+    const ea = a.emplazamiento, eb = b.emplazamiento;
+    if (!(ea.via && eb.via && ea.numero && eb.numero)) return false;
+    const igual = (k) => ea[k] && eb[k] && n(ea[k]) === n(eb[k]);
+    const distinto = (k) => ea[k] && eb[k] && n(ea[k]) !== n(eb[k]);
+    if (!(igual("cp") || igual("localidad")) || distinto("cp") || distinto("localidad")) return false;
+    const nom = (o) => n([o.titular.nombre, o.titular.apellido1, o.titular.apellido2].filter(Boolean).join(""));
+    return !(nom(a) && nom(b) && nom(a) !== nom(b));
+  }
+  const ROTULO = { nif: "NIF", nombre: "nombre", apellido1: "primer apellido", apellido2: "segundo apellido",
+    movil: "móvil", telefono: "teléfono", correo: "correo", via: "vía", numero: "número", bloque: "bloque",
+    portal: "portal", escalera: "escalera", piso: "piso", puerta: "puerta", cp: "código postal", referencia_catastral: "referencia catastral" };
+  function distintos(x, y, sinCasilla) {
+    const a = normalizar(x), b = normalizar(y), sc = sinCasilla || {}, r = [];
+    const n = (s) => txt(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[\s.\-]/g, "");
+    const igual = (k, x, y) => (k === "correo" ? txt(x).toLowerCase() === txt(y).toLowerCase() : n(x) === n(y));
+    const mira = (da, db, claves, fuera) => { for (const k of claves) if (ROTULO[k] && !(fuera || []).includes(k) && da[k] && db[k] && !igual(k, da[k], db[k])) r.push(ROTULO[k]); };
+    mira(a.titular, b.titular, TITULAR, sc.titular);
+    mira(a.emplazamiento, b.emplazamiento, EMPLAZAMIENTO, sc.emplazamiento);
+    return r;
+  }
+  function resumen(o) {
+    const t = (o && o.titular) || {}, e = (o && o.emplazamiento) || {};
+    const quien = [t.nombre, t.apellido1, t.apellido2].filter(Boolean).join(" ");
+    const vivienda = [e.bloque && "bloque " + e.bloque, e.portal && "portal " + e.portal, e.escalera && "escalera " + e.escalera,
+      [e.piso, e.puerta].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+    const donde = [[e.tipo_via, e.via, e.numero].filter(Boolean).join(" "), vivienda, e.localidad].filter(Boolean).join(", ");
+    return [quien, donde].filter(Boolean).join(" · ");
+  }
+  function hora(iso) {
+    const d = new Date(iso);
+    if (isNaN(d)) return "";
+    const dd = (x) => String(x).padStart(2, "0");
+    return `${dd(d.getDate())}/${dd(d.getMonth() + 1)}/${d.getFullYear()} ${dd(d.getHours())}:${dd(d.getMinutes())}`;
+  }
+  const origen = (o) => (NOMBRES[o.desde] || "otra herramienta") + (o.actualizado ? ", " + hora(o.actualizado) : "");
+
+  function avisar(caja, texto, boton, accion) {
+    if (!caja) return null;
+    let p = caja.querySelector(":scope > .nx-obra-aviso");
+    if (!p) { p = document.createElement("p"); p.className = "nx-obra-aviso"; p.setAttribute("role", "status"); caja.insertBefore(p, caja.children[1] || null); }
+    p.textContent = texto;
+    if (boton) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "sbtn"; b.textContent = boton; b.dataset.obraActiva = "usar";
+      b.addEventListener("click", () => { p.remove(); accion(); });
+      p.append(" ", b);
+    }
+    return p;
+  }
+
+  function alAbrir(op) {
+    const act = leer();
+    if (!act || (vacio(act.titular) && vacio(act.emplazamiento))) return "sin_obra_activa";   // solo un esquema: no es titular
+    const mia = normalizar(op.leer());
+    const conEstancias = (o) => {
+      o = o || act;
+      if (!op.estancias || !o.estancias.length || !op.estancias.vacia()) return "";
+      const r = op.estancias.poner(o.estancias) || {};
+      if (!r.n) return "";
+      return ` ${r.n === 1 ? "Una estancia traída" : r.n + " estancias traídas"}: revisa tipos y m².`
+        + (r.fuera && r.fuera.length ? ` Sin traer (aquí no tienen tipo equivalente): ${r.fuera.join(", ")}.` : "")
+        + (r.nota ? " " + r.nota : "");
+    };
+    if (vacio(mia.titular) && vacio(mia.emplazamiento)) {
+      op.poner(act); const est = conEstancias(); op.cambio({ traida: true });   // solo por abrirla: nadie ha trabajado aún en ella
+      avisar(op.caja, `Titular y dirección traídos de la obra activa (${origen(act)}). Revísalos.` + est + (op.nota ? " " + op.nota : ""));
+      return "traida";
+    }
+    const traer = () => { const ahora = leer() || act; op.poner(ahora); const est = conEstancias(ahora); op.cambio(); if (op.nota || est) avisar(op.caja, (est.trim() + " " + (op.nota || "")).trim()); };
+    const mezcla = (solo, ahora) => {
+      const m = normalizar(op.leer()), b = normalizar(ahora), t = { ...m.titular };
+      if (solo !== "direccion") for (const k of Object.keys(b.titular)) if (k !== "direccion") t[k] = b.titular[k];
+      if (solo !== "direccion" && (b.titular.direccion || b.titular.misma_direccion === "no")) {
+        const fd = new Set((op.sinCasilla && op.sinCasilla.direccion) || []), md = m.titular.direccion || {}, bd = b.titular.direccion || {}, d = {};
+        for (const k of DIRECCION) { const v = fd.has(k) ? md[k] : bd[k]; if (v) d[k] = v; }
+        t.direccion = d;
+      }
+      const fuera = new Set((op.sinCasilla && op.sinCasilla.emplazamiento) || []), e = {};
+      for (const k of EMPLAZAMIENTO) { const v = fuera.has(k) ? m.emplazamiento[k] : b.emplazamiento[k]; if (v) e[k] = v; }
+      return { ...ahora, titular: t, emplazamiento: e };
+    };
+    const traerMisma = (solo) => () => { delete PENDIENTE[op.desde]; const ahora = leer() || act; op.poner(mezcla(solo, ahora), { misma: true }); const est = conEstancias(ahora); op.cambio();
+      if (op.nota || est) avisar(op.caja, (est.trim() + " " + (op.nota || "")).trim()); };
+    const cambiados = op.misma ? [] : distintos(mia, act, op.sinCasilla);
+    if (op.misma ? op.misma(act) : (cambiados.length === 0 && mismaObra(mia, act, op.sinCasilla))) {
+      const est = conEstancias();
+      if (est) { op.cambio(); avisar(op.caja, `De la obra activa (${origen(act)}).` + est); }
+      return "misma";
+    }
+    if (cambiados.length && (esLaAbierta(act) || mismaObra(mia, act, op.sinCasilla))) {
+      avisar(op.caja, `En ${origen(act)} se ha cambiado: ${cambiados.join(", ")}. Ahora: ${resumen(act) || "sin titular ni dirección"}. ¿Traerlo aquí?`
+        + " Si es otro cliente u otra vivienda, empieza otra obra con «Nueva obra».", "Traer los cambios", traerMisma());
+      PENDIENTE[op.desde] = huellaId(mia);
+      return "cambios";
+    }
+    const n = (x) => txt(x).toUpperCase().replace(/[\s.\-]/g, ""), ta = normalizar(act).titular, tm = mia.titular;
+    const mismoTitular = ta.nif || tm.nif ? !!(ta.nif && tm.nif && n(ta.nif) === n(tm.nif))
+      : !!(n(ta.nombre) && n(ta.nombre) === n(tm.nombre) && n(ta.apellido1) === n(tm.apellido1));
+    const e = act.emplazamiento || {}, donde = [[e.tipo_via, e.via, e.numero].filter(Boolean).join(" "), e.localidad].filter(Boolean).join(", ");
+    if (mismoTitular && donde) {
+      avisar(op.caja, `La dirección de esta obra ha cambiado en ${origen(act)}: ${donde}. ¿Usarla aquí?`, "Usar esta dirección", traerMisma("direccion"));
+      if (esLaAbierta(act)) PENDIENTE[op.desde] = huellaId(mia);
+      return "direccion";
+    }
+    avisar(op.caja, `La obra activa (${origen(act)}) es otra: ${resumen(act) || "otro titular o dirección"}.`, "Usar sus datos", traer);
+    return "distinta";
+  }
+
+  return { CLAVE, FORMATO, DIRECCION, EMPLAZAMIENTO, TITULAR, USOS, nuevoId, leer, publicar, olvidar, mismaObra, identificada, distintos, resumen, alAbrir, avisar, normalizar, centimetros, juntaDe };
+});
+</script>
 <script>window.NX_LISTAS_EMPRESA = {"tipo_via": ["CALLE", "ACCESO", "ACUEDUCTO", "AERODROMO", "AEROPUERTO", "ALAMEDA", "ALMACEN", "ALTO", "APARTAMENTO", "ARROYO", "AUTOVIA", "AVENIDA", "BAJADA", "BARRANCO", "BARRIADA", "BARRIO", "BASILICA", "BLOQUE", "BULEVAR", "CALLEJA", "CALLEJON", "CAMINO", "CAMPAMENTO", "CANAL", "CANTON", "CAÑADA", "CARRERA", "CARRETERA", "CARRIL", "CERRO", "COLONIA", "COSTANILLA", "CUESTA", "DEHESA", "FINCA", "GLORIETA", "GRAN VIA", "PARAJE", "PARCELA", "PARQUE", "PASADIZO", "PASAJE", "PASEO", "PLAZA", "PLAZUELA", "POBLADO", "POLIGONO", "RINCON", "RINCONADA", "RONDA", "ROTONDA", "SECTOR", "SENDA", "TRASERA", "TRAVESIA", "URBANIZACION", "VEREDA", "VIA"], "categoria": ["Básica", "Especialista"], "categoria_gas": ["A", "B", "C"]};
 if (typeof NexellDatos === "undefined") {
 
@@ -475,46 +1851,218 @@ if (typeof NexellDatos === "undefined") {
 <script>
 (function () {
   "use strict";
-  var BASE = "/obra-15e6e48636/";
+  var BASE = "/obra-15e6e48636/", S = window.NexellSesion, $ = function (id) { return document.getElementById(id); };
+  var ver = function (id, si) { var e = $(id); if (e) e.hidden = !si; };   // el montaje quita lo que no tiene a dónde ir
   // Las herramientas abiertas desde aquí vuelven aquí con su logotipo (Inicio): nexell_sesion.js lee esta marca de la
   // pestaña; se renueva cada vez que se vuelve al lanzador.
-  try { sessionStorage.setItem("nexell.lanzador", JSON.stringify({ url: location.pathname, paginas: [] })); } catch (e) { /* sin almacenamiento */ }
-  var red = document.getElementById("red"), estado = document.getElementById("estado");
+  function marcaLanzador() { try { sessionStorage.setItem("nexell.lanzador", JSON.stringify({ url: location.pathname, paginas: [] })); } catch (e) { /* sin almacenamiento */ } }
+  marcaLanzador();
+
+  // ---------- ventanas ----------
+  function abreVentana(d) { if (d.open) return; if (d.showModal) d.showModal(); else d.setAttribute("open", ""); }   // Escape la cierra y el foco vuelve al botón: lo hace el navegador
+  document.querySelectorAll("[data-cerrar]").forEach(function (b) { b.addEventListener("click", function () { var d = b.closest("dialog"); if (d.close) d.close(); else d.removeAttribute("open"); }); });
+  var hayNueva = !!document.querySelector("#dlg-nueva .empezar a");   // un montaje sin asistentes no tiene qué empezar
+  ["nueva", "crear-primera"].forEach(function (id) { $(id).addEventListener("click", function () { abreVentana($("dlg-nueva")); }); });
+
+  // ---------- las obras ----------
+  // Todo con «Mis obras» (nexell_sesion.js), sin formato ni lectura propios. Pintar no escribe nada; solo abrir otra obra la cambia,
+  // con la misma función que «Abrir» de «Mis obras».
+  var INDICE = "nexell.obras.indice", ACTUAL = "nexell.obras.actual", ACTIVA = "nexell.obra.activa", PREF = "nexell.obras.";
+  // la página de lo que cada herramienta guarda, para seguir en la última que se usó
+  var PAGINA = { electrico: "asistente-instalacion-electrica", termico: "asistente-instalacion-termica", fv: "asistente-fv", irve: "asistente-irve",
+    gas: "asistente-gas", aumento: "aumento-de-potencia", unifilar: "esquema-unifilar", hidraulico: "esquema-hidraulico", presupuesto: "materiales-presupuesto",
+    calculadora_cable: "calculadora-seccion-cable", foto_cuadro: "foto-cuadro", foto_instalacion: "foto-instalacion",
+    "banco.v1": "banco-hidraulico", "banco.frio.v1": "banco-frio", "bancobt.v1": "banco-electricidad" };
+  function paginaDe(clave) {
+    var n = clave.replace(/^nexell\./, "").replace(/\.obra$/, "");
+    return PAGINA[n] || (/^presupuesto_/.test(n) ? PAGINA.presupuesto : null);
+  }
+  var tarjeta = function (pag) { return document.querySelector('a.herr[href="' + BASE + pag + '"]'); };
+  function registro(id) { try { return JSON.parse(localStorage.getItem(PREF + id) || "null"); } catch (e) { return null; } }
+  /** Lo de cada herramienta en esa obra ({clave: texto}); null si no se entiende. */
+  function partes(o) {
+    var p = {};
+    if (o.abierta) { S.CLAVES_OBRA.forEach(function (k) { var v = localStorage.getItem(k); if (v !== null) p[k] = v; }); return p; }
+    var r = registro(o.id);
+    try { return r.formato === S.FORMATO_OBRA ? S.desplegar(r).partes : r.partes; } catch (e) { return null; }
+  }
+  /** ¿Se puede abrir? La abierta, si queda algo suyo en las herramientas; las demás, si su registro se entiende. */
+  function seLee(o) {
+    if (o.abierta) return Object.keys(partes(o)).length > 0 || localStorage.getItem(ACTIVA) !== null || S.actuaciones(o.id).length > 0;
+    if (S.instalacionDe(o.id)) return true;
+    var r = registro(o.id);
+    return !!r && r.formato === S.FORMATO && !!r.partes && typeof r.partes === "object";
+  }
+  /** Dónde se sigue: la última herramienta en la que se cambió algo; un banco, solo si no hay otra cosa. */
+  function dondeSigue(o) {
+    var acts = S.actuaciones(o.id);
+    if (acts.length && acts.every(function (x) { return x.estado === "terminada"; })) return "asistente-instalacion-electrica#mis-obras";   // allí se empieza otra actuación
+    var p = partes(o) || {}, mejor = null;
+    Object.keys(p).forEach(function (k) {
+      var pag = paginaDe(k), cabeza = String(p[k]).slice(0, 300);
+      if (!pag || !tarjeta(pag) || /"traida":true/.test(cabeza)) return;   // «traida»: solo se entró a mirar
+      var c = { pag: pag, banco: /^banco-/.test(pag), t: (/"guardado":"([^"]+)"/.exec(cabeza) || [])[1] || "" };
+      if (!mejor || (mejor.banco && !c.banco) || (mejor.banco === c.banco && c.t > mejor.t)) mejor = c;
+    });
+    return mejor ? mejor.pag : "asistente-instalacion-electrica";
+  }
+  function queLleva(o) {
+    var vistos = [];
+    S.actuaciones(o.id).forEach(function (x) { var t = x.nombre + (x.estado === "terminada" ? " (terminada)" : ""); if (vistos.indexOf(t) < 0) vistos.push(t); });
+    var l = vistos.filter(function (t) { return t !== "Sin tipo"; });
+    return l.length ? l.join(" · ") : (o.herramientas || []).join(" · ");
+  }
+  var nombreDe = function (o) { return o.nombre || "Obra sin titular ni dirección"; };
+  /** Las obras para el lanzador: {obras} con la abierta delante, o {fallo} si el navegador no deja leerlas o la lista está rota. */
+  function lee() {
+    var raw, l, sueltas = 0, i, k;
+    try { raw = localStorage.getItem(INDICE); } catch (e) { return { fallo: "El navegador no deja leer lo guardado (¿ventana privada?). No se ha borrado nada." }; }
+    try { l = JSON.parse(raw || "[]"); } catch (e) { l = null; }
+    try {
+      for (i = 0; i < localStorage.length; i++) { k = localStorage.key(i); if (k && k.indexOf(PREF) === 0 && k !== INDICE && k !== ACTUAL) sueltas++; }
+      if (!Array.isArray(l) || (!l.length && sueltas)) return { lista: true, fallo: "La lista de obras de este dispositivo está dañada" +
+        (sueltas ? ", pero " + (sueltas === 1 ? "hay 1 obra guardada" : "hay " + sueltas + " obras guardadas") : "") + ". No se ha borrado nada. No empieces otra obra: usa «Avisar de un fallo», al final de esta página." };
+      var obras = S.obras(), ab = obras.filter(function (o) { return o.abierta; })[0];
+      // con un cambio de obra que no se ha podido acabar (sin sitio), lo que hay en las herramientas no es una obra: solo la lista
+      if (!ab && localStorage.getItem("nexell.obras_cambio") === null) {   // la abierta que no cupo en la lista: también se puede seguir
+        var act = localStorage.getItem(ACTUAL), o = { id: act || "", abierta: true, nombre: "", herramientas: [], sinLista: true };
+        if (Object.keys(partes(o)).length) { try { o.nombre = NexellObra.resumen(NexellObra.normalizar(JSON.parse(localStorage.getItem(ACTIVA)))) || ""; } catch (e) { /* sin nombre */ } ab = o; }
+      }
+      return { obras: (ab ? [ab] : []).concat(obras.filter(function (o) { return !o.abierta; })) };
+    } catch (e) { return { fallo: "Ha fallado la lectura de lo guardado en este dispositivo. No se ha borrado nada." }; }
+  }
+  var elegida = null;
+  function pinta() {
+    var r = lee(), l = r.obras || [], rotas = [];
+    elegida = null;
+    if (!r.fallo) for (var i = 0; i < l.length && !elegida; i++) { var bien = false; try { bien = seLee(l[i]); } catch (e) { /* no se lee */ } if (bien) elegida = l[i]; else rotas.push(l[i]); }
+    var fallo = r.fallo || (l.length && !elegida ? "Hay " + (l.length === 1 ? "1 obra guardada, pero no se puede" : l.length + " obras guardadas, pero no se pueden") + " abrir. No se ha borrado nada. Si tienes una copia, recupérala desde la lista." : "");
+    ver("ultima", !!elegida); ver("primera", !fallo && !l.length && hayNueva); ver("fallo-obras", !!fallo);
+    ver("nueva", hayNueva && !r.fallo && l.length); ver("ver-obras", l.length);
+    $("fallo-texto").textContent = fallo;
+    if (elegida) {
+      var cuando = elegida.actualizado ? S.hora(elegida.actualizado) : "", pag = dondeSigue(elegida), t = tarjeta(pag);
+      $("ultima-rotulo").textContent = elegida.abierta ? "Última obra abierta" : "Última obra guardada";
+      $("ultima-nombre").textContent = nombreDe(elegida);
+      $("ultima-que").textContent = queLleva(elegida);
+      $("ultima-cuando").textContent = [cuando && "Guardada el " + cuando, t && "sigue en «" + t.querySelector("b").textContent + "»"].filter(Boolean).join(" · ");
+      $("continuar").dataset.id = elegida.id;
+    }
+    ver("obras-aviso", elegida && rotas.length);
+    $("obras-aviso").textContent = elegida && rotas.length ? "«" + nombreDe(rotas[0]) + "»" + (rotas.length > 1 ? " y " + (rotas.length - 1) + " más no se pueden" : " no se puede") + " abrir. No se ha borrado nada. Te ofrecemos la siguiente; si tienes una copia, recupérala desde la lista." : "";
+    var n = l.length;
+    $("obras").textContent = r.fallo ? "" : n
+      ? (n === 1 ? "1 obra guardada" : n + " obras guardadas") + " solo en este dispositivo"
+      : "Tus obras se guardarán en este dispositivo.";
+    $("ver-obras").textContent = n === 1 ? "Ver la obra" : "Ver las " + n + " obras";
+    if ($("dlg-obras").open) pintaLista();
+  }
+  /** Abre la obra y va a su herramienta. Si no se puede, la de antes sigue igual y se dice en `donde`. */
+  function abre(o, donde) {
+    var bien = o.abierta;
+    if (!bien) { try { bien = S.abrirObra(o.id); } catch (e) { bien = false; } }
+    if (!bien) {
+      pinta();
+      ver(donde, true); $(donde).textContent = "No se ha podido abrir «" + nombreDe(o) + "» (¿el navegador no tiene sitio?). No se ha borrado nada y la de antes sigue igual.";
+      return;
+    }
+    location.href = BASE + dondeSigue({ id: o.id, abierta: true });
+  }
+  $("continuar").addEventListener("click", function () {
+    // otra pestaña puede haber cambiado de obra desde que se pintó: se abre la que dice la pantalla
+    var id = elegida && elegida.id; pinta();
+    var o = (lee().obras || []).filter(function (x) { return x.id === id; })[0];
+    if (o) abre(o, "obras-aviso");
+  });
+  $("reintentar").addEventListener("click", pinta);
+  function pintaLista() {
+    var ul = $("lista-obras"); ul.textContent = "";
+    (lee().obras || []).forEach(function (o) {
+      var li = document.createElement("li"), d = document.createElement("div"), b = document.createElement("b"), s = document.createElement("small"), bien = false;
+      try { bien = seLee(o); } catch (e) { /* no se lee */ }
+      b.textContent = nombreDe(o);
+      s.textContent = [o.abierta && "Abierta ahora", o.actualizado && S.hora(o.actualizado), bien ? queLleva(o) : "No se puede abrir. No se ha borrado."].filter(Boolean).join(" · ");
+      d.append(b, s); li.dataset.id = o.id; li.append(d);
+      if (bien) {
+        var x = document.createElement("button"); x.type = "button"; x.className = "boton"; x.textContent = o.abierta ? "Continuar" : "Abrir";
+        x.setAttribute("aria-label", x.textContent + " «" + nombreDe(o) + "»" + (o.actualizado ? ", guardada el " + S.hora(o.actualizado) : ""));
+        x.addEventListener("click", function () { abre(o, "lista-err"); });
+        li.append(x);
+      }
+      ul.append(li);
+    });
+  }
+  $("ver-obras").addEventListener("click", function () { ver("lista-err", false); pintaLista(); abreVentana($("dlg-obras")); });
+
+  // ---------- buscar y filtrar ----------
+  var buscar = $("buscar"), cat = "todas", herrs = [].slice.call(document.querySelectorAll("a.herr"));
+  var llano = function (t) { return t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); };
+  var VACIAS = /^(de|del|la|el|los|las|un|una|con|para|por|en|y|a|mi)$/;
+  herrs.forEach(function (a) { a._t = " " + llano(a.textContent + " " + a.dataset.buscar + " " + a.dataset.nombre); });
+  // lo que coincide con el nombre va delante de lo que solo coincide con el texto; al limpiar, el orden de siempre
+  var grupos = [].slice.call(document.querySelectorAll(".grupo"));
+  function ordena(q) {
+    var peso = function (a) { var t = " " + llano(a.querySelector("b").textContent); return q.length && !a.hidden && q.every(function (x) { return t.indexOf(" " + x) >= 0; }) ? 0 : 1; };
+    var pon = function (l, clave) { l.map(function (e, i) { return [clave(e), i, e]; }).sort(function (x, y) { return x[0] - y[0] || x[1] - y[1]; }).forEach(function (x) { x[2].parentNode.appendChild(x[2]); }); };
+    grupos.forEach(function (g) { pon(herrs.filter(function (a) { return g.contains(a); }), peso); });
+    pon(grupos, function (g) { return Math.min.apply(null, herrs.filter(function (a) { return g.contains(a); }).map(peso)); });
+  }
+  function filtra() {
+    var q = llano(buscar.value).split(/[^a-z0-9]+/).filter(function (x) { return x && !VACIAS.test(x); }), n = 0;
+    herrs.forEach(function (a) {
+      var si = q.every(function (x) { return a._t.indexOf(" " + x) >= 0 || (x.length > 4 && a._t.indexOf(" " + x.replace(/e?s$/, "")) >= 0); })
+        && (cat === "todas" || a.dataset.cat === cat) && (q.length > 0 || !a.hasAttribute("data-busqueda"));
+      a.hidden = !si; if (si) n++;
+    });
+    document.querySelectorAll(".grupo, .bancos").forEach(function (g) { g.hidden = !g.querySelector("a.herr:not([hidden])"); });
+    document.querySelectorAll("[data-cat][aria-pressed]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.cat === cat)); });
+    ordena(q);
+    ver("limpiar", buscar.value !== ""); ver("hallado", q.length > 0);
+    $("hallado").textContent = !q.length ? "" : n ? (n === 1 ? "1 resultado" : n + " resultados")
+      : "No hay ninguna herramienta con «" + buscar.value.trim() + "». Prueba con «cable», «boletín» o «Mollier».";
+  }
+  buscar.addEventListener("input", function () { cat = "todas"; filtra(); });
+  $("limpiar").addEventListener("click", function () { buscar.value = ""; filtra(); buscar.focus(); });
+  document.querySelectorAll("button[data-cat]").forEach(function (b) { b.addEventListener("click", function () { cat = b.dataset.cat; filtra(); }); });
+  // los enlaces de antes a una especialidad («app/#cat-gas») siguen llevando a lo suyo
+  function porMarca() {
+    var m = /^#cat-([a-z]+)$/.exec(location.hash);
+    if (m && document.querySelector('button[data-cat="' + m[1] + '"]')) { cat = m[1]; buscar.value = ""; filtra(); $("herramientas").scrollIntoView(); }
+  }
+  window.addEventListener("hashchange", porMarca);
+  filtra(); porMarca();
+
+  // ---------- la red: qué se puede abrir sin ella (lo guardado de verdad en este dispositivo) ----------
   function pintarRed() {
     var en = navigator.onLine !== false;
-    red.textContent = en ? "Con conexión" : "Sin conexión: puedes seguir trabajando";
-    estado.classList.toggle("sin-red", !en);
+    $("red").textContent = en ? "Con conexión" : "Sin conexión: puedes seguir trabajando";
+    document.body.classList.toggle("sin-conexion", !en);
+    ver("sin-red", !en);
+    document.querySelectorAll("a.herr, #dlg-nueva .empezar a").forEach(function (a) {
+      var pon = function (falta) {
+        var s = a.querySelector(".pide-red");
+        if (!falta) { if (s) s.remove(); return; }
+        if (!s) { s = document.createElement("span"); s.className = "pide-red"; s.textContent = "Necesita conexión"; a.append(s); }
+      };
+      if (navigator.onLine !== false) return pon(false);
+      if (a.pathname === BASE + "agente-obra") return;   // la voz la necesita siempre: ya lo dice su texto
+      if (!window.caches) return pon(true);
+      caches.match(location.origin + a.pathname, { ignoreSearch: true }).then(function (r) { if (navigator.onLine === false) pon(!r); }, function () { /* sin saberlo no se dice */ });
+    });
   }
   window.addEventListener("online", pintarRed); window.addEventListener("offline", pintarRed); pintarRed();
 
-  // Mis obras: solo se cuenta cuántas hay (nexell_sesion.js, «nexell.obras.indice"); no se lee ningún dato de la obra.
+  // ---------- empresa: la misma ficha que «Mi empresa» de las herramientas (NexellEmpresa); aquí, lo básico ----------
+  // Va al final: sin ella se puede trabajar, y cada herramienta la vuelve a pedir al preparar un impreso.
   try {
-    var l = JSON.parse(localStorage.getItem("nexell.obras.indice") || "[]");
-    var n = Array.isArray(l) ? l.length : 0;
-    document.getElementById("obras").textContent = n
-      ? (n === 1 ? "1 obra guardada" : n + " obras guardadas") + " en este dispositivo (sin sincronizar)."
-      : "Tus obras se guardarán en este dispositivo (sin sincronizar).";
-  } catch (e) { /* sin almacenamiento: se queda el texto general */ }
-
-  // Primera entrada (tanda 6, 27/12/2026; casos en tasks/TASK-PRIMERA-ENTRADA/CASOS.md): sin empresa o sin obras, «Empieza
-  // en dos pasos». La empresa se guarda con NexellEmpresa, la misma ficha que «Mi empresa» de las herramientas; de la obra
-  // solo se cuenta cuántas hay. «Más tarde» lo aparta hasta que se cierre la pestaña.
-  try {
-    var av = document.getElementById("aviso-empresa"), E = window.NexellEmpresa;
-    localStorage.getItem("nexell.empresa.perfil");   // sin almacenamiento (ventana privada bloqueada) salta al catch: no se enseña
-    var hayObras = function () { try { var x = JSON.parse(localStorage.getItem("nexell.obras.indice") || "[]"); return Array.isArray(x) && x.length > 0; } catch (e) { return false; } };
-    var luego = function () { try { return !!sessionStorage.getItem("nexell.app.empresa_luego"); } catch (e) { return false; } };
-    var form = document.getElementById("empresa-rapida"), err = document.getElementById("empresa-err");
-    var paso1 = document.getElementById("paso-empresa"), paso2 = document.getElementById("paso-obra");
-    // el paso 2: los mismos botones de la sección de empezar (el montaje ya quitó los de herramientas que no están)
-    var emp = document.querySelector(".empezar"), ori = document.querySelector(".empezar .acciones-obra"), dest = document.getElementById("primera-obra");
-    if (ori && dest) ori.querySelectorAll("a.boton").forEach(function (a) { dest.appendChild(a.cloneNode(true)); });
+    var av = $("aviso-empresa"), E = window.NexellEmpresa, form = $("empresa-rapida"), err = $("empresa-err");
+    localStorage.getItem("nexell.empresa.perfil");   // sin almacenamiento salta al catch: no se enseña
     // las casillas: las básicas de NexellEmpresa (las que piden todos los impresos), con sus nombres y las listas literales
     // del impreso que pone el montaje; el móvil puede autocompletar la dirección y el nombre
     var AUTO = { razon_social: "organization", via: "address-line1", cp: "postal-code", municipio: "address-level2",
       provincia: "address-level1", instalador_nombre: "given-name", instalador_apellido1: "family-name" };
-    var LISTAS = window.NX_LISTAS_EMPRESA || {}, caja = document.getElementById("empresa-campos");
-    if (E) E.BASICOS.forEach(function (r) {
+    var LISTAS = window.NX_LISTAS_EMPRESA || {}, caja = $("empresa-campos");
+    if (E && av) E.BASICOS.forEach(function (r) {
       var c = E.CAMPOS.filter(function (x) { return x.g + "." + x.k === r; })[0]; if (!c) return;
       var l = document.createElement("label"), campo;
       l.textContent = c.etiqueta;
@@ -530,45 +2078,44 @@ if (typeof NexellDatos === "undefined") {
       campo.id = "er-" + c.k; campo.dataset.k = c.k;
       l.appendChild(campo); caja.appendChild(l);
     });
-    function pinta() {
-      var perfil = E && E.leer(), tiene = !!perfil, completa = tiene && !E.faltan().length, obras = hayObras();
-      av.hidden = !E || luego() || (completa && obras);
-      if (av.hidden) { document.body.classList.remove("primera-vez"); if (emp) emp.hidden = false; return; }
-      // con algo por escribir, la ficha sigue a la vista con lo guardado; completa, se pliega (se cambia en «Mi empresa»)
-      form.hidden = completa;
-      form.querySelectorAll("[data-k]").forEach(function (el) { if (!el.value) el.value = (perfil && perfil.empresa && perfil.empresa[el.dataset.k]) || ""; }); paso1.querySelector(".hecho").hidden = !tiene; paso1.querySelector(".cambiar").hidden = !tiene;
-      paso1.classList.toggle("listo", tiene);
-      paso2.hidden = obras || !dest.children.length;
-      paso2.classList.toggle("ahora", tiene);
-      // en la primera vez, lo primero que se ve en el móvil son los dos pasos (sin el dibujo de la cabecera), y la sección de
-      // empezar no sale dos veces
-      document.body.classList.toggle("primera-vez", !av.hidden);
-      if (emp) emp.hidden = !paso2.hidden;
+    var pintaEmpresa = function () {
+      var perfil = E.leer(), f = perfil ? E.faltan() : null, completa = !!f && !f.length;
+      av.hidden = false;
+      av.querySelector(".hecho").hidden = !completa;
+      $("empresa-texto").textContent = completa ? "Sale en todos tus impresos." : "Completa los datos de empresa para incorporarlos a tus impresos."
+        + (f ? " Falta: " + f.join(", ") + "." : "");
+      $("empresa-abrir").hidden = completa;
+      if (completa) abreForm(false);
+      form.querySelectorAll("[data-k]").forEach(function (el) { if (!el.value) el.value = (perfil && perfil.empresa && perfil.empresa[el.dataset.k]) || ""; });
+    };
+    var abreForm = function (si) { form.hidden = !si; $("empresa-abrir").setAttribute("aria-expanded", String(si)); };
+    var alForm = function () { abreForm(true); av.scrollIntoView({ block: "start" }); var c = form.querySelector("[data-k]"); if (c) c.focus({ preventScroll: true }); };
+    if (E && av) {
+      $("empresa-abrir").addEventListener("click", function () { if (form.hidden) alForm(); else abreForm(false); });
+      // «Mi empresa» de la cabecera: con datos por escribir, aquí mismo; completa, la ficha entera
+      $("mi-empresa").addEventListener("click", function (ev) { if (!$("empresa-abrir").hidden) { ev.preventDefault(); alForm(); } });
+      form.addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var antes = E.leer() || {}, datos = { empresa: Object.assign({}, antes.empresa), tecnico: Object.assign({}, antes.tecnico), logo: antes.logo || "" };
+        if (antes.gas) datos.gas = Object.assign({}, antes.gas);   // lo que no se ve aquí no se borra (carnés, técnico, gas, logotipo)
+        form.querySelectorAll("[data-k]").forEach(function (el) { datos.empresa[el.dataset.k] = el.value; });
+        var r = E.guardar(datos);
+        if (!r.ok) { err.hidden = false; err.textContent = r.errores.join(" ") + " No se ha guardado nada: corrígelo y vuelve a pulsar «Guardar»."; return; }
+        if (!E.leer()) { err.hidden = false; err.textContent = "No has escrito nada: empieza por la razón social y el NIF."; return; }
+        var f = E.faltan();
+        err.hidden = !f.length;
+        err.textContent = f.length ? "Guardada. Hasta que escribas lo que falta, en los impresos saldrá «PENDIENTE». Puedes seguir con tu obra." : "";
+        pintaEmpresa();
+        if (!f.length) { av.tabIndex = -1; av.focus(); }   // la ficha se pliega: el foco no se pierde
+      });
+      window.addEventListener("storage", function (ev) { if (ev.key === null || ev.key === "nexell.empresa.perfil") pintaEmpresa(); });
+      window.addEventListener("pageshow", pintaEmpresa);
+      pintaEmpresa();
     }
-    form.addEventListener("submit", function (ev) {
-      ev.preventDefault();
-      var antes = E.leer() || {}, datos = { empresa: Object.assign({}, antes.empresa), tecnico: Object.assign({}, antes.tecnico), logo: antes.logo || "" };
-      if (antes.gas) datos.gas = Object.assign({}, antes.gas);   // lo que no se ve aquí no se borra (carnés, técnico, gas, logotipo)
-      form.querySelectorAll("[data-k]").forEach(function (el) { datos.empresa[el.dataset.k] = el.value; });
-      var r = E.guardar(datos);
-      if (!r.ok) { err.hidden = false; err.textContent = r.errores.join(" ") + " No se ha guardado nada: corrígelo y vuelve a pulsar «Guardar y seguir»."; return; }
-      if (!E.leer()) { err.hidden = false; err.textContent = "No has escrito nada: empieza por la razón social y el NIF."; return; }
-      var f = E.faltan();
-      err.hidden = !f.length;
-      err.textContent = f.length ? "Guardada. Falta: " + f.join(", ") + ". Hasta que lo escribas, en los impresos saldrá «PENDIENTE». Puedes seguir con tu obra." : "";
-      pinta();
-      var b = dest.querySelector("a"); if (b) { paso2.scrollIntoView({ block: "start", behavior: "smooth" }); b.focus({ preventScroll: true }); }
-    });
-    document.getElementById("empresa-luego").addEventListener("click", function () {
-      try { sessionStorage.setItem("nexell.app.empresa_luego", "1"); } catch (e) { /* sin almacenamiento */ }
-      pinta();
-    });
-    window.addEventListener("storage", function (ev) { if (ev.key === null || ev.key === "nexell.empresa.perfil" || ev.key === "nexell.obras.indice") pinta(); });
-    pinta();
-  } catch (e) { /* sin almacenamiento: no se avisa */ }
+  } catch (e) { /* sin almacenamiento: no se enseña */ }
 
   // Instalación: Chrome, Edge y Android avisan con «beforeinstallprompt»; iPhone y iPad, solo desde «Compartir».
-  var instalar = document.getElementById("instalar"), aviso = null;
+  var instalar = $("instalar"), aviso = null;
   var instalada = window.matchMedia && window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
   window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); aviso = e; instalar.hidden = instalada; });
   instalar.addEventListener("click", function () {
@@ -581,12 +2128,13 @@ if (typeof NexellDatos === "undefined") {
   function pintarCopias() {
     var hay = false;
     try { var o = JSON.parse(localStorage.getItem("nexell.obras.indice") || "[]"); hay = Array.isArray(o) && o.length > 0; } catch (e) { return; }
-    var ver = { "instala-antes": ios && !instalada && !hay, "ayuda-ios": ios && !instalada && hay, "recupera-copia": instalada && !hay };
-    for (var id in ver) { var p = document.getElementById(id); if (p) p.hidden = !ver[id]; }   // el montaje quita las que no tienen a dónde ir
+    var cual = { "instala-antes": ios && !instalada && !hay, "ayuda-ios": ios && !instalada && hay, "recupera-copia": instalada && !hay };
+    for (var id in cual) ver(id, cual[id]);
   }
-  pintarCopias();
-  window.addEventListener("storage", pintarCopias);
-  window.addEventListener("pageshow", pintarCopias);
+  function repinta() { pinta(); pintarCopias(); }
+  repinta();
+  window.addEventListener("storage", repinta);
+  window.addEventListener("pageshow", function (e) { if (e.persisted) { marcaLanzador(); repinta(); } });   // vuelve con «Atrás»: otra herramienta ha podido guardar
   // instalada: que no se borre tampoco por falta de sitio, si el navegador lo concede (https://webkit.org/blog/14403/updates-to-storage-policy/)
   if (instalada && navigator.storage && navigator.storage.persist && !/Firefox\//.test(ua)) navigator.storage.persist().catch(function () { /* decide el navegador */ });
 
@@ -597,10 +2145,15 @@ if (typeof NexellDatos === "undefined") {
   // Un archivo por mensaje (sw.js): así una línea lenta no agota el tiempo que el navegador da a cada uno.
   var guardia = 0, preparando = false, bajandoBancos = false;
   function manda(d) { navigator.serviceWorker.ready.then(function (r) { r.active.postMessage(d); }); }
+  // si el trabajador contesta, las páginas están guardadas (sin todas no se instala); los impresos, solo si se han preparado
+  function listo(todo) {
+    $("listo").textContent = todo ? "Disponible sin conexión" : "Las herramientas se abren sin conexión. Para generar los impresos sin ella, prepáralo antes.";
+    ver("listo", true); preparar.hidden = todo;
+  }
   function pintar(d) {
-    document.getElementById("entrar").hidden = !d.caducada;
+    ver("entrar", d.caducada);
     if (preparando) preparar.textContent = d.motor && d.motor.total ? "Preparando… " + d.motor.hay + " de " + d.motor.total : "Preparando…";
-    else if (d.motor && d.motor.hay === d.motor.total) { preparar.textContent = "Listo para usar sin conexión"; preparar.disabled = true; }
+    else if (d.motor) listo(d.motor.hay === d.motor.total);
     if (!d.bancos || !d.bancos.total) return;
     var b = d.bancos, faltan = b.total - b.hay;
     bancos.hidden = false;
@@ -610,7 +2163,8 @@ if (typeof NexellDatos === "undefined") {
   }
   function fin(ok) {
     clearTimeout(guardia); preparando = false;
-    preparar.textContent = ok ? "Listo para usar sin conexión" : "No se pudo preparar: vuelve a probar con conexión"; preparar.disabled = ok;
+    preparar.textContent = ok ? "Preparar para usar sin conexión" : "No se pudo preparar: vuelve a probar con conexión"; preparar.disabled = false;
+    if (ok) listo(true);
     pedirBancos();
   }
   function pedir() {
@@ -635,6 +2189,7 @@ if (typeof NexellDatos === "undefined") {
     if (d.tipo === "estado") pedirBancos();
     if (d.tipo === "preparado" || d.tipo === "bancos" || d.tipo === "estado") pintar(d);
   });
+  navigator.serviceWorker.ready.then(pintarRed);
   function preguntar() { bajandoBancos = false; manda({ tipo: "estado" }); }
   preguntar();
   navigator.serviceWorker.addEventListener("controllerchange", preguntar);   // versión nueva: puede haber bancos por renovar
