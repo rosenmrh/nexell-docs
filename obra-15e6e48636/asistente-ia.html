@@ -297,7 +297,46 @@ const ELECTRODOMESTICO =
 const TUBO = "tuberias?|tubos?|canerias?|latiguillos?|grifos?|bajantes?|llaves? de paso";
 
 
+const DANO_TUBO =
+  "rot[oa]s?|roto|romp[a-z]*|roturas?|pinch[a-z]*|partid[oa]s?|parti[oa]|partio|doblad[oa]s?|dobl[a-z]*|soltad[oa]s?|" +
+  "suelt[oa]s?|solt[a-z]*|arranc[a-z]*|rajad[oa]s?|raj[a-z]*|agujere[a-z]*|taladr[a-z]*|perfor[a-z]*|golpe[a-z]*|" +
+  "cortad[oa]s?|cortado|picad[oa]s?|petad[oa]s?|peto|revent[a-z]*|aplastad[oa]s?|desconectad[oa]s?|desenganchad[oa]s?|" +
+  "fugas?|pierde|perdiendo|cort[a-z]*|clav[a-z]*|atraves[a-z]*|desprend[a-z]*|salido|salio|se ha salido|se sale|" +
+  "cargad[oa]|cargado|tirado|tiro|tirando|griet[a-z]*|abiert[oa]|fisura[a-z]*|agujeros?|mordid[oa]s?|mordio|mordisque[a-z]*";
+const NOTA_GAS = "(?:h|g)?uel[eo]n?|oler|olor|olia|apesta|peste|tufo|silba|silban|silbando|silbidos?|siseos?|sise[a-z]*|p?s{3,}t?";
+const CONDUCTO = "tubos?|tubitos?|tuvos?|tuberias?|canerias?|canos?|gomas?|mangueras?|latiguillos?|flexibles?";
+const CONDUCTO_GAS =
+  `(?:${CONDUCTO}|llaves?)(?: [a-z]+){0,3} (?:amarill[oa]s?|naranjas?|anaranjad[oa]s?|` +
+  "de (?:los |las |la |el )?(?:fogon(?:es)?|fuegos|hornillas?|hornillos?|quemador(?:es)?|placa de gas|cocina de gas|bombonas?|butano|propano|regulador))";
+const NOMBRA_AGUA =
+  "agua|aguas|grifos?|latiguillos? del? (?:lavabo|fregadero|inodoro|vater|bidet|cisterna)|lavabo|fregadero|inodoro|vater|" +
+  "bater|water|wc|cisternas?|duchas?|baneras?|bidet|lavadoras?|lavavajillas|termos?|calefaccion|radiador(?:es)?|desagues?|" +
+  "bano|banos|aseo|jardin|riego|piscina|patio|terraza|fuente|" +
+  "bajantes?|chorr[a-z]*|h?inund[a-z]*|moj[a-z]*|gote[a-z]*|charcos?|aire acondicionado|split|frigorific[a-z]*|refrigerante";
+function tuboDeGas(t0) {
+  const t = t0.replace(/\b(?:al )?(?:mover|moviendo|movido|movi|desplazar|arrastrar|arrastrando|sacar|sacando) (?:la |el |los |las )?(?:lavadoras?|lavavajillas|termos?|frigorificos?|neveras?|secadoras?)\b/g, " mover mueble ");
+  if (re(`\\b${CONDUCTO_GAS}\\b`).test(t) &&
+      (hay(t, NOTA_GAS) || (hay(t, DANO_TUBO) && !hay(t, "agua|aguas|gote[a-z]*|moj[a-z]*|chorr[a-z]*|charcos?|h?inund[a-z]*")))) return true;
+  if (re("\\b(?:agua o (?:de )?gas|gas o (?:de )?agua)\\b").test(t) && hay(t, "no se|no sabemos|no se si|ni idea|no distingo|no tengo claro|" + CONDUCTO + "|" + DANO_TUBO)) return true;
+  const QUE_LLEVA = "(?:de que (?:es|son|sera|era)|que (?:es|son|era|sera|lleva|llevan|llevaba|tuberia es|tubo es|pasa por)|" +
+    "lo que (?:es|lleva|llevaba|pasa)|si (?:es|era|sera|lleva|llevaba) (?:de |del )?(?:agua|gas)|cual es|de cual es)";
+  const IGNORA = `no (?:se|sabemos|sabia|sabiamos|lo se) ${QUE_LLEVA}|ni idea (?:de )?${QUE_LLEVA}|no tengo (?:ni )?idea (?:de )?${QUE_LLEVA}|` +
+    `desconozco ${QUE_LLEVA}|sin saber ${QUE_LLEVA}|no se distinguir`;
+  const resto = t.replace(re(`\\b(?:${IGNORA})(?: (?:de |del )?(?:agua|gas)(?: o (?:de |del )?(?:agua|gas))?)?\\b`, "g"), " duda ");
+  if (cerca(t, DANO_TUBO, "tubos?|tubitos?|tuberias?|canerias?|canos?|conductos?", 5) && hay(t, IGNORA) &&
+      !hay(resto, NOMBRA_AGUA + "|sale agua|echa agua|cae agua")) return true;
+  const cobre = re(`\\b(?:${CONDUCTO}) (?:de )?cobre\\b`).test(t);
+  if (cobre && hay(t, NOTA_GAS)) return true;
+  if (cobre && hay(t, DANO_TUBO) && !hay(t, NOMBRA_AGUA)) return true;
+  if (cobre && hay(t, "colg[a-z]*|clav[a-z]*|taladr[a-z]*|perfor[a-z]*|agujere[a-z]*|broca|tacos?") && !hay(t, NOMBRA_AGUA)) return true;
+  if (cerca(t, DANO_TUBO, "tubos?|tubitos?|tuberias?|canerias?", 5) && hay(t, NOTA_GAS) &&
+      !hay(t, NOMBRA_AGUA + "|alcantarill[a-z]*|fosa|cloaca[a-z]*|escape")) return true;
+  if (cerca(t, DANO_TUBO, "tubos?|tuberias?|canerias?", 4) && !hay(t, NOMBRA_AGUA) &&
+      hay(t, "mover|moviendo|movido|movi|mueble|muebles|taladr[a-z]*|perfor[a-z]*|clav[a-z]*|obras?|reforma")) return true;
+  return false;
+}
 function esGas(t) {
+  if (tuboDeGas(t)) return true;
   let s = t.replace(/\b(?:fugas?|pierde|perdiendo|gotea|sale|escapa|perdida) (?:de |el |mucha |un poco de )?agua\b/g, " ");
   const FUERTE = "(?:h|g)?uel[eo]n?|hule|oler|olor|olia|oliendo|olido|olio|aroma|apesta|apestando|peste|pestazo|tufo|fugas?|escap[a-z]*|silba|silbando|explot[a-z]*";
   if (!hay(s, FUERTE)) {
@@ -440,11 +479,13 @@ function esElectrico(t) {
   return false;
 }
 
-function esAgua(t) {
+function esAgua(t0) {
+  const t = t0.replace(/\btubos? (?:corrugados?|de escape|de (?:los |la |el )?(?:cables?|luz|electricidad|humos?))\b/g, " conducto ");
+  if (cerca(t, "rot[oa]s?|roto|partid[oa]s?|rajad[oa]s?|picad[oa]s?", TUBO, 6) && hay(t, "chorr[a-z]*|gote[a-z]*|agua|moj[a-z]*|h?inund[a-z]*")) return true;
   if (hay(t, "cuanto cuesta|cuanto vale|cuanto cobra[a-z]*|precios?|presupuestos?|coste|cuesta") &&
       !hay(t, "h?inund[a-z]*|roturas?|se ha roto|se han roto|se rompio|se ha reventado|ha reventado|reventado|se ha soltado|se ha picado|se ha partido|esta rot[oa]|no para|no deja de|chorros?|borbotones|muchisima agua|mucha agua|techo|vecino|desborda[a-z]*|reventon|ahora|urgente")) return false;
   if (hay(t, "h?inund[a-z]*|reventon|desborda[a-z]*")) return true;
-  if (cerca(t, "rot[oa]s?|roturas?|romp[a-z]*|revent[a-z]*|picad[oa]s?|rajad[oa]s?|rajo|estall[a-z]*|partid[oa]s?|parti[oa]|partieron|roto|petad[oa]s?|peto|soltad[oa]s?|suelt[oa]|desenganchad[oa]", TUBO, 4)) return true;
+  if (cerca(t, "rot[oa]s?|roturas?|romp[a-z]*|revent[a-z]*|pinchad[oa]s?|pinche|pinchamos|picad[oa]s?|rajad[oa]s?|rajo|estall[a-z]*|partid[oa]s?|parti[oa]|partieron|roto|petad[oa]s?|peto|soltad[oa]s?|suelt[oa]|desenganchad[oa]", TUBO, 4)) return true;
   if (cerca(t, "revent[a-z]*|estall[a-z]*|explot[a-z]*", "termos?|calderas?|calentador(?:es)?|depositos?|cisternas?|lavadora", 4)) return true;
   if (re("\\bno (?:para|paro|deja) (?:de salir )?(?:el )?agua\\b|\\bno para de salir agua\\b").test(t)) return true;
   if (re("\\bno (?:puedo|consigo|se puede|podemos|logro) (?:cortar|cerrar|parar) (?:el )?agua\\b").test(t)) return true;
