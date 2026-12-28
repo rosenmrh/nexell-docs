@@ -136,3 +136,29 @@ a.tarjeta:hover, a.tarjeta:focus-visible { border-color:var(--azul); outline:non
   .acciones-obra .boton { flex:1 1 40%; font-size:15px; padding:12px 10px; }
   .categorias a { padding:7px 12px; font-size:13px; }
 }
+/* Primera entrada (tanda 6, 27/12/2026): «Empieza en dos pasos» */
+.primeros { border-left-color:var(--azul); padding:18px 18px 8px; }
+.primeros h2 { font-size:20px; margin:0 0 6px; }
+.primeros .que-hace { font-size:15px; line-height:1.5; color:var(--mid); margin:0 0 14px; }
+.primeros .pasos { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:14px; }
+.primeros .pasos > li { background:#FFFFFF; border:1px solid var(--linea); border-radius:6px; padding:14px; }
+.primeros .pasos > li[hidden] { display:none; }
+.primeros h3 { font-size:17px; margin:0 0 4px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.primeros .num { display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px; border-radius:50%;
+  background:var(--mid); color:#FFFFFF; font-size:14px; font-weight:700; flex:none; }
+.primeros .listo .num { background:#86C61E; }
+.primeros .hecho { font-size:14px; font-weight:600; color:#3E7A0E; }
+.primeros .hecho[hidden], .primeros .cambiar[hidden], .primeros form[hidden], .primeros .err[hidden] { display:none; }
+.primeros .ayuda-paso { margin:0 0 12px; font-size:14px; color:var(--gris); }
+.primeros .ahora { border-color:var(--azul); box-shadow:0 0 0 2px rgba(0,112,187,.15); }
+.empresa-rapida { display:flex; flex-direction:column; gap:14px; }
+.empresa-rapida .rej { display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:12px; }
+.empresa-rapida input, .empresa-rapida select { width:100%; box-sizing:border-box; min-width:0; }
+.empresa-rapida .acciones { margin-left:0; }
+.primeros .err { margin:0; font-size:14px; color:#9A3412; }
+.primeros .cambiar { margin:0; font-size:14px; }
+.empezar[hidden] { display:none; }
+@media (max-width:640px) { .primera-vez .heroe .dibujo { display:none; } .primera-vez .heroe { padding-bottom:20px; } }
+.empresa-rapida label { font-size:14px; font-weight:600; display:flex; flex-direction:column; gap:6px; }
+.empresa-rapida input, .empresa-rapida select { font:inherit; font-size:16px; padding:11px 12px; border:1px solid #C9D1D8;
+  border-radius:4px; background:#FFFFFF; color:var(--mid); }

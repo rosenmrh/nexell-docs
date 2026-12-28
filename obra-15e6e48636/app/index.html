@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-h+02pLdkX5wjNsZA//OlDOe3a0SB92Imirlswz+Jdg4='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://api-processes.idee.es https://www.cartociudad.es; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-WeOsdJQEqAMaAwVeEjAi0LUBCA8KsxS8+uMAHMmQR9Q=' 'sha256-2dM3/zw+S2XlYQSdEAXuyMagiPK4vtMX8hLU69jN/yM='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://api-processes.idee.es https://www.cartociudad.es; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>NexellApp</title>
@@ -31,6 +31,34 @@
   <div class="dibujo"><img src="/obra-15e6e48636/instalapp/cabecera.svg" width="1400" height="788" alt="Vivienda con paneles FV, bomba de calor y punto de recarga, dibujada a trazo"></div>
 </section>
 <main class="cuerpo">
+  <p class="ayuda" id="instala-antes" hidden><b>Antes de tu primera obra, instala la app.</b> Safari puede borrar lo guardado si pasan
+    7 días sin usarla; instalada, no. En Safari, pulsa «Compartir» y «Añadir a pantalla de inicio», y ábrela desde su icono para empezar allí.</p>
+  <p class="ayuda" id="ayuda-ios" hidden>Safari puede borrar lo guardado si pasan 7 días sin usar la app. Descarga la copia de cada obra en
+    <a href="/obra-15e6e48636/asistente-instalacion-electrica#mis-obras">«Mis obras»</a> y después instala la app: en Safari, «Compartir» y «Añadir a pantalla de inicio».
+    Instalada empieza vacía: recupera allí las copias.</p>
+  <p class="ayuda" id="recupera-copia" hidden>Aquí todavía no hay obras. Si tenías alguna en Safari o en otro equipo,
+    <a href="/obra-15e6e48636/asistente-instalacion-electrica#mis-obras">recupera su copia en «Mis obras»</a>.</p>
+  <section class="aviso-empresa primeros" id="aviso-empresa" hidden aria-labelledby="t-empresa">
+    <h2 id="t-empresa">Empieza en dos pasos</h2>
+    <p class="que-hace">Los cálculos valen en toda España, y el boletín eléctrico sale con el impreso de tu comunidad autónoma.
+      Tú solo escribes lo que sabes de tu empresa y de la obra: lo demás lo propone la app, con su norma.</p>
+    <ol class="pasos">
+      <li id="paso-empresa"><h3><span class="num" aria-hidden="true">1</span> Tu empresa <span class="hecho" hidden>✓ guardada</span></h3>
+        <p class="ayuda-paso">Una sola vez: sale en todos tus impresos. Carnés, logotipo y técnico, cuando quieras, en «Mi empresa».</p>
+        <form class="empresa-rapida" id="empresa-rapida" novalidate>
+          <div class="rej" id="empresa-campos"></div>
+          <p class="err" id="empresa-err" role="alert" hidden></p>
+          <span class="acciones"><button type="submit" class="boton">Guardar y seguir</button>
+            <button type="button" class="boton claro" id="empresa-luego">Más tarde</button></span>
+        </form>
+        <p class="cambiar" hidden><a href="/obra-15e6e48636/asistente-instalacion-electrica#mi-empresa">Cambiar o completar Mi empresa</a></p>
+      </li>
+      <li id="paso-obra"><h3><span class="num" aria-hidden="true">2</span> Tu primera obra</h3>
+        <p class="ayuda-paso">Elige qué vas a legalizar. Se abre su herramienta con la obra nueva.</p>
+        <div class="acciones-obra" id="primera-obra"></div>
+      </li>
+    </ol>
+  </section>
   <section class="estado" id="estado" aria-live="polite">
     <span><span class="punto" aria-hidden="true"></span><b id="red">Con conexión</b></span>
     <span id="obras">Tus obras se guardan en este dispositivo.</span>
@@ -42,17 +70,7 @@
   </section>
   <p class="ayuda" id="entrar" hidden>Tu sesión ha caducado. Puedes seguir con lo guardado;
     <a href="/obra-15e6e48636/app/?entrar">vuelve a entrar</a> para recibir las novedades.</p>
-  <p class="ayuda" id="ayuda-ios" hidden>Para instalarla en el iPhone o el iPad: abre esta página en Safari, pulsa
-    «Compartir» y después «Añadir a pantalla de inicio».</p>
 
-  <section class="aviso-empresa" id="aviso-empresa" hidden aria-labelledby="t-empresa">
-    <h2 id="t-empresa">Antes de tu primera obra: Mi empresa</h2>
-    <p>Rellénala una vez y tus datos de empresa e instalador salen en todos los impresos.</p>
-    <span class="acciones">
-      <a class="boton" href="/obra-15e6e48636/asistente-instalacion-electrica#mi-empresa">Rellenar Mi empresa</a>
-      <button type="button" class="boton claro" id="empresa-luego">Más tarde</button>
-    </span>
-  </section>
   <nav class="categorias" aria-label="Especialidades">
     <a href="#cat-todas">Para todas</a><a href="#cat-electrico">Eléctrico</a><a href="#cat-fotovoltaico">Fotovoltaico</a><a href="#cat-irve">Recarga (IRVE)</a>
     <a href="#cat-termico">Térmico</a><a href="#cat-hidraulico">Hidráulico</a><a href="#cat-gas">Gas</a><a href="#cat-frio">Frío</a>
@@ -65,6 +83,7 @@
     <a class="boton" href="/obra-15e6e48636/asistente-irve#obra-nueva">Recarga de vehículo eléctrico</a>
     <a class="boton" href="/obra-15e6e48636/asistente-instalacion-termica#obra-nueva">Instalación térmica</a>
     <a class="boton" href="/obra-15e6e48636/asistente-gas#obra-nueva">Instalación de gas</a>
+    <a class="boton" href="/obra-15e6e48636/aumento-de-potencia#obra-nueva">Aumento de potencia</a>
   </div></section>
 
   <!-- por especialidades (27/12/2026): lo que sirve para todas arriba; cada banco y cada editor, en la suya -->
@@ -103,16 +122,356 @@
   </div></section>
   <section class="seccion" id="cat-gas"><h2>Gas</h2>
   <div class="rejilla">
-    <a class="herr tarjeta" href="/obra-15e6e48636/asistente-gas"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#FFFFFF" d="M20 4c2 6 10 10 10 19a10 10 0 0 1-20 0c0-5 3-8 5-11 0 4 2 6 4 6-1-5 0-10 1-14z"/><circle fill="#FF0000" cx="20" cy="26" r="4"/><rect fill="#FFFFFF" x="6" y="35" width="28" height="3" rx="1.5"/></svg></span><b>Asistente de gas</b><span class="texto">Certificado IRG-3 y croquis de la instalación receptora.</span><span class="abrir">Abrir →</span></a>
+    <a class="herr tarjeta" href="/obra-15e6e48636/asistente-gas"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#FFFFFF" d="M20 4c2 6 10 10 10 19a10 10 0 0 1-20 0c0-5 3-8 5-11 0 4 2 6 4 6-1-5 0-10 1-14z"/><circle fill="#FF0000" cx="20" cy="26" r="4"/><rect fill="#FFFFFF" x="6" y="35" width="28" height="3" rx="1.5"/></svg></span><b>Asistente de gas</b><span class="texto">Certificado de la instalación receptora y su croquis.</span><span class="abrir">Abrir →</span></a>
   </div></section>
   <section class="seccion" id="cat-frio"><h2>Frío</h2>
   <div class="rejilla">
     <a class="herr tarjeta" href="/obra-15e6e48636/banco-frio"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><g stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" fill="none"><path d="M20 4v32M6.1 12l27.8 16M6.1 28l27.8-16"/><path d="M15 6l5 5 5-5M15 34l5-5 5 5M6 19l6.500-2-1.500-6.500M34 21l-6.500 2 1.500 6.500M6 21l6.500 2-1.500 6.500M34 19l-6.500-2 1.500-6.500"/></g></svg></span><b>Banco de frío industrial</b><span class="texto">Ciclo frigorífico, diagrama de Mollier, lecciones y averías.</span><span class="abrir">Abrir →</span></a>
   </div></section>
+  <section class="seccion fallo" aria-labelledby="t-fallo"><h2 id="t-fallo">¿Algo no va bien?</h2>
+  <p class="ayuda">Cuéntanos qué ha pasado y lo corregimos. Se abre tu correo con lo que necesitamos saber; no pongas datos de tu cliente.</p>
+  <a class="boton claro" id="avisar-fallo" href="mailto:nexell@nexell.es?subject=Fallo%20en%20NexellApp%20231fb7be4735&body=Herramienta%3A%0AQu%C3%A9%20estabas%20haciendo%3A%0AQu%C3%A9%20ha%20pasado%3A%0AQu%C3%A9%20esperabas%20que%20pasara%3A%0AM%C3%B3vil%20u%20ordenador%2C%20y%20navegador%3A%0A%0ASi%20puedes%2C%20adjunta%20una%20captura%20de%20la%20pantalla.%20No%20escribas%20datos%20de%20tu%20cliente%20%28nombre%2C%20DNI%2C%20direcci%C3%B3n%2C%20CUPS%29.%0A%0AVersi%C3%B3n%3A%20231fb7be4735">Avisar de un fallo</a></section>
 </main>
-<footer class="pie">Versión en pruebas 58a31d9135a3 · <a href="/obra-15e6e48636/aviso-legal">Aviso legal</a> ·
+<footer class="pie">Versión en pruebas 231fb7be4735 · <a href="/obra-15e6e48636/aviso-legal">Aviso legal</a> ·
   <a href="/obra-15e6e48636/politica-privacidad">Privacidad</a></footer>
 </div>
+<script>window.NX_LISTAS_EMPRESA = {"tipo_via": ["CALLE", "ACCESO", "ACUEDUCTO", "AERODROMO", "AEROPUERTO", "ALAMEDA", "ALMACEN", "ALTO", "APARTAMENTO", "ARROYO", "AUTOVIA", "AVENIDA", "BAJADA", "BARRANCO", "BARRIADA", "BARRIO", "BASILICA", "BLOQUE", "BULEVAR", "CALLEJA", "CALLEJON", "CAMINO", "CAMPAMENTO", "CANAL", "CANTON", "CAÑADA", "CARRERA", "CARRETERA", "CARRIL", "CERRO", "COLONIA", "COSTANILLA", "CUESTA", "DEHESA", "FINCA", "GLORIETA", "GRAN VIA", "PARAJE", "PARCELA", "PARQUE", "PASADIZO", "PASAJE", "PASEO", "PLAZA", "PLAZUELA", "POBLADO", "POLIGONO", "RINCON", "RINCONADA", "RONDA", "ROTONDA", "SECTOR", "SENDA", "TRASERA", "TRAVESIA", "URBANIZACION", "VEREDA", "VIA"], "categoria": ["Básica", "Especialista"], "categoria_gas": ["A", "B", "C"]};
+if (typeof NexellDatos === "undefined") {
+
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) module.exports = factory();
+  else root.NexellDatos = factory();
+})(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+  const LETRAS = "TRWAGMYFPDXBNJZSQVHLCKE", CIF_LETRAS = "ABCDEFGHJNPQRSUVW", CIF_CONTROL = "JABCDEFGHI";
+  const CRIT = " CRITERIO NEXELL, no es norma. Justificación: son datos que piden los impresos (en baja tensión, ITC-BT-04 apdo. 2.2) y, mal escritos, los devuelven.";
+  const limpio = (v) => String(v == null ? "" : v).replace(/[\s\-.]/g, "");
+  const texto = (v) => String(v == null ? "" : v).trim();
+  function nif(valor) {
+    const v = limpio(valor).toUpperCase();
+    if (!v) return null;
+    const m = v.match(/^(\d{8})([A-Z])$/), n = v.match(/^([XYZKLM])(\d{7})([A-Z])$/), c = v.match(new RegExp(`^([${CIF_LETRAS}])(\\d{7})([0-9A-J])$`));
+    if (m || n) {
+      const num = m ? Number(m[1]) : Number(("XYZ".includes(n[1]) ? String("XYZ".indexOf(n[1])) : "") + n[2]);
+      const letra = (m || n)[(m || n).length - 1], bien = LETRAS[num % 23];
+      return letra !== bien ? `la letra no corresponde (sería «${bien}»)` : null;
+    }
+    if (c) {
+      const d = c[2], pares = Number(d[1]) + Number(d[3]) + Number(d[5]);
+      const impares = [0, 2, 4, 6].reduce((a, i) => { const x = Number(d[i]) * 2; return a + Math.floor(x / 10) + (x % 10); }, 0);
+      const k = (10 - (pares + impares) % 10) % 10;
+      return c[3] !== String(k) && c[3] !== CIF_CONTROL[k] ? `el dígito de control no corresponde (sería «${k}» o «${CIF_CONTROL[k]}»)` : null;
+    }
+    return "formato no válido (DNI: 8 cifras y letra; NIE: X, Y o Z, 7 cifras y letra; NIF K, L o M: letra, 7 cifras y letra; CIF: letra, 7 cifras y control)";
+  }
+  function cp(valor) {
+    const v = texto(valor);
+    if (!v) return null;
+    if (!/^\d{5}$/.test(v)) return "debe tener 5 cifras";
+    const p = Number(v.slice(0, 2));
+    return p < 1 || p > 52 ? "no existe: las dos primeras cifras son la provincia, de 01 a 52" : null;
+  }
+  function numero(valor) {
+    return /^[-−–]/.test(texto(valor)) ? "no puede llevar signo menos: escribe el número, o «S/N» si no tiene" : null;
+  }
+  function telefono(valor) {
+    const v = limpio(valor);
+    return !v || /^(\+34|0034)?[6789]\d{8}$/.test(v) ? null : "debe tener 9 cifras y empezar por 6, 7, 8 o 9";
+  }
+  const PARTE = '[^@\\s.,;:<>()\\[\\]"]+', CORREO = new RegExp(`^${PARTE}(\\.${PARTE})*@${PARTE}(\\.${PARTE})+$`);
+  function correo(valor) {
+    const v = texto(valor);
+    return !v || CORREO.test(v) ? null : "no es una dirección válida (revisa la arroba, el dominio y los puntos)";
+  }
+  function cups(valor) {
+    const c = limpio(valor).toUpperCase();
+    if (!c || c === "N/A") return null;
+    if (!((c.length === 20 || c.length === 22) && /^ES\d{16}/.test(c))) return "formato no válido (ES, 16 cifras y 2 letras de control)";
+    const n = Number(BigInt(c.slice(2, 18)) % 529n), ctl = LETRAS[Math.floor(n / 23)] + LETRAS[n % 23];
+    return c.slice(18, 20) === ctl ? null : `las letras de control no corresponden (serían «${ctl}»)`;
+  }
+  const ENTIDADES = { A: ["3", "Sociedades anónimas."], B: ["3", "Sociedades de responsabilidad limitada."], C: ["3", "Sociedades colectivas."],
+    D: ["3", "Sociedades comanditarias."], E: ["3", "Comunidades de bienes, herencias yacentes y demás entidades carentes de personalidad jurídica no incluidas expresamente en otras claves."],
+    F: ["3", "Sociedades cooperativas."], G: ["3", "Asociaciones."], H: ["3", "Comunidades de propietarios en régimen de propiedad horizontal."],
+    J: ["3", "Sociedades civiles."], P: ["3", "Corporaciones Locales."], Q: ["3", "Organismos públicos."], R: ["3", "Congregaciones e instituciones religiosas."],
+    S: ["3", "Órganos de la Administración del Estado y de las Comunidades Autónomas."], U: ["3", "Uniones Temporales de Empresas."],
+    V: ["3", "Otros tipos no definidos en el resto de claves."], N: ["4", "personas jurídicas y entidades sin personalidad jurídica que carezcan de la nacionalidad española"],
+    W: ["5", "establecimientos permanentes de entidades no residentes en territorio español"] };
+  function entidadDeNif(valor) {
+    const m = limpio(valor).toUpperCase().match(new RegExp(`^([${CIF_LETRAS}])\\d{7}[0-9A-J]$`));
+    return m ? { letra: m[1], articulo: ENTIDADES[m[1]][0], texto: ENTIDADES[m[1]][1] } : null;
+  }
+  function proponPersona(sel, nifEl, nota) {
+    if (!sel || !nifEl) return () => {};
+    let poniendo = false;
+    const pon = (v) => { if (sel.value === v) return; poniendo = true; sel.value = v; sel.dispatchEvent(new Event("change", { bubbles: true })); sel.dataset.auto = "1"; poniendo = false; };
+    const aplica = () => {
+      const e = entidadDeNif(nifEl.value);
+      if (sel.dataset.auto !== "") {
+        if (e) { sel.dataset.auto = "1"; pon("juridica"); }
+        else if (sel.dataset.auto === "1") pon("fisica");
+      }
+      if (nota) nota.textContent = e && sel.dataset.auto === "1" && sel.value === "juridica"
+        ? `Propuesto por el NIF: la letra «${e.letra}» es de una entidad, no de una persona física («${e.texto.replace(/\.$/, "")}», Orden EHA/451/2008, art. ${e.articulo}). Va su razón social, sin apellidos; cámbialo si no es así.` : "";
+    };
+    sel.addEventListener("change", () => { if (!poniendo) { sel.dataset.auto = ""; aplica(); } });
+    nifEl.addEventListener("input", aplica); nifEl.addEventListener("change", aplica);
+    aplica.cargar = () => {
+      if (sel.value === "fisica" && !entidadDeNif(nifEl.value)) delete sel.dataset.auto; else sel.dataset.auto = "";
+      aplica();
+    };
+    return aplica;
+  }
+  const nifError = (valor, campo) => { const t = nif(valor); return t && `${campo} «${valor}»: ${t}. Corrígelo en el paso 1.${CRIT}`; };
+
+  const vigilados = [];
+  function pinta(x, avisa) {
+    const t = x.regla(x.el.value);
+    if (t && !x.p && !avisa) return;
+    if (!t) { if (x.p) { x.p.remove(); x.p = null; x.el.removeAttribute("aria-invalid"); x.el.removeAttribute("aria-describedby"); } return; }
+    if (!x.p) {
+      x.p = document.createElement("p");
+      x.p.className = "nx-dato-mal"; x.p.id = x.el.id + "-mal"; x.p.setAttribute("role", "alert");
+      x.p.style.cssText = "margin:4px 0 0;font-size:13px;line-height:1.35;color:#B3261E";
+      x.el.insertAdjacentElement("afterend", x.p);
+      x.el.setAttribute("aria-invalid", "true"); x.el.setAttribute("aria-describedby", x.p.id);
+    }
+    const f = t[0].toUpperCase() + t.slice(1) + ".";
+    if (x.p.textContent !== f) x.p.textContent = f;
+  }
+  function vigilar(el, regla) {
+    if (!el || vigilados.some((x) => x.el === el)) return;
+    const x = { el, regla, p: null };
+    vigilados.push(x);
+    el.addEventListener("input", () => pinta(x, false));
+    el.addEventListener("change", () => pinta(x, true));
+    el.addEventListener("blur", () => pinta(x, true));
+  }
+  function repasar() { vigilados.forEach((x) => pinta(x, x.el !== document.activeElement)); }
+  return { CRIT, LETRAS, CIF_LETRAS, ENTIDADES, entidadDeNif, proponPersona, limpio, nif, cp, numero, telefono, correo, cups, nifError, vigilar, repasar };
+});
+
+}
+
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) module.exports = factory(require("./nexell_datos.js"));
+  else root.NexellEmpresa = factory(root.NexellDatos);
+})(typeof self !== "undefined" ? self : this, function (D) {
+  "use strict";
+  const CLAVE = "nexell.empresa.perfil";
+  const FORMATO = 1;
+  const MAX_LOGO = 300000;
+  const CAMPOS = [
+    ["empresa", "razon_social", "Razón social", "text"],
+    ["empresa", "nif", "NIF o CIF de la empresa", "text"],
+    ["empresa", "categoria", "Categoría (instalaciones de baja tensión)", "select", "categoria"],
+    ["empresa", "registro_industrial", "Nº de registro de empresa instaladora", "text"],
+    ["empresa", "tipo_via", "Tipo de vía", "select", "tipo_via"],
+    ["empresa", "via", "Nombre de la vía", "text"],
+    ["empresa", "numero", "Número", "text"],
+    ["empresa", "piso", "Piso", "text"],
+    ["empresa", "puerta", "Puerta", "text"],
+    ["empresa", "cp", "Código postal", "text"],
+    ["empresa", "municipio", "Municipio", "text"],
+    ["empresa", "provincia", "Provincia", "text"],
+    ["empresa", "telefono", "Teléfono", "tel"],
+    ["empresa", "movil", "Móvil", "tel"],
+    ["empresa", "correo", "Correo electrónico", "email"],
+    ["empresa", "fax", "Fax", "tel"],
+    ["empresa", "instalador_nombre", "Nombre del instalador", "text"],
+    ["empresa", "instalador_apellido1", "Primer apellido", "text"],
+    ["empresa", "instalador_apellido2", "Segundo apellido", "text"],
+    ["empresa", "instalador_nif", "NIF del instalador", "text"],
+    ["empresa", "instalador_correo", "Correo del instalador", "email"],
+    ["empresa", "instalador_carne_bt", "Nº de carné de instalador de baja tensión", "text"],
+    ["empresa", "instalador_carne_rite", "Nº de carné de instalaciones térmicas (RITE)", "text"],
+    ["empresa", "instalador_carne_tipo", "Tipo de carné RITE", "text"],
+    ["empresa", "instalador_carne_ccaa", "Comunidad que expide el carné", "text"],
+    ["tecnico", "nombre", "Nombre y apellidos del técnico", "text"],
+    ["tecnico", "colegiado", "Nº de colegiado", "text"],
+    ["tecnico", "colegio", "Colegio profesional", "text"],
+    ["tecnico", "domicilio", "Domicilio (calle o plaza)", "text"],
+    ["tecnico", "numero", "Número", "text"],
+    ["tecnico", "localidad", "Localidad", "text"],
+    ["tecnico", "cp", "Código postal", "text"],
+    ["tecnico", "telefono", "Teléfono", "tel"],
+    ["tecnico", "fax", "Fax", "tel"],
+    ["tecnico", "correo", "Correo electrónico", "email"],
+  ].map(([g, k, etiqueta, tipo, lista]) => ({ g, k, etiqueta, tipo, lista }));
+  const CAMPOS_GAS = [
+    ["categoria_empresa", "Categoría de gas de la empresa", "select", "categoria_gas"],
+    ["numero_registro", "Nº de registro de empresa de gas", "text"],
+    ["registro_expedido_por", "Registro expedido por", "text"],
+    ["seguro_eur", "Seguro de responsabilidad civil (€ por siniestro)", "text"],
+    ["categoria_instalador", "Categoría de gas del instalador", "select", "categoria_gas"],
+    ["numero_carne", "Nº de carné de instalador de gas", "text"],
+    ["carne_expedido_por", "Carné expedido por", "text"],
+  ].map(([k, etiqueta, tipo, lista]) => ({ g: "gas", k, etiqueta, tipo, lista }));
+  const NIFS = { "empresa.nif": "NIF de la empresa", "empresa.instalador_nif": "NIF del instalador" };
+  const BASICOS = ["empresa.razon_social", "empresa.nif", "empresa.categoria", "empresa.registro_industrial",
+    "empresa.tipo_via", "empresa.via", "empresa.numero", "empresa.cp", "empresa.municipio", "empresa.provincia",
+    "empresa.instalador_nombre", "empresa.instalador_apellido1", "empresa.instalador_nif"];
+
+  const nifError = (valor, campo) => { const t = D.nif(valor); return t ? `${campo} «${valor}»: ${t}.${D.CRIT}` : null; };
+
+  const txt = (v) => (typeof v === "string" ? v.trim() : typeof v === "number" && isFinite(v) ? String(v) : "");
+  function almacen() { try { const a = window.localStorage; a.getItem(CLAVE); return a; } catch (e) { return null; } }
+
+  
+  function logoError(logo) {
+    if (!logo) return null;
+    if (typeof logo !== "string" || !/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(logo))
+      return "El logotipo tiene que ser una imagen PNG o JPG.";
+    return logo.length > MAX_LOGO ? "El logotipo es demasiado grande: usa una imagen de menos de 200 KB." : null;
+  }
+  
+  function normalizar(d) {
+    const perfil = { empresa: {}, tecnico: {}, gas: {} }, errores = [];
+    for (const c of CAMPOS.concat(CAMPOS_GAS)) {
+      let v = txt(d && d[c.g] && d[c.g][c.k]);
+      if (!v) continue;
+      const nom = NIFS[c.g + "." + c.k];
+      if (nom) {
+        const err = nifError(v, nom);
+        if (err) { errores.push(err); continue; }
+        v = v.replace(/[\s\-.]/g, "").toUpperCase();
+      }
+      perfil[c.g][c.k] = v;
+    }
+    if (!Object.keys(perfil.gas).length) delete perfil.gas;
+    const e = perfil.empresa;
+    const completo = [e.instalador_nombre, e.instalador_apellido1, e.instalador_apellido2].filter(Boolean).join(" ");
+    if (completo) e.instalador = completo;
+    const err = logoError(d && d.logo);
+    if (err) errores.push(err); else if (d && d.logo) perfil.logo = d.logo;
+    return { perfil, errores };
+  }
+  const vacia = (p) => !p || (!Object.keys(p.empresa || {}).length && !Object.keys(p.tecnico || {}).length && !Object.keys(p.gas || {}).length && !p.logo);
+
+  
+  function leer() {
+    const a = almacen();
+    if (!a) return null;
+    try {
+      const o = JSON.parse(a.getItem(CLAVE));
+      if (!o || o.formato !== FORMATO) return null;
+      const { perfil } = normalizar(o);
+      return vacia(perfil) ? null : { formato: FORMATO, actualizado: txt(o.actualizado), ...perfil };
+    } catch (e) { return null; }
+  }
+  
+  function guardar(d) {
+    const a = almacen();
+    if (d && !Object.prototype.hasOwnProperty.call(d, "gas")) { const ya = leer(); if (ya && ya.gas) d = { ...d, gas: ya.gas }; }
+    const { perfil, errores } = normalizar(d);
+    if (errores.length) return { ok: false, errores };
+    if (!a) return { ok: false, errores: errores.concat(["Este navegador no deja guardar (¿ventana privada?)."]) };
+    try {
+      if (vacia(perfil)) a.removeItem(CLAVE);
+      else a.setItem(CLAVE, JSON.stringify({ formato: FORMATO, actualizado: new Date().toISOString(), ...perfil }));
+      return { ok: true, errores };
+    } catch (e) { return { ok: false, errores: errores.concat(["No se ha podido guardar: el navegador no tiene sitio."]) }; }
+  }
+  
+  function faltan(p, gas) {
+    p = p || leer() || { empresa: {}, tecnico: {} };
+    const lista = gas ? BASICOS.filter((r) => r !== "empresa.categoria" && r !== "empresa.registro_industrial").concat(CAMPOS_GAS.map((c) => "gas." + c.k)) : BASICOS;
+    return lista.filter((r) => { const [g, k] = r.split("."); return !(p[g] && p[g][k]); })
+      .map((r) => CAMPOS.concat(CAMPOS_GAS).find((c) => c.g + "." + c.k === r).etiqueta);
+  }
+
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  function pintarBoton(b, gas) {
+    const f = faltan(null, gas);
+    b.textContent = f.length ? "Rellenar Mi empresa" : "Mi empresa";
+    b.title = f.length ? "Datos de tu empresa e instalador, una vez para todas las obras. Faltan: " + f.join(", ") + "."
+      : "Datos de tu empresa e instalador, guardados para tus impresos";
+    b.setAttribute("aria-label", f.length ? "Mi empresa: faltan " + f.length + " datos" : "Mi empresa: completa");
+    b.dataset.estado = f.length ? "incompleta" : "completa";
+  }
+  
+  function montar(op) {
+    const b = op && op.boton;
+    if (!b || typeof document === "undefined") return null;
+    const listas = (op && op.listas) || {}, gas = !!op.gas, campos = gas ? CAMPOS.concat(CAMPOS_GAS) : CAMPOS;
+    const d = document.createElement("dialog");
+    d.className = "salir nx-empresa"; d.id = "dlgEmpresa"; d.setAttribute("aria-labelledby", "dlgEmpresaTit");
+    let grupoAnt = "";
+    const filas = campos.map((c) => {
+      const id = `emp-${c.g}-${c.k}`;
+      let cab = "";
+      const gr = c.g === "gas" ? "Habilitación de gas" : c.g === "tecnico" ? "Técnico cualificado (solo si firma él la memoria técnica de diseño)"
+        : /^instalador/.test(c.k) ? "Instalador habilitado que firma" : "Empresa instaladora";
+      if (gr !== grupoAnt) { cab = `<h3>${esc(gr)}</h3>`; grupoAnt = gr; }
+      const campo = c.tipo === "select"
+        ? `<select id="${id}" data-g="${c.g}" data-k="${c.k}"><option value="">— elegir —</option>${(listas[c.lista] || []).map((o) => `<option>${esc(o)}</option>`).join("")}</select>`
+        : `<input id="${id}" data-g="${c.g}" data-k="${c.k}" type="${c.tipo}" autocomplete="off" maxlength="120">`;
+      return `${cab}<div><label class="f" for="${id}">${esc(c.etiqueta)}</label>${campo}</div>`;
+    }).join("");
+    d.innerHTML = `<h2 id="dlgEmpresaTit">Mi empresa</h2>
+      <p class="nota">Se escribe una vez y queda guardada en este navegador para los impresos de todas tus obras; «Nueva obra» no la borra.</p>
+      <form method="dialog"><div class="rej">${filas}<h3>Logotipo</h3><div><label class="f" for="emp-logo">Imagen PNG o JPG</label>
+      <input id="emp-logo" type="file" accept="image/png,image/jpeg"><img id="emp-logo-ver" alt="Logotipo guardado" hidden><button type="button" id="emp-logo-quitar" hidden>Quitar logotipo</button></div></div>
+      <p class="err" id="emp-errores" role="alert"></p>
+      <div class="acc"><button type="button" data-emp="cancelar">Cerrar sin guardar</button><button type="button" class="pri" data-emp="guardar">Guardar mi empresa</button></div></form>`;
+    document.body.appendChild(d);
+    let logo = "";
+    const ver = d.querySelector("#emp-logo-ver"), quitar = d.querySelector("#emp-logo-quitar");
+    const pintaLogo = () => { ver.hidden = !logo; quitar.hidden = !logo; if (logo) ver.src = logo; else ver.removeAttribute("src"); };
+    function rellenar() {
+      const p = leer() || { empresa: {}, tecnico: {} };
+      d.querySelectorAll("[data-g]").forEach((el) => {
+        const v = (p[el.dataset.g] || {})[el.dataset.k] || "";
+        if (el.tagName === "SELECT" && v && ![...el.options].some((o) => o.value === v)) el.insertAdjacentHTML("beforeend", `<option>${esc(v)}</option>`);
+        el.value = v;
+      });
+      logo = p.logo || ""; pintaLogo();
+      d.querySelector("#emp-errores").textContent = ""; delete d.querySelector("#emp-errores").dataset.logo;
+    }
+    d.querySelector("#emp-logo").addEventListener("change", (ev) => {
+      const f = ev.target.files && ev.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        const nuevo = String(r.result || ""), err = logoError(nuevo);
+        const caja = d.querySelector("#emp-errores");
+        if (err) { caja.textContent = err; caja.dataset.logo = "1"; ev.target.value = ""; return; }
+        if (caja.dataset.logo) caja.textContent = "";
+        logo = nuevo; pintaLogo();
+      };
+      r.readAsDataURL(f);
+    });
+    quitar.addEventListener("click", () => { logo = ""; d.querySelector("#emp-logo").value = ""; pintaLogo(); });
+    d.addEventListener("click", (ev) => {
+      const x = ev.target.closest("[data-emp]");
+      if (!x) return;
+      if (x.dataset.emp === "cancelar") { d.close(); return; }
+      const datos = { empresa: {}, tecnico: {}, logo };
+      if (gas) datos.gas = {};
+      d.querySelectorAll("[data-g]").forEach((el) => { datos[el.dataset.g][el.dataset.k] = el.value; });
+      const r = guardar(datos);
+      pintarBoton(b, gas);
+      delete d.querySelector("#emp-errores").dataset.logo;
+      if (!r.ok) { d.querySelector("#emp-errores").textContent = r.errores.join(" ") + " No se ha guardado nada: corrígelo y vuelve a pulsar «Guardar mi empresa»."; return; }
+      d.close();
+      try { window.dispatchEvent(new CustomEvent("nexell:empresa")); } catch (e) {  }
+    });
+    window.addEventListener("storage", (ev) => {
+      if (ev.key !== CLAVE && ev.key !== null) return;
+      pintarBoton(b, gas);
+      if (d.open) rellenar();
+      try { window.dispatchEvent(new CustomEvent("nexell:empresa")); } catch (e) {  }
+    });
+    b.addEventListener("click", () => { rellenar(); if (typeof d.showModal === "function") d.showModal(); else d.setAttribute("open", ""); });
+    pintarBoton(b, gas);
+    return d;
+  }
+
+  return { CLAVE, FORMATO, CAMPOS, CAMPOS_GAS, BASICOS, nifError, logoError, normalizar, leer, guardar, faltan, montar };
+});
+
+(function () { const go = () => { const b = document.getElementById("bEmpresa"); if (b && !b.dataset.montado) { b.dataset.montado = "1"; NexellEmpresa.montar({ boton: b, gas: !!document.querySelector("[data-nx-gas]"), listas: {"tipo_via": ["CALLE", "ACCESO", "ACUEDUCTO", "AERODROMO", "AEROPUERTO", "ALAMEDA", "ALMACEN", "ALTO", "APARTAMENTO", "ARROYO", "AUTOVIA", "AVENIDA", "BAJADA", "BARRANCO", "BARRIADA", "BARRIO", "BASILICA", "BLOQUE", "BULEVAR", "CALLEJA", "CALLEJON", "CAMINO", "CAMPAMENTO", "CANAL", "CANTON", "CAÑADA", "CARRERA", "CARRETERA", "CARRIL", "CERRO", "COLONIA", "COSTANILLA", "CUESTA", "DEHESA", "FINCA", "GLORIETA", "GRAN VIA", "PARAJE", "PARCELA", "PARQUE", "PASADIZO", "PASAJE", "PASEO", "PLAZA", "PLAZUELA", "POBLADO", "POLIGONO", "RINCON", "RINCONADA", "RONDA", "ROTONDA", "SECTOR", "SENDA", "TRASERA", "TRAVESIA", "URBANIZACION", "VEREDA", "VIA"], "categoria": ["Básica", "Especialista"], "categoria_gas": ["A", "B", "C"]} }); } }; if (typeof document === "undefined") return; if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go(); })();
+</script>
 <script>
 (function () {
   "use strict";
@@ -137,15 +496,75 @@
       : "Tus obras se guardarán en este dispositivo (sin sincronizar).";
   } catch (e) { /* sin almacenamiento: se queda el texto general */ }
 
-  // Mi empresa: solo se mira si ya hay una ficha guardada (nexell_empresa.js, «nexell.empresa.perfil»); no se lee ningún dato.
-  // «Más tarde» la aparta hasta que se cierre la pestaña.
+  // Primera entrada (tanda 6, 27/12/2026; casos en tasks/TASK-PRIMERA-ENTRADA/CASOS.md): sin empresa o sin obras, «Empieza
+  // en dos pasos». La empresa se guarda con NexellEmpresa, la misma ficha que «Mi empresa» de las herramientas; de la obra
+  // solo se cuenta cuántas hay. «Más tarde» lo aparta hasta que se cierre la pestaña.
   try {
-    var av = document.getElementById("aviso-empresa");
-    if (!localStorage.getItem("nexell.empresa.perfil") && !sessionStorage.getItem("nexell.app.empresa_luego")) av.hidden = false;
-    document.getElementById("empresa-luego").addEventListener("click", function () {
-      av.hidden = true;
-      try { sessionStorage.setItem("nexell.app.empresa_luego", "1"); } catch (e) { /* sin almacenamiento */ }
+    var av = document.getElementById("aviso-empresa"), E = window.NexellEmpresa;
+    localStorage.getItem("nexell.empresa.perfil");   // sin almacenamiento (ventana privada bloqueada) salta al catch: no se enseña
+    var hayObras = function () { try { var x = JSON.parse(localStorage.getItem("nexell.obras.indice") || "[]"); return Array.isArray(x) && x.length > 0; } catch (e) { return false; } };
+    var luego = function () { try { return !!sessionStorage.getItem("nexell.app.empresa_luego"); } catch (e) { return false; } };
+    var form = document.getElementById("empresa-rapida"), err = document.getElementById("empresa-err");
+    var paso1 = document.getElementById("paso-empresa"), paso2 = document.getElementById("paso-obra");
+    // el paso 2: los mismos botones de la sección de empezar (el montaje ya quitó los de herramientas que no están)
+    var emp = document.querySelector(".empezar"), ori = document.querySelector(".empezar .acciones-obra"), dest = document.getElementById("primera-obra");
+    if (ori && dest) ori.querySelectorAll("a.boton").forEach(function (a) { dest.appendChild(a.cloneNode(true)); });
+    // las casillas: las básicas de NexellEmpresa (las que piden todos los impresos), con sus nombres y las listas literales
+    // del impreso que pone el montaje; el móvil puede autocompletar la dirección y el nombre
+    var AUTO = { razon_social: "organization", via: "address-line1", cp: "postal-code", municipio: "address-level2",
+      provincia: "address-level1", instalador_nombre: "given-name", instalador_apellido1: "family-name" };
+    var LISTAS = window.NX_LISTAS_EMPRESA || {}, caja = document.getElementById("empresa-campos");
+    if (E) E.BASICOS.forEach(function (r) {
+      var c = E.CAMPOS.filter(function (x) { return x.g + "." + x.k === r; })[0]; if (!c) return;
+      var l = document.createElement("label"), campo;
+      l.textContent = c.etiqueta;
+      if (c.tipo === "select") {
+        campo = document.createElement("select");
+        campo.appendChild(new Option("— elegir —", ""));
+        (LISTAS[c.lista] || []).forEach(function (o) { campo.appendChild(new Option(o, o)); });
+      } else {
+        campo = document.createElement("input"); campo.type = c.tipo; campo.maxLength = 120;
+        campo.autocomplete = AUTO[c.k] || "off";
+        if (c.k === "cp") { campo.inputMode = "numeric"; campo.maxLength = 5; }
+      }
+      campo.id = "er-" + c.k; campo.dataset.k = c.k;
+      l.appendChild(campo); caja.appendChild(l);
     });
+    function pinta() {
+      var perfil = E && E.leer(), tiene = !!perfil, completa = tiene && !E.faltan().length, obras = hayObras();
+      av.hidden = !E || luego() || (completa && obras);
+      if (av.hidden) { document.body.classList.remove("primera-vez"); if (emp) emp.hidden = false; return; }
+      // con algo por escribir, la ficha sigue a la vista con lo guardado; completa, se pliega (se cambia en «Mi empresa»)
+      form.hidden = completa;
+      form.querySelectorAll("[data-k]").forEach(function (el) { if (!el.value) el.value = (perfil && perfil.empresa && perfil.empresa[el.dataset.k]) || ""; }); paso1.querySelector(".hecho").hidden = !tiene; paso1.querySelector(".cambiar").hidden = !tiene;
+      paso1.classList.toggle("listo", tiene);
+      paso2.hidden = obras || !dest.children.length;
+      paso2.classList.toggle("ahora", tiene);
+      // en la primera vez, lo primero que se ve en el móvil son los dos pasos (sin el dibujo de la cabecera), y la sección de
+      // empezar no sale dos veces
+      document.body.classList.toggle("primera-vez", !av.hidden);
+      if (emp) emp.hidden = !paso2.hidden;
+    }
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var antes = E.leer() || {}, datos = { empresa: Object.assign({}, antes.empresa), tecnico: Object.assign({}, antes.tecnico), logo: antes.logo || "" };
+      if (antes.gas) datos.gas = Object.assign({}, antes.gas);   // lo que no se ve aquí no se borra (carnés, técnico, gas, logotipo)
+      form.querySelectorAll("[data-k]").forEach(function (el) { datos.empresa[el.dataset.k] = el.value; });
+      var r = E.guardar(datos);
+      if (!r.ok) { err.hidden = false; err.textContent = r.errores.join(" ") + " No se ha guardado nada: corrígelo y vuelve a pulsar «Guardar y seguir»."; return; }
+      if (!E.leer()) { err.hidden = false; err.textContent = "No has escrito nada: empieza por la razón social y el NIF."; return; }
+      var f = E.faltan();
+      err.hidden = !f.length;
+      err.textContent = f.length ? "Guardada. Falta: " + f.join(", ") + ". Hasta que lo escribas, en los impresos saldrá «PENDIENTE». Puedes seguir con tu obra." : "";
+      pinta();
+      var b = dest.querySelector("a"); if (b) { paso2.scrollIntoView({ block: "start", behavior: "smooth" }); b.focus({ preventScroll: true }); }
+    });
+    document.getElementById("empresa-luego").addEventListener("click", function () {
+      try { sessionStorage.setItem("nexell.app.empresa_luego", "1"); } catch (e) { /* sin almacenamiento */ }
+      pinta();
+    });
+    window.addEventListener("storage", function (ev) { if (ev.key === null || ev.key === "nexell.empresa.perfil" || ev.key === "nexell.obras.indice") pinta(); });
+    pinta();
   } catch (e) { /* sin almacenamiento: no se avisa */ }
 
   // Instalación: Chrome, Edge y Android avisan con «beforeinstallprompt»; iPhone y iPad, solo desde «Compartir».
@@ -156,7 +575,20 @@
     if (!aviso) return;
     aviso.prompt(); aviso = null; instalar.hidden = true;
   });
-  if (!instalada && /iP(hone|ad|od)/.test(navigator.userAgent || "")) document.getElementById("ayuda-ios").hidden = false;
+  // Safari borra lo que guarda una web a los 7 días de uso sin tocarla; añadida a la pantalla de inicio, no, y con su almacén aparte,
+  // que empieza vacío (WebKit: https://webkit.org/tracking-prevention/ , «7-Day Cap on All Script-Writeable Storage»; ver nexell_sesion.js)
+  var ua = navigator.userAgent || "", ios = /iP(hone|ad|od)/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  function pintarCopias() {
+    var hay = false;
+    try { var o = JSON.parse(localStorage.getItem("nexell.obras.indice") || "[]"); hay = Array.isArray(o) && o.length > 0; } catch (e) { return; }
+    var ver = { "instala-antes": ios && !instalada && !hay, "ayuda-ios": ios && !instalada && hay, "recupera-copia": instalada && !hay };
+    for (var id in ver) { var p = document.getElementById(id); if (p) p.hidden = !ver[id]; }   // el montaje quita las que no tienen a dónde ir
+  }
+  pintarCopias();
+  window.addEventListener("storage", pintarCopias);
+  window.addEventListener("pageshow", pintarCopias);
+  // instalada: que no se borre tampoco por falta de sitio, si el navegador lo concede (https://webkit.org/blog/14403/updates-to-storage-policy/)
+  if (instalada && navigator.storage && navigator.storage.persist && !/Firefox\//.test(ua)) navigator.storage.persist().catch(function () { /* decide el navegador */ });
 
   // Sin conexión: las páginas se guardan al instalar el trabajador; el motor de impresos (pesado), solo si se pide.
   var preparar = document.getElementById("preparar");
