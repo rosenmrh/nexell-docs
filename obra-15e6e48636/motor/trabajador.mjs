@@ -3,8 +3,8 @@
 // los archivos hechos.
 import { loadPyodide } from "./pyodide.mjs";
 
-const VERSION = "6435f230073a";
-const TAMANOS = {"generador.zip": 4479480, "impresos-1.zip": 9992845, "impresos-2.zip": 9204450, "impresos-3.zip": 3497543, "pyodide.asm.wasm": 9597892, "python_stdlib.zip": 2545550};   // bytes de cada archivo grande, para decir por dónde va la descarga
+const VERSION = "db91e22d773c";
+const TAMANOS = {"generador.zip": 4479585, "impresos-1.zip": 9992845, "impresos-2.zip": 9204450, "impresos-3.zip": 3497543, "pyodide.asm.wasm": 9597892, "python_stdlib.zip": 2545550};   // bytes de cada archivo grande, para decir por dónde va la descarga
 const PAQUETES = ["generador.zip", "impresos-1.zip", "impresos-2.zip", "impresos-3.zip"];   // el generador y los modelos oficiales, repartidos
 let listo = null;
 const avisa = (texto) => postMessage({ progreso: texto });
