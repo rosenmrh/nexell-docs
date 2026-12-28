@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-vfWwNtGY1UtnsT6aQ0CLTThqf3qs8HQn0aCBIbNsgX0=' 'sha256-h9i6YILrCzOve1KLv68a6NJVs54PMUv4GCkEHhYLs5M=' 'sha256-vBJhNv3AHlVRnMt61dpo/GbfDWuHAUaH+L+IgxeZuSI='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://api-processes.idee.es https://www.cartociudad.es https://wwhbnkhdgmcrqtppdyai.supabase.co/functions/v1/agente-conversa; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Crear la obra hablando | Nexell Instalaciones</title>
 <meta name="description" content="Cuenta la obra en voz alta y se van rellenando sus datos, los cálculos, el boletín, el térmico, el agua y la memoria. Lo que falta, te lo pregunta.">
@@ -242,15 +243,23 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
   const VERSION = "1.0.0";
   const FORMATO = 1;
   const PAUSA_AUTOGUARDADO = 1200;
+  const BANCOS = ["nexell.banco.v1.obra", "nexell.banco.frio.v1.obra", "nexell.bancobt.v1.obra"];
   const CLAVES_OBRA = ["nexell.termico.obra", "nexell.electrico.obra", "nexell.unifilar.obra", "nexell.hidraulico.obra",
     "nexell.presupuesto.obra", "nexell.gas.obra", "nexell.foto_cuadro.obra", "nexell.foto_instalacion.obra",
-    "nexell.irve.obra"];
+    "nexell.irve.obra", "nexell.fv.obra", "nexell.aumento.obra",
+    ...BANCOS];
   const ACTIVA = "nexell.obra.activa";
   const INDICE = "nexell.obras.indice", ACTUAL = "nexell.obras.actual", PREF = "nexell.obras.";
   const NOMBRE_HERR = { "nexell.termico.obra": "térmico", "nexell.electrico.obra": "eléctrico", "nexell.unifilar.obra": "unifilar",
-    "nexell.hidraulico.obra": "hidráulico", "nexell.presupuesto.obra": "presupuesto", "nexell.gas.obra": "gas", "nexell.foto_cuadro.obra": "foto del cuadro", "nexell.foto_instalacion.obra": "foto de la instalación",
-    "nexell.irve.obra": "recarga" };
+    "nexell.hidraulico.obra": "hidráulico", "nexell.presupuesto.obra": "presupuesto", "nexell.gas.obra": "gas", "nexell.foto_cuadro.obra": "foto del cuadro", "nexell.foto_instalacion.obra": "foto de la instalación", "nexell.aumento.obra": "aumento de potencia",
+    "nexell.banco.v1.obra": "banco hidráulico", "nexell.banco.frio.v1.obra": "banco de frío", "nexell.bancobt.v1.obra": "banco de baja tensión",
+    "nexell.irve.obra": "recarga", "nexell.fv.obra": "fotovoltaica" };
   CLAVES_OBRA.push("nexell.calculadora_cable.obra"); NOMBRE_HERR["nexell.calculadora_cable.obra"] = "sección de cable";
+  const PRESUPUESTO = "nexell.presupuesto.obra", PRESUPUESTO_DE = { recarga: "nexell.presupuesto_recarga.obra", aumento: "nexell.presupuesto_aumento.obra",
+    fotovoltaica: "nexell.presupuesto_fotovoltaica.obra", termica: "nexell.presupuesto_termica.obra", gas: "nexell.presupuesto_gas.obra" };
+  for (const [k, n] of [["recarga", "de la recarga"], ["aumento", "del aumento de potencia"], ["fotovoltaica", "de la fotovoltaica"], ["termica", "de la térmica"], ["gas", "del gas"]]) {
+    CLAVES_OBRA.push(PRESUPUESTO_DE[k]); NOMBRE_HERR[PRESUPUESTO_DE[k]] = "presupuesto " + n;
+  }
   function alm() { try { const a = window.localStorage; a.getItem(INDICE); return a; } catch (e) { return null; } }
   function indice(a) {
     try { const l = JSON.parse(a.getItem(INDICE) || "[]"); return Array.isArray(l) ? l.filter((x) => x && typeof x.id === "string") : []; }
@@ -269,6 +278,7 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     for (const k of CLAVES_OBRA) { const v = a.getItem(k); if (v !== null) partes[k] = v; }
     return partes;
   }
+  const trabajadas = (partes) => Object.keys(partes).filter((k) => !/^\{[^{]*"traida":true/.test(partes[k])).map((k) => NOMBRE_HERR[k]);
   function archivar(completa) {
     const a = alm();
     if (!a) return false;
@@ -279,13 +289,29 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     if (!id || !/^[\w-]{1,40}$/.test(id)) id = nuevoId();
     const ligera = !completa;
     const ahora = new Date().toISOString();
+    let esq = esqueletoAbierta(a, id);
+    let lleno = null;
+    if (!ligera) {
+      const v = { activa, partes, guardado: ahora };
+      try { lleno = aFormato2(v, esq); } catch (e) { lleno = null; }
+      if (!lleno || !cuadra(v, lleno)) {
+        if (esq && esq.actuaciones.some((x) => x.estado === "terminada")) return false;
+        lleno = { formato: FORMATO, guardado: ahora, activa, partes };
+      }
+    }
     const claves = [PREF + id, INDICE, ACTUAL], previo = {};
     for (const k of claves) previo[k] = a.getItem(k);
     try {
-      if (ligera) { a.removeItem(PREF + id); a.setItem(PREF + id, JSON.stringify({ formato: FORMATO, guardado: ahora, abierta: true })); }
-      else a.setItem(PREF + id, JSON.stringify({ formato: FORMATO, guardado: ahora, activa, partes }));
+      if (ligera) { try { esq = esqueleto(aFormato2({ activa, partes, guardado: ahora }, esq)); } catch (e) {   }
+        a.removeItem(PREF + id); apuntarAbierta(a, id, esq, ahora); }
+      else {
+        const t = JSON.stringify(lleno);
+        a.setItem(PREF + id, t);
+        if (a.getItem(PREF + id) !== t) throw new Error("no se ha guardado igual");
+        if (lleno.formato === FORMATO_OBRA) { try { a.removeItem(ESQ + id); } catch (e) {   } }
+      }
       const l = indice(a).filter((x) => x.id !== id);
-      l.unshift({ id, nombre: nombreObra(activa), actualizado: ahora, herramientas: Object.keys(partes).map((k) => NOMBRE_HERR[k]) });
+      l.unshift({ id, nombre: nombreObra(activa), actualizado: ahora, herramientas: trabajadas(partes) });
       a.setItem(INDICE, JSON.stringify(l));
       a.setItem(ACTUAL, id);
       return true;
@@ -321,21 +347,29 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
   function abrirObra(id) {
     const a = alm();
     if (!a) return false;
+    const pasada = migrar(a, id);
     let o = null;
     try { o = JSON.parse(a.getItem(PREF + id) || "null"); } catch (e) { o = null; }
-    if (!o || o.formato !== FORMATO || !o.partes || typeof o.partes !== "object") return false;
+    let d = null, esq = null;
+    if (v2Lleno(o)) { d = desplegar(o); esq = esqueleto(o); }
+    else if (esObj(o) && o.formato === FORMATO && esObj(o.partes)) d = { activa: typeof o.activa === "string" ? o.activa : null, partes: o.partes };
+    else return false;
     if (!archivar(true)) return false;
+    if (!ponerEnHerramientas(a, id, d, esq)) return false;
+    if (!pasada) { try { a.setItem(INDICE, JSON.stringify(indice(a).map((x) => (x.id === id ? { ...x, sinPasar: true } : x)))); } catch (e) {   } }
+    return true;
+  }
+  function ponerEnHerramientas(a, id, d, esq) {
     const claves = CLAVES_OBRA.concat([ACTIVA, ACTUAL]), antes = {};
     for (const k of claves) antes[k] = a.getItem(k);
     const reg = a.getItem(PREF + id);
     try {
       vaciarAbierta(a);
       a.removeItem(PREF + id);
-      for (const k of CLAVES_OBRA) if (typeof o.partes[k] === "string") a.setItem(k, o.partes[k]);
-      if (typeof o.activa === "string") a.setItem(ACTIVA, o.activa);
+      for (const k of CLAVES_OBRA) if (typeof d.partes[k] === "string") a.setItem(k, d.partes[k]);
+      if (typeof d.activa === "string") a.setItem(ACTIVA, d.activa);
       a.setItem(ACTUAL, id);
-      a.setItem(PREF + id, JSON.stringify({ formato: FORMATO, guardado: new Date().toISOString(), abierta: true }));
-      return true;
+      apuntarAbierta(a, id, esq, new Date().toISOString());
     } catch (e) {
       try {
         for (const k of claves) a.removeItem(k);
@@ -345,17 +379,29 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
       } catch (e2) {   }
       return false;
     }
+    return true;
   }
   function borrarObra(id) {
     const a = alm();
     if (!a || a.getItem(ACTUAL) === id) return false;
-    try { a.removeItem(PREF + id); a.setItem(INDICE, JSON.stringify(indice(a).filter((x) => x.id !== id))); return true; }
+    try { a.removeItem(PREF + id); a.removeItem(COPIA_PREVIA + id); a.removeItem(ESQ + id); a.setItem(INDICE, JSON.stringify(indice(a).filter((x) => x.id !== id))); return true; }
     catch (e) { return false; }
   }
   const TIPO_COPIA = "nexell.obra-completa", ABIERTA = "abierta-sin-lista";
   function copiaDe(id) {
     const a = alm();
     if (!a) return null;
+    const r = obraDe(a, id);
+    if (r) {
+      const d = desplegar(r);
+      if (!r.actuaciones.length && d.activa === null) return null;
+      const fila = indice(a).find((x) => x.id === id) || {};
+      return JSON.stringify({ tipo: TIPO_COPIA, formato: FORMATO_OBRA, copiada: new Date().toISOString(),
+        nombre: fila.nombre || nombreObra(d.activa), obra: { propiedad: r.propiedad, instalacion: r.instalacion, actuaciones: r.actuaciones } });
+    }
+    return copiaAntigua(a, id);
+  }
+  function copiaAntigua(a, id) {
     let partes = null, activa = null;
     if (id === ABIERTA || id === a.getItem(ACTUAL)) { partes = partesAbiertas(a); activa = a.getItem(ACTIVA); }
     else {
@@ -390,9 +436,13 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     "nexell.foto_instalacion.obra": (d) => esObj(d) && Array.isArray(d.sala) && Array.isArray(d.colector),
     "nexell.gas.obra": esObj,
     "nexell.irve.obra": esObj,
+    "nexell.aumento.obra": esObj,
+    "nexell.fv.obra": esObj,
     "nexell.presupuesto.obra": esObj,
     "nexell.calculadora_cable.obra": (d) => esObj(d) && d.campos !== null && typeof d.campos === "object",
   };
+  for (const k of BANCOS) FORMAS[k] = FORMAS["nexell.hidraulico.obra"];
+  for (const k of Object.values(PRESUPUESTO_DE)) FORMAS[k] = FORMAS[PRESUPUESTO];
   const SU_PAGINA = { "nexell.hidraulico.obra": "el esquema hidráulico" }, COMPROBADORES = {};
   function comprobador(clave, fn) { if (typeof fn === "function") COMPROBADORES[clave] = fn; }
   function parteBuena(clave, pv) {
@@ -402,17 +452,11 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     if (COMPROBADORES[clave]) { try { return !!COMPROBADORES[clave](JSON.parse(JSON.stringify(pv.datos))); } catch (e) { return false; } }
     return SU_PAGINA[clave] ? "pendiente" : true;
   }
-  function recuperarCopia(texto) {
-    const a = alm();
-    if (!a) return { error: "Este navegador no deja guardar obras." };
-    let o = null;
-    try { o = JSON.parse(texto); } catch (e) { o = null; }
-    if (!o || o.tipo !== TIPO_COPIA || !o.partes || typeof o.partes !== "object" || Array.isArray(o.partes))
-      return { error: "Ese archivo no es una copia de obra de «Mis obras»." };
-    if (o.formato !== FORMATO) return { error: "Esa copia es de otra versión de la aplicación y no se puede abrir aquí." };
-    const partes = {}, id = nuevoId(), fuera = [];
+  function partesDeCopia(entrada) {
+    const partes = {}, fuera = [];
+    if (!esObj(entrada)) return { error: "La copia está dañada: no se ha recuperado nada." };
     try {
-      for (const [k, v] of Object.entries(o.partes)) {
+      for (const [k, v] of Object.entries(entrada)) {
         if (!CLAVES_OBRA.includes(k)) { fuera.push(k); continue; }
         if (typeof v !== "string") return { error: "La copia está dañada: no se ha recuperado nada." };
         const pv = JSON.parse(v);
@@ -421,24 +465,319 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
         if (!buena) return { error: `La copia está dañada (${NOMBRE_HERR[k] || k}): no se ha recuperado nada.` };
         partes[k] = JSON.stringify(k === "nexell.electrico.obra" ? sinProto(JSON.parse(v)) : limpia(JSON.parse(v)));
       }
-      var act = typeof o.activa === "string" ? limpia(JSON.parse(o.activa)) : null;
-      if (o.activa != null && (!act || typeof act !== "object" || Array.isArray(act))) return { error: "La copia está dañada: no se ha recuperado nada." };
     } catch (e) { return { error: "La copia está dañada: no se ha recuperado nada." }; }
-    if (act && typeof act === "object" && !Array.isArray(act) && "obra" in act) act.obra = id;
-    const activa = act === null ? null : JSON.stringify(act);
-    if (!Object.keys(partes).length && activa === null) return { error: "La copia no tiene datos de ninguna herramienta." };
-    const ahora = new Date().toISOString(), previo = a.getItem(INDICE);
-    const nombre = nombreObra(activa) || (typeof o.nombre === "string" ? neutro(o.nombre).slice(0, 200) : "");
+    return { partes, fuera };
+  }
+  function recuperarCopia(texto) {
+    const a = alm();
+    if (!a) return { error: "Este navegador no deja guardar obras." };
+    let o = null;
+    try { o = JSON.parse(texto); } catch (e) { o = null; }
+    const noEs = { error: "Ese archivo no es una copia de obra de «Mis obras»." }, danada = { error: "La copia está dañada: no se ha recuperado nada." };
+    const sinDatos = { error: "La copia no tiene datos de ninguna herramienta." };
+    if (!esObj(o) || o.tipo !== TIPO_COPIA) return noEs;
+    const id = nuevoId(), ahora = new Date().toISOString();
+    let r = null, fuera = [];
+    if (o.formato === FORMATO) {
+      if (!esObj(o.partes)) return noEs;
+      const p = partesDeCopia(o.partes);
+      if (p.error) return p;
+      fuera = p.fuera;
+      let act = null;
+      try { act = typeof o.activa === "string" ? limpia(JSON.parse(o.activa)) : null; } catch (e) { return danada; }
+      if (o.activa != null && !esObj(act)) return danada;
+      if (act && "obra" in act) act.obra = id;
+      const v = { activa: act === null ? null : JSON.stringify(act), partes: p.partes, guardado: ahora };
+      if (!Object.keys(v.partes).length && v.activa === null) return sinDatos;
+      try { r = aFormato2(v, null); if (!cuadra(v, r)) r = null; } catch (e) { r = null; }
+      if (!r) r = { formato: FORMATO, guardado: ahora, activa: v.activa, partes: v.partes };
+    } else if (o.formato === FORMATO_OBRA) {
+      const ob = o.obra;
+      if (!esObj(ob) || !Array.isArray(ob.actuaciones)) return noEs;
+      if (!obraBuena(ob)) return danada;
+      const acts = [];
+      for (const x of ob.actuaciones) {
+        const p = partesDeCopia(x.partes);
+        if (p.error) return p;
+        fuera = fuera.concat(p.fuera.filter((k) => !fuera.includes(k)));
+        try {
+          acts.push({ id: x.id, tipo: x.tipo, fecha: neutro(x.fecha), estado: x.estado, titular: esObj(x.titular) ? limpia(x.titular) : {},
+            amplia: typeof x.amplia === "string" && ID_ACT.test(x.amplia) ? x.amplia : null, base: esObj(x.base) ? limpia(x.base) : {},
+            partes: p.partes, materiales: limpia(x.materiales), impresos: Array.isArray(x.impresos) ? limpia(x.impresos) : [] });
+        } catch (e) { return danada; }
+      }
+      let prop = null, inst = null;
+      try { prop = ob.propiedad === null ? null : limpia(ob.propiedad); inst = limpia(ob.instalacion);
+        if (esObj(ob.instalacion) && esObj(ob.instalacion.electrico) && esObj(ob.instalacion.electrico.datos))
+          inst.electrico = { datos: sinProto(ob.instalacion.electrico.datos), origen: limpia(ob.instalacion.electrico.origen || {}) };
+      } catch (e) { return danada; }
+      if (prop && "obra" in prop) prop.obra = id;
+      r = { formato: FORMATO_OBRA, guardado: ahora, propiedad: prop, instalacion: inst, actuaciones: acts };
+      if (!obraBuena(r)) return danada;
+      if (prop === null && !acts.some((x) => Object.keys(x.partes).length || Object.keys(x.materiales).length)) return sinDatos;
+    } else return { error: "Esa copia es de otra versión de la aplicación y no se puede abrir aquí." };
+    const d = r.formato === FORMATO_OBRA ? desplegar(r) : r, previo = a.getItem(INDICE);
+    const nombre = nombreObra(d.activa) || (typeof o.nombre === "string" ? neutro(o.nombre).slice(0, 200) : "");
     try {
-      a.setItem(PREF + id, JSON.stringify({ formato: FORMATO, guardado: ahora, activa, partes }));
+      a.setItem(PREF + id, JSON.stringify(r));
       const l = indice(a);
-      l.unshift({ id, nombre, actualizado: ahora, herramientas: Object.keys(partes).map((k) => NOMBRE_HERR[k]) });
+      l.unshift({ id, nombre, actualizado: ahora, herramientas: trabajadas(d.partes) });
       a.setItem(INDICE, JSON.stringify(l));
       return { id, nombre, fuera };
     } catch (e) {
       try { a.removeItem(PREF + id); if (previo === null) a.removeItem(INDICE); else a.setItem(INDICE, previo); } catch (e2) {   }
       return { error: "No cabe en este navegador: descarga una copia de alguna obra vieja, bórrala y vuelve a probar." };
     }
+  }
+  const FORMATO_OBRA = 2, COPIA_PREVIA = "nexell.obras_copia.";
+  const ESQ = "nexell.obras_esq.";
+  const TIPOS = { electrica: "Eléctrica", ampliacion: "Ampliación o reforma", aumento_potencia: "Aumento de potencia",
+    termica: "Térmica", gas: "Gas", recarga: "Recarga de vehículo eléctrico", fotovoltaica: "Fotovoltaica", sin_tipo: "Sin tipo" };
+  const ESTADOS = { en_curso: "en curso", terminada: "terminada" };
+  const TIPO_DE = { "nexell.electrico.obra": "electrica", "nexell.unifilar.obra": "electrica", "nexell.calculadora_cable.obra": "electrica",
+    "nexell.foto_cuadro.obra": "electrica", "nexell.termico.obra": "termica", "nexell.hidraulico.obra": "termica",
+    "nexell.gas.obra": "gas", "nexell.irve.obra": "recarga", "nexell.aumento.obra": "aumento_potencia", "nexell.fv.obra": "fotovoltaica",
+    [PRESUPUESTO_DE.recarga]: "recarga", [PRESUPUESTO_DE.aumento]: "aumento_potencia", [PRESUPUESTO_DE.fotovoltaica]: "fotovoltaica",
+    [PRESUPUESTO_DE.termica]: "termica", [PRESUPUESTO_DE.gas]: "gas" };
+  const LISTA_DE = { unifilar: "electrica", termica: "termica", recarga: "recarga", aumento: "aumento_potencia", fotovoltaica: "fotovoltaica", gas: "gas" };
+  const FAMILIA = { electrica: ["nexell.electrico.obra", "nexell.unifilar.obra", "nexell.calculadora_cable.obra", "nexell.foto_cuadro.obra"],
+    termica: ["nexell.termico.obra", "nexell.hidraulico.obra"], recarga: ["nexell.irve.obra"], gas: ["nexell.gas.obra"],
+    aumento_potencia: ["nexell.aumento.obra"], fotovoltaica: ["nexell.fv.obra"] };
+  const ID_ACT = /^[\w-]{1,40}$/;
+  const clon = (x) => JSON.parse(JSON.stringify(x));
+  function canon(x) {
+    if (Array.isArray(x)) return "[" + x.map(canon).join(",") + "]";
+    if (x && typeof x === "object") return "{" + Object.keys(x).sort().map((k) => JSON.stringify(k) + ":" + canon(x[k])).join(",") + "}";
+    return JSON.stringify(x === undefined ? null : x);
+  }
+  const fechaBuena = (f) => typeof f === "string" && !isNaN(new Date(f));
+  function fechaParte(v) { try { const g = JSON.parse(v).guardado; return fechaBuena(g) ? g : null; } catch (e) { return null; } }
+  function nuevaActuacion(tipo, fecha, titular, instalacion) {
+    return { id: "a" + nuevoId().slice(1), tipo, fecha, estado: "en_curso", titular: clon(titular || {}), amplia: null,
+      base: clon((instalacion && instalacion.datos) || {}), partes: {}, materiales: {}, impresos: [] };
+  }
+  function aFormato2(v, esq) {
+    let act = null;
+    if (typeof v.activa === "string") { act = JSON.parse(v.activa); if (!esObj(act)) throw new Error("obra activa con otra forma"); }
+    else if (v.activa != null) throw new Error("obra activa con otra forma");
+    const propiedad = act ? {} : null, listas = {};
+    if (act) for (const [k, x] of Object.entries(act)) { if (k in LISTA_DE) listas[k] = x; else propiedad[k] = x; }
+    const titular = propiedad && esObj(propiedad.titular) ? propiedad.titular : {};
+    const ahora = fechaBuena(v.guardado) ? v.guardado : new Date().toISOString();
+    const r = { formato: FORMATO_OBRA, guardado: ahora, propiedad,
+      instalacion: esq && esObj(esq.instalacion) ? clon(esq.instalacion) : { datos: {} }, actuaciones: [] };
+    const enCurso = [];
+    for (const a of (esq && Array.isArray(esq.actuaciones) ? esq.actuaciones : [])) {
+      if (a.estado === "terminada") { r.actuaciones.push(clon(a)); continue; }
+      const { claves, listas: ls, ...resto } = a;
+      const b = { ...clon(resto), partes: {}, materiales: {} };
+      Object.defineProperty(b, "_c", { value: { claves: claves || [], listas: ls || [] } });
+      r.actuaciones.push(b); enCurso.push(b);
+    }
+    const deTipo = (t) => enCurso.find((b) => b.tipo === t);
+    const deFamilia = (t) => enCurso.find((b) => (FAMILIA[t] || []).some((c) => c in b.partes)) || deTipo(t);
+    const crear = (t) => {
+      const b = nuevaActuacion(t, null, titular, r.instalacion);
+      for (let i = 1; r.actuaciones.some((x) => x.id === b.id) || i === 1; i++) b.id = "a-" + t + (i > 1 ? "-" + i : "");
+      Object.defineProperty(b, "_c", { value: { claves: [], listas: [], nueva: true } });
+      r.actuaciones.push(b); enCurso.push(b); return b;
+    };
+    const sueltas = [];
+    for (const k of CLAVES_OBRA) {
+      if (typeof v.partes[k] !== "string") continue;
+      const b = enCurso.find((x) => x._c.claves.includes(k)) || (TIPO_DE[k] && (deFamilia(TIPO_DE[k]) || crear(TIPO_DE[k])));
+      if (b) b.partes[k] = v.partes[k]; else sueltas.push(k);
+    }
+    for (const [n, x] of Object.entries(listas)) {
+      const b = enCurso.find((y) => y._c.listas.includes(n)) || deFamilia(LISTA_DE[n]) || crear(LISTA_DE[n]);
+      b.materiales[n] = x;
+    }
+    for (const k of sueltas) (deFamilia("electrica") || enCurso[0] || crear("sin_tipo")).partes[k] = v.partes[k];
+    for (const b of enCurso) if (b._c.nueva) {
+      const fs = Object.values(b.partes).map(fechaParte).filter(Boolean).sort();
+      b.fecha = fs.length ? fs[fs.length - 1] : ahora;
+    }
+    r.actuaciones = r.actuaciones.filter((b) => b.estado === "terminada" || Object.keys(b.partes).length || Object.keys(b.materiales).length);
+    return JSON.parse(JSON.stringify(r));
+  }
+  function desplegar(r) {
+    const partes = {}, listas = {};
+    for (const a of r.actuaciones) if (a.estado === "en_curso") { Object.assign(partes, a.partes); Object.assign(listas, a.materiales); }
+    const activa = r.propiedad ? JSON.stringify({ ...r.propiedad, ...listas }) : Object.keys(listas).length ? JSON.stringify(listas) : null;
+    return { activa, partes };
+  }
+  function cuadra(v, r) {
+    const d = desplegar(r), pa = (t) => (typeof t === "string" ? JSON.parse(t) : null);
+    try { return canon({ a: pa(v.activa), p: v.partes || {} }) === canon({ a: pa(d.activa), p: d.partes }); } catch (e) { return false; }
+  }
+  function esqueleto(r) {
+    return { instalacion: clon(r.instalacion), actuaciones: r.actuaciones.map((a) => a.estado === "terminada" ? clon(a)
+      : { ...clon(a), partes: {}, materiales: {}, claves: Object.keys(a.partes), listas: Object.keys(a.materiales) }) };
+  }
+  function obraBuena(r) {
+    if (!esObj(r) || !(r.propiedad === null || esObj(r.propiedad)) || !esObj(r.instalacion) || !Array.isArray(r.actuaciones)) return false;
+    const vistas = new Set(), ids = new Set();
+    for (const a of r.actuaciones) {
+      if (!esObj(a) || typeof a.id !== "string" || !ID_ACT.test(a.id) || ids.has(a.id) || !(a.tipo in TIPOS) || !(a.estado in ESTADOS)
+        || !fechaBuena(a.fecha) || !esObj(a.partes) || !esObj(a.materiales)) return false;
+      ids.add(a.id);
+      if (!Object.values(a.partes).every((x) => typeof x === "string") || !Object.keys(a.materiales).every((n) => n in LISTA_DE)) return false;
+      if (a.estado === "en_curso") for (const k of Object.keys(a.partes).concat(Object.keys(a.materiales).map((n) => "lista." + n))) {
+        if (vistas.has(k)) return false; vistas.add(k);
+      }
+    }
+    return true;
+  }
+  const v1Bueno = (o) => esObj(o) && o.formato === FORMATO && esObj(o.partes) && Object.values(o.partes).every((x) => typeof x === "string");
+  const v2Lleno = (o) => esObj(o) && o.formato === FORMATO_OBRA && !o.abierta && obraBuena(o);
+  function migrar(a, id) {
+    const k = PREF + id, kc = COPIA_PREVIA + id;
+    const lee = (c) => { try { return JSON.parse(a.getItem(c) || "null"); } catch (e) { return null; } };
+    const previa = a.getItem(kc), vp = previa === null ? null : lee(kc);
+    if (previa !== null) {
+      const ahora = lee(k), legible = v1Bueno(ahora) || v2Lleno(ahora) || (esObj(ahora) && ahora.abierta === true);
+      if (legible) { try { a.removeItem(kc); } catch (e) {   } }
+      else if (v1Bueno(vp)) { try { a.setItem(k, previa); a.removeItem(kc); } catch (e) { return false; } }
+    }
+    const raw = a.getItem(k), v = lee(k);
+    if (v2Lleno(v)) return true;
+    if (!v1Bueno(v)) return false;
+    let r = null;
+    try { r = aFormato2(v, esqueletoGuardado(a, id)); } catch (e) { return false; }
+    if (!cuadra(v, r)) return false;
+    try {
+      a.setItem(kc, raw);
+      if (a.getItem(kc) !== raw) throw new Error("la copia previa no cuadra");
+      a.setItem(k, JSON.stringify(r));
+      const leido = lee(k);
+      if (!leido || canon(leido) !== canon(r) || !cuadra(v, leido)) throw new Error("la obra nueva no cuadra");
+      a.removeItem(kc);
+      try { a.removeItem(ESQ + id); } catch (e) {   }
+      return true;
+    } catch (e) {
+      try { a.setItem(k, raw); } catch (e2) { try { a.removeItem(kc); a.setItem(k, raw); } catch (e3) {   } return false; }
+      try { a.removeItem(kc); } catch (e4) {   }
+      return false;
+    }
+  }
+  function esqueletoAbierta(a, id) {
+    let o = null;
+    try { o = JSON.parse(a.getItem(PREF + id) || "null"); } catch (e) { o = null; }
+    if (esObj(o) && o.formato === FORMATO_OBRA && o.abierta && esObj(o.esqueleto)) return o.esqueleto;
+    if (v2Lleno(o)) return esqueleto(o);
+    return esqueletoGuardado(a, id);
+  }
+  function esqueletoGuardado(a, id) {
+    let e = null;
+    try { e = JSON.parse(a.getItem(ESQ + id) || "null"); } catch (x) { e = null; }
+    return esObj(e) && esObj(e.instalacion) && Array.isArray(e.actuaciones) && e.actuaciones.every(esObj) ? e : null;
+  }
+  function apuntarAbierta(a, id, esq, ahora) {
+    a.setItem(PREF + id, JSON.stringify({ formato: FORMATO_OBRA, guardado: ahora, abierta: true, esqueleto: esq }));
+    try { if (esq) a.setItem(ESQ + id, JSON.stringify(esq)); else a.removeItem(ESQ + id); }
+    catch (e) { try { a.removeItem(ESQ + id); } catch (e2) {   } }
+  }
+  function obraDe(a, id) {
+    if (id === ABIERTA || id === a.getItem(ACTUAL)) {
+      try { return aFormato2({ activa: a.getItem(ACTIVA), partes: partesAbiertas(a) }, id === ABIERTA ? null : esqueletoAbierta(a, id)); }
+      catch (e) { return null; }
+    }
+    let o = null;
+    try { o = JSON.parse(a.getItem(PREF + id) || "null"); } catch (e) { o = null; }
+    if (v2Lleno(o)) return o;
+    if (v1Bueno(o)) { try { const r = aFormato2(o, esqueletoGuardado(a, id)); return cuadra(o, r) ? r : null; } catch (e) { return null; } }
+    return null;
+  }
+  function actuaciones(id) {
+    const a = alm(), r = a && obraDe(a, id);
+    if (!r) return [];
+    return r.actuaciones.slice().sort((x, y) => String(y.fecha).localeCompare(String(x.fecha))).map((x) => ({
+      id: x.id, tipo: x.tipo, nombre: TIPOS[x.tipo], estado: x.estado, fecha: x.fecha,
+      herramientas: Object.keys(x.partes).map((k) => NOMBRE_HERR[k] || k) }));
+  }
+  const HERR_DE_TIPO = { electrica: "nexell.electrico.obra", ampliacion: "nexell.electrico.obra", aumento_potencia: "nexell.aumento.obra",
+    fotovoltaica: "nexell.fv.obra", recarga: "nexell.irve.obra", termica: "nexell.termico.obra", gas: "nexell.gas.obra" };
+  const PAGINA_DE_TIPO = { electrica: "asistente-instalacion-electrica", ampliacion: "asistente-instalacion-electrica",
+    aumento_potencia: "aumento-de-potencia", fotovoltaica: "asistente-fv",
+    recarga: "asistente-irve", termica: "asistente-instalacion-termica", gas: "asistente-gas" };
+  const Inst = () => (typeof NexellInstalacion !== "undefined" ? NexellInstalacion : null);
+  let terminadaAqui = false;
+  const PINTORES = [];
+  function abiertaEntera(a) {
+    const id = a.getItem(ACTUAL);
+    if (!id || !ID_ACT.test(id)) return null;
+    try { const r = aFormato2({ activa: a.getItem(ACTIVA), partes: partesAbiertas(a) }, esqueletoAbierta(a, id)); return obraBuena(r) ? { id, r } : null; }
+    catch (e) { return null; }
+  }
+  function empezarActuacion(tipo) {
+    const a = alm();
+    if (!a || !(tipo in HERR_DE_TIPO)) return { error: "Ese tipo de actuación no se puede empezar aquí." };
+    if (!archivar()) return { error: "No se ha podido guardar la obra (¿el navegador no tiene sitio?): no se empieza otra actuación." };
+    const o = abiertaEntera(a);
+    if (!o) return { error: "Abre antes la obra en la que va la actuación." };
+    const clave = HERR_DE_TIPO[tipo], ya = o.r.actuaciones.find((x) => x.estado === "en_curso" && clave in x.partes);
+    if (ya) return { error: `«${TIPOS[ya.tipo]}» sigue en curso en esta obra: termínala antes de empezar otra con la misma herramienta.` };
+    const ahora = new Date().toISOString(), titular = o.r.propiedad && esObj(o.r.propiedad.titular) ? o.r.propiedad.titular : {};
+    const act = nuevaActuacion(tipo, ahora, titular, o.r.instalacion);
+    const I = Inst(), semilla = I && clave === I.ELECTRICO ? I.parteElectrico(tipo, o.r.instalacion, ahora) : null;
+    const esq = esqueleto(o.r);
+    esq.actuaciones.push({ ...act, claves: semilla ? [clave] : [], listas: [] });
+    const previo = { r: a.getItem(PREF + o.id), p: a.getItem(clave) };
+    try {
+      if (semilla) a.setItem(clave, semilla);
+      apuntarAbierta(a, o.id, esq, ahora);
+    } catch (e) {
+      try { a.setItem(PREF + o.id, previo.r); if (previo.p === null) a.removeItem(clave); else a.setItem(clave, previo.p); } catch (e2) {   }
+      return { error: "No cabe en el navegador: no se ha empezado la actuación." };
+    }
+    return { pagina: PAGINA_DE_TIPO[tipo], actuacion: act.id };
+  }
+  function terminarActuacion(actId) {
+    const a = alm();
+    if (!a) return { error: "Este navegador no deja guardar obras." };
+    if (!archivar()) return { error: "No se ha podido guardar la obra (¿el navegador no tiene sitio?): no se termina nada." };
+    const o = abiertaEntera(a), x = o && o.r.actuaciones.find((y) => y.id === actId);
+    if (!x || x.estado !== "en_curso") return { error: "Esa actuación no está en curso en la obra abierta." };
+    const ahora = new Date().toISOString(), r = clon(o.r), b = r.actuaciones.find((y) => y.id === actId);
+    b.estado = "terminada"; b.terminada = ahora;
+    const I = Inst(), origen = { actuacion: b.id, tipo: b.tipo, fecha: ahora };
+    for (const [k, de] of [["nexell.electrico.obra", "deElectrico"], ["nexell.irve.obra", "deRecarga"], ["nexell.aumento.obra", "deAumento"], ["nexell.fv.obra", "deFotovoltaica"]]) {
+      const pe = b.partes[k];
+      if (!I || typeof pe !== "string") continue;
+      try {
+        const cambios = I[de](JSON.parse(pe), r.instalacion), u = b.materiales.unifilar;
+        if (k === I.ELECTRICO && esObj(u) && esObj(u.ficha)) cambios.ficha = I.fichaLimpia(u.ficha);
+        r.instalacion = I.aplicar(r.instalacion, cambios, origen);
+      }
+      catch (e) { return { error: `Lo del ${NOMBRE_HERR[k]} en esta actuación no se entiende: no se termina.` }; }
+    }
+    const pj = b.partes[PRESUPUESTO], sigue = r.actuaciones.find((y) => y.estado === "en_curso" && Object.keys(y.materiales).length);
+    if (sigue && typeof pj === "string" && presupuestoJunto(pj)) sigue.partes[PRESUPUESTO] = pj;
+    r.guardado = ahora;
+    if (!obraBuena(r)) return { error: "No se ha podido terminar la actuación." };
+    const previo = a.getItem(PREF + o.id), huecos = {};
+    for (const k of CLAVES_OBRA.concat([ACTIVA])) huecos[k] = a.getItem(k);
+    try {
+      const t = JSON.stringify(r);
+      a.setItem(PREF + o.id, t);
+      if (a.getItem(PREF + o.id) !== t) throw new Error("no se ha guardado igual");
+    } catch (e) { try { a.setItem(PREF + o.id, previo); } catch (e2) {   } return { error: "No cabe en el navegador: la actuación sigue en curso." }; }
+    if (!ponerEnHerramientas(a, o.id, desplegar(r), esqueleto(r))) {
+      try { a.setItem(PREF + o.id, previo); for (const [k, v] of Object.entries(huecos)) { if (v === null) a.removeItem(k); else a.setItem(k, v); } } catch (e) {   }
+      return { error: "No cabe en el navegador: la actuación sigue en curso." };
+    }
+    return true;
+  }
+  function presupuestoJunto(t) { try { return JSON.parse(t).datos.junto === true; } catch (e) { return false; } }
+  function terminadas() {
+    const a = alm(), o = a && abiertaEntera(a);
+    if (!o) return [];
+    return clon(o.r.actuaciones.filter((x) => x.estado === "terminada")).sort((x, y) => String(x.terminada || x.fecha).localeCompare(String(y.terminada || y.fecha)))
+      .map((x) => ({ id: x.id, tipo: x.tipo, nombre: TIPOS[x.tipo], terminada: x.terminada || x.fecha, titular: x.titular, listas: x.materiales, partes: x.partes }));
+  }
+  function instalacionDe(id) { const a = alm(), r = a && obraDe(a, id); return r ? clon(r.instalacion) : null; }
+  function fichaActual() {
+    try { const a = alm(), id = a && a.getItem(ACTUAL), I = Inst(), i = id && I ? instalacionDe(id) : null; return i ? I.fichaDe(i) : null; } catch (e) { return null; }
   }
   const TOPE_AVISO = 4 * 1024 * 1024;
   function ocupado() {
@@ -496,14 +835,40 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     } catch (e) {   }
     return d.url;
   }
+  function taparPagina(doc, guardada, sinGuardar, alSeguir) {
+    if (doc.getElementById("nxOtraObra")) return;
+    const hoja = doc.createElement("style");
+    hoja.textContent = "body>:not(#nxOtraObra){display:none!important}"
+      + "#nxOtraObra{max-width:34rem;margin:12vh auto;padding:0 20px;font:1rem/1.5 'Helvetica Neue',Helvetica,Arial,sans-serif;color:#0F2436}"
+      + "#nxOtraObra h1{font-size:1.4rem;line-height:1.25;margin:0 0 12px;color:inherit}#nxOtraObra p{margin:0 0 20px}"
+      + "#nxOtraObra button{font:inherit;font-weight:600;min-height:44px;padding:10px 18px;border:0;border-radius:4px;background:#0F2436;color:#FFF;cursor:pointer}"
+      + "body{display:block!important;background:#FFF!important}";
+    const caja = doc.createElement("main"), h = doc.createElement("h1"), p = doc.createElement("p"), b = doc.createElement("button");
+    caja.id = "nxOtraObra"; caja.setAttribute("role", "alert");
+    h.textContent = "Ahora tienes abierta otra obra";
+    p.textContent = (guardada ? "La que había aquí sigue en «Mis obras»." : "La que había aquí ya no se ve en esta página.")
+      + (sinGuardar ? " Lo último que escribiste en ella no llegó a guardarse." : "");
+    b.type = "button"; b.textContent = "Ver aquí la obra abierta ahora";
+    b.addEventListener("click", () => { alSeguir(); doc.defaultView.location.reload(); });
+    caja.append(h, p, b);
+    doc.querySelectorAll("dialog[open]").forEach((x) => x.close());
+    if (doc.activeElement && doc.activeElement.blur) doc.activeElement.blur();
+    doc.head.append(hoja); doc.body.prepend(caja); b.focus();
+  }
+  function sinRecordar(win) {
+    const todos = () => win.document.querySelectorAll("input, select, textarea, form").forEach((e) => e.setAttribute("autocomplete", "off"));
+    win.addEventListener("pagehide", todos, true); win.addEventListener("beforeunload", todos, true);
+    win.addEventListener("input", (ev) => { if (ev.target.setAttribute) ev.target.setAttribute("autocomplete", "off"); }, true);
+  }
   function crear(op) {
     const doc = document, el = op.el;
+    if (doc.querySelectorAll && window.addEventListener) sinRecordar(window);
     let inicio = op.inicio;
     try {
       const lz = lanzadorDeEstaPestana(window.location, doc.referrer, window.sessionStorage);
       if (lz) { inicio = lz; el.inicio.setAttribute("href", lz); el.inicio.title = "Inicio: vuelve a la aplicación (si hay cambios sin guardar, pregunta antes de salir)"; }
     } catch (e) {   }
-    let sucio = false, guardadoEn = null, cargando = false, saliendo = false, destino = null, fallo = false, otra = false, noRecuperada = false, lleno = false;
+    let sucio = false, guardadoEn = null, cargando = false, saliendo = false, destino = null, falloPropio = false, visto = null, chocando = false, otra = false, noRecuperada = false, lleno = false, traida = false;
     let almacen = null;
     try { almacen = window.localStorage; almacen.getItem(op.clave); } catch (e) { almacen = null; }
     const actualAhora = () => { try { return almacen ? almacen.getItem(ACTUAL) : null; } catch (e) { return null; } };
@@ -512,46 +877,90 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
       if (!op.obra || cambiada) return cambiada;
       const act = actualAhora();
       if (obraId === null) { obraId = act; return false; }
-      if (act !== obraId) { cambiada = true; clearTimeout(temporizador); pintar(); }
+      if (act !== obraId) { cambiada = true; clearTimeout(temporizador); pintar(); tapar(); }
       return cambiada;
     };
+    function tapar() {
+      if (saliendo) return;
+      taparPagina(document, obras().some((o) => o.id === obraId), sucio, () => { saliendo = true; });
+      window.dispatchEvent(new CustomEvent("nexell-otra-obra"));
+    }
+    const escrito = () => { try { return almacen ? almacen.getItem(op.clave) : null; } catch (e) { return null; } };
+    const datosDe = (raw) => { try { const o = JSON.parse(raw); return o && o.formato === FORMATO && o.datos ? o : null; } catch (e) { return null; } };
+    function ajeno() {
+      const raw = escrito();
+      if (!op.alChocar || raw === null || raw === visto) return null;
+      const otro = datosDe(raw);
+      return otro && JSON.stringify(otro.datos) === JSON.stringify(op.leer()) ? null : { raw, otro };
+    }
     function pintar() {
-      const t = el.indicador;
+      const t = el.indicador, fallo = falloPropio || !!(op.fallo && op.fallo());
       t.classList.toggle("sucio", sucio);
       t.classList.toggle("fallo", fallo);
-      t.textContent = cambiada ? "En otra pestaña se ha abierto otra obra: esta ya no se guarda. Recarga la página para seguir"
+      t.textContent = terminadaAqui ? "Actuación terminada: lo de esta página ya no se guarda. Empieza otra desde «Mis obras»"
+        : cambiada ? "En otra pestaña se ha abierto otra obra: esta ya no se guarda. Recarga la página para seguir"
         : fallo ? "No se ha podido guardar: el navegador no lo permite (¿ventana privada?)"
         : noRecuperada ? "No se ha podido abrir la obra guardada (es de otra versión)"
+        : otra && op.alChocar ? "Otra pestaña ha guardado cambios distintos. Pulsa «Guardar» y elige con cuál te quedas, o conserva los dos"
         : otra ? "Esta obra se ha cambiado en otra pestaña: recarga para ver lo último, o guarda aquí para quedarte con esto"
         : lleno ? "Guardada, pero no cabe en «Mis obras»: borra alguna obra vieja"
         : sucio ? "Cambios sin guardar"
         : (op.sinCambios && op.sinCambios()) || (guardadoEn ? "Guardado " + hora(guardadoEn)
         : "Sin cambios");
-      t.classList.toggle("fallo", cambiada || fallo || noRecuperada || otra || lleno);
+      t.classList.toggle("fallo", terminadaAqui || cambiada || fallo || noRecuperada || otra || lleno);
       el.indicador.dataset.estado = cambiada ? "otra_obra" : fallo ? "fallo" : noRecuperada ? "no_recuperada" : otra ? "otra_pestana" : sucio ? "sucio" : guardadoEn ? "guardado" : "vacio";
     }
+    PINTORES.push(pintar);
     let temporizador = null;
     let soloAMano = false;
     const auto = () => (op.autoguardar === true || (op.obra && op.autoguardar !== false)) && !soloAMano && !cambiada && !otra;
+    let tocada = false;
+    const soloMirando = () => {
+      if (tocada || !op.obra || !almacen) return false;
+      try {
+        if (almacen.getItem(op.clave) !== null) return false;
+        const id = almacen.getItem(ACTUAL), r = id && obraDe(almacen, id);
+        if (!r || !r.actuaciones.length) return false;
+        return !([PRESUPUESTO, ...Object.values(PRESUPUESTO_DE)].includes(op.clave) && r.actuaciones.some((x) => x.estado === "en_curso"));
+      } catch (e) { return false; }
+    };
+    const toca = (ev) => {
+      const t = ev.target, b = ev.type === "click" ? t && t.closest && t.closest("button, label, [role=button]") : t;
+      if (b && ![el.inicio, el.nueva].includes(b) && !(el.dialogo && el.dialogo.contains(b))) tocada = true;
+    };
+    for (const n of ["input", "change", "click"]) if (doc.addEventListener) doc.addEventListener(n, toca, true);
     function cambio(opc) {
-      if (cargando) return;
+      if (cargando || soloMirando()) return;
       soloAMano = !!(opc && opc.sinAutoguardar);
+      traida = !!(opc && opc.traida) && !guardadoEn;
       if (!sucio) { sucio = true; pintar(); }
       clearTimeout(temporizador);
       if (auto()) temporizador = setTimeout(() => { if (sucio && auto()) guardar(); }, PAUSA_AUTOGUARDADO);
     }
-    function guardar() {
+    function guardar(despues, encima) {
+      if (terminadaAqui) { pintar(); return false; }
+      chocando = false;
       if (otraObra()) return false;
-      if (!almacen) { fallo = true; pintar(); return false; }
+      if (!almacen) { falloPropio = true; pintar(); return false; }
+      const suyo = ajeno();
+      if (suyo && suyo.raw !== encima) { chocando = true; if (suyo.otro) otra = true; pintar(); op.alChocar({ ...suyo, despues: typeof despues === "function" ? despues : null }); return false; }
       const ahora = new Date().toISOString();
       try {
-        almacen.setItem(op.clave, JSON.stringify({ formato: FORMATO, guardado: ahora, datos: op.leer() }));
-      } catch (e) { fallo = true; pintar(); return false; }
+        const pv = { formato: FORMATO, guardado: ahora, ...(traida ? { traida: true } : {}), datos: op.leer() };
+        const ins = typeof NexellInstalacion !== "undefined" ? NexellInstalacion.foto(op.clave) : null;
+        if (ins) pv.instalacion = ins;
+        const raw = JSON.stringify(pv);
+        almacen.setItem(op.clave, raw); visto = raw;
+      } catch (e) { falloPropio = true; pintar(); return false; }
       clearTimeout(temporizador);
-      fallo = false; sucio = false; soloAMano = false; otra = false; noRecuperada = false; guardadoEn = ahora; pintar();
+      falloPropio = false; sucio = false; soloAMano = false; otra = false; noRecuperada = false; guardadoEn = ahora; pintar();
       if (typeof op.alGuardar === "function") { try { op.alGuardar(); } catch (e) {   } }
       if (op.obra && !archivar()) { lleno = true; pintar(); } else lleno = false;
-      if (op.obra) obraId = actualAhora();
+      if (op.obra) {
+        const primera = obraId === null; obraId = actualAhora();
+        if (primera && obraId && typeof window !== "undefined" && window.dispatchEvent) window.dispatchEvent(new CustomEvent("nexell-obra-creada", { detail: obraId }));
+      }
+      if (op.fallo) pintar();
       return true;
     }
     function leerGuardado() {
@@ -565,21 +974,22 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
       } catch (e) { return { ilegible: true }; }
     }
     function recuperar() {
-      const o = leerGuardado();
+      const o = leerGuardado(), raw = escrito();
       if (!o) { pintar(); return false; }
       if (o.ilegible) { noRecuperada = true; pintar(); return false; }
       cargando = true;
       try { op.restaurar(o.datos); }
       catch (e) { noRecuperada = true; pintar(); return false; }
       finally { cargando = false; }
-      sucio = false; guardadoEn = o.guardado; pintar();
+      visto = raw; if (op.alChocar) { otra = false; noRecuperada = false; falloPropio = false; }
+      sucio = false; guardadoEn = o.guardado; traida = o.traida === true; pintar();
       return true;
     }
     function apartar() {
       if (!sucio && !guardadoEn) return true;
       if (sucio && !guardar()) return false;
       if (otraObra() || !nuevaObra()) return false;
-      obraId = null; guardadoEn = null; sucio = false; otra = false; pintar();
+      obraId = null; guardadoEn = null; sucio = false; otra = false; traida = false; pintar();
       return true;
     }
     function reabrir(id) {
@@ -610,7 +1020,7 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     }
     el.inicio.addEventListener("click", (ev) => { ev.preventDefault(); pedirSalida(inicio); });
     el.guardar.addEventListener("click", () => { guardar(); });
-    el.guardarSalir.addEventListener("click", () => { if (guardar()) ir(inicio); });
+    el.guardarSalir.addEventListener("click", () => { if (guardar(() => ir(inicio))) ir(inicio); });
     if (el.nueva) el.nueva.addEventListener("click", () => {
       if (!sucio && !guardadoEn && (!op.obra || obraVacia())) return;
       if (sucio && auto()) guardar();
@@ -622,7 +1032,8 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
       if (!b) return;
       const acc = b.dataset.acc;
       if (acc === "cancelar") { destino = null; return cerrarDialogo(); }
-      if (acc === "guardar_salir" && !guardar()) {
+      if (acc === "guardar_salir" && !guardar(() => ir(destino || inicio))) {
+        if (chocando) return cerrarDialogo();
         el.dialogo.querySelector("[data-texto]").textContent = "No se ha podido guardar: el navegador no lo permite (¿ventana privada?). Puedes salir sin guardar o seguir en la obra.";
         return;
       }
@@ -644,10 +1055,14 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
       ir(url);
     });
     window.addEventListener("storage", (ev) => {
-      if (ev.key === op.clave) { otra = true; clearTimeout(temporizador); pintar(); }
+      if (op.alChocar && (ev.key === op.clave || ev.key === null)) {
+        if (escrito() === null && guardadoEn) { guardadoEn = visto = null; otra = false; sucio = true; }
+        else otra = !!ajeno();
+        pintar();
+      } else if (ev.key === op.clave) { otra = true; clearTimeout(temporizador); pintar(); }
       if (op.obra && (ev.key === ACTUAL || ev.key === null)) otraObra();
     });
-    window.addEventListener("pageshow", () => { saliendo = false; });
+    window.addEventListener("pageshow", () => { saliendo = false; if (op.obra) otraObra(); });
     window.addEventListener("pagehide", () => { if (sucio && auto()) guardar(); });
     window.addEventListener("beforeunload", (ev) => {
       if (sucio && auto() && !saliendo) guardar();
@@ -660,7 +1075,7 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     if (op.obra) montarObras(el, () => !sucio || guardar());
     else { const b = document.getElementById("bObras"); if (b) b.hidden = true; }
     const obraDeEstaPestana = () => { if (!op.obra) return null; otraObra(); return obraId; };
-    return { cambio, guardar, recuperar, pedirSalida, apartar, reabrir, pintar, get sucio() { return sucio; }, get guardadoEn() { return guardadoEn; }, get obra() { return obraDeEstaPestana(); } };
+    return { cambio, guardar, guardarEncima: (raw, despues) => guardar(despues, raw), recuperar, pedirSalida, apartar, reabrir, pintar, get sucio() { return sucio; }, get guardadoEn() { return guardadoEn; }, get obra() { return obraDeEstaPestana(); } };
   }
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   function montarObras(el, antes) {
@@ -677,10 +1092,14 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
       d.innerHTML = `<h2 id="dlgObrasTit">Mis obras</h2>
         <p class="nota">Cada obra se guarda sola en este navegador, con lo de todas las herramientas. Al abrir una, todas pasan a ella.</p>
         ${msg ? `<p class="err" role="alert">${esc(msg)}</p>` : ""}
-        ${l.length ? `<ul class="lista">${l.map((o) => `<li data-id="${esc(o.id)}"><span><b>${esc(o.nombre || "Obra sin titular ni dirección")}</b>
-          <small>${o.sinLista ? "No cabe en «Mis obras»: descarga su copia" : esc(hora(o.actualizado))}${o.herramientas && o.herramientas.length ? " · " + esc(o.herramientas.join(", ")) : ""}</small></span>
+        ${l.length ? `<ul class="lista">${l.map((o) => { const acts = actuaciones(o.id); return `<li data-id="${esc(o.id)}"><span><b>${esc(o.nombre || "Obra sin titular ni dirección")}</b>
+          <small>${o.sinLista ? "No cabe en «Mis obras»: descarga su copia" : esc(hora(o.actualizado))}${!acts.length && o.herramientas && o.herramientas.length ? " · " + esc(o.herramientas.join(", ")) : ""}</small>
+          ${o.sinPasar ? `<small data-obras-sin-pasar>No se ha podido pasar al formato con actuaciones (¿el navegador no tiene sitio?): se abre como siempre y no se ha borrado nada.</small>` : ""}
+          ${acts.map((x) => `<small class="actuacion" data-actuacion="${esc(x.id)}">${esc(x.nombre)} · ${esc(ESTADOS[x.estado])} · ${esc(hora(x.fecha).slice(0, 10))}${x.herramientas.length ? " · " + esc(x.herramientas.join(", ")) : ""}${o.abierta && !o.sinLista && x.estado === "en_curso" ? ` <button type="button" data-obras="terminar" data-act="${esc(x.id)}" title="La deja como está (foto fija) y pasa sus datos a la instalación actual de la obra">Terminar</button>` : ""}</small>`).join("")}
+          ${o.abierta && !o.sinLista ? `<span class="nueva-actuacion"><label>Nueva actuación <select data-obras-tipo>${Object.keys(PAGINA_DE_TIPO).map((t) => `<option value="${t}">${esc(TIPOS[t])}</option>`).join("")}</select></label>
+            <button type="button" data-obras="actuacion" title="Abre su asistente con el titular, la dirección y la instalación actual ya puestos">Empezar</button></span>` : ""}</span>
           <button type="button" data-obras="copia" title="Descarga un archivo con esta obra entera, para guardarlo fuera del navegador">Copia</button>
-          ${o.abierta ? `<em>Abierta</em>` : `<button type="button" data-obras="abrir">Abrir</button><button type="button" data-obras="borrar">Borrar</button>`}</li>`).join("")}</ul>`
+          ${o.abierta ? `<em>Abierta</em>` : `<button type="button" data-obras="abrir">Abrir</button><button type="button" data-obras="borrar">Borrar</button>`}</li>`; }).join("")}</ul>`
           : `<p>Aún no hay obras guardadas.</p>`}
         <p class="nota" data-obras-ocupado>${ocupado() >= TOPE_AVISO
           ? `<b>El navegador está casi lleno</b> (${(ocupado() / 1048576).toFixed(1).replace(".", ",")} MB de unos 5 MB). Descarga una copia de las obras que ya no uses y bórralas de aquí.`
@@ -710,6 +1129,29 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
         return;
       }
       if (acc === "recuperar") { d.querySelector("[data-obras-archivo]").click(); return; }
+      if (acc === "terminar") {
+        if (x.dataset.confirmar !== "1") { x.dataset.confirmar = "1"; x.textContent = "¿Terminarla? Queda fija"; return; }
+        if (!antes()) { pintarLista("Los últimos cambios no se han podido guardar (¿el navegador no tiene sitio?): no se termina nada."); return; }
+        const t = terminarActuacion(x.dataset.act);
+        if (t !== true) { pintarLista(t.error); return; }
+        terminadaAqui = true;
+        for (const f of PINTORES) { try { f(); } catch (e) {   } }
+        pintarLista("");
+        const p = d.querySelector(".nota");
+        if (p) p.insertAdjacentHTML("afterend", `<p class="ok" role="status" data-obras-terminada>Terminada. Sus datos están en la instalación actual de la obra: la siguiente actuación parte de ellos.</p>`);
+        return;
+      }
+      if (acc === "actuacion") {
+        const tipo = d.querySelector("[data-obras-tipo]").value;
+        if (!terminadaAqui && !antes()) { pintarLista("Los últimos cambios no se han podido guardar (¿el navegador no tiene sitio?): no se empieza otra actuación."); return; }
+        const r = empezarActuacion(tipo);
+        if (r.error) { pintarLista(r.error); return; }
+        terminadaAqui = true;
+        const [pag, marca] = r.pagina.split("#"), ext = /\.html$/.test(window.location.pathname) ? ".html" : "";
+        const url = new URL(pag + ext + (marca ? "#" + marca : ""), window.location.href);
+        if (url.pathname === window.location.pathname) { window.location.href = url.href; window.location.reload(); }
+        else window.location.href = url.href;
+      }
       if (acc === "borrar") {
         if (li.dataset.confirmar !== "1") { li.dataset.confirmar = "1"; x.textContent = "¿Borrarla del todo?"; return; }
         pintarLista(borrarObra(id) ? "" : "No se ha podido borrar.");
@@ -734,8 +1176,8 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     });
     b.addEventListener("click", () => { pintarLista(antes() ? "" : "Los últimos cambios de esta obra no se han podido guardar todavía."); if (typeof d.showModal === "function") d.showModal(); else d.setAttribute("open", ""); });
   }
-  return { VERSION, FORMATO, CLAVES_OBRA, LANZADOR, crear, hora, limpia, archivar, obras, nuevaObra, abrirObra, borrarObra,
-    copiaDe, recuperarCopia, parteBuena, comprobador, ocupado, lanzadorDeEstaPestana };
+  return { VERSION, FORMATO, FORMATO_OBRA, TIPOS, CLAVES_OBRA, actuaciones, desplegar, empezarActuacion, terminarActuacion, instalacionDe, fichaActual, terminadas, PRESUPUESTO_DE, PAGINA_DE_TIPO, LANZADOR, crear, hora, limpia, archivar, obras, nuevaObra, abrirObra, borrarObra,
+    copiaDe, recuperarCopia, parteBuena, comprobador, ocupado, lanzadorDeEstaPestana, taparPagina };
 });
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();
@@ -745,14 +1187,15 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
   const CLAVE = "nexell.obra.activa";
   const FORMATO = 1;
   const DIRECCION = ["tipo_via", "via", "numero", "bloque", "portal", "escalera", "piso", "puerta", "localidad", "provincia", "cp"];
+  const EMPLAZAMIENTO = [...DIRECCION, "referencia_catastral"];
   const TITULAR = ["tipo_persona", "nif", "nombre", "apellido1", "apellido2", "movil", "telefono", "correo", "misma_direccion"];
   const USOS = ["dormitorio", "estar", "cocina", "bano", "paso", "exterior", "mixto"];
   const MAX_ESTANCIAS = 500;
   const MAX_MATERIALES = 300;
   const MAX_UNIFILAR = 1500000;
   const NOMBRES = { termico: "el asistente térmico", electrico: "el asistente eléctrico", unifilar: "el editor del unifilar",
-    calculadora: "la calculadora de cables", gas: "el asistente de gas", irve: "el asistente de recarga" };
-  const LISTAS = ["termica", "recarga"];
+    calculadora: "la calculadora de cables", gas: "el asistente de gas", irve: "el asistente de recarga", fv: "el asistente de fotovoltaica", aumento: "el aumento de potencia" };
+  const LISTAS = ["termica", "recarga", "aumento", "fotovoltaica", "gas"];
   const txt = (v) => (typeof v === "string" ? v.trim() : typeof v === "number" && isFinite(v) ? String(v) : "");
   function limpiar(o, claves) {
     const r = {};
@@ -765,7 +1208,7 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     const t = limpiar(d && d.titular, TITULAR);
     const dir = limpiar(d && d.titular && d.titular.direccion, DIRECCION);
     if (!vacio(dir) && t.misma_direccion === "no") t.direccion = dir;
-    const e = limpiar(d && d.emplazamiento, DIRECCION);
+    const e = limpiar(d && d.emplazamiento, EMPLAZAMIENTO);
     const titularReal = Object.keys(t).some((k) => k !== "misma_direccion" && k !== "tipo_persona");
     const n = { titular: titularReal ? t : {}, emplazamiento: e, estancias: limpiarEstancias(d && d.estancias) };
     const u = limpiarUnifilar(d && d.unifilar);
@@ -792,6 +1235,14 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     if (m) r.materiales = m;
     return r;
   }
+  function juntaDe(a, b) {
+    const x = a.de || {}, y = b.de || {}, r = {}, parte = (f, v) => (v === true ? f.cantidad : v) || 0;
+    for (const k of new Set([...Object.keys(x), ...Object.keys(y)])) {
+      const v = x[k] === true && y[k] === true ? true : centimetros(parte(a, x[k]) + parte(b, y[k]));
+      if (v) r[k] = v;
+    }
+    return Object.keys(r).length ? r : null;
+  }
   function limpiarMateriales(l) {
     if (!Array.isArray(l) || !l.length || l.length > MAX_MATERIALES) return null;
     const out = [];
@@ -803,6 +1254,10 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
       if (txt(x.nota)) r.nota = txt(x.nota).slice(0, 300);
       if (x.porDefinir === true) r.porDefinir = true;
       if (txt(x.supuesto)) { r.supuesto = txt(x.supuesto).slice(0, 200); if (x.supuestoCantidad === true) r.supuestoCantidad = true; }
+      if (x.de && typeof x.de === "object") {
+        const de = Object.fromEntries(Object.entries(x.de).filter(([k, v]) => (k === "unifilar" || LISTAS.includes(k)) && (v === true || (typeof v === "number" && isFinite(v) && v > 0))));
+        if (!vacio(de)) r.de = de;
+      }
       out.push(r);
     }
     return out;
@@ -874,8 +1329,11 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     const abierta = esLaAbierta(previa), soloEsquema = previa && sinDatos(previa) && !abierta;
     const espera = abierta && PENDIENTE[desde] && PENDIENTE[desde] === huellaId(n);
     if (!espera) delete PENDIENTE[desde];
+    const misma = abierta || (previa && !soloEsquema && mismaObra(n, previa, sinCasilla));
     if (abierta) n = conservar(n, previa, sinCasilla, true);
-    else if (previa && (soloEsquema ? previa.desde === desde : mismaObra(n, previa, sinCasilla))) n = conservar(n, previa, sinCasilla);
+    else if (previa && (soloEsquema ? previa.desde === desde : misma)) n = conservar(n, previa, sinCasilla);
+    const rc = datos && datos.emplazamiento && Object.prototype.hasOwnProperty.call(datos.emplazamiento, "referencia_catastral");
+    if (misma && !rc && previa.emplazamiento.referencia_catastral && !n.emplazamiento.referencia_catastral) n.emplazamiento.referencia_catastral = previa.emplazamiento.referencia_catastral;
     if (soloEsquema && previa.desde === desde && desde !== "termico" && !n.unifilar && previa.unifilar) n.unifilar = previa.unifilar;
     if (soloEsquema && sinDatos(n)) for (const k of ["unifilar", ...LISTAS]) if (!n[k] && previa[k]) n[k] = previa[k];
     if (datos && Object.prototype.hasOwnProperty.call(datos, "unifilar")) {
@@ -925,14 +1383,14 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
   }
   const ROTULO = { nif: "NIF", nombre: "nombre", apellido1: "primer apellido", apellido2: "segundo apellido",
     movil: "móvil", telefono: "teléfono", correo: "correo", via: "vía", numero: "número", bloque: "bloque",
-    portal: "portal", escalera: "escalera", piso: "piso", puerta: "puerta", cp: "código postal" };
+    portal: "portal", escalera: "escalera", piso: "piso", puerta: "puerta", cp: "código postal", referencia_catastral: "referencia catastral" };
   function distintos(x, y, sinCasilla) {
     const a = normalizar(x), b = normalizar(y), sc = sinCasilla || {}, r = [];
     const n = (s) => txt(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[\s.\-]/g, "");
     const igual = (k, x, y) => (k === "correo" ? txt(x).toLowerCase() === txt(y).toLowerCase() : n(x) === n(y));
     const mira = (da, db, claves, fuera) => { for (const k of claves) if (ROTULO[k] && !(fuera || []).includes(k) && da[k] && db[k] && !igual(k, da[k], db[k])) r.push(ROTULO[k]); };
     mira(a.titular, b.titular, TITULAR, sc.titular);
-    mira(a.emplazamiento, b.emplazamiento, DIRECCION, sc.emplazamiento);
+    mira(a.emplazamiento, b.emplazamiento, EMPLAZAMIENTO, sc.emplazamiento);
     return r;
   }
   function resumen(o) {
@@ -977,7 +1435,7 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
         + (r.nota ? " " + r.nota : "");
     };
     if (vacio(mia.titular) && vacio(mia.emplazamiento)) {
-      op.poner(act); const est = conEstancias(); op.cambio();
+      op.poner(act); const est = conEstancias(); op.cambio({ traida: true });
       avisar(op.caja, `Titular y dirección traídos de la obra activa (${origen(act)}). Revísalos.` + est + (op.nota ? " " + op.nota : ""));
       return "traida";
     }
@@ -991,7 +1449,7 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
         t.direccion = d;
       }
       const fuera = new Set((op.sinCasilla && op.sinCasilla.emplazamiento) || []), e = {};
-      for (const k of DIRECCION) { const v = fuera.has(k) ? m.emplazamiento[k] : b.emplazamiento[k]; if (v) e[k] = v; }
+      for (const k of EMPLAZAMIENTO) { const v = fuera.has(k) ? m.emplazamiento[k] : b.emplazamiento[k]; if (v) e[k] = v; }
       return { ...ahora, titular: t, emplazamiento: e };
     };
     const traerMisma = (solo) => () => { delete PENDIENTE[op.desde]; const ahora = leer() || act; op.poner(mezcla(solo, ahora), { misma: true }); const est = conEstancias(ahora); op.cambio();
@@ -1020,7 +1478,226 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     avisar(op.caja, `La obra activa (${origen(act)}) es otra: ${resumen(act) || "otro titular o dirección"}.`, "Usar sus datos", traer);
     return "distinta";
   }
-  return { CLAVE, FORMATO, DIRECCION, TITULAR, USOS, nuevoId, leer, publicar, olvidar, mismaObra, identificada, distintos, resumen, alAbrir, avisar, normalizar, centimetros };
+  return { CLAVE, FORMATO, DIRECCION, EMPLAZAMIENTO, TITULAR, USOS, nuevoId, leer, publicar, olvidar, mismaObra, identificada, distintos, resumen, alAbrir, avisar, normalizar, centimetros, juntaDe };
+});
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) module.exports = factory();
+  else root.NexellInstalacion = factory();
+})(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+  const ELECTRICO = "nexell.electrico.obra";
+  const CAMPOS = {
+    "instalacion.tipo": ["tipo", "Tipo de instalación"],
+    "instalacion.suministro": ["fases", "Suministro"],
+    "instalacion.cups": ["ob-cups", "CUPS"],
+    "instalacion.contador_ubicacion": ["ob-contador", "Contador ubicado en"],
+    "instalacion.esquema_conexion": ["ob-tierra", "Esquema de conexión"],
+    "instalacion.aforo": ["ob-aforo", "Aforo (personas)"],
+    "instalacion.superficie_util_m2": ["sutil", "Superficie útil (m²)"],
+    "local.superficie_m2": ["sloc", "Superficie del local (m²)"],
+    "local.potencia_prevista_w": ["ploc", "Potencia prevista del local (W)"],
+    "tierra.electrodo": ["ob-electrodo", "Puesta a tierra"],
+    "tierra.electrodos": ["ob-electrodos", "Nº de electrodos"],
+    "tierra.linea_enlace_mm2": ["ob-tierra-le", "Línea de enlace (mm²)"],
+    "acometida.punto_conexion": ["ob-pconex", "Punto de conexión"],
+    "acometida.tipo": ["acom", "Tipo de acometida"],
+    "acometida.seccion_mm2": ["ob-acom-s", "Sección de la acometida (mm²)"],
+    "acometida.material": ["ob-acom-mat", "Material de la acometida"],
+    "acometida.cgp": ["ob-cgp", "CGP o BTV"],
+    "acometida.cgp_detalle": ["ob-cgp-det", "Esquema o nº de salidas de la CGP"],
+    "acometida.cgp_bases_a": ["ob-cgp-base", "Intensidad de las bases de la CGP (A)"],
+    "lga.igm_a": ["ob-igm-in", "Interruptor general de maniobra (A)"],
+    "lga.igm_pdc_ka": ["ob-igm-pdc", "Poder de corte del IGM (kA)"],
+    "lga.seccion_mm2": ["ob-lga-s", "Sección de la línea general de alimentación (mm²)"],
+    "lga.material": ["ob-lga-mat", "Material de la línea general de alimentación"],
+    "medida.modulo": ["ob-mm-tipo", "Módulo de medida"],
+    "medida.situacion": ["ob-mm-sit", "Situación del módulo de medida"],
+    "medida.distribuidora": ["dist", "Distribuidora"],
+    "medida.caja": ["cpmins", "Caja (CPM)"],
+    "derivacion.contadores": ["dilinea", "Contadores"],
+    "derivacion.hilo_mando": ["dihilo", "Hilo de mando"],
+    "derivacion.longitud_m": ["dilen", "Longitud de la derivación individual (m)"],
+    "derivacion.instalacion": ["dimet", "Instalación de la derivación individual"],
+    "derivacion.seccion": ["disec", "Sección de la derivación individual"],
+    "derivacion.montaje_tubo": ["dimont", "Montaje del tubo de la derivación individual"],
+    "cuadro.iga": ["iga", "Interruptor general"],
+    "cuadro.curva_pia": ["curva", "Curva de los PIA"],
+    "cuadro.clase_diferenciales": ["claseid", "Clase de los diferenciales"],
+    "cuadro.pdc_pia_ka": ["pdcpia", "Poder de corte de los PIA (kA)"],
+    "cuadro.icc_red_ka": ["iccred", "Icc de la red en la CGP/CPM (kA)"],
+    "circuitos.instalacion": ["metodo", "Instalación de los circuitos"],
+    "circuitos.aislamiento": ["ais", "Aislamiento"],
+    "circuitos.agrupamiento": ["agrup", "Circuitos juntos en el mismo tubo o canal"],
+    "circuitos.disposicion_agrupados": ["agrdisp", "Disposición de los circuitos juntos"],
+  };
+  const MEDIDAS = {
+    "verificacion.resistencia_tierra_ohm": ["ver-tierra", "Resistencia de puesta a tierra (Ω)"],
+    "verificacion.resistencia_aislamiento_mohm": ["ver-aisl", "Resistencia de aislamiento (MΩ)"],
+  };
+  const MOTOR = { "instalacion.potencia_max_kw": ["potencia_max_kw", "Potencia máxima admisible (kW)"],
+    "instalacion.tension_v": ["tension_v", "Tensión (V)"], "instalacion.grado_electrificacion": ["grado_electrificacion", "Grado de electrificación"] };
+  const DE_LA_ACTUACION = /^(t-|e-|fi-|ver-|doc-ref$|doc-obs$|doc-memoria$|obra$|ob-mpor$|ob-porig$|ob-pamp$|lg-ficha$)/;
+  const FUERA_DE_DATOS = ["ficha", "fichaNombre"];
+  const AMPLIA = "Ampliación con o sin modif.";
+  const DE_TIPO = { ampliacion: { obra: AMPLIA }, aumento_potencia: { obra: AMPLIA }, fotovoltaica: { "fv-on": true } };
+  const esObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+  const lleno = (v) => (typeof v === "string" ? v.trim() !== "" : typeof v === "number" ? Number.isFinite(v) : typeof v === "boolean");
+  function foto(clave) {
+    if (clave !== ELECTRICO) return null;
+    try {
+      if (typeof ULTIMO === "undefined" || !ULTIMO || typeof fichaTecnica !== "function") return null;
+      const i = fichaTecnica(ULTIMO).instalacion || {}, r = {};
+      for (const [, [k]] of Object.entries(MOTOR)) if (lleno(i[k])) r[k] = i[k];
+      const ok = typeof conforme === "function" ? conforme : () => false;
+      const nombre = (x) => { try { return typeof lgNombre === "function" ? String(lgNombre(x, ULTIMO.viv) || "").trim() : ""; } catch (e) { return ""; } };
+      const circ = (Array.isArray(ULTIMO.grupos) ? ULTIMO.grupos : []).flatMap((g) => (g && Array.isArray(g.c) ? g.c : []))
+        .filter((x) => x && ok(x.est)).map((x) => ({ id: x.id, base: x.base, nombre: nombre(x), P_w: x.Pcalc ?? x.P, in_a: x.In, fases: x.fases, s_mm2: x.s, long_m: x.L }))
+        .filter((x) => [x.P_w, x.in_a, x.s_mm2].every((v) => typeof v === "number" && Number.isFinite(v)));
+      if (circ.length) r.circuitos = circ;
+      const ins = (Array.isArray(ULTIMO.grupos) ? ULTIMO.grupos : []).map((g) => g && g.In);
+      r.diferencial_a = ins.length && ins.every((v) => typeof v === "number" && Number.isFinite(v) && v > 0) ? Math.min(...ins) : null;
+      const di = ULTIMO.di;
+      if (di && ok(di.est) && typeof di.s === "number" && di.s > 0) r.derivacion = { s_mm2: di.s, aislamiento: di.ais };
+      return Object.keys(r).length ? r : null;
+    } catch (e) { return null; }
+  }
+  function deElectrico(pv) {
+    const d = esObj(pv) && esObj(pv.datos) ? pv.datos : {}, c = esObj(d.campos) ? d.campos : {}, datos = {};
+    for (const [clave, [id, rotulo]] of Object.entries({ ...CAMPOS, ...MEDIDAS })) {
+      const x = c[id];
+      if (esObj(x) && lleno(x.v) && x.v !== false) datos[clave] = { v: x.v, auto: x.auto === true, rotulo };
+    }
+    const m = esObj(pv) && esObj(pv.instalacion) ? pv.instalacion : {};
+    for (const [clave, [k, rotulo]] of Object.entries(MOTOR)) if (lleno(m[k])) datos[clave] = { v: m[k], auto: true, rotulo, motor: true };
+    const dif = m.diferencial_a;
+    datos["cuadro.diferencial_a"] = { v: typeof dif === "number" && Number.isFinite(dif) && dif > 0 ? String(dif) : null, auto: true, rotulo: ROT_DIF, motor: true };
+    if (Array.isArray(m.circuitos) && m.circuitos.length) datos["circuitos.lista"] = { v: m.circuitos, auto: true, rotulo: "Circuitos (los conformes del último cálculo)", motor: true };
+    const dv = esObj(m.derivacion) ? m.derivacion : {};
+    if (!datos["derivacion.seccion"]) datos["derivacion.seccion"] = { v: lleno(dv.s_mm2) ? String(dv.s_mm2) : null, auto: true, rotulo: CAMPOS["derivacion.seccion"][1], motor: true };
+    datos["derivacion.aislamiento"] = { v: lleno(dv.aislamiento) ? dv.aislamiento : null, auto: true, rotulo: OTROS_ROT["derivacion.aislamiento"], motor: true };
+    datos["circuitos.recarga"] = { v: null, auto: true, rotulo: OTROS_ROT["circuitos.recarga"] };
+    const electrico = {};
+    for (const [k, v] of Object.entries(d)) if (!FUERA_DE_DATOS.includes(k)) electrico[k] = v;
+    electrico.campos = {};
+    for (const [id, x] of Object.entries(c)) if (!DE_LA_ACTUACION.test(id)) electrico.campos[id] = x;
+    return { datos, electrico };
+  }
+  const AUMENTO = "nexell.aumento.obra";
+  const DEL_AUMENTO = ["instalacion.suministro", "instalacion.tension_v", "cuadro.iga", "instalacion.potencia_max_kw", "derivacion.seccion",
+    "derivacion.longitud_m", "derivacion.instalacion", "derivacion.contadores", "derivacion.material", "cuadro.diferencial_a"];
+  const ROT_DIF = "Calibre del menor diferencial (A)";
+  const OTROS_ROT = { "derivacion.material": "Material de la derivación individual", "cuadro.diferencial_a": ROT_DIF,
+    "derivacion.aislamiento": "Aislamiento de la derivación individual", "circuitos.recarga": "Circuitos de recarga de vehículo eléctrico", "generacion.fotovoltaica": "Instalación fotovoltaica" };
+  const SUMINISTRO = { "1": "Monofásico", "3": "Trifásico" };
+  const suministroDe = (v) => (Object.entries(SUMINISTRO).find(([k, t]) => String(v).trim() === k || String(v).trim() === t) || [])[0];
+  function traduce(datos) {
+    const s = datos["instalacion.suministro"], c = datos["derivacion.instalacion"];
+    if (s && suministroDe(s.v)) s.v = suministroDe(s.v);
+    if (c && typeof c.v === "string" && c.v.includes("|")) {
+      const [como, ais] = c.v.split("|");
+      c.v = como; datos["derivacion.aislamiento"] = { ...c, v: ais, rotulo: OTROS_ROT["derivacion.aislamiento"] };
+    }
+    return datos;
+  }
+  function deAumento(pv) {
+    const d = esObj(pv) && esObj(pv.datos) && esObj(pv.datos.despues) ? pv.datos.despues : {}, datos = {};
+    const rot = (k) => (CAMPOS[k] || MOTOR[k] || [null, OTROS_ROT[k] || k])[1];
+    for (const k of DEL_AUMENTO) if (lleno(d[k])) datos[k] = { v: typeof d[k] === "string" ? d[k].trim() : d[k], auto: false, rotulo: rot(k) };
+    return { datos: traduce(datos) };
+  }
+  const RECARGA = "nexell.irve.obra";
+  function deRecarga(pv, instalacion) {
+    const d = esObj(pv) && esObj(pv.datos) && esObj(pv.datos.despues) ? pv.datos.despues : {}, datos = {}, antes = esObj(instalacion) && esObj(instalacion.datos) ? instalacion.datos : {};
+    if (Array.isArray(d.circuitos) && d.circuitos.length) datos["circuitos.recarga"] = { v: (esObj(antes["circuitos.recarga"]) && Array.isArray(antes["circuitos.recarga"].v) ? antes["circuitos.recarga"].v : []).concat(d.circuitos), auto: true, rotulo: OTROS_ROT["circuitos.recarga"], motor: true };
+    const iga = d["cuadro.iga"], tenia = esObj(antes["cuadro.iga"]) ? String(antes["cuadro.iga"].v) : "";
+    if (lleno(iga) && String(iga) !== tenia) {
+      datos["cuadro.iga"] = { v: String(iga), auto: false, rotulo: CAMPOS["cuadro.iga"][1] };
+      if (tenia) datos["instalacion.potencia_max_kw"] = { v: null, auto: true, rotulo: MOTOR["instalacion.potencia_max_kw"][1] };
+    }
+    return { datos };
+  }
+  const FOTOVOLTAICA = "nexell.fv.obra";
+  function deFotovoltaica(pv, instalacion) {
+    const d = esObj(pv) && esObj(pv.datos) && esObj(pv.datos.despues) ? pv.datos.despues.fotovoltaica : null, k = "generacion.fotovoltaica";
+    if (!esObj(d) || !Object.keys(d).length) return { datos: {} };
+    const antes = esObj(instalacion) && esObj(instalacion.datos) && esObj(instalacion.datos[k]) && Array.isArray(instalacion.datos[k].v) ? instalacion.datos[k].v : [];
+    return { datos: { [k]: { v: antes.concat([JSON.parse(JSON.stringify(d))]), auto: true, rotulo: OTROS_ROT[k], motor: true } } };
+  }
+  const FICHA_FUERA = ["titular", "firma", "verificaciones", "documentacion", "presupuesto", "memoria_descriptiva", "proyecto_previo", "territorio", "autor", "_avisos"];
+  const FICHA_INST_FUERA = ["actuacion", "observaciones", "potencia_original_kw", "potencia_ampliada_kw", "memoria_por", "temporalidad_dias"];
+  function fichaDe(instalacion) {
+    const ins = esObj(instalacion) ? instalacion : {}, d = esObj(ins.datos) ? ins.datos : {}, f = JSON.parse(JSON.stringify(esObj(ins.ficha) ? ins.ficha : {}));
+    const v = (k) => (esObj(d[k]) && lleno(d[k].v) ? d[k].v : null), n = (k) => { const x = Number(String(v(k) ?? "").trim().replace(",", ".")); return x > 0 ? x : null; };
+    const pon = (sec, k, x) => { if (x === null || x === undefined || x === "") return; if (!esObj(f[sec])) f[sec] = {}; f[sec][k] = x; };
+    pon("instalacion", "suministro", SUMINISTRO[suministroDe(v("instalacion.suministro"))]);
+    pon("instalacion", "tension_v", n("instalacion.tension_v")); pon("instalacion", "potencia_max_kw", n("instalacion.potencia_max_kw"));
+    if (esObj(d["instalacion.potencia_max_kw"]) && d["instalacion.potencia_max_kw"].v === null && f.instalacion) delete f.instalacion.potencia_max_kw;
+    pon("instalacion", "cups", v("instalacion.cups")); pon("instalacion", "contador_ubicacion", v("instalacion.contador_ubicacion"));
+    pon("protecciones", "iga_a", n("cuadro.iga")); pon("di", "seccion_mm2", n("derivacion.seccion"));
+    if (esObj(d["cuadro.diferencial_a"])) { if (!esObj(f.protecciones)) f.protecciones = {}; f.protecciones.diferencial_menor_a = n("cuadro.diferencial_a"); }
+    pon("di", "material", v("derivacion.material"));
+    if (v("derivacion.instalacion")) {
+      const como = String(v("derivacion.instalacion")), ais = v("derivacion.aislamiento") || (como === "ENT" ? "XLPE" : null);
+      if (ais) pon("di", "_instalacion", `${como}|${ais}`); else if (f.di) delete f.di._instalacion;
+    }
+    pon("tierra", "electrodos", n("tierra.electrodos")); pon("tierra", "linea_enlace_seccion_mm2", n("tierra.linea_enlace_mm2"));
+    const rec = esObj(d["circuitos.recarga"]) && Array.isArray(d["circuitos.recarga"].v) ? d["circuitos.recarga"].v : [];
+    if (rec.length) {
+      f.circuitos = Array.isArray(f.circuitos) ? f.circuitos : [];
+      for (const x of JSON.parse(JSON.stringify(rec))) {
+        const { _diferencial, ...fila } = x;
+        f.circuitos.push(fila);
+        if (esObj(_diferencial)) { if (!esObj(f.cuadro)) f.cuadro = {}; f.cuadro.diferenciales = (Array.isArray(f.cuadro.diferenciales) ? f.cuadro.diferenciales : []).concat([{ ..._diferencial, circuitos: [f.circuitos.length] }]); }
+      }
+    }
+    const fv = esObj(d["generacion.fotovoltaica"]) && Array.isArray(d["generacion.fotovoltaica"].v) ? d["generacion.fotovoltaica"].v : [];
+    if (fv.length) f._fotovoltaicas = JSON.parse(JSON.stringify(fv));
+    return Object.keys(f).length ? f : null;
+  }
+  function fichaLimpia(ficha) {
+    if (!esObj(ficha)) return null;
+    const f = JSON.parse(JSON.stringify(ficha));
+    for (const k of FICHA_FUERA) delete f[k];
+    if (esObj(f.instalacion)) for (const k of FICHA_INST_FUERA) delete f.instalacion[k];
+    return f;
+  }
+  function parteElectrico(tipo, instalacion, ahora) {
+    if (!["electrica", "ampliacion", "aumento_potencia", "fotovoltaica"].includes(tipo)) return null;
+    const ins = esObj(instalacion) ? instalacion : {}, previo = esObj(ins.electrico) && esObj(ins.electrico.datos) ? ins.electrico.datos : {};
+    const datos = JSON.parse(JSON.stringify(previo)), campos = esObj(datos.campos) ? datos.campos : {};
+    for (const id of Object.keys(campos)) if (DE_LA_ACTUACION.test(id)) delete campos[id];
+    for (const k of FUERA_DE_DATOS) delete datos[k];
+    for (const [clave, [id]] of Object.entries(CAMPOS)) {
+      const x = esObj(ins.datos) ? ins.datos[clave] : null;
+      if (clave === "derivacion.instalacion" && esObj(x) && !["B1", "B2", "ENT"].includes(x.v)) continue;
+      if (esObj(x) && lleno(x.v)) campos[id] = { v: x.v, auto: x.auto === true ? true : null };
+    }
+    const rec = esObj(ins.datos) && esObj(ins.datos["circuitos.recarga"]) ? ins.datos["circuitos.recarga"].v : null;
+    if (Array.isArray(rec) && rec.length) { campos.irve = { v: true, auto: null }; if (lleno(rec[0].L_max_m)) campos.lrecarga = { v: String(rec[0].L_max_m), auto: null }; }
+    for (const [id, v] of Object.entries(DE_TIPO[tipo] || {})) campos[id] = { v, auto: null };
+    const pmax = esObj(ins.datos) ? ins.datos["instalacion.potencia_max_kw"] : null;
+    const pnum = esObj(pmax) ? (typeof pmax.v === "number" ? pmax.v : typeof pmax.v === "string" && /^\d+([.,]\d+)?$/.test(pmax.v.trim()) ? Number(pmax.v.trim().replace(",", ".")) : null) : null;
+    if ((tipo === "ampliacion" || tipo === "aumento_potencia") && pnum != null) campos["ob-porig"] = { v: String(pnum), auto: null };
+    datos.campos = campos;
+    if (!Object.keys(campos).length && Object.keys(datos).length === 1) return null;
+    return JSON.stringify({ formato: 1, guardado: ahora, datos });
+  }
+  function aplicar(instalacion, cambios, origen) {
+    const ins = JSON.parse(JSON.stringify(esObj(instalacion) ? instalacion : {}));
+    if (!esObj(ins.datos)) ins.datos = {};
+    const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+    for (const [clave, x] of Object.entries((cambios && cambios.datos) || {})) {
+      const prev = ins.datos[clave];
+      if (esObj(prev) && igual(prev.v, x.v)) continue;
+      if (x.v === null && !esObj(prev)) continue;
+      const historial = esObj(prev) ? (Array.isArray(prev.historial) ? prev.historial : []).concat([{ v: prev.v, origen: prev.origen }]) : [];
+      ins.datos[clave] = { ...x, origen: { ...origen }, historial };
+    }
+    if (cambios && esObj(cambios.ficha)) ins.ficha = cambios.ficha;
+    if (cambios && esObj(cambios.electrico)) ins.electrico = { datos: cambios.electrico, origen: { ...origen } };
+    return ins;
+  }
+  return { ELECTRICO, AUMENTO, RECARGA, FOTOVOLTAICA, DEL_AUMENTO, deAumento, deRecarga, deFotovoltaica, fichaDe, fichaLimpia, CAMPOS, MEDIDAS, MOTOR, DE_TIPO, AMPLIA, foto, deElectrico, parteElectrico, aplicar };
 });
 if (typeof NexellDatos === "undefined") {
 (function (root, factory) {
@@ -1340,6 +2017,31 @@ if (typeof NexellDatos === "undefined") {
   return { CLAVE, FORMATO, CAMPOS, CAMPOS_GAS, BASICOS, nifError, logoError, normalizar, leer, guardar, faltan, montar };
 });
 (function () { const go = () => { const b = document.getElementById("bEmpresa"); if (b && !b.dataset.montado) { b.dataset.montado = "1"; NexellEmpresa.montar({ boton: b, gas: !!document.querySelector("[data-nx-gas]"), listas: {"tipo_via": ["CALLE", "ACCESO", "ACUEDUCTO", "AERODROMO", "AEROPUERTO", "ALAMEDA", "ALMACEN", "ALTO", "APARTAMENTO", "ARROYO", "AUTOVIA", "AVENIDA", "BAJADA", "BARRANCO", "BARRIADA", "BARRIO", "BASILICA", "BLOQUE", "BULEVAR", "CALLEJA", "CALLEJON", "CAMINO", "CAMPAMENTO", "CANAL", "CANTON", "CAÑADA", "CARRERA", "CARRETERA", "CARRIL", "CERRO", "COLONIA", "COSTANILLA", "CUESTA", "DEHESA", "FINCA", "GLORIETA", "GRAN VIA", "PARAJE", "PARCELA", "PARQUE", "PASADIZO", "PASAJE", "PASEO", "PLAZA", "PLAZUELA", "POBLADO", "POLIGONO", "RINCON", "RINCONADA", "RONDA", "ROTONDA", "SECTOR", "SENDA", "TRASERA", "TRAVESIA", "URBANIZACION", "VEREDA", "VIA"], "categoria": ["Básica", "Especialista"], "categoria_gas": ["A", "B", "C"]} }); } }; if (typeof document === "undefined") return; if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go(); })();
+const NexellCierre = (() => {
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const ROTULO = { completo: "Completo", pendiente: "Faltan datos", incumple: "Borrador: no cumple" };
+  function situacion(d) {
+    d = d || {};
+    if (d.situacion === "incumple" || [d.incumple, d.errores, d.sin_propuesta].some((x) => x && x.length)) return "incumple";
+    return d.completo && !(d.faltan_obra || []).length && d.situacion !== "pendiente" ? "completo" : "pendiente";
+  }
+  const rotulo = (d) => ROTULO[situacion(d)];
+  const borrador = (d) => situacion(d) !== "completo";
+  function nombre(base, ref, ext, d) {
+    const limpio = [base, ref, borrador(d) ? "BORRADOR" : ""].filter(Boolean).join(" - ").replace(/[\\/:*?"<>|]/g, "-");
+    return `${limpio}.${ext}`;
+  }
+  function lista(d) {
+    d = d || {};
+    const mal = (d.incumple || []).map((m) => `<li class="e">${esc(m.texto)} <b>Arreglo:</b> ${esc(m.propuesta)} <span class="src">${esc(m.cita)}</span></li>`);
+    const sueltos = [...(d.errores || []), ...(d.sin_propuesta || [])].map((t) => `<li class="e">${esc(t)}</li>`);
+    const falta = (d.faltan_obra || []).map((t) => `<li class="w">Falta: ${esc(t)}</li>`);
+    const li = [...mal, ...sueltos, ...falta].join("");
+    return li ? `<ul class="finds">${li}</ul>` : "";
+  }
+  return { situacion, rotulo, borrador, nombre, lista };
+})();
+if (typeof module !== "undefined") module.exports = NexellCierre;
 (function (root) {
   "use strict";
   const RE = /^[-+]?(\d+([.,]\d*)?|[.,]\d+)$/;
@@ -1467,7 +2169,7 @@ if (typeof NexellDatos === "undefined") {
   document.addEventListener("input", (e) => { const el = e.target; if (!el) return;
     if (el.__nxNum) { marca(el); recuerda(el); }
     if (el.__nxNum || (el.tagName === "INPUT" && el.getAttribute("inputmode") === "decimal")) nota(el); }, true);
-  api.lee = (el) => numero(el.__nxNum ? bruto(el) : el.value);
+  api.lee = (el) => numero(el.__nxNum ? bruto(el) : el.tagName === "SELECT" ? conComa(el.value) : el.value);
   repasa(document);
   new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => { if (n.nodeType === 1) repasa(n); })))
     .observe(document.documentElement, { childList: true, subtree: true });
@@ -1615,11 +2317,32 @@ if (typeof NexellDatos === "undefined") {
 (function (root) {
   if (!root.document) return;
   const doc = root.document;
+  const IR_A = "nexell.app.ir_a";
+  function irA(id) {
+    const pan = doc.getElementById(id);
+    if (!pan) return;
+    const c = pan.querySelector("input, select, button");
+    pan.scrollIntoView({ block: "start" });
+    if (c) c.focus({ preventScroll: true });
+  }
   function marca() {
-    const m = { "#mi-empresa": "bEmpresa", "#obra-nueva": "bNueva" }[root.location.hash];
-    if (!m) return;
+    try {
+      const p = JSON.parse(root.sessionStorage.getItem(IR_A) || "null");
+      root.sessionStorage.removeItem(IR_A);
+      if (p && Date.now() - p.t < 60000) root.setTimeout(() => irA(p.id), 0);
+    } catch (e) {   }
+    const h = root.location.hash;
+    const m = { "#mi-empresa": "bEmpresa", "#obra-nueva": "bNueva", "#obra-nueva-fv": "bNueva", "#mis-obras": "bObras" }[h];
+    if (!m && h !== "#autoconsumo") return;
     try { root.history.replaceState(null, "", root.location.pathname + root.location.search); } catch (e) {   }
-    root.setTimeout(() => { const b = doc.getElementById(m); if (b) b.click(); }, 0);
+    if (h === "#autoconsumo") { root.setTimeout(() => irA("s-fv"), 0); return; }
+    if (h === "#obra-nueva-fv") {
+      try { root.sessionStorage.setItem(IR_A, JSON.stringify({ id: "s-fv", t: Date.now() })); } catch (e) {   }
+      root.setTimeout(() => irA("s-fv"), 0);
+    }
+    let n = 0;
+    const pulsa = () => { const b = doc.getElementById(m); if (b && (m !== "bObras" || b.dataset.montado)) b.click(); else if (n++ < 50) root.setTimeout(pulsa, 100); };
+    root.setTimeout(pulsa, 0);
   }
   const go = () => { marca(); };
   if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", go); else go();
@@ -2052,6 +2775,8 @@ body>.nx-cab{height:auto;min-height:56px;flex:none;align-items:center;align-cont
     "tecnico.iga_poder_corte_ka": { id: "lg-pdc", et: "Poder de corte del IGA", tipo: "numero", ud: "kA", p: "¿Qué poder de corte tiene el interruptor general, en kiloamperios?",
       rx: /poder de corte(?: del? (?:iga|interruptor general|general))?(?: es)?(?: de)? (N)/ },
     "tecnico.fusibles_a": { id: "lg-fus", et: "Fusibles de la caja de protección", tipo: "numero", ud: "A", p: "¿De cuántos amperios son los fusibles de la caja de protección?", rx: /fusibles?(?: (?:es|son))?(?: de)? (N)/ },
+    "tecnico.fusibles_distribuidora": { id: "lg-fusd", et: "Fusibles fijados por la distribuidora", tipo: "opcion", siNo: true, siPide: true, opcional: true, p: "Ese fusible es mayor de lo que protege el cable contra sobrecarga. ¿Lo fija la distribuidora?",
+      op: { si: /^si\b(?! no\b)|^claro\b|^(?:lo |los )?(?:fija|pone|manda)n?\b.*\b(?:distribuidora|compania)\b/, no: /^no\b(?! (?:lo se|se|estoy|me acuerdo|recuerdo)\b)/ }, lee: { si: "Sí", no: "No" } },
     "verificaciones.aislamiento_mohm": { id: "ver-aisl", et: "Aislamiento medido", tipo: "aislamiento", ud: "MΩ", p: "¿Y el aislamiento, en megaohmios?",
       rx: /aislamiento(?:(?!tierra)[^\d]){0,60}? (N)|(N) (?:mega|giga) ?(?:ohmios?|ohms?)?\b/ },
     "verificaciones.tierra_ohm": { id: "ver-tierra", et: "Resistencia de tierra medida", tipo: "numero", ud: "Ω", p: "¿Cuántos ohmios te ha dado la medida de tierra?",
@@ -3480,7 +4205,7 @@ body>.nx-cab{height:auto;min-height:56px;flex:none;align-items:center;align-cont
   }
   const ORDEN = ["tecnico.tipo", "#estancias", "#extras", "tecnico.superficie_util_m2", "tecnico.superficie_local_m2", "tecnico.uso_local", "instalacion.actuacion", "tecnico.fases", "#medidas", "#circuitos", "tecnico.di_longitud_m",
     "instalacion.contador_ubicacion", "tecnico.di_caso", "modulo_medida.situacion", "modulo_medida.tipo", "acometida.punto_conexion", "tecnico.acometida", "acometida.cgp_btv", "acometida.esquema_cgp", "tecnico.fusibles_a", "acometida.bases_a", "acometida.seccion_mm2", "acometida.material",
-    "lga.seccion_mm2", "lga.material", "acometida.igm_a", "acometida.igm_ka", "instalacion.esquema_conexion", "tierra.electrodo", "protecciones.diferencial_clase", "tecnico.iga_poder_corte_ka", "verificaciones.tierra_ohm", "verificaciones.aislamiento_mohm",
+    "lga.seccion_mm2", "lga.material", "acometida.igm_a", "acometida.igm_ka", "tecnico.fusibles_distribuidora", "instalacion.esquema_conexion", "tierra.electrodo", "protecciones.diferencial_clase", "tecnico.iga_poder_corte_ka", "verificaciones.tierra_ohm", "verificaciones.aislamiento_mohm",
     "#papeles", "titular.misma_direccion", "#direccion_titular", "instalacion.cups", "tecnico.distribuidora", "presupuesto.materiales.instalacion_interior", "presupuesto.mano_obra.instalacion_interior", "firma.lugar", "firma.fecha"];
   const lista = (l) => (l.length < 2 ? l.join("") : `${l.slice(0, -1).join(", ")} y ${l[l.length - 1]}`);
   function papeles(e, sinObra) {
@@ -3532,6 +4257,7 @@ body>.nx-cab{height:auto;min-height:56px;flex:none;align-items:center;align-cont
         continue;
       }
       const c = C[k];
+      if (c.siPide && !(e.pide && e.pide(k))) continue;
       if ((c.local && !local) || (c.viv && local) || (c.fisica && juridica) || (c.concentrados && !/^(?:Armario|Local)$/.test(e.valor("instalacion.contador_ubicacion")))) continue;
       if (k === "titular.misma_direccion" && !hay("titular.nombre")) continue;
       if (k === "tecnico.distribuidora" && hay("instalacion.cups") && e.valor("instalacion.cups") !== "N/A" && hay(k)) continue;
@@ -4150,6 +4876,7 @@ const ELECTRICO = (() => {
     marcha() { const t = q("kpis").textContent.replace(/\s+/g, " "), p = /Electrificaci[oó]n\s*([\d.]+ W)|([\d.]+ W)\s*Potencia prevista/.exec(t), i = /(\d+ A)\s*IGA/.exec(t); return estancias().length && p && i ? `Con esto sale una potencia prevista de ${p[2] || p[1]} e interruptor general de ${i[1]}.` : ""; },
     elegido: (k) => k === "titular.misma_direccion" && q("t-via").value !== "",
     estado: () => ({
+      pide: (k) => { const e = casilla(k); return !!e && !(e.parentElement && e.parentElement.hidden); },
       get estancias() { const n = {}; return estancias().map((e) => { const i = (n[e.tipo] = (n[e.tipo] ?? -1) + 1), d = propuesto(`tecnico.estancias.${e.tipo}[${i}].medida`); return d ? { ...e, medida: d.valor } : e; }); },
       get circuitos() { return circuitos().map((c) => { const de = (x) => propuesto(`tecnico.circuitos.${c.id.replace(".", "_")}.${x}`), L = de("longitud_m"), W = de("potencia_w"); return { ...c, L: L ? L.valor : c.L, P: W ? W.valor : c.P }; }); } }),
     depende: (s, l) => (s.campo === "#estancias" && l.some((d) => /^tecnico\.estancias/.test(d.campo))) || (/^#|^tecnico\.estancias/.test(s.campo) && l.some((d) => /^tecnico\.(?!circuitos|estancias\..*medida)/.test(d.campo))) || (/^tecnico\.circuitos/.test(s.campo) && l.some((d) => /^tecnico\.(?!circuitos)/.test(d.campo))),
@@ -4367,7 +5094,10 @@ function ponerlo(k, v) {
 const claveMarcas = () => { const o = obraActual(); return o && H.id === "termico" ? `${o}#termico` : o; };
 const marcas = () => { try { const m = JSON.parse(localStorage.getItem(MARCAS)); return m && typeof m === "object" && !Array.isArray(m) ? m : {}; } catch (e) { return {}; } };
 const DE_LA_OBRA = /^(?:titular|emplazamiento|firma)\./;
+let deEsta = null;
+const esDeEsta = () => { const o = obraActual(); if (deEsta === null && o !== null) { const g = $("estadoGuardado").dataset.estado; if (g === "guardado") deEsta = o; } return deEsta === o; };
 const guardarMesa = () => {
+  if (!esDeEsta()) return;
   try { sessionStorage.setItem(MESA, JSON.stringify({ obra: obraActual(), de: H.id, parte: parteActual(), mesa: mesa.exportar(), saltados: [...saltados], aMano: [...aMano], luego: [...luego], repasar: [...repasar] })); } catch (e) {   }
   const id = claveMarcas(); if (!id) return;
   const comun = `${obraActual()}#comun`;
@@ -4890,8 +5620,13 @@ function recogerEntrada() {
 }
 window.NexellAgente = { recibir, ENTRADA };
 const laAbierta = () => { const quien = [enPantalla("titular.nombre"), enPantalla("titular.apellido1")].filter(Boolean).join(" "), donde = [enPantalla("emplazamiento.via"), enPantalla("emplazamiento.numero")].filter(Boolean).join(" "); return `la obra${quien ? ` de ${quien}` : ""}${donde ? `, en ${donde}` : ""}`; };
+function tapar() { listo = false; voz.apagar();
+  NexellSesion.taparPagina(document, true, mesa.pendientes().length > 0, () => {}); }
 function alCargar() {
   const doc = D(), abierto = doc && [ELECTRICO, TERMICO].find((x) => x.A && x.aqui()); if (trasRecarga && abierto !== TERMICO) return; if (!abierto) return di("No se ha podido abrir la obra. Recarga la página.");
+  marco.contentWindow.addEventListener("nexell-otra-obra", tapar);
+  if (deEsta !== null && deEsta !== obraActual()) { const yo = trasNueva ? [...$("charla").querySelectorAll("li.yo")].pop() : null; $("charla").replaceChildren(...(yo ? [yo] : [])); cortada = colgado = ""; }
+  deEsta = obraActual();
   H = abierto; A = H.A; espera = null; leyendo = []; cambioPendiente = null; nuevaPendiente = null; pintarPartes();
   doc.addEventListener("change", (ev) => { if (escribiendo) return; for (const k of H.CLAVE) if (A.CAMPOS[k].id === ev.target.id) { aMano.add(k); saltados.delete(k); guardarMesa(); }
     for (const k of Object.keys(A.CAMPOS)) if (DE_LA_OBRA.test(k) && casilla(k) === ev.target) { cambiados.add(k); guardarMesa(); }

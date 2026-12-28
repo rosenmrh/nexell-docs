@@ -118,3 +118,21 @@ a.tarjeta:hover, a.tarjeta:focus-visible { border-color:var(--azul); outline:non
 .aviso-empresa p { margin:0 0 10px; font-size:14px; color:var(--gris); }
 .aviso-empresa .acciones { display:flex; flex-wrap:wrap; gap:8px; }
 .aviso-empresa .boton { text-decoration:none; }
+/* por especialidades (27/12/2026): barra fija con un botón por especialidad; en el móvil, tarjetas de dos en dos
+   solo con su placa y su nombre, para llegar a cualquier herramienta sin recorrer una lista larga */
+.categorias { position:sticky; top:0; z-index:5; display:flex; gap:8px; overflow-x:auto; padding:10px 0; margin:-10px 0 0;
+  background:#FFFFFF; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+.categorias::-webkit-scrollbar { display:none; }
+.categorias a { flex:none; text-decoration:none; color:var(--mid); border:1px solid var(--linea); border-radius:999px; padding:8px 14px;
+  font-size:14px; font-weight:600; background:#FFFFFF; }
+.categorias a:hover, .categorias a:focus-visible { border-color:var(--azul); color:var(--azul); outline:none; }
+.cuerpo .seccion[id] { scroll-margin-top:64px; }
+@media (max-width:640px) {
+  .rejilla { grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px; }
+  .tarjeta { display:flex; flex-direction:column; align-items:flex-start; gap:8px; padding:12px; }
+  .tarjeta > .placa { width:40px; height:40px; }
+  .tarjeta > span.texto, .tarjeta .abrir { display:none; }
+  .tarjeta b { font-size:15px; }
+  .acciones-obra .boton { flex:1 1 40%; font-size:15px; padding:12px 10px; }
+  .categorias a { padding:7px 12px; font-size:13px; }
+}

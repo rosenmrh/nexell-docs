@@ -1,10 +1,10 @@
-// Trabajador del generador de impresos (CIE y MTD del eléctrico; IT 3.1.5 e IT 3.1.8 del térmico; memoria, A1 y A2 del agua): ejecuta el código
+// Trabajador del generador de impresos (CIE y MTD del eléctrico; IT 3.1.5 e IT 3.1.8 del térmico; memoria, A1 y A2 del agua; certificado de gas de las comunidades que tienen el suyo): ejecuta el código
 // Python del motor en este navegador. No envía nada: solo descarga su propia carpeta (motor/) y responde a la página con
 // los archivos hechos.
 import { loadPyodide } from "./pyodide.mjs";
 
-const VERSION = "683481d2eba0";
-const TAMANOS = {"generador.zip": 10745187, "pyodide.asm.wasm": 9597892, "python_stdlib.zip": 2545550};   // bytes de cada archivo grande, para decir por dónde va la descarga
+const VERSION = "8a6cdb1aae45";
+const TAMANOS = {"generador.zip": 17022737, "pyodide.asm.wasm": 9597892, "python_stdlib.zip": 2545550};   // bytes de cada archivo grande, para decir por dónde va la descarga
 let listo = null;
 const avisa = (texto) => postMessage({ progreso: texto });
 
@@ -55,6 +55,9 @@ def _generar(entrada, logo):
         elif d.get("servicio") == "recarga":
             from nexell.legalizacion import irve
             r = irve.generar(d["ficha"], d["empresa"], logo.to_bytes() if logo is not None else None, **d["opciones"])
+        elif d.get("servicio") == "gas":
+            from nexell.gas import impresos_ccaa
+            r = impresos_ccaa.generar(d["ficha"]["certificado"], d["ficha"]["borrador"])
         else:
             r = navegador.generar(d["ficha"], d["empresa"], logo.to_bytes() if logo is not None else None)
     except Exception as e:
@@ -71,7 +74,7 @@ onmessage = async (ev) => {
   try {
     listo = listo || preparar();
     const py = await listo;
-    avisa({ termico: "Rellenando el IT 3.1.5 y el IT 3.1.8…", agua: "Haciendo la memoria, el A1 y el A2 del agua…", recarga: "Rellenando los impresos de la recarga…" }[servicio] || "Rellenando el CIE y la MTD…");
+    avisa({ termico: "Rellenando el IT 3.1.5 y el IT 3.1.8…", agua: "Haciendo la memoria, el A1 y el A2 del agua…", recarga: "Rellenando los impresos de la recarga…", gas: "Rellenando el certificado de gas…" }[servicio] || "Rellenando el CIE y la MTD…");
     const f = py.globals.get("_generar");
     const res = f(JSON.stringify({ ficha, empresa, servicio, opciones }), logo || undefined);
     const [json, archivos] = res.toJs();

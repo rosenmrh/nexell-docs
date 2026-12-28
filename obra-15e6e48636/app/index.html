@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-h+02pLdkX5wjNsZA//OlDOe3a0SB92Imirlswz+Jdg4='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://api-processes.idee.es https://www.cartociudad.es; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>NexellApp</title>
@@ -52,41 +53,64 @@
       <button type="button" class="boton claro" id="empresa-luego">Más tarde</button>
     </span>
   </section>
+  <nav class="categorias" aria-label="Especialidades">
+    <a href="#cat-todas">Para todas</a><a href="#cat-electrico">Eléctrico</a><a href="#cat-fotovoltaico">Fotovoltaico</a><a href="#cat-irve">Recarga (IRVE)</a>
+    <a href="#cat-termico">Térmico</a><a href="#cat-hidraulico">Hidráulico</a><a href="#cat-gas">Gas</a><a href="#cat-frio">Frío</a>
+  </nav>
   <section class="seccion empezar" aria-labelledby="t-empezar"><h2 id="t-empezar">Empezar una obra</h2>
   <p class="ayuda">Elige qué vas a legalizar. La obra se guarda en este dispositivo y la abren también las demás herramientas.</p>
   <div class="acciones-obra">
-    <a class="boton" href="/obra-15e6e48636/asistente-instalacion-electrica#obra-nueva">Obra eléctrica</a>
-    <a class="boton" href="/obra-15e6e48636/asistente-instalacion-termica#obra-nueva">Obra térmica</a>
+    <a class="boton" href="/obra-15e6e48636/asistente-instalacion-electrica#obra-nueva">Instalación eléctrica</a>
+    <a class="boton" href="/obra-15e6e48636/asistente-fv#obra-nueva">Instalación fotovoltaica</a>
+    <a class="boton" href="/obra-15e6e48636/asistente-irve#obra-nueva">Recarga de vehículo eléctrico</a>
+    <a class="boton" href="/obra-15e6e48636/asistente-instalacion-termica#obra-nueva">Instalación térmica</a>
+    <a class="boton" href="/obra-15e6e48636/asistente-gas#obra-nueva">Instalación de gas</a>
   </div></section>
 
-  <section class="seccion"><h2>Asistentes de legalización</h2>
+  <!-- por especialidades (27/12/2026): lo que sirve para todas arriba; cada banco y cada editor, en la suya -->
+  <section class="seccion" id="cat-todas"><h2>Para todas las obras</h2>
   <div class="rejilla">
-    <a class="herr tarjeta" href="/obra-15e6e48636/asistente-instalacion-electrica"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#FFFFFF" d="M23 2 8 23h10l-3 15 17-22H22z"/></svg></span><b>Asistente eléctrico</b><span class="texto">Vivienda y local. Memoria técnica y certificado rellenos.</span><span class="abrir">Abrir →</span></a>
-    <a class="herr tarjeta" href="/obra-15e6e48636/asistente-instalacion-termica"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#FFFFFF" d="M14 6a4 4 0 0 1 8 0v16.5a8 8 0 1 1-8 0z"/><rect fill="#FFFFFF" x="25" y="8" width="9" height="3" rx="1.5"/><rect fill="#FFFFFF" x="25" y="14" width="7" height="3" rx="1.5"/><rect fill="#FFFFFF" x="25" y="20" width="9" height="3" rx="1.5"/></svg></span><b>Asistente térmico</b><span class="texto">Impresos del RITE: cargas, generador, emisores y pruebas.</span><span class="abrir">Abrir →</span></a>
-    <a class="herr tarjeta" href="/obra-15e6e48636/asistente-gas"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#FFFFFF" d="M20 4c2 6 10 10 10 19a10 10 0 0 1-20 0c0-5 3-8 5-11 0 4 2 6 4 6-1-5 0-10 1-14z"/><circle fill="#FF0000" cx="20" cy="26" r="4"/><rect fill="#FFFFFF" x="6" y="35" width="28" height="3" rx="1.5"/></svg></span><b>Asistente de gas</b><span class="texto">Certificado IRG-3 y croquis de la instalación receptora.</span><span class="abrir">Abrir →</span></a>
-    <a class="herr tarjeta" href="/obra-15e6e48636/asistente-irve"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><rect fill="#FFFFFF" x="12" y="4" width="3" height="9" rx="1.5"/><rect fill="#FFFFFF" x="25" y="4" width="3" height="9" rx="1.5"/><path fill="#FFFFFF" d="M8 12h24v6a12 12 0 0 1-24 0z"/><path fill="#FF0000" d="M21 14l-5 8h4l-1 6 5-8h-4z"/><rect fill="#FFFFFF" x="18" y="29" width="4" height="8" rx="2"/></svg></span><b>Asistente de recarga</b><span class="texto">Punto de recarga del vehículo eléctrico: cálculo e impresos.</span><span class="abrir">Abrir →</span></a>
-  </div></section>
-  <section class="seccion"><h2>Con una foto o hablando</h2>
-  <div class="rejilla">
+    <a class="herr tarjeta" href="/obra-15e6e48636/asistente-instalacion-electrica#mis-obras"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#FFFFFF" d="M4 9h12l3 3h17v22H4z"/><path fill="#FF0000" d="M20 16l8 7h-2.5v7h-11v-7H12z"/><rect fill="#FFFFFF" x="18" y="25" width="4" height="5"/></svg></span><b>Mis obras</b><span class="texto">Las obras guardadas en este dispositivo: abrir, copiar y recuperar.</span><span class="abrir">Abrir →</span></a>
     <a class="herr tarjeta" href="/obra-15e6e48636/agente-obra"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#FFFFFF" d="M6 6h28a2 2 0 0 1 2 2v17a2 2 0 0 1-2 2H17l-8 7v-7H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><circle fill="#FF0000" cx="13" cy="16.5" r="2.5"/><circle fill="#FF0000" cx="20" cy="16.5" r="2.5"/><circle fill="#FF0000" cx="27" cy="16.5" r="2.5"/></svg></span><b>Crear la obra hablando</b><span class="texto">Cuéntala y se rellenan los datos y los documentos. Necesita conexión.</span><span class="abrir">Abrir →</span></a>
-    <a class="herr tarjeta" href="/obra-15e6e48636/foto-cuadro"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#FFFFFF" d="M4 11h8l3-4h10l3 4h8v18H4z"/><circle fill="#FF0000" cx="20" cy="20" r="7"/><path fill="#FFFFFF" d="M21 15l-4 6h3l-1 5 4-6h-3z"/><rect fill="#FFFFFF" x="6" y="33" width="28" height="3" rx="1.5"/></svg></span><b>Cuadro con una foto</b><span class="texto">Aparatos, protecciones y unifilar del cuadro a partir de una foto.</span><span class="abrir">Abrir →</span></a>
     <a class="herr tarjeta" href="/obra-15e6e48636/foto-instalacion"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#FFFFFF" d="M4 11h8l3-4h10l3 4h8v18H4z"/><circle fill="#FF0000" cx="20" cy="20" r="7"/><circle fill="#FFFFFF" cx="20" cy="20" r="3"/><path fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" d="M6 34c3.5-3 7-3 10.5 0s7 3 10.5 0 5-2 7-1"/></svg></span><b>Instalación con una foto</b><span class="texto">Sala técnica y colector de suelo radiante a partir de una foto.</span><span class="abrir">Abrir →</span></a>
-  </div></section>
-  <section class="seccion"><h2>Herramientas de cálculo y esquemas</h2>
-  <div class="rejilla">
-    <a class="herr tarjeta" href="/obra-15e6e48636/calculadora-seccion-cable"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><circle fill="#FFFFFF" cx="20" cy="18" r="13"/><circle fill="#FF0000" cx="15" cy="14.5" r="3.5"/><circle fill="#FF0000" cx="25" cy="14.5" r="3.5"/><circle fill="#FF0000" cx="20" cy="23" r="3.5"/><rect fill="#FFFFFF" x="6" y="34" width="28" height="3" rx="1.5"/></svg></span><b>Sección de cable</b><span class="texto">Intensidad admisible y caída de tensión, con la tabla del REBT.</span><span class="abrir">Abrir →</span></a>
-    <a class="herr tarjeta" href="/obra-15e6e48636/esquema-unifilar"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><rect fill="#FFFFFF" x="18.5" y="3" width="3" height="8"/><rect fill="#FFFFFF" x="6" y="11" width="28" height="3"/><rect fill="#FFFFFF" x="7" y="14" width="3" height="20"/><rect fill="#FFFFFF" x="18.5" y="14" width="3" height="20"/><rect fill="#FFFFFF" x="30" y="14" width="3" height="20"/><rect fill="#FFFFFF" x="4.5" y="20" width="8" height="6" rx="1"/><rect fill="#FFFFFF" x="16" y="20" width="8" height="6" rx="1"/><rect fill="#FFFFFF" x="27.5" y="20" width="8" height="6" rx="1"/></svg></span><b>Esquema unifilar</b><span class="texto">Cuadros y circuitos dibujados desde tus datos, listos para el boletín.</span><span class="abrir">Abrir →</span></a>
-    <a class="herr tarjeta" href="/obra-15e6e48636/esquema-hidraulico"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><rect fill="#FFFFFF" x="3" y="9" width="34" height="3"/><rect fill="#FFFFFF" x="3" y="28" width="34" height="3"/><rect fill="#FFFFFF" x="3" y="9" width="3" height="22"/><rect fill="#FFFFFF" x="34" y="9" width="3" height="22"/><circle fill="#FFFFFF" cx="20" cy="29.5" r="7"/><path fill="#FF0000" d="M17 25.5v8l6-4z"/><rect fill="#FFFFFF" x="15" y="4" width="10" height="10" rx="1"/></svg></span><b>Esquema de principio hidráulico</b><span class="texto">Generador, bombas, vasos, inercia y emisores, desde los datos del térmico.</span><span class="abrir">Abrir →</span></a>
     <a class="herr tarjeta" href="/obra-15e6e48636/materiales-presupuesto"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#FFFFFF" fill-rule="evenodd" d="M8 3h24v34H8zm3 3v28h18V6z"/><rect fill="#FFFFFF" x="14" y="10" width="12" height="3"/><rect fill="#FFFFFF" x="14" y="16" width="12" height="3"/><rect fill="#FFFFFF" x="14" y="22" width="5" height="3"/><rect fill="#FFFFFF" x="20" y="27" width="6" height="4"/></svg></span><b>Materiales y presupuesto</b><span class="texto">La lista de la obra ya calculada y, con tus precios, el presupuesto del cliente.</span><span class="abrir">Abrir →</span></a>
   </div></section>
-  <section class="seccion"><h2>Bancos de pruebas</h2>
+  <section class="seccion" id="cat-electrico"><h2>Eléctrico</h2>
   <div class="rejilla">
+    <a class="herr tarjeta" href="/obra-15e6e48636/asistente-instalacion-electrica"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#FFFFFF" d="M23 2 8 23h10l-3 15 17-22H22z"/></svg></span><b>Asistente eléctrico</b><span class="texto">Vivienda y local. Memoria técnica y certificado rellenos.</span><span class="abrir">Abrir →</span></a>
+    <a class="herr tarjeta" href="/obra-15e6e48636/aumento-de-potencia"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#FFFFFF" d="M4 30h7v6H4zM14 24h7v12h-7zM24 17h7v19h-7z"/><path fill="#FFFFFF" d="M27 3l9 9h-6v3h-6v-3h-6z"/></svg></span><b>Aumento de potencia</b><span class="texto">Qué hay que cambiar en una obra que ya existe, con su cálculo e impresos.</span><span class="abrir">Abrir →</span></a>
+    <a class="herr tarjeta" href="/obra-15e6e48636/esquema-unifilar"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><rect fill="#FFFFFF" x="18.5" y="3" width="3" height="8"/><rect fill="#FFFFFF" x="6" y="11" width="28" height="3"/><rect fill="#FFFFFF" x="7" y="14" width="3" height="20"/><rect fill="#FFFFFF" x="18.5" y="14" width="3" height="20"/><rect fill="#FFFFFF" x="30" y="14" width="3" height="20"/><rect fill="#FFFFFF" x="4.5" y="20" width="8" height="6" rx="1"/><rect fill="#FFFFFF" x="16" y="20" width="8" height="6" rx="1"/><rect fill="#FFFFFF" x="27.5" y="20" width="8" height="6" rx="1"/></svg></span><b>Esquema unifilar</b><span class="texto">Cuadros y circuitos dibujados desde tus datos, listos para el boletín.</span><span class="abrir">Abrir →</span></a>
+    <a class="herr tarjeta" href="/obra-15e6e48636/calculadora-seccion-cable"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><circle fill="#FFFFFF" cx="20" cy="18" r="13"/><circle fill="#FF0000" cx="15" cy="14.5" r="3.5"/><circle fill="#FF0000" cx="25" cy="14.5" r="3.5"/><circle fill="#FF0000" cx="20" cy="23" r="3.5"/><rect fill="#FFFFFF" x="6" y="34" width="28" height="3" rx="1.5"/></svg></span><b>Sección de cable</b><span class="texto">Intensidad admisible y caída de tensión, con la tabla del REBT.</span><span class="abrir">Abrir →</span></a>
+    <a class="herr tarjeta" href="/obra-15e6e48636/foto-cuadro"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#FFFFFF" d="M4 11h8l3-4h10l3 4h8v18H4z"/><circle fill="#FF0000" cx="20" cy="20" r="7"/><path fill="#FFFFFF" d="M21 15l-4 6h3l-1 5 4-6h-3z"/><rect fill="#FFFFFF" x="6" y="33" width="28" height="3" rx="1.5"/></svg></span><b>Cuadro con una foto</b><span class="texto">Aparatos, protecciones y unifilar del cuadro a partir de una foto.</span><span class="abrir">Abrir →</span></a>
     <a class="herr tarjeta" href="/obra-15e6e48636/banco-electricidad"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#FFFFFF" d="M23 2 8 23h10l-3 15 17-22H22z"/></svg></span><b>Banco de baja tensión</b><span class="texto">Cuadros, circuitos, tierras y arranque de motores.</span><span class="abrir">Abrir →</span></a>
+  </div></section>
+  <section class="seccion" id="cat-fotovoltaico"><h2>Fotovoltaico</h2>
+  <div class="rejilla">
+    <a class="herr tarjeta" href="/obra-15e6e48636/asistente-fv"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#FFFFFF" d="M9 16h22l5 18H4z"/><path fill="none" stroke="#FF0000" stroke-width="2" d="M20 16v18M14 16l-3 18M26 16l3 18M6.5 25h27"/><circle fill="#FFFFFF" cx="20" cy="7" r="4"/></svg></span><b>Asistente de fotovoltaica</b><span class="texto">Placas y baterías: equipos, cadenas, protecciones y certificado.</span><span class="abrir">Abrir →</span></a>
+  </div></section>
+  <section class="seccion" id="cat-irve"><h2>Recarga de vehículo eléctrico (IRVE)</h2>
+  <div class="rejilla">
+    <a class="herr tarjeta" href="/obra-15e6e48636/asistente-irve"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><rect fill="#FFFFFF" x="12" y="4" width="3" height="9" rx="1.5"/><rect fill="#FFFFFF" x="25" y="4" width="3" height="9" rx="1.5"/><path fill="#FFFFFF" d="M8 12h24v6a12 12 0 0 1-24 0z"/><path fill="#FF0000" d="M21 14l-5 8h4l-1 6 5-8h-4z"/><rect fill="#FFFFFF" x="18" y="29" width="4" height="8" rx="2"/></svg></span><b>Asistente de recarga</b><span class="texto">Punto de recarga del vehículo eléctrico: cálculo e impresos.</span><span class="abrir">Abrir →</span></a>
+  </div></section>
+  <section class="seccion" id="cat-termico"><h2>Térmico</h2>
+  <div class="rejilla">
+    <a class="herr tarjeta" href="/obra-15e6e48636/asistente-instalacion-termica"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#FFFFFF" d="M14 6a4 4 0 0 1 8 0v16.5a8 8 0 1 1-8 0z"/><rect fill="#FFFFFF" x="25" y="8" width="9" height="3" rx="1.5"/><rect fill="#FFFFFF" x="25" y="14" width="7" height="3" rx="1.5"/><rect fill="#FFFFFF" x="25" y="20" width="9" height="3" rx="1.5"/></svg></span><b>Asistente térmico</b><span class="texto">Impresos del RITE: cargas, generador, emisores y pruebas.</span><span class="abrir">Abrir →</span></a>
+  </div></section>
+  <section class="seccion" id="cat-hidraulico"><h2>Hidráulico</h2>
+  <div class="rejilla">
+    <a class="herr tarjeta" href="/obra-15e6e48636/esquema-hidraulico"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><rect fill="#FFFFFF" x="3" y="9" width="34" height="3"/><rect fill="#FFFFFF" x="3" y="28" width="34" height="3"/><rect fill="#FFFFFF" x="3" y="9" width="3" height="22"/><rect fill="#FFFFFF" x="34" y="9" width="3" height="22"/><circle fill="#FFFFFF" cx="20" cy="29.5" r="7"/><path fill="#FF0000" d="M17 25.5v8l6-4z"/><rect fill="#FFFFFF" x="15" y="4" width="10" height="10" rx="1"/></svg></span><b>Esquema de principio hidráulico</b><span class="texto">Generador, bombas, vasos, inercia y emisores, desde los datos del térmico.</span><span class="abrir">Abrir →</span></a>
     <a class="herr tarjeta" href="/obra-15e6e48636/banco-hidraulico"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#FFFFFF" d="M20 3c6 8 11 13 11 20a11 11 0 0 1-22 0C9 16 14 11 20 3z"/><path fill="#FF0000" d="M17 18v10l8-5z"/></svg></span><b>Banco hidráulico</b><span class="texto">Calefacción y agua: generador, bombas, válvulas y emisores.</span><span class="abrir">Abrir →</span></a>
+  </div></section>
+  <section class="seccion" id="cat-gas"><h2>Gas</h2>
+  <div class="rejilla">
+    <a class="herr tarjeta" href="/obra-15e6e48636/asistente-gas"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#FFFFFF" d="M20 4c2 6 10 10 10 19a10 10 0 0 1-20 0c0-5 3-8 5-11 0 4 2 6 4 6-1-5 0-10 1-14z"/><circle fill="#FF0000" cx="20" cy="26" r="4"/><rect fill="#FFFFFF" x="6" y="35" width="28" height="3" rx="1.5"/></svg></span><b>Asistente de gas</b><span class="texto">Certificado IRG-3 y croquis de la instalación receptora.</span><span class="abrir">Abrir →</span></a>
+  </div></section>
+  <section class="seccion" id="cat-frio"><h2>Frío</h2>
+  <div class="rejilla">
     <a class="herr tarjeta" href="/obra-15e6e48636/banco-frio"><span class="placa"><svg viewBox="0 0 40 40" aria-hidden="true"><g stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" fill="none"><path d="M20 4v32M6.1 12l27.8 16M6.1 28l27.8-16"/><path d="M15 6l5 5 5-5M15 34l5-5 5 5M6 19l6.500-2-1.500-6.500M34 21l-6.500 2 1.500 6.500M6 21l6.500 2-1.500 6.500M34 19l-6.500-2 1.500-6.500"/></g></svg></span><b>Banco de frío industrial</b><span class="texto">Ciclo frigorífico, diagrama de Mollier, lecciones y averías.</span><span class="abrir">Abrir →</span></a>
   </div></section>
 </main>
-<footer class="pie">Versión en pruebas 6592cf5d0670 · <a href="/obra-15e6e48636/aviso-legal">Aviso legal</a> ·
+<footer class="pie">Versión en pruebas 58a31d9135a3 · <a href="/obra-15e6e48636/aviso-legal">Aviso legal</a> ·
   <a href="/obra-15e6e48636/politica-privacidad">Privacidad</a></footer>
 </div>
 <script>
