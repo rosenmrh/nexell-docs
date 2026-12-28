@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-c/bWk+f7JJImkaE0IgZG7dI63JMClnYfvIuxtL0H0k4=' 'sha256-jyFMJ9hnmO5y4e6ENccy/ef29ZHrsh0dv9L1nCsniZE=' 'sha256-yYhnagayGqGa9NcKKmHyGBjbqYbq+dCNU8Y8XLH/U+k='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://api-processes.idee.es https://www.cartociudad.es https://wwhbnkhdgmcrqtppdyai.supabase.co/functions/v1/agente-conversa; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-c/bWk+f7JJImkaE0IgZG7dI63JMClnYfvIuxtL0H0k4=' 'sha256-jyFMJ9hnmO5y4e6ENccy/ef29ZHrsh0dv9L1nCsniZE=' 'sha256-nk3SExXbmTsbRvxuxtnLCBt+rwtI93U0SRxjPxZmZb4='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://api-processes.idee.es https://www.cartociudad.es https://wwhbnkhdgmcrqtppdyai.supabase.co/functions/v1/agente-conversa; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Crear la obra hablando | Nexell Instalaciones</title>
 <meta name="description" content="Cuenta la obra en voz alta y se van rellenando sus datos, los cálculos, el boletín, el térmico, el agua y la memoria. Lo que falta, te lo pregunta.">
@@ -7569,6 +7569,7 @@ const laAbierta = () => { const quien = [enPantalla("titular.nombre"), enPantall
 function tapar() { if (trasObra) return;
   listo = false; voz.apagar();
   NexellSesion.taparPagina(document, true, mesa.pendientes().length > 0, () => {}); }
+let deInicio = location.hash === "#obra-nueva";
 function alCargar() {
   const doc = D(), abierto = doc && DE_OBRA.find((x) => x.A && x.aqui()); if (trasRecarga && abierto !== deParte(trasRecarga)) return; if (!abierto) return di("No se ha podido abrir la obra. Recarga la página.");
   marco.contentWindow.addEventListener("nexell-otra-obra", tapar);
@@ -7592,6 +7593,7 @@ function alCargar() {
   if (abierta) { retomar = true; return di(`Abierta: ${calle(abierta)}. La de antes queda en «Mis obras». Dime qué hacemos, o «seguimos» y te pregunto lo que falta.`); }
   if (trasRecarga) { if (H === TERMICO) H.parte = trasRecarga; trasRecarga = null; pintarPartes(); if (mesa.pendientes().length) return leerMesa("Seguimos."); }
   if (trasCambio) { const t = trasCambio, vamos = t.otra ? `Empezada ${H.id === "aumento" ? "otra actuación" : "la ampliación"} ${delNombre(t.parte || H.id)}.` : `Vamos con ${H.nombre}.`; trasCambio = null; if (t.parte) { H.parte = t.parte; pintarPartes(); } traer(t.lleva || []); if (t.texto && H !== ELECTRICO && H !== TERMICO) burbuja("ag-dice", vamos); laMisma = !!t.laMisma; try { if (t.texto) return decirme(t.texto, t.medio, true); } finally { laMisma = false; } return mesa.pendientes().length ? leerMesa(vamos) : sigue(vamos); }
+  if (deInicio) { deInicio = false; if (hayObra()) { setTimeout(() => nuevaObra({ datos: [], medio: "mano", extra: "" }), 0); return; } }
   retomar = hayObra();
   di(retomar ? `Tienes abierta ${laAbierta()}. ¿Seguimos con ella o es otra?`
     : "Cuéntame la obra como quieras, en el orden que quieras y con pausas: no te corto. Por ejemplo: «una unifamiliar de cuatro dormitorios, dos baños, salón y cocina, con aire acondicionado». Yo la voy creando y te pregunto lo que falte.");
@@ -7620,7 +7622,8 @@ $("ver").onclick = () => { const v = document.body.classList.toggle("ve-obra"); 
 $("partes").hidden = DE_OBRA.length < 2; for (const b of document.querySelectorAll("#partes [data-parte]")) b.hidden = !deParte(b.dataset.parte);
 $("partes").onclick = (ev) => { const b = ev.target.closest("[data-parte]"); if (b && listo) irA(b.dataset.parte); };
 const enObra = (id) => { if (!document.body.classList.contains("ve-obra")) $("ver").click(); q(id).click(); };
-$("bObras").onclick = () => enObra("bObras"); $("bNueva").onclick = () => enObra("bNueva"); $("bGuardar").onclick = () => q("bGuardar").click();
+$("bObras").onclick = () => enObra("bObras");
+$("bNueva").onclick = (ev) => { if (deInicio && !ev.isTrusted) return; enObra("bNueva"); }; $("bGuardar").onclick = () => q("bGuardar").click();
 $("bGuardarSalir").onclick = () => { q("bGuardar").click(); if (q("estadoGuardado").dataset.estado === "guardado") window.location.href = $("bInicio").href; };
 audio = voz.hay ? "Contesto por escrito. Al hablar, tu navegador puede enviar el audio a su fabricante para pasarlo a texto, también los datos del cliente. Aquí no se guarda. Si prefieres, escríbelos." : "Este navegador no reconoce la voz: escribe, o dicta con el micrófono del teclado.";
 pieVoz("apagado");
