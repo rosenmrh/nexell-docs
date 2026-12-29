@@ -3,8 +3,8 @@
 // los archivos hechos.
 import { loadPyodide } from "./pyodide.mjs";
 
-const VERSION = "db91e22d773c";
-const TAMANOS = {"generador.zip": 4479585, "impresos-1.zip": 9992845, "impresos-2.zip": 9204450, "impresos-3.zip": 3497543, "pyodide.asm.wasm": 9597892, "python_stdlib.zip": 2545550};   // bytes de cada archivo grande, para decir por dónde va la descarga
+const VERSION = "2e2277d7d4d1";
+const TAMANOS = {"generador.zip": 4539549, "impresos-1.zip": 9992845, "impresos-2.zip": 9204450, "impresos-3.zip": 3497543, "pyodide.asm.wasm": 9597892, "python_stdlib.zip": 2545550};   // bytes de cada archivo grande, para decir por dónde va la descarga
 const PAQUETES = ["generador.zip", "impresos-1.zip", "impresos-2.zip", "impresos-3.zip"];   // el generador y los modelos oficiales, repartidos
 let listo = null;
 const avisa = (texto) => postMessage({ progreso: texto });
@@ -44,7 +44,7 @@ async function arrancar() {
   py.runPython(`
 import json, sys
 sys.path.insert(0, "/nexell")
-from nexell.legalizacion import navegador
+from nexell.legalizacion import como_se_presenta, navegador
 
 def _generar(entrada, logo):
     d = json.loads(entrada)
@@ -65,6 +65,10 @@ def _generar(entrada, logo):
         # los errores de datos del motor (dato fuera de lista, CUPS, datos que no coinciden…) dicen qué corregir
         propio = type(e).__module__.startswith("nexell.")
         return json.dumps({"error": str(e) if propio else f"{type(e).__name__}: {e}", "tipo": "datos" if propio else "interno"}, ensure_ascii=False), []
+    try:      # aparte: si falla la tarjeta, los impresos salen igual
+        r["estado"]["presentar"] = como_se_presenta.de_generador(d.get("servicio") or "electrico", d["ficha"], r["estado"], d.get("opciones"), archivos=r["archivos"])
+    except Exception:
+        r["estado"]["presentar"] = {"estado": "fallo", "pregunta": "No se ha podido preparar esta parte. Los impresos están bien: mira el trámite en la sede de tu comunidad"}
     return json.dumps({"estado": r["estado"]}, ensure_ascii=False), list(r["archivos"].items())
 `);
   return py;
