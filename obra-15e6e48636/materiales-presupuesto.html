@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-WxaN2QFlJzILYvUyNsexY6llB2tCscS97WsXIe3CuqA=' 'sha256-jQtyvRa5J07yA9RfTg1R/6+YHD52YF5Pil/3S5UsC6k=' 'sha256-zKcW+guXh6bi6DGcKdGlR88fm3o5K2qoXBNljrVD2GM=' 'sha256-pdg7UynSpjTtQTqxcvDk2Kq6EDlpyoQsvGZ44Ec6q44='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://api-processes.idee.es https://www.cartociudad.es; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-VEje4MaMWuH3Iy+ISSq8VGU8ccKoE3pKmA3DeUpwYTk=' 'sha256-Oz+rY8P1j8YjPG6x8a3FwPuQ2YaCMwIEihudR3NdBwM=' 'sha256-q/E1pHzzj2tOXUwmkRMoWWGoK/pQu4FIrBxiSw1MH+Q=' 'sha256-pdg7UynSpjTtQTqxcvDk2Kq6EDlpyoQsvGZ44Ec6q44='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://api-processes.idee.es https://www.cartociudad.es; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Materiales y presupuesto de la instalación | Nexell Instalaciones</title>
 <meta name="description" content="La lista de materiales de tu obra, ya calculada, con tus precios: sale el presupuesto para el cliente. Lo que no tiene precio queda como pendiente.">
@@ -1844,9 +1844,10 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     sinCasilla = sinCasilla || {};
     // el representante solo lo quita la página que tiene dónde escribirlo (la que lo declara al publicar, aunque sea vacío):
     // guardar desde el presupuesto o el editor no lo borra (G6)
-    // y nunca pasa a otro titular: mismo NIF o, sin NIF en alguno, el mismo nombre (aunque sea la obra abierta)
+    // y nunca pasa a otro titular: mismo NIF o, sin NIF en alguno, el mismo nombre con sus dos apellidos (aunque sea la obra
+    // abierta). Un apellido que solo está en uno no acredita que sea la misma persona, salvo que esta página no tenga dónde escribirlo (E-144)
     const q = (s) => txt(s).toUpperCase().replace(/[\s.\-]/g, ""), ta = n.titular, tp = previa.titular;
-    const mismoTitular = ta.nif && tp.nif ? q(ta.nif) === q(tp.nif) : !!q(ta.nombre) && q(ta.nombre) === q(tp.nombre) && q(ta.apellido1) === q(tp.apellido1);
+    const mismoTitular = ta.nif && tp.nif ? q(ta.nif) === q(tp.nif) : !!q(ta.nombre) && ["nombre", "apellido1", "apellido2"].every((k) => q(ta[k]) === q(tp[k]) || (!q(ta[k]) && (sinCasilla.titular || []).includes(k)));
     if (!declaraRep && !ta.representante && tp.representante && mismoTitular) ta.representante = tp.representante;
     const pon = (dest, orig, claves) => { for (const k of claves || []) if (!dest[k] && orig && orig[k]) dest[k] = orig[k]; };
     pon(n.emplazamiento, previa.emplazamiento, sinCasilla.emplazamiento);
@@ -3542,7 +3543,7 @@ const NexellPestanas = (() => {
 
 <script>
 const EXTRA = {"iva": {"_fuente": "Ley 37/1992, de 28 de diciembre, del Impuesto sobre el Valor Añadido: arts. 84.Uno.2.º f), 90.Uno y 91.Uno (2.10.º y 3.1.º). Texto consolidado BOE-A-1992-28740", "opciones": {"general": {"tipo_pct": 21, "cita": "Ley 37/1992, art. 90.Uno", "literal": "Uno. El impuesto se exigirá al tipo del 21 por ciento, salvo lo dispuesto en el artículo siguiente."}, "renovacion": {"tipo_pct": 10, "cita": "Ley 37/1992, art. 91.Uno.2.10.º", "literal": "Uno. Se aplicará el tipo del 10 por ciento a las operaciones siguientes: 10.º Las ejecuciones de obra de renovación y reparación realizadas en edificios o partes de los mismos destinados a viviendas, cuando se cumplan los siguientes requisitos: a) Que el destinatario sea persona física, no actúe como empresario o profesional y utilice la vivienda a que se refieren las obras para su uso particular. No obstante lo dispuesto en el párrafo anterior, también se comprenderán en este número las citadas ejecuciones de obra cuando su destinatario sea una comunidad de propietarios o cuando se trate de viviendas destinadas a su arrendamiento como vivienda habitual, cualquiera que sea la condición del arrendador. La aplicación del tipo reducido queda condicionada a que el importe de la contraprestación de las ejecuciones de obras haya sido satisfecho mediante tarjeta de crédito o débito, transferencia bancaria, cheque nominativo o ingreso en cuentas en entidades de crédito a favor de los sujetos pasivos que las realicen. b) Que la construcción o rehabilitación de la vivienda a que se refieren las obras haya concluido al menos dos años antes del inicio de estas últimas. c) Que la persona que realice las obras no aporte materiales para su ejecución o, en el caso de que los aporte, su coste no exceda del 40 por ciento de la base imponible de la operación.", "materiales_max_pct": 40, "antiguedad_min_anios": 2}, "obra_nueva": {"tipo_pct": 10, "cita": "Ley 37/1992, art. 91.Uno.3.1.º", "literal": "Uno. Se aplicará el tipo del 10 por ciento a las operaciones siguientes: 1.º Las ejecuciones de obras, con o sin aportación de materiales, consecuencia de contratos directamente formalizados entre el promotor y el contratista que tengan por objeto la construcción o rehabilitación de edificaciones o partes de las mismas destinadas principalmente a viviendas, incluidos los locales, anejos, garajes, instalaciones y servicios complementarios en ellos situados. Se considerarán destinadas principalmente a viviendas, las edificaciones en las que al menos el 50 por ciento de la superficie construida se destine a dicha utilización."}, "inversion": {"tipo_pct": null, "cita": "Ley 37/1992, art. 84.Uno.2.º f)", "literal": "2.º Los empresarios o profesionales para quienes se realicen las operaciones sujetas al Impuesto en los supuestos que se indican a continuación: f) Cuando se trate de ejecuciones de obra, con o sin aportación de materiales, así como las cesiones de personal para su realización, consecuencia de contratos directamente formalizados entre el promotor y el contratista que tengan por objeto la urbanización de terrenos o la construcción o rehabilitación de edificaciones. Lo establecido en el párrafo anterior será también de aplicación cuando los destinatarios de las operaciones sean a su vez el contratista principal u otros subcontratistas en las condiciones señaladas."}}}};
-const META = {"source_commit": "ebb95b0e3", "pagina": "materiales-presupuesto.html"};
+const META = {"source_commit": "9ff1cfae4", "pagina": "materiales-presupuesto.html"};
 </script>
 <script>
 /* NEXELLdox — motor de «Materiales y presupuesto» (NexellApp, 24/12/2026). Sin pantalla: solo cuentas y datos.
@@ -4108,12 +4109,13 @@ const META = {"source_commit": "ebb95b0e3", "pagina": "materiales-presupuesto.ht
   "use strict";
   const normal = (t) => String(t == null ? "" : t).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
   // CRITERIO NEXELL: el servicio de seguridad se reconoce por el nombre del circuito
-  const SEGURIDAD = /\b((contra|anti)?incendios?|pci|bies?|rociador(es)?|central(ita)? (de )?deteccion|deteccion (de )?humos?|(extraccion|extractor(es)?|ventilacion|control|evacuacion) (de )?humos?|exutorios?|sobrepresion|ascensor(es)? de emergencia|emergencias? (por|con|de) fuente central|fuente central|sirenas? de evacuacion|megafonia de (emergencia|evacuacion))\b/;
+  const SEGURIDAD = /\b((contra|anti)? ?incendios?|pci|bies?|(bombas?|grupo( de)? presion|grupo|equipo|cuadro|central(ita)?|sistema|instalacion) (de |contra )?c ?i|rociador(es)?|sprinklers?|extincion( automatica)?|central(ita)? (de )?deteccion|deteccion(?! (de |por |del? )?(presencia|movimiento|intrus\w*|gas\w*|co2?|monoxido|fugas?|robos?|agua|inundacion\w*))|(extraccion|extractor(es)?|extr|ventilacion|ventilador(es)?|vent|control|evacuacion|aspiracion) (de )?humos?|exutorios?|sobrepresion|presurizacion (de )?(la |las |el )?(escaleras?|vestibulos?)|ascensor(es)? (de )?(emergencia|bomberos)|fuente central\w*|sirenas? de evacuacion|megafonia de (emergencia|evacuacion)|(emerg\w*|evacuacion)\b.*\b(?<!no )(centraliz\w*|fuente|sai|electrogeno)|(centraliz\w*|sai|electrogeno)( \w+)* (emerg\w*|evacuacion))\b/;
   const RECARGA = /recarga|irve|\bc13\b/, COCHES = /\b(garajes?|aparcamientos?|estacionamientos?|parkings?|cocheras?)\b/;
   const PUBLICO = /\b(bar|bares|cafeterias?|restaurantes?|hotel(es)?|hostal(es)?|pub|discotecas?|cines?|teatros?|publica concurrencia|pacientes|guarderias?|residencias?|hospital(es)?|clinicas?|gimnasios?|academias?|colegios?|bibliotecas?|museos?|iglesias?|salas? de)\b/;
   /** "" | "as" (baja emisión de humos) | "as+" (además, resistente al fuego). publica: "si", "?" (no se sabe: del lado seguro) o null. */
   function clase(nombre, recarga, publica) {
-    const t = normal(nombre);
+    // «Extr. humos» queda «extr humos» y «B.I.E.», «bie» (E-20261229-146); = _normal en Python
+    const t = normal(nombre).replace(/\b(?:[a-z][./] ?){1,}[a-z]?\b\.?/g, (m) => m.replace(/[./ ]/g, "") + " ").replace(/[./,;:()\-]/g, " ").replace(/\s+/g, " ").trim();
     if (publica && SEGURIDAD.test(t)) return "as+";
     return publica || recarga || RECARGA.test(t) ? "as" : "";
   }

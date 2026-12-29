@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-WKwM0UidBITieBCGXDGQHO+rWF/GzCx8qzOdcuGP9TI=' 'sha256-kD+FDrsGgJE8ZAUAiiraFG99qAZQVtXUEI9NXkjGkVg=' 'sha256-6/orugHlco+maRdCIvazDcqz92pn5wK7f1FsKzySUkY=' 'sha256-6Jza9EIDz3ZndzIPgJmhGSS3XQ6Fjcyf46raN4J7mkU='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://api-processes.idee.es https://www.cartociudad.es; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'"><title>Banco de pruebas de frío</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ci/nxz6Bi9kdOoSbpNrr6LlyuMSX+1gV9f4kjjUzZNo=' 'sha256-kD+FDrsGgJE8ZAUAiiraFG99qAZQVtXUEI9NXkjGkVg=' 'sha256-6/orugHlco+maRdCIvazDcqz92pn5wK7f1FsKzySUkY=' 'sha256-6Jza9EIDz3ZndzIPgJmhGSS3XQ6Fjcyf46raN4J7mkU='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://api-processes.idee.es https://www.cartociudad.es; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'"><title>Banco de pruebas de frío</title>
 <meta name="claude:search" content="Banco de pruebas de frío industrial en plano y en 3D: 68 piezas, con todos los tipos de compresor, se unen con tuberías y se ve el ciclo frigorífico calculado en el diagrama de Mollier, con 13 refrigerantes, lecciones, averías por manómetros y avisos con el reglamento de instalaciones frigoríficas.">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow">
 <style>
@@ -402,7 +402,7 @@ button,summary,.pin{touch-action:manipulation}.fi{touch-action:pan-y}
   <div class="dicho"><div class="dice" id="dice" role="status" aria-live="polite" hidden></div></div>
   <section class="propio" id="propio" hidden></section>
   <section class="guia" id="guia" aria-label="Qué hace falta y colores de las tuberías" hidden></section>
-  <aside><div class="modos" id="modos"><button type="button" data-m="leccion">Lecciones</button><button type="button" data-m="averia">Averías</button><button type="button" data-m="libre">Libre</button></div><div id="panel"></div><p class="version">Versión ac70424</p></aside>
+  <aside><div class="modos" id="modos"><button type="button" data-m="leccion">Lecciones</button><button type="button" data-m="averia">Averías</button><button type="button" data-m="libre">Libre</button></div><div id="panel"></div><p class="version">Versión ac3c86d</p></aside>
 </div>
 <script>
 (function (root, factory) {
@@ -1588,7 +1588,7 @@ button,summary,.pin{touch-action:manipulation}.fi{touch-action:pan-y}
     if (!previa) return n;
     sinCasilla = sinCasilla || {};
     const q = (s) => txt(s).toUpperCase().replace(/[\s.\-]/g, ""), ta = n.titular, tp = previa.titular;
-    const mismoTitular = ta.nif && tp.nif ? q(ta.nif) === q(tp.nif) : !!q(ta.nombre) && q(ta.nombre) === q(tp.nombre) && q(ta.apellido1) === q(tp.apellido1);
+    const mismoTitular = ta.nif && tp.nif ? q(ta.nif) === q(tp.nif) : !!q(ta.nombre) && ["nombre", "apellido1", "apellido2"].every((k) => q(ta[k]) === q(tp[k]) || (!q(ta[k]) && (sinCasilla.titular || []).includes(k)));
     if (!declaraRep && !ta.representante && tp.representante && mismoTitular) ta.representante = tp.representante;
     const pon = (dest, orig, claves) => { for (const k of claves || []) if (!dest[k] && orig && orig[k]) dest[k] = orig[k]; };
     pon(n.emplazamiento, previa.emplazamiento, sinCasilla.emplazamiento);
