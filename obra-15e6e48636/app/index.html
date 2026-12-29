@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3MpeE532e0gYGXST49faKc5tP1XVf5BvgppnbP6ubfo=' 'sha256-WeOsdJQEqAMaAwVeEjAi0LUBCA8KsxS8+uMAHMmQR9Q=' 'sha256-My1+2ruWgNXRzM3tyh+uBLFqgfTdlWmRJMe8JOkF598='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://api-processes.idee.es https://www.cartociudad.es; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-X9OVgzUcod67l8sqVhH4QTC+zl5tZLxOEP055zbudXI=' 'sha256-WeOsdJQEqAMaAwVeEjAi0LUBCA8KsxS8+uMAHMmQR9Q=' 'sha256-My1+2ruWgNXRzM3tyh+uBLFqgfTdlWmRJMe8JOkF598='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://api-processes.idee.es https://www.cartociudad.es; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>NexellApp</title>
@@ -115,10 +115,10 @@
     </div>
     <div class="bloque"><h3 id="t-fallo">¿Algo no va bien?</h3>
       <p>Cuéntanos qué ha pasado y lo corregimos. Se abre tu correo con lo que necesitamos saber; no pongas datos de tu cliente.</p>
-      <span class="acciones"><a class="boton claro" id="avisar-fallo" href="mailto:nexell@nexell.es?subject=Fallo%20en%20NexellApp%2083a69c87d655&body=Herramienta%3A%0AQu%C3%A9%20estabas%20haciendo%3A%0AQu%C3%A9%20ha%20pasado%3A%0AQu%C3%A9%20esperabas%20que%20pasara%3A%0AM%C3%B3vil%20u%20ordenador%2C%20y%20navegador%3A%0A%0ASi%20puedes%2C%20adjunta%20una%20captura%20de%20la%20pantalla.%20No%20escribas%20datos%20de%20tu%20cliente%20%28nombre%2C%20DNI%2C%20direcci%C3%B3n%2C%20CUPS%29.%0A%0AVersi%C3%B3n%3A%2083a69c87d655">Avisar de un fallo</a></span></div>
+      <span class="acciones"><a class="boton claro" id="avisar-fallo" href="mailto:nexell@nexell.es?subject=Fallo%20en%20NexellApp%20e1b48c4cdaa5&body=Herramienta%3A%0AQu%C3%A9%20estabas%20haciendo%3A%0AQu%C3%A9%20ha%20pasado%3A%0AQu%C3%A9%20esperabas%20que%20pasara%3A%0AM%C3%B3vil%20u%20ordenador%2C%20y%20navegador%3A%0A%0ASi%20puedes%2C%20adjunta%20una%20captura%20de%20la%20pantalla.%20No%20escribas%20datos%20de%20tu%20cliente%20%28nombre%2C%20DNI%2C%20direcci%C3%B3n%2C%20CUPS%29.%0A%0AVersi%C3%B3n%3A%20e1b48c4cdaa5">Avisar de un fallo</a></span></div>
   </section>
 </main>
-<footer class="pie">Versión en pruebas 83a69c87d655 · <a href="/obra-15e6e48636/aviso-legal">Aviso legal</a> ·
+<footer class="pie">Versión en pruebas e1b48c4cdaa5 · <a href="/obra-15e6e48636/aviso-legal">Aviso legal</a> ·
   <a href="/obra-15e6e48636/politica-privacidad">Privacidad</a></footer>
 </div>
 <dialog class="ventana" id="dlg-nueva" aria-labelledby="t-nueva">
@@ -754,6 +754,21 @@
     return clon(o.r.actuaciones.filter((x) => x.estado === "terminada")).sort((x, y) => String(x.terminada || x.fecha).localeCompare(String(y.terminada || y.fecha)))
       .map((x) => ({ id: x.id, tipo: x.tipo, nombre: TIPOS[x.tipo], terminada: x.terminada || x.fecha, titular: x.titular, listas: x.materiales, partes: x.partes }));
   }
+  function presupuestoTerminada(actId, clave) {
+    const a = alm(), id = a && a.getItem(ACTUAL), e = id && esqueletoAbierta(a, id), x = e && e.actuaciones.find((y) => y.id === actId && y.estado === "terminada");
+    return x && typeof x.partes[clave] === "string" ? x.partes[clave] : null;
+  }
+  function guardarTerminada(actId, clave, texto, antes) {
+    const a = alm();
+    if (!a || ![PRESUPUESTO, ...Object.values(PRESUPUESTO_DE)].includes(clave) || !archivar()) return false;
+    const id = a.getItem(ACTUAL), e = clon(esqueletoAbierta(a, id)), x = e && e.actuaciones.find((y) => y.id === actId && y.estado === "terminada");
+    if (!x) return false;
+    if ((x.partes[clave] ?? null) !== antes) return "otra";
+    if (antes !== null && !hechoDespues(antes)) return false;
+    x.partes[clave] = texto;
+    try { apuntarAbierta(a, id, e, new Date().toISOString()); return true; } catch (err) { return false; }
+  }
+  function hechoDespues(t) { try { return JSON.parse(t).datos.despues === true; } catch (e) { return false; } }
   function instalacionDe(id) { const a = alm(), r = a && obraDe(a, id); return r ? clon(r.instalacion) : null; }
   function fichaActual() {
     try { const a = alm(), id = a && a.getItem(ACTUAL), I = Inst(), i = id && I ? instalacionDe(id) : null; return i ? I.fichaDe(i) : null; } catch (e) { return null; }
@@ -889,7 +904,7 @@
       window.dispatchEvent(new CustomEvent("nexell-otra-obra"));   // «Crear la obra hablando» lleva la herramienta en un marco
     }
 
-    const escrito = () => { try { return almacen ? almacen.getItem(op.clave) : null; } catch (e) { return null; } };
+    const escrito = () => { try { return !almacen ? null : op.terminada ? presupuestoTerminada(op.terminada, op.clave) : almacen.getItem(op.clave); } catch (e) { return null; } };
     const datosDe = (raw) => { try { const o = JSON.parse(raw); return o && o.formato === FORMATO && o.datos ? o : null; } catch (e) { return null; } };
     function ajeno() {
       const raw = escrito();
@@ -934,6 +949,7 @@
     let tocada = false;
     const soloMirando = () => {
       if (tocada || !op.obra || !almacen) return false;
+      if (op.terminada) return true;                        // abrirlo para mirar no lo crea
       try {
         if (almacen.getItem(op.clave) !== null) return false;
         const id = almacen.getItem(ACTUAL), r = id && obraDe(almacen, id);
@@ -968,7 +984,12 @@
         const ins = typeof NexellInstalacion !== "undefined" ? NexellInstalacion.foto(op.clave) : null;
         if (ins) pv.instalacion = ins;
         const raw = JSON.stringify(pv);
-        almacen.setItem(op.clave, raw); visto = raw;
+        if (op.terminada) {
+          const r = guardarTerminada(op.terminada, op.clave, raw, visto);
+          if (r === "otra") { otra = true; clearTimeout(temporizador); pintar(); return false; }
+          if (!r) throw new Error("no cabe");
+        } else almacen.setItem(op.clave, raw);
+        visto = raw;
       } catch (e) { falloPropio = true; pintar(); return false; }
       clearTimeout(temporizador);
       falloPropio = false; sucio = false; soloAMano = false; otra = false; noRecuperada = false; guardadoEn = ahora; pintar();
@@ -985,7 +1006,7 @@
     function leerGuardado() {
       if (!almacen) return null;
       let raw = null;
-      try { raw = almacen.getItem(op.clave); } catch (e) { return null; }
+      raw = escrito();
       if (raw === null) return null;
       try {
         const o = JSON.parse(raw);
@@ -1199,7 +1220,7 @@
   }
 
   if (typeof window !== "undefined") alm();                 // al cargar cualquier página: antes de que otra pieza lea la obra
-  return { VERSION, FORMATO, FORMATO_OBRA, TIPOS, CLAVES_OBRA, actuaciones, desplegar, empezarActuacion, terminarActuacion, instalacionDe, fichaActual, terminadas, PRESUPUESTO_DE, PAGINA_DE_TIPO, LANZADOR, crear, hora, limpia, archivar, obras, nuevaObra, abrirObra, borrarObra,
+  return { VERSION, FORMATO, FORMATO_OBRA, TIPOS, CLAVES_OBRA, actuaciones, desplegar, empezarActuacion, terminarActuacion, instalacionDe, fichaActual, terminadas, guardarTerminada, PRESUPUESTO_DE, PAGINA_DE_TIPO, LANZADOR, crear, hora, limpia, archivar, obras, nuevaObra, abrirObra, borrarObra,
     copiaDe, recuperarCopia, parteBuena, comprobador, ocupado, lanzadorDeEstaPestana, taparPagina, borraALos7Dias, almacenFijo };
 });
 
@@ -1213,6 +1234,7 @@
   const DIRECCION = ["tipo_via", "via", "numero", "bloque", "portal", "escalera", "piso", "puerta", "localidad", "provincia", "cp"];
   const EMPLAZAMIENTO = [...DIRECCION, "referencia_catastral"];
   const TITULAR = ["tipo_persona", "nif", "nombre", "apellido1", "apellido2", "movil", "telefono", "correo", "misma_direccion"];
+  const REPRESENTANTE = ["tipo_persona", "nif", "nombre", "apellido1", "apellido2"];
   const USOS = ["dormitorio", "estar", "cocina", "bano", "paso", "exterior", "mixto"];
   const MAX_ESTANCIAS = 500;
   const MAX_MATERIALES = 300;
@@ -1233,6 +1255,8 @@
     const t = limpiar(d && d.titular, TITULAR);
     const dir = limpiar(d && d.titular && d.titular.direccion, DIRECCION);
     if (!vacio(dir) && t.misma_direccion === "no") t.direccion = dir;   // la del titular solo si es otra que la de la obra
+    const rep = limpiar(d && d.titular && d.titular.representante, REPRESENTANTE);
+    if (rep.nif || rep.nombre || rep.apellido1) t.representante = rep;
     const e = limpiar(d && d.emplazamiento, EMPLAZAMIENTO);
     const titularReal = Object.keys(t).some((k) => k !== "misma_direccion" && k !== "tipo_persona");
     const n = { titular: titularReal ? t : {}, emplazamiento: e, estancias: limpiarEstancias(d && d.estancias) };
@@ -1318,9 +1342,12 @@
       return r;
     } catch (e) { return null; }
   }
-  function conservar(n, previa, sinCasilla, misma) {
+  function conservar(n, previa, sinCasilla, misma, declaraRep) {
     if (!previa) return n;
     sinCasilla = sinCasilla || {};
+    const q = (s) => txt(s).toUpperCase().replace(/[\s.\-]/g, ""), ta = n.titular, tp = previa.titular;
+    const mismoTitular = ta.nif && tp.nif ? q(ta.nif) === q(tp.nif) : !!q(ta.nombre) && q(ta.nombre) === q(tp.nombre) && q(ta.apellido1) === q(tp.apellido1);
+    if (!declaraRep && !ta.representante && tp.representante && mismoTitular) ta.representante = tp.representante;
     const pon = (dest, orig, claves) => { for (const k of claves || []) if (!dest[k] && orig && orig[k]) dest[k] = orig[k]; };
     pon(n.emplazamiento, previa.emplazamiento, sinCasilla.emplazamiento);
     pon(n.titular, previa.titular, sinCasilla.titular);
@@ -1353,11 +1380,12 @@
     }
     if (sinDatos(n) && previa && !sinDatos(previa)) return false;
     const abierta = esLaAbierta(previa), soloEsquema = previa && sinDatos(previa) && !abierta;
+    const declaraRep = !!(datos && datos.titular && typeof datos.titular.representante === "object" && datos.titular.representante);
     const espera = abierta && PENDIENTE[desde] && PENDIENTE[desde] === huellaId(n);
     if (!espera) delete PENDIENTE[desde];
     const misma = abierta || (previa && !soloEsquema && mismaObra(n, previa, sinCasilla));
-    if (abierta) n = conservar(n, previa, sinCasilla, true);
-    else if (previa && (soloEsquema ? previa.desde === desde : misma)) n = conservar(n, previa, sinCasilla);
+    if (abierta) n = conservar(n, previa, sinCasilla, true, declaraRep);
+    else if (previa && (soloEsquema ? previa.desde === desde : misma)) n = conservar(n, previa, sinCasilla, false, declaraRep);
     const rc = datos && datos.emplazamiento && Object.prototype.hasOwnProperty.call(datos.emplazamiento, "referencia_catastral");
     if (misma && !rc && previa.emplazamiento.referencia_catastral && !n.emplazamiento.referencia_catastral) n.emplazamiento.referencia_catastral = previa.emplazamiento.referencia_catastral;
     if (soloEsquema && previa.desde === desde && desde !== "termico" && !n.unifilar && previa.unifilar) n.unifilar = previa.unifilar;
@@ -1411,13 +1439,15 @@
   const ROTULO = { nif: "NIF", nombre: "nombre", apellido1: "primer apellido", apellido2: "segundo apellido",
     movil: "móvil", telefono: "teléfono", correo: "correo", via: "vía", numero: "número", bloque: "bloque",
     portal: "portal", escalera: "escalera", piso: "piso", puerta: "puerta", cp: "código postal", referencia_catastral: "referencia catastral" };
-  function distintos(x, y, sinCasilla) {
+  function distintos(x, y, sinCasilla, conRepresentante) {
     const a = normalizar(x), b = normalizar(y), sc = sinCasilla || {}, r = [];
     const n = (s) => txt(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[\s.\-]/g, "");
     const igual = (k, x, y) => (k === "correo" ? txt(x).toLowerCase() === txt(y).toLowerCase() : n(x) === n(y));
     const mira = (da, db, claves, fuera) => { for (const k of claves) if (ROTULO[k] && !(fuera || []).includes(k) && da[k] && db[k] && !igual(k, da[k], db[k])) r.push(ROTULO[k]); };
     mira(a.titular, b.titular, TITULAR, sc.titular);
     mira(a.emplazamiento, b.emplazamiento, EMPLAZAMIENTO, sc.emplazamiento);
+    const ra = a.titular.representante, rb = b.titular.representante;
+    if (conRepresentante && (rb ? ["nif", "nombre", "apellido1", "apellido2"].some((k) => rb[k] && !igual(k, (ra || {})[k], rb[k])) : !!ra)) r.push("representante");
     return r;
   }
   function resumen(o) {
@@ -1472,6 +1502,7 @@
     const mezcla = (solo, ahora) => {
       const m = normalizar(op.leer()), b = normalizar(ahora), t = { ...m.titular };
       if (solo !== "direccion") for (const k of Object.keys(b.titular)) if (k !== "direccion") t[k] = b.titular[k];
+      if (solo !== "direccion" && op.representante === true && !b.titular.representante) delete t.representante;
       if (solo !== "direccion" && (b.titular.direccion || b.titular.misma_direccion === "no")) {
         const fd = new Set((op.sinCasilla && op.sinCasilla.direccion) || []), md = m.titular.direccion || {}, bd = b.titular.direccion || {}, d = {};
         for (const k of DIRECCION) { const v = fd.has(k) ? md[k] : bd[k]; if (v) d[k] = v; }
@@ -1481,9 +1512,9 @@
       for (const k of EMPLAZAMIENTO) { const v = fuera.has(k) ? m.emplazamiento[k] : b.emplazamiento[k]; if (v) e[k] = v; }
       return { ...ahora, titular: t, emplazamiento: e };
     };
-    const traerMisma = (solo) => () => { delete PENDIENTE[op.desde]; const ahora = leer() || act; op.poner(mezcla(solo, ahora), { misma: true }); const est = conEstancias(ahora); op.cambio();
+    const traerMisma = (solo) => () => { delete PENDIENTE[op.desde]; const ahora = leer() || act; op.poner(mezcla(solo, ahora), { misma: true, ...(solo ? { solo } : {}) }); const est = conEstancias(ahora); op.cambio();
       if (op.nota || est) avisar(op.caja, (est.trim() + " " + (op.nota || "")).trim()); };
-    const cambiados = op.misma ? [] : distintos(mia, act, op.sinCasilla);
+    const cambiados = op.misma ? [] : distintos(mia, act, op.sinCasilla, op.representante === true);
     if (op.misma ? op.misma(act) : (cambiados.length === 0 && mismaObra(mia, act, op.sinCasilla))) {
       const est = conEstancias();
       if (est) { op.cambio(); avisar(op.caja, `De la obra activa (${origen(act)}).` + est); }
@@ -1508,7 +1539,7 @@
     return "distinta";
   }
 
-  return { CLAVE, FORMATO, DIRECCION, EMPLAZAMIENTO, TITULAR, USOS, nuevoId, leer, publicar, olvidar, mismaObra, identificada, distintos, resumen, alAbrir, avisar, normalizar, centimetros, juntaDe };
+  return { CLAVE, FORMATO, DIRECCION, EMPLAZAMIENTO, TITULAR, REPRESENTANTE, USOS, nuevoId, leer, publicar, olvidar, mismaObra, identificada, distintos, resumen, alAbrir, avisar, normalizar, centimetros, juntaDe };
 });
 </script>
 <script>window.NX_LISTAS_EMPRESA = {"tipo_via": ["CALLE", "ACCESO", "ACUEDUCTO", "AERODROMO", "AEROPUERTO", "ALAMEDA", "ALMACEN", "ALTO", "APARTAMENTO", "ARROYO", "AUTOVIA", "AVENIDA", "BAJADA", "BARRANCO", "BARRIADA", "BARRIO", "BASILICA", "BLOQUE", "BULEVAR", "CALLEJA", "CALLEJON", "CAMINO", "CAMPAMENTO", "CANAL", "CANTON", "CAÑADA", "CARRERA", "CARRETERA", "CARRIL", "CERRO", "COLONIA", "COSTANILLA", "CUESTA", "DEHESA", "FINCA", "GLORIETA", "GRAN VIA", "PARAJE", "PARCELA", "PARQUE", "PASADIZO", "PASAJE", "PASEO", "PLAZA", "PLAZUELA", "POBLADO", "POLIGONO", "RINCON", "RINCONADA", "RONDA", "ROTONDA", "SECTOR", "SENDA", "TRASERA", "TRAVESIA", "URBANIZACION", "VEREDA", "VIA"], "categoria": ["Básica", "Especialista"], "categoria_gas": ["A", "B", "C"]};

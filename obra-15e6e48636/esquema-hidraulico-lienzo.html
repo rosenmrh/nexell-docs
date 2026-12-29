@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-c/bWk+f7JJImkaE0IgZG7dI63JMClnYfvIuxtL0H0k4=' 'sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=' 'sha256-kBpn/iy5BWjGp0VeyHUm/DW8ekjBO2OCjdEwfJMKtWQ=' 'sha256-e3HPN3BggqJBj6akxP8PxjPTGM20vhDc8FUdtVsDRco='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://api-processes.idee.es https://www.cartociudad.es; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'"><title>Esquema de principio hidráulico</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-WKwM0UidBITieBCGXDGQHO+rWF/GzCx8qzOdcuGP9TI=' 'sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=' 'sha256-kBpn/iy5BWjGp0VeyHUm/DW8ekjBO2OCjdEwfJMKtWQ=' 'sha256-a0K/eBuDaANej2JxoPdhnEF6m+I1FAZBbl+2z2/u7GA='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://api-processes.idee.es https://www.cartociudad.es; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'"><title>Esquema de principio hidráulico</title>
 <meta name="claude:search" content="Lienzo para dibujar el esquema de principio hidráulico de calefacción y ACS con los símbolos del CTE DB-HS 4 y de NEXELL: equipos por familias, arrastrar y unir sus bocas, y comprobación de lo que pide el RITE.">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow">
 <style>
@@ -89,6 +89,12 @@ body:has(.n1) .b.pend{background:#E9EDF0;color:var(--mut)}
   .nx-dir{grid-template-columns:repeat(4,1fr)}.nx-dir>*{grid-column:span 2}.nx-dir>.ancho{grid-column:1/-1}
   .nx-dir>:has(>[id$="-numero"],>[id$="-bloque"],>[id$="-portal"],>[id$="-escalera"],>[id$="-piso"],>[id$="-puerta"]){grid-column:span 1}
 }
+
+.center>.tabs.tarj{display:flex;gap:2px;flex:none;border:1px solid var(--line);padding:0 6px;overflow-x:auto}
+.center>.tabs.tarj .tab{flex:none;border:0;border-bottom:3px solid transparent;background:none;padding:9px 12px;font:inherit;font-weight:600;cursor:pointer;margin-bottom:-1px;white-space:nowrap}
+.center>.tabs.tarj .tab.on{border-color:var(--green)}.center>.tabs.tarj .tab[hidden]{display:none}
+.center>.tabs.tarj~.view{display:flex;flex-direction:column;gap:8px}.center>.tabs.tarj~.view:not(.on){display:none}
+@media print{.center>.tabs.tarj{display:none}.center>.tabs.tarj~.view:not(.on){display:flex}}   
 
 
 :root{--nx-cab-fondo:#fff;--nx-cab-texto:var(--ink);--nx-cab-borde:var(--line);--nx-marco:#C9D1D8;--nx-marco-activo:#0070BB;
@@ -203,6 +209,30 @@ dialog.nx-obras .lista li small{display:block;color:var(--mut);font-size:11.5px}
 dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
 @media print{dialog.nx-obras{display:none!important}}
 
+.nx-pres{margin-top:14px;padding:12px;border:1px solid var(--line);border-top:3px solid var(--nx-azul,#0070BB);background:#fff;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+.nx-pres :is(h3,h4,h5,p,dl,dd,ul){margin:0;padding:0}
+.nx-pres{container-type:inline-size}
+.nx-pres h3{font-size:15px;font-weight:700;color:var(--ink);text-transform:none;letter-spacing:0;border:0}
+.nx-pres h4{font-size:13.5px;font-weight:700;margin-top:10px}
+.nx-pres h5{font-size:12.5px;font-weight:700;margin-top:10px}
+.nx-pres p{margin-top:4px}
+.nx-pres small{font-size:12px;color:var(--mut)}
+.nx-pres a{color:var(--nx-azul,#0070BB);text-decoration:underline}
+.nx-pres dl{display:grid;grid-template-columns:minmax(76px,auto) minmax(0,1fr);gap:6px 12px;margin-top:8px}
+.nx-pres dt{font-weight:600;color:var(--mut)}
+.nx-pres dd ul{padding-left:16px;list-style:disc}
+.nx-pres details>summary{cursor:pointer;min-height:24px;color:var(--nx-azul,#0070BB)}
+.nx-pres .nx-pend{color:#8A4B00}
+.nx-pres .nx-ojo{padding-left:8px;border-left:3px solid #E3A33B}
+.nx-pres-t+.nx-pres-t{margin-top:14px;padding-top:4px;border-top:1px solid var(--line)}
+.nx-pres-docs{list-style:none;max-width:760px}
+.nx-pres-docs li{display:flex;gap:10px;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--line)}
+.nx-pres-docs li b{flex:none;max-width:42%;text-align:right;font-weight:600}
+.nx-pres-docs :is(.hecho,.listo) b{color:var(--gdark)}.nx-pres-docs .datos b{color:var(--nx-azul,#0070BB)}.nx-pres-docs :is(.borrador,.falta,.incompleto,.datos_incompletos,.sin_confirmar) b{color:#8A4B00}
+.nx-pres-docs :is(.nota,.no_procede,.segun b){color:var(--mut)}
+@container (max-width:460px){.nx-pres dl{grid-template-columns:minmax(0,1fr);gap:2px}.nx-pres dd{margin-bottom:8px}}
+@media screen and (max-width:760px){.nx-pres small{display:block}.nx-pres a{display:inline-flex;align-items:center;min-height:40px}.nx-pres summary{min-height:40px;line-height:40px}}
+
 
 :root{color-scheme:light;--rojo:#B3261E;--ambar:#8a4b00;--ok:#4f7a10}
 html,body{height:100%}
@@ -289,7 +319,7 @@ select{width:100%;min-height:44px;border:1px solid #B8C2CA;background:#fff;paddi
 .av p b,ul.mal b{font-weight:600}.av ol{margin:4px 0 0;padding-left:20px;font-size:14px}.av.foco{background:#E8F2FA;box-shadow:0 0 0 8px #E8F2FA}
 .pin{position:absolute;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:var(--rojo);color:#fff;font-weight:700;font-size:13px;padding:0;pointer-events:auto;box-shadow:0 2px 6px rgba(15,36,54,.35)}.pin.aviso{background:#E09A1A;color:var(--ink)}
 ul.mal{padding-left:16px;list-style:disc;font-size:13px;color:var(--mut)}ul.mal li{margin-top:3px}.globo details{border-top:1px solid var(--line);margin-top:6px;padding-top:2px}
-.exige{border-top:1px solid var(--line);margin-top:10px;padding-top:4px}.exige>div{padding:7px 0 4px 26px;position:relative;font-size:14px}.exige>div b{font-weight:600}.exige>div::before{content:"";position:absolute;left:0;top:9px;width:14px;height:14px;border-radius:50%;border:2px solid var(--ambar)}.exige>.si::before{background:var(--ok);border-color:var(--ok)}.exige>.pte::before{border-style:dashed}
+.exige{border-top:1px solid var(--line);margin-top:10px;padding-top:4px}.exige>div{padding:7px 0 4px 26px;position:relative;font-size:14px}.exige>div b{font-weight:600}.exige .est{margin-left:8px;font-size:13px;color:var(--mut)}.exige>.no .est{color:var(--ink);font-weight:600}.exige>div::before{content:"";position:absolute;left:0;top:9px;width:14px;height:14px;border-radius:50%;border:2px solid var(--ambar)}.exige>.si::before{background:var(--ok);border-color:var(--ok)}.exige>.pte::before{border-style:dashed}
 .preg{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}.preg h3{font-size:15px;margin-bottom:8px}.preg .b{display:block;width:100%;white-space:normal;text-align:left;margin-bottom:6px;padding:8px 12px}.preg .b.bien{border-color:var(--ok);background:#EAF3D8;opacity:1}.preg .b.malo{border-color:var(--rojo)}.preg p{font-size:14px}
 details summary{cursor:pointer;font-size:13px;color:var(--acc);padding:4px 0}details p{font-size:13px!important;color:var(--mut)}
 .sec p+.nota{margin-top:8px}.nota{font-size:13px;color:var(--mut)}
@@ -327,12 +357,14 @@ header.bar h1{flex:1 1 90px;min-width:0;overflow:hidden;text-overflow:ellipsis}h
 .v3{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:4px}.v3 .b{padding:0 10px;min-width:44px;min-height:40px}
 .rot3{position:absolute;left:0;top:0;white-space:pre;background:rgba(255,255,255,.88);padding:0 5px;font-size:12px;font-weight:500}.rot3.dato{border-left:1px solid var(--acc);font-weight:400;font-size:12px;line-height:1.25;background:#fff}.tres .pin{left:0;top:0;margin:0}
 .f3{position:absolute;left:12px;bottom:12px;width:min(300px,calc(100% - 24px));max-height:calc(100% - 84px);overflow-y:auto;background:#fff;border:1px solid var(--ink);padding:12px;font-size:14px}.f3 h3{font-size:16px;padding-right:30px}.f3 .acc{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 -12px;padding:6px 0 12px;position:sticky;bottom:-12px;background:#fff}.f3 .ext{font-size:13px;margin:2px 0}.f3 .x{position:absolute;right:4px;top:4px;width:36px;height:36px;border:0;background:none;font-size:20px}.f3 .av3{border-left:3px solid var(--rojo);padding-left:8px;margin:6px 0}.f3 .av3.aviso{border-color:#E09A1A}
+.paso3{margin:0;font-size:13px;color:var(--mut)}@media (max-width:900px){.tres:has(.paso3) #bRec{display:none}}   
 .sin3{display:grid;place-content:center;gap:12px;justify-items:center;padding:24px;text-align:center}
 @media (max-width:900px){.b3{left:8px;top:8px;gap:4px}.b3:has(.aisla) .lista3,.b3:has(.aisla) .lista3:not(:focus),.b3 .aisla{width:138px;max-width:138px;text-overflow:ellipsis}.b3 .b{font-size:13px;padding:0 10px}.v3{right:8px;top:8px}.v3 .zoom{display:none}.f3{left:8px;right:8px;bottom:8px;width:auto;max-height:46%}}
 
 button,summary,.pin{touch-action:manipulation}.fi{touch-action:pan-y}
 #lienzo,.sala,.capa,.barra,.vista,.b3,.v3,.modos{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-@media (max-width:900px){.fi{touch-action:pan-x}.aula :is(input:not([type=checkbox],[type=radio],[type=range]),select){font-size:16px!important}.campos input{width:82px;height:44px}.campos select{min-height:44px}header.bar .b.marcha{min-height:44px}header.bar .kpis{height:auto;overflow-y:hidden}}
+@media (max-width:900px){.fi{touch-action:pan-x}.aula :is(input:not([type=checkbox],[type=radio],[type=range]),select){font-size:16px!important}.campos input{width:82px;height:44px}.aula select{min-height:44px}header.bar .b.marcha{min-height:44px}header.bar .kpis{height:auto;overflow-y:hidden}}
+@media (pointer:coarse){.aula :is(input:not([type=checkbox],[type=radio],[type=range]),select){font-size:16px!important}}
 @media (max-width:900px) and (max-height:480px){.esc{min-height:min(340px,100dvh)}}
 @media (min-width:481px) and (max-width:900px){header.bar .guardado{order:8;flex:1 0 100%}header.bar h1{flex-basis:230px}header.bar .b.marcha{flex-basis:150px}}
 </style><style>#modos,#hola,#bMarcha,.cambio{display:none!important}#lienzo{touch-action:none}#bMas,#bMen{display:inline-block!important}.nx-lienzo2d-caja svg{display:block}</style></head><body>
@@ -370,7 +402,7 @@ button,summary,.pin{touch-action:manipulation}.fi{touch-action:pan-y}
   <div class="dicho"><div class="dice" id="dice" role="status" aria-live="polite" hidden></div></div>
   <section class="propio" id="propio" hidden></section>
   <section class="guia" id="guia" aria-label="Qué hace falta y colores de las tuberías" hidden></section>
-  <aside><div class="modos" id="modos"><button type="button" data-m="leccion">Lecciones</button><button type="button" data-m="averia">Averías</button><button type="button" data-m="libre">Libre</button></div><div id="panel"></div><p class="version">Versión 902f9b6</p></aside>
+  <aside><div class="modos" id="modos"><button type="button" data-m="leccion">Lecciones</button><button type="button" data-m="averia">Averías</button><button type="button" data-m="libre">Libre</button></div><div id="panel"></div><p class="version">Versión 976bf0c</p></aside>
 </div>
 <script>
 (function (root, factory) {
@@ -980,6 +1012,21 @@ button,summary,.pin{touch-action:manipulation}.fi{touch-action:pan-y}
     return clon(o.r.actuaciones.filter((x) => x.estado === "terminada")).sort((x, y) => String(x.terminada || x.fecha).localeCompare(String(y.terminada || y.fecha)))
       .map((x) => ({ id: x.id, tipo: x.tipo, nombre: TIPOS[x.tipo], terminada: x.terminada || x.fecha, titular: x.titular, listas: x.materiales, partes: x.partes }));
   }
+  function presupuestoTerminada(actId, clave) {
+    const a = alm(), id = a && a.getItem(ACTUAL), e = id && esqueletoAbierta(a, id), x = e && e.actuaciones.find((y) => y.id === actId && y.estado === "terminada");
+    return x && typeof x.partes[clave] === "string" ? x.partes[clave] : null;
+  }
+  function guardarTerminada(actId, clave, texto, antes) {
+    const a = alm();
+    if (!a || ![PRESUPUESTO, ...Object.values(PRESUPUESTO_DE)].includes(clave) || !archivar()) return false;
+    const id = a.getItem(ACTUAL), e = clon(esqueletoAbierta(a, id)), x = e && e.actuaciones.find((y) => y.id === actId && y.estado === "terminada");
+    if (!x) return false;
+    if ((x.partes[clave] ?? null) !== antes) return "otra";
+    if (antes !== null && !hechoDespues(antes)) return false;
+    x.partes[clave] = texto;
+    try { apuntarAbierta(a, id, e, new Date().toISOString()); return true; } catch (err) { return false; }
+  }
+  function hechoDespues(t) { try { return JSON.parse(t).datos.despues === true; } catch (e) { return false; } }
   function instalacionDe(id) { const a = alm(), r = a && obraDe(a, id); return r ? clon(r.instalacion) : null; }
   function fichaActual() {
     try { const a = alm(), id = a && a.getItem(ACTUAL), I = Inst(), i = id && I ? instalacionDe(id) : null; return i ? I.fichaDe(i) : null; } catch (e) { return null; }
@@ -1106,7 +1153,7 @@ button,summary,.pin{touch-action:manipulation}.fi{touch-action:pan-y}
       taparPagina(document, obras().some((o) => o.id === obraId), sucio, () => { saliendo = true; });
       window.dispatchEvent(new CustomEvent("nexell-otra-obra"));
     }
-    const escrito = () => { try { return almacen ? almacen.getItem(op.clave) : null; } catch (e) { return null; } };
+    const escrito = () => { try { return !almacen ? null : op.terminada ? presupuestoTerminada(op.terminada, op.clave) : almacen.getItem(op.clave); } catch (e) { return null; } };
     const datosDe = (raw) => { try { const o = JSON.parse(raw); return o && o.formato === FORMATO && o.datos ? o : null; } catch (e) { return null; } };
     function ajeno() {
       const raw = escrito();
@@ -1150,6 +1197,7 @@ button,summary,.pin{touch-action:manipulation}.fi{touch-action:pan-y}
     let tocada = false;
     const soloMirando = () => {
       if (tocada || !op.obra || !almacen) return false;
+      if (op.terminada) return true;
       try {
         if (almacen.getItem(op.clave) !== null) return false;
         const id = almacen.getItem(ACTUAL), r = id && obraDe(almacen, id);
@@ -1184,7 +1232,12 @@ button,summary,.pin{touch-action:manipulation}.fi{touch-action:pan-y}
         const ins = typeof NexellInstalacion !== "undefined" ? NexellInstalacion.foto(op.clave) : null;
         if (ins) pv.instalacion = ins;
         const raw = JSON.stringify(pv);
-        almacen.setItem(op.clave, raw); visto = raw;
+        if (op.terminada) {
+          const r = guardarTerminada(op.terminada, op.clave, raw, visto);
+          if (r === "otra") { otra = true; clearTimeout(temporizador); pintar(); return false; }
+          if (!r) throw new Error("no cabe");
+        } else almacen.setItem(op.clave, raw);
+        visto = raw;
       } catch (e) { falloPropio = true; pintar(); return false; }
       clearTimeout(temporizador);
       falloPropio = false; sucio = false; soloAMano = false; otra = false; noRecuperada = false; guardadoEn = ahora; pintar();
@@ -1201,7 +1254,7 @@ button,summary,.pin{touch-action:manipulation}.fi{touch-action:pan-y}
     function leerGuardado() {
       if (!almacen) return null;
       let raw = null;
-      try { raw = almacen.getItem(op.clave); } catch (e) { return null; }
+      raw = escrito();
       if (raw === null) return null;
       try {
         const o = JSON.parse(raw);
@@ -1412,7 +1465,7 @@ button,summary,.pin{touch-action:manipulation}.fi{touch-action:pan-y}
     b.addEventListener("click", () => { pintarLista(antes() ? "" : "Los últimos cambios de esta obra no se han podido guardar todavía."); if (typeof d.showModal === "function") d.showModal(); else d.setAttribute("open", ""); });
   }
   if (typeof window !== "undefined") alm();
-  return { VERSION, FORMATO, FORMATO_OBRA, TIPOS, CLAVES_OBRA, actuaciones, desplegar, empezarActuacion, terminarActuacion, instalacionDe, fichaActual, terminadas, PRESUPUESTO_DE, PAGINA_DE_TIPO, LANZADOR, crear, hora, limpia, archivar, obras, nuevaObra, abrirObra, borrarObra,
+  return { VERSION, FORMATO, FORMATO_OBRA, TIPOS, CLAVES_OBRA, actuaciones, desplegar, empezarActuacion, terminarActuacion, instalacionDe, fichaActual, terminadas, guardarTerminada, PRESUPUESTO_DE, PAGINA_DE_TIPO, LANZADOR, crear, hora, limpia, archivar, obras, nuevaObra, abrirObra, borrarObra,
     copiaDe, recuperarCopia, parteBuena, comprobador, ocupado, lanzadorDeEstaPestana, taparPagina, borraALos7Dias, almacenFijo };
 });
 (function (root, factory) {
@@ -1425,6 +1478,7 @@ button,summary,.pin{touch-action:manipulation}.fi{touch-action:pan-y}
   const DIRECCION = ["tipo_via", "via", "numero", "bloque", "portal", "escalera", "piso", "puerta", "localidad", "provincia", "cp"];
   const EMPLAZAMIENTO = [...DIRECCION, "referencia_catastral"];
   const TITULAR = ["tipo_persona", "nif", "nombre", "apellido1", "apellido2", "movil", "telefono", "correo", "misma_direccion"];
+  const REPRESENTANTE = ["tipo_persona", "nif", "nombre", "apellido1", "apellido2"];
   const USOS = ["dormitorio", "estar", "cocina", "bano", "paso", "exterior", "mixto"];
   const MAX_ESTANCIAS = 500;
   const MAX_MATERIALES = 300;
@@ -1444,6 +1498,8 @@ button,summary,.pin{touch-action:manipulation}.fi{touch-action:pan-y}
     const t = limpiar(d && d.titular, TITULAR);
     const dir = limpiar(d && d.titular && d.titular.direccion, DIRECCION);
     if (!vacio(dir) && t.misma_direccion === "no") t.direccion = dir;
+    const rep = limpiar(d && d.titular && d.titular.representante, REPRESENTANTE);
+    if (rep.nif || rep.nombre || rep.apellido1) t.representante = rep;
     const e = limpiar(d && d.emplazamiento, EMPLAZAMIENTO);
     const titularReal = Object.keys(t).some((k) => k !== "misma_direccion" && k !== "tipo_persona");
     const n = { titular: titularReal ? t : {}, emplazamiento: e, estancias: limpiarEstancias(d && d.estancias) };
@@ -1528,9 +1584,12 @@ button,summary,.pin{touch-action:manipulation}.fi{touch-action:pan-y}
       return r;
     } catch (e) { return null; }
   }
-  function conservar(n, previa, sinCasilla, misma) {
+  function conservar(n, previa, sinCasilla, misma, declaraRep) {
     if (!previa) return n;
     sinCasilla = sinCasilla || {};
+    const q = (s) => txt(s).toUpperCase().replace(/[\s.\-]/g, ""), ta = n.titular, tp = previa.titular;
+    const mismoTitular = ta.nif && tp.nif ? q(ta.nif) === q(tp.nif) : !!q(ta.nombre) && q(ta.nombre) === q(tp.nombre) && q(ta.apellido1) === q(tp.apellido1);
+    if (!declaraRep && !ta.representante && tp.representante && mismoTitular) ta.representante = tp.representante;
     const pon = (dest, orig, claves) => { for (const k of claves || []) if (!dest[k] && orig && orig[k]) dest[k] = orig[k]; };
     pon(n.emplazamiento, previa.emplazamiento, sinCasilla.emplazamiento);
     pon(n.titular, previa.titular, sinCasilla.titular);
@@ -1563,11 +1622,12 @@ button,summary,.pin{touch-action:manipulation}.fi{touch-action:pan-y}
     }
     if (sinDatos(n) && previa && !sinDatos(previa)) return false;
     const abierta = esLaAbierta(previa), soloEsquema = previa && sinDatos(previa) && !abierta;
+    const declaraRep = !!(datos && datos.titular && typeof datos.titular.representante === "object" && datos.titular.representante);
     const espera = abierta && PENDIENTE[desde] && PENDIENTE[desde] === huellaId(n);
     if (!espera) delete PENDIENTE[desde];
     const misma = abierta || (previa && !soloEsquema && mismaObra(n, previa, sinCasilla));
-    if (abierta) n = conservar(n, previa, sinCasilla, true);
-    else if (previa && (soloEsquema ? previa.desde === desde : misma)) n = conservar(n, previa, sinCasilla);
+    if (abierta) n = conservar(n, previa, sinCasilla, true, declaraRep);
+    else if (previa && (soloEsquema ? previa.desde === desde : misma)) n = conservar(n, previa, sinCasilla, false, declaraRep);
     const rc = datos && datos.emplazamiento && Object.prototype.hasOwnProperty.call(datos.emplazamiento, "referencia_catastral");
     if (misma && !rc && previa.emplazamiento.referencia_catastral && !n.emplazamiento.referencia_catastral) n.emplazamiento.referencia_catastral = previa.emplazamiento.referencia_catastral;
     if (soloEsquema && previa.desde === desde && desde !== "termico" && !n.unifilar && previa.unifilar) n.unifilar = previa.unifilar;
@@ -1620,13 +1680,15 @@ button,summary,.pin{touch-action:manipulation}.fi{touch-action:pan-y}
   const ROTULO = { nif: "NIF", nombre: "nombre", apellido1: "primer apellido", apellido2: "segundo apellido",
     movil: "móvil", telefono: "teléfono", correo: "correo", via: "vía", numero: "número", bloque: "bloque",
     portal: "portal", escalera: "escalera", piso: "piso", puerta: "puerta", cp: "código postal", referencia_catastral: "referencia catastral" };
-  function distintos(x, y, sinCasilla) {
+  function distintos(x, y, sinCasilla, conRepresentante) {
     const a = normalizar(x), b = normalizar(y), sc = sinCasilla || {}, r = [];
     const n = (s) => txt(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[\s.\-]/g, "");
     const igual = (k, x, y) => (k === "correo" ? txt(x).toLowerCase() === txt(y).toLowerCase() : n(x) === n(y));
     const mira = (da, db, claves, fuera) => { for (const k of claves) if (ROTULO[k] && !(fuera || []).includes(k) && da[k] && db[k] && !igual(k, da[k], db[k])) r.push(ROTULO[k]); };
     mira(a.titular, b.titular, TITULAR, sc.titular);
     mira(a.emplazamiento, b.emplazamiento, EMPLAZAMIENTO, sc.emplazamiento);
+    const ra = a.titular.representante, rb = b.titular.representante;
+    if (conRepresentante && (rb ? ["nif", "nombre", "apellido1", "apellido2"].some((k) => rb[k] && !igual(k, (ra || {})[k], rb[k])) : !!ra)) r.push("representante");
     return r;
   }
   function resumen(o) {
@@ -1679,6 +1741,7 @@ button,summary,.pin{touch-action:manipulation}.fi{touch-action:pan-y}
     const mezcla = (solo, ahora) => {
       const m = normalizar(op.leer()), b = normalizar(ahora), t = { ...m.titular };
       if (solo !== "direccion") for (const k of Object.keys(b.titular)) if (k !== "direccion") t[k] = b.titular[k];
+      if (solo !== "direccion" && op.representante === true && !b.titular.representante) delete t.representante;
       if (solo !== "direccion" && (b.titular.direccion || b.titular.misma_direccion === "no")) {
         const fd = new Set((op.sinCasilla && op.sinCasilla.direccion) || []), md = m.titular.direccion || {}, bd = b.titular.direccion || {}, d = {};
         for (const k of DIRECCION) { const v = fd.has(k) ? md[k] : bd[k]; if (v) d[k] = v; }
@@ -1688,9 +1751,9 @@ button,summary,.pin{touch-action:manipulation}.fi{touch-action:pan-y}
       for (const k of EMPLAZAMIENTO) { const v = fuera.has(k) ? m.emplazamiento[k] : b.emplazamiento[k]; if (v) e[k] = v; }
       return { ...ahora, titular: t, emplazamiento: e };
     };
-    const traerMisma = (solo) => () => { delete PENDIENTE[op.desde]; const ahora = leer() || act; op.poner(mezcla(solo, ahora), { misma: true }); const est = conEstancias(ahora); op.cambio();
+    const traerMisma = (solo) => () => { delete PENDIENTE[op.desde]; const ahora = leer() || act; op.poner(mezcla(solo, ahora), { misma: true, ...(solo ? { solo } : {}) }); const est = conEstancias(ahora); op.cambio();
       if (op.nota || est) avisar(op.caja, (est.trim() + " " + (op.nota || "")).trim()); };
-    const cambiados = op.misma ? [] : distintos(mia, act, op.sinCasilla);
+    const cambiados = op.misma ? [] : distintos(mia, act, op.sinCasilla, op.representante === true);
     if (op.misma ? op.misma(act) : (cambiados.length === 0 && mismaObra(mia, act, op.sinCasilla))) {
       const est = conEstancias();
       if (est) { op.cambio(); avisar(op.caja, `De la obra activa (${origen(act)}).` + est); }
@@ -1714,7 +1777,7 @@ button,summary,.pin{touch-action:manipulation}.fi{touch-action:pan-y}
     avisar(op.caja, `La obra activa (${origen(act)}) es otra: ${resumen(act) || "otro titular o dirección"}.`, "Usar sus datos", traer);
     return "distinta";
   }
-  return { CLAVE, FORMATO, DIRECCION, EMPLAZAMIENTO, TITULAR, USOS, nuevoId, leer, publicar, olvidar, mismaObra, identificada, distintos, resumen, alAbrir, avisar, normalizar, centimetros, juntaDe };
+  return { CLAVE, FORMATO, DIRECCION, EMPLAZAMIENTO, TITULAR, REPRESENTANTE, USOS, nuevoId, leer, publicar, olvidar, mismaObra, identificada, distintos, resumen, alAbrir, avisar, normalizar, centimetros, juntaDe };
 });
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();
@@ -1812,6 +1875,7 @@ button,summary,.pin{touch-action:manipulation}.fi{touch-action:pan-y}
     if (!datos["derivacion.seccion"]) datos["derivacion.seccion"] = { v: lleno(dv.s_mm2) ? String(dv.s_mm2) : null, auto: true, rotulo: CAMPOS["derivacion.seccion"][1], motor: true };
     datos["derivacion.aislamiento"] = { v: lleno(dv.aislamiento) ? dv.aislamiento : null, auto: true, rotulo: OTROS_ROT["derivacion.aislamiento"], motor: true };
     datos["circuitos.recarga"] = { v: null, auto: true, rotulo: OTROS_ROT["circuitos.recarga"] };
+    datos["circuitos.cuadro"] = { v: null, auto: true, rotulo: OTROS_ROT["circuitos.cuadro"] };
     const electrico = {};
     for (const [k, v] of Object.entries(d)) if (!FUERA_DE_DATOS.includes(k)) electrico[k] = v;
     electrico.campos = {};
@@ -1823,7 +1887,7 @@ button,summary,.pin{touch-action:manipulation}.fi{touch-action:pan-y}
     "derivacion.longitud_m", "derivacion.instalacion", "derivacion.contadores", "derivacion.material", "cuadro.diferencial_a"];
   const ROT_DIF = "Calibre del menor diferencial (A)";
   const OTROS_ROT = { "derivacion.material": "Material de la derivación individual", "cuadro.diferencial_a": ROT_DIF,
-    "derivacion.aislamiento": "Aislamiento de la derivación individual", "circuitos.recarga": "Circuitos de recarga de vehículo eléctrico", "generacion.fotovoltaica": "Instalación fotovoltaica" };
+    "derivacion.aislamiento": "Aislamiento de la derivación individual", "circuitos.recarga": "Circuitos de recarga de vehículo eléctrico", "circuitos.cuadro": "Circuitos del cuadro, tras el aumento de potencia", "generacion.fotovoltaica": "Instalación fotovoltaica" };
   const SUMINISTRO = { "1": "Monofásico", "3": "Trifásico" };
   const suministroDe = (v) => (Object.entries(SUMINISTRO).find(([k, t]) => String(v).trim() === k || String(v).trim() === t) || [])[0];
   function traduce(datos) {
@@ -1836,9 +1900,15 @@ button,summary,.pin{touch-action:manipulation}.fi{touch-action:pan-y}
     return datos;
   }
   function deAumento(pv, instalacion) {
-    const d = esObj(pv) && esObj(pv.datos) && esObj(pv.datos.despues) ? pv.datos.despues : {}, datos = {}, antes = esObj(instalacion) && esObj(instalacion.datos) ? instalacion.datos : {};
+    const d = esObj(pv) && esObj(pv.datos) && esObj(pv.datos.despues) ? pv.datos.despues : {}, datos = {};
     const rot = (k) => (CAMPOS[k] || MOTOR[k] || [null, OTROS_ROT[k] || k])[1];
     for (const k of DEL_AUMENTO) if (lleno(d[k])) datos[k] = { v: typeof d[k] === "string" ? d[k].trim() : d[k], auto: false, rotulo: rot(k) };
+    const q = d.cuadro, k = "circuitos.cuadro", antes = esObj(instalacion) && esObj(instalacion.datos) ? instalacion.datos : {};
+    if (esObj(q) && Array.isArray(q.circuitos) && q.circuitos.length) {
+      const previo = esObj(antes[k]) && esObj(antes[k].v) ? antes[k].v.indices : null, ahora = esObj(q.indices) ? q.indices : {}, rec = esObj(antes["circuitos.recarga"]) && Array.isArray(antes["circuitos.recarga"].v) ? antes["circuitos.recarga"].v.length : 0;
+      const indices = previo ? Object.fromEntries(Object.entries(previo).filter(([, n]) => ahora[n]).map(([i, n]) => [i, ahora[n]])) : ahora;
+      datos[k] = { v: JSON.parse(JSON.stringify({ circuitos: q.circuitos, diferenciales: Array.isArray(q.diferenciales) ? q.diferenciales : [], indices, recargas: Math.min(rec, Number(q.recargas) || 0) })), auto: true, rotulo: rot(k), motor: true };
+    }
     const dif = esObj(datos["cuadro.diferencial_a"]) ? Number(datos["cuadro.diferencial_a"].v) : 0, r = esObj(antes["circuitos.recarga"]) ? antes["circuitos.recarga"] : {}, corto = (c) => esObj(c) && esObj(c._diferencial) && Number(c._diferencial.in_a) < dif;
     const vivienda = esObj(instalacion) && esObj(instalacion.ficha) && esObj(instalacion.ficha.instalacion) && instalacion.ficha.instalacion.tipo === "VIVIENDA";
     if (vivienda && dif > 0 && Array.isArray(r.v) && r.v.some(corto)) datos["circuitos.recarga"] = { v: r.v.map((c) => (corto(c) ? { ...c, _diferencial: { ...c._diferencial, in_a: dif } } : c)), auto: true, rotulo: OTROS_ROT["circuitos.recarga"], motor: true };
@@ -1883,7 +1953,15 @@ button,summary,.pin{touch-action:manipulation}.fi{touch-action:pan-y}
       if (ais) pon("di", "_instalacion", `${como}|${ais}`); else if (f.di) delete f.di._instalacion;
     }
     pon("tierra", "electrodos", n("tierra.electrodos")); pon("tierra", "linea_enlace_seccion_mm2", n("tierra.linea_enlace_mm2"));
-    const rec = esObj(d["circuitos.recarga"]) && Array.isArray(d["circuitos.recarga"].v) ? d["circuitos.recarga"].v : [];
+    const q = esObj(d["circuitos.cuadro"]) && esObj(d["circuitos.cuadro"].v) ? JSON.parse(JSON.stringify(d["circuitos.cuadro"].v)) : null;
+    if (q) {
+      f.circuitos = q.circuitos;
+      if (!esObj(f.cuadro)) f.cuadro = {};
+      if (q.diferenciales.length) f.cuadro.diferenciales = q.diferenciales; else delete f.cuadro.diferenciales;
+      for (const s of Array.isArray(f.subcuadros) ? f.subcuadros : []) { const a = esObj(s) ? s.alimentado_desde : null; if (esObj(a) && a.cuadro === "CG" && q.indices[a.circuito]) a.circuito = q.indices[a.circuito]; }
+      if (esObj(f.fotovoltaica) && q.indices[f.fotovoltaica.circuito]) f.fotovoltaica.circuito = q.indices[f.fotovoltaica.circuito];
+    }
+    const rec = (esObj(d["circuitos.recarga"]) && Array.isArray(d["circuitos.recarga"].v) ? d["circuitos.recarga"].v : []).slice(q ? q.recargas : 0);
     if (rec.length) {
       f.circuitos = Array.isArray(f.circuitos) ? f.circuitos : [];
       for (const x of JSON.parse(JSON.stringify(rec))) {
@@ -1903,6 +1981,64 @@ button,summary,.pin{touch-action:manipulation}.fi{touch-action:pan-y}
     if (esObj(f.instalacion)) for (const k of FICHA_INST_FUERA) delete f.instalacion[k];
     return f;
   }
+  const EQUIPO = { C8: "calef", C9: "aa", C10: "secad", C11: "auto" }, DE_ESTANCIAS = ["C1", "C2", "C3", "C4", "C5"];
+  function cuadroAlElectrico(ins, datos, campos) {
+    const v = esObj(ins.datos) && esObj(ins.datos["circuitos.cuadro"]) ? ins.datos["circuitos.cuadro"].v : null;
+    if (!esObj(v) || !Array.isArray(v.circuitos)) return;
+    const antes = (esObj(ins.ficha) && Array.isArray(ins.ficha.circuitos) ? ins.ficha.circuitos : []).map((c) => String((esObj(c) && c.nombre) || "").trim()), idx = esObj(v.indices) ? v.indices : {};
+    const codigo = (t) => { const m = /^C\s?(\d{1,2}(?:\.\d+)?)(?=\s|\(|$)/.exec(t); return m ? "C" + m[1] : null; }, nombre = (f) => String(f.nombre || "").trim();
+    const recarga = (t) => /^C\s?13\b/.test(t) || /recarga/i.test(t), num = (x) => (typeof x === "number" && Number.isFinite(x) && x > 0 ? x : null);
+    const w = (f) => num(f._P_W) ?? (num(f.P_calc_kW) ? Math.round(f.P_calc_kW * 1000) : null), fases = (f) => (f.U_V === 400 ? 3 : 1);
+    const quedan = new Set(Object.values(idx)), nuevas = v.circuitos.filter((f, i) => esObj(f) && !quedan.has(i + 1) && !recarga(nombre(f)));
+    const de = (i) => { const n = idx[i + 1]; return n && esObj(v.circuitos[n - 1]) ? v.circuitos[n - 1] : null; };
+    const obj = (k) => (datos[k] = esObj(datos[k]) ? datos[k] : {}), largos = obj("largos"), pot = obj("potencias"), cable = obj("cable");
+    const mide = (id, f) => { if (num(f.L_max_m)) largos[id] = f.L_max_m; if (num(f.conductores_seccion)) cable[id] = f.conductores_seccion; };
+    const marca = (id, si) => { campos[id] = { v: si, auto: null }; };
+    if (esObj(campos.tipo) && campos.tipo.v === "local") {
+      const EQ = { "Calefacción": ["C8", "calef"], "Aire acondicionado": ["C9", "aa"] }, usados = new Set(), sale = [], viejo = { largos: { ...largos }, cable: { ...cable }, fasesUser: { ...obj("fasesUser") }, motivosL: { ...obj("motivosL") } };
+      antes.forEach((t, i) => {
+        const f = de(i), eq = EQ[t], j = (Array.isArray(datos.locales) ? datos.locales : []).findIndex((c, k) => !usados.has(k) && esObj(c) && String(c.nombre || "").trim() === t);
+        if (j >= 0) { usados.add(j); sale.push([j, f]); }
+        else if (eq && esObj(campos[eq[1]]) && campos[eq[1]].v === true) { if (!f) marca(eq[1], false); else { if (w(f)) pot[eq[0]] = w(f); mide("L" + eq[0], f); } }
+      });
+      (Array.isArray(datos.locales) ? datos.locales : []).forEach((c, k) => { if (!usados.has(k)) sale.push([k, undefined]); });
+      sale.sort((a, b) => a[0] - b[0]);
+      const lista = sale.filter(([, f]) => f !== null).concat(nuevas.map((f) => [-1, f])), previas = Array.isArray(datos.locales) ? datos.locales : [];
+      for (const m of Object.keys(viejo)) for (const k of Object.keys(datos[m])) if (/^L\d+$/.test(k)) delete datos[m][k];
+      datos.locales = lista.map(([j, f], i) => {
+        const id = `L${i + 1}`;
+        if (j >= 0) for (const m of Object.keys(viejo)) if (`L${j + 1}` in viejo[m]) datos[m][id] = viejo[m][`L${j + 1}`];
+        if (!f) return previas[j];
+        mide(id, f);
+        return { ...(j >= 0 ? previas[j] : {}), nombre: nombre(f) || `Circuito ${i + 1}`, uso: f._uso === "alumbrado" ? "alum" : "otros", P: w(f), fases: fases(f) };
+      });
+      return;
+    }
+    const mios = (Array.isArray(datos.aumCirc) ? datos.aumCirc : []).filter(esObj), fuera = new Set(Array.isArray(datos.aumFuera) ? datos.aumFuera : []), listo = [];
+    const texto = (x) => (/^C/.test(x.id) ? `${x.id} ${x.nombre}` : x.nombre), pon = (id, f) => { const t = nombre(f), c = codigo(t); mide(id, f);
+      return { id, nombre: (c ? t.replace(/^C\s?\d{1,2}(?:\.\d+)?\s*/, "") : t) || "Circuito", P: w(f), In: num(f.fusible_o_PIA_A), fases: fases(f) }; };
+    const suma = {};
+    antes.forEach((t, i) => {
+      if (recarga(t)) return;
+      const f = de(i), mio = mios.find((x) => texto(x) === t), c = codigo(t);
+      if (mio) { if (f) listo.push(pon(mio.id, f)); return; }
+      if (!c) return;
+      const b = c.split(".")[0];
+      if (f) { mide(c, f); if (["C8", "C9", "C11"].includes(b)) suma[b] = (suma[b] || 0) + (w(f) || 0); }
+      else if (EQUIPO[b]) { if (!(b in suma)) suma[b] = 0; }
+      else fuera.add(c);
+    });
+    for (const [b, p] of Object.entries(suma)) if (p > 0) pot[b] = p; else { marca(EQUIPO[b], false); delete pot[b]; }
+    let n = mios.reduce((m, x) => Math.max(m, Number((/^X(\d+)$/.exec(x.id) || [])[1]) || 0), 0);
+    for (const f of nuevas) {
+      const c = codigo(nombre(f));
+      if (c) fuera.delete(c);
+      if (c && DE_ESTANCIAS.includes(c)) mide(c, f);
+      else if (c && EQUIPO[c]) { marca(EQUIPO[c], true); if (c !== "C10" && w(f)) pot[c] = w(f); mide(c, f); }
+      else listo.push(pon(c || `X${++n}`, f));
+    }
+    datos.aumCirc = listo; datos.aumFuera = [...fuera];
+  }
   function parteElectrico(tipo, instalacion, ahora) {
     if (!["electrica", "ampliacion", "aumento_potencia"].includes(tipo)) return null;
     const ins = esObj(instalacion) ? instalacion : {}, previo = esObj(ins.electrico) && esObj(ins.electrico.datos) ? ins.electrico.datos : {};
@@ -1916,12 +2052,15 @@ button,summary,.pin{touch-action:manipulation}.fi{touch-action:pan-y}
     }
     const rec = esObj(ins.datos) && esObj(ins.datos["circuitos.recarga"]) ? ins.datos["circuitos.recarga"].v : null;
     if (Array.isArray(rec) && rec.length) { campos.irve = { v: true, auto: null }; if (lleno(rec[0].L_max_m)) campos.lrecarga = { v: String(rec[0].L_max_m), auto: null }; }
+    cuadroAlElectrico(ins, datos, campos);
     const hechos = esObj(ins.ficha) && Array.isArray(ins.ficha.circuitos) ? ins.ficha.circuitos.map((c) => String((esObj(c) && c.nombre) || "")) : [];
     for (const c of ["C4", "C5"]) if (hechos.some((t) => t.startsWith(c + "."))) campos["des" + c] = { v: "ramas", auto: null }; else if (hechos.some((t) => t.trim() === c || t.startsWith(c + " "))) campos["des" + c] = { v: "comun", auto: null };
     for (const [id, v] of Object.entries(DE_TIPO[tipo] || {})) campos[id] = { v, auto: null };
     const pmax = esObj(ins.datos) ? ins.datos["instalacion.potencia_max_kw"] : null;
     const pnum = esObj(pmax) ? (typeof pmax.v === "number" ? pmax.v : typeof pmax.v === "string" && /^\d+([.,]\d+)?$/.test(pmax.v.trim()) ? Number(pmax.v.trim().replace(",", ".")) : null) : null;
     if ((tipo === "ampliacion" || tipo === "aumento_potencia") && pnum != null) campos["ob-porig"] = { v: String(pnum), auto: null };
+    const dato = (k) => (esObj(ins.datos) && esObj(ins.datos[k]) ? ins.datos[k].v : null), pi = { s: Number(dato("derivacion.seccion")), m: Number(String(dato("derivacion.longitud_m") ?? "").replace(",", ".")), como: dato("derivacion.instalacion"), ais: dato("derivacion.aislamiento") };
+    if (tipo !== "electrica" && pi.s > 0 && pi.m > 0 && pi.como && dato("derivacion.material") !== "Al") datos.diPuesta = { ...pi, ais: pi.ais || (pi.como === "ENT" ? "XLPE" : (esObj(campos.ais) && campos.ais.v) || "PVC") }; else delete datos.diPuesta;
     datos.campos = campos;
     if (!Object.keys(campos).length && Object.keys(datos).length === 1) return null;
     return JSON.stringify({ formato: 1, guardado: ahora, datos });
@@ -2291,6 +2430,55 @@ const NexellCierre = (() => {
   return { situacion, rotulo, borrador, nombre, lista, vacias };
 })();
 if (typeof module !== "undefined") module.exports = NexellCierre;
+const NexellPresentar = (() => {
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const dia = (f) => String(f || "").split("-").reverse().join("/");
+  const ROTULO = { hecho: "Hecho", borrador: "En borrador", datos: "Datos listos para copiar", datos_incompletos: "Datos para copiar, incompletos", listo: "Datos completos", incompleto: "Faltan datos", sin_confirmar: "Sin confirmar", falta: "Te falta", segun: "Según la obra", no_procede: "No hace falta en este cambio" };
+  const enlace = (u, t) => (/^https?:\/\//.test(u || "") ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)}</a>` : "");
+  const fuente = (d, t) => (d.enlace ? ` <small>${enlace(d.enlace, t || "Fuente oficial")}, comprobado el ${esc(dia(d.leido))}</small>` : "");
+  const punto = (s) => (s && !/[.:!?]$/.test(s) ? `${s}.` : s || "");
+  const pendiente = (d) => ("pendiente" in d ? ` <span class="nx-pend"><b>Pendiente.</b>${d.pendiente ? ` ${esc(d.pendiente)}` : ""}</span>` : "");
+  const supuesto = (d) => (d.supuesto ? ' <span class="nx-pend"><b>SUPUESTO:</b> el del trámite general.</span>' : "");
+  const fila = (t, x) => `<dt>${esc(t)}</dt><dd>${x}</dd>`;
+  const campo = (d) => `${esc(punto(d.texto))}${pendiente(d)}${supuesto(d)}`;
+  function donde(d) {
+    const entrar = Object.entries(d.entrar || {}).map(([n, u]) => enlace(u, `Entrar en ${n}`)).filter(Boolean).join(" · ");
+    return `${campo(d)}${entrar ? `<br>${entrar}` : ""}${fuente(d, "Trámite oficial")}`;
+  }
+  function tasa(t) {
+    if (t.no_hay) return `No hay. ${esc(t.no_hay)}${fuente(t)}`;
+    if (!t.importes) return `${pendiente(t)}${fuente(t)}`.trim();
+    const l = `<ul>${t.importes.map((i) => `<li>${esc(i.concepto)}: <b>${esc(i.euros)}</b></li>`).join("")}</ul>`;
+    return (t.supuesto ? '<span class="nx-pend"><b>SUPUESTO:</b> la del trámite eléctrico general; no consta una propia.</span> ' : "")
+      + `<span class="${t.confirmada ? "" : "nx-pend"}">${esc(t.anio)}</span>${t.pendiente ? pendiente(t) : ""}`
+      + (t.importes.length > 3 ? `<details><summary>Ver los ${t.importes.length} importes</summary>${l}</details>` : l)
+      + `${t.nota ? `<p>${esc(t.nota)}</p>` : ""}<p>${esc(punto(t.norma))}${fuente(t)}</p>${t.vigencia ? `<p>${esc(punto(t.vigencia.texto))}${fuente(t.vigencia)}</p>` : ""}`;
+  }
+  function lista(l, varias) {
+    const t = varias ? `<h5>${l.con_proyecto ? "Si va con proyecto" : "Si va sin proyecto"}</h5>` : "";
+    const li = l.documentos.map((d) => (d.estado === "nota" ? `<li class="nota">${esc(d.texto)}</li>`
+      : `<li class="${esc(d.estado)}"><span>${esc(d.texto)}${d.cita ? ` <small>(${esc(d.cita)})</small>` : ""}</span><b>${ROTULO[d.estado]}</b></li>`)).join("");
+    return `${t}${li ? `<ul class="nx-pres-docs">${li}</ul>` : ""}<p>${pendiente(l)}${fuente(l, "Lista oficial")}</p>`;
+  }
+  function tramite(t) {
+    const varias = t.listas.length > 1;
+    return `<div class="nx-pres-t"><h4>${esc(t.rotulo)}${t.no_se_presenta ? `: ${esc(t.no_se_presenta)}` : ""}</h4>`
+      + (t.no_se_presenta ? "" : `<p>${esc(t.nombre)}</p>`)
+      + t.reglas.map((r) => `<p>${esc(r.texto)}${fuente(r, "Norma")}</p>`).join("")
+      + (varias ? `<p class="nx-pend">${t.via === "no_casan" ? "Hay dos datos que no casan: corrige uno para saber si esta obra va con proyecto." : "Falta un dato para saber si esta obra va con proyecto."}</p>` : "")
+      + (t.donde ? `<dl>${fila("Dónde", donde(t.donde))}${fila("Quién", campo(t.quien) + fuente(t.quien))}${fila("Con qué se entra", campo(t.identificacion) + fuente(t.identificacion))}${fila("Tasa", tasa(t.tasa))}</dl>` : "")
+      + `<h5>Documentos</h5>${t.listas.map((l) => lista(l, varias)).join("")}`
+      + (t.ademas.length ? `<p>La app ${t.generado === false ? "prepara" : "ha hecho"}${t.hay_lista ? " también" : ""}: ${esc(t.ademas.join("; "))}.${t.hay_lista ? " No tiene su propia línea aquí: mira en la lista oficial si hay que adjuntarlo o tenerlo." : ""}</p>` : "")
+      + (t.ojo || []).map((o) => `<p class="nx-ojo">${o.supuesto ? '<b>SUPUESTO.</b> ' : ""}${esc(punto(o.texto))}${pendiente(o)}${fuente(o)}</p>`).join("") + "</div>";
+  }
+  function html(p) {
+    if (!p) return "";
+    if (p.estado !== "ok") return `<section class="nx-pres"><h3>Cómo se presenta</h3><p class="nx-pend">${esc(p.pregunta)}.</p></section>`;
+    return `<section class="nx-pres"><h3>Cómo se presenta en ${esc(p.comunidad)}</h3>${p.aviso ? `<p class="nx-pend">${esc(p.aviso)}</p>` : ""}${p.tramites.map(tramite).join("")}</section>`;
+  }
+  return { html };
+})();
+if (typeof module !== "undefined") module.exports = NexellPresentar;
 (function (root) {
   "use strict";
   const RE = /^[-+]?(\d+([.,]\d*)?|[.,]\d+)$/;
@@ -2691,6 +2879,35 @@ const NexellEstado = (() => {
   }
   const sinLugar = (dir, lugar, cita) => (lugar.estado === "falta" && !dir.provincia && !dir.cp ? NexellComunidadObra.texto(lugar, cita) : "");
   return { pinta, limpia, sinLugar };
+})();
+const NexellPestanas = (() => {
+  const tarjetas = (v) => [...v.querySelectorAll(":scope > .pan")], botones = () => [...document.querySelectorAll(".center > .tabs.tarj .tab")], vista = (t) => document.getElementById(t.dataset.v);
+  function abre(t) {
+    for (const x of botones()) { const si = x === t; x.classList.toggle("on", si); x.setAttribute("aria-selected", String(si)); x.tabIndex = si ? 0 : -1; vista(x).classList.toggle("on", si); }
+    t.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+  function ver(n) { const v = n && n.closest(".center > .view"), t = v && botones().find((x) => vista(x) === v); if (t && !t.classList.contains("on")) abre(t); }
+  const casilla = (p, sel) => [...p.querySelectorAll(sel)].find((x) => !x.closest("[hidden], details:not([open])"));
+  function repasa() {
+    for (const t of botones()) t.hidden = tarjetas(vista(t)).every((p) => p.hidden);
+    const l = botones().filter((t) => !t.hidden); if (l.length && !l.some((t) => t.classList.contains("on"))) abre(l[0]);
+  }
+  function monta() {
+    const caja = document.querySelector(".center > .tabs.tarj"); if (!caja) return;
+    caja.addEventListener("click", (ev) => { const t = ev.target.closest(".tab"); if (!t) return; abre(t); if (caja.getBoundingClientRect().top < 0) caja.scrollIntoView({ block: "start" }); });
+    caja.addEventListener("keydown", (ev) => {
+      const d = { ArrowRight: 1, ArrowLeft: -1 }[ev.key], l = botones().filter((t) => !t.hidden); if (!d) return;
+      const t = l[(l.indexOf(ev.target.closest(".tab")) + d + l.length) % l.length]; ev.preventDefault(); abre(t); t.focus();
+    });
+    document.addEventListener("click", (ev) => {
+      const b = ev.target.closest && ev.target.closest("[data-ir-paso], #bImpresos"); if (b) ver(document.getElementById(b.id === "bImpresos" ? "bGenerar" : "p-" + b.dataset.irPaso));
+    }, true);
+    const mira = new MutationObserver(repasa); for (const t of botones()) for (const p of tarjetas(vista(t))) mira.observe(p, { attributes: true, attributeFilter: ["hidden"] });
+    for (const t of botones()) t.tabIndex = t.classList.contains("on") ? 0 : -1;
+    repasa();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", monta); else monta();
+  return { ver, casilla };
 })();
 </script>
 <script type="text/plain" id="nx3d"></script>
@@ -3384,7 +3601,7 @@ const NexellEstado = (() => {
   let E = { piezas: [], tubos: [] }, rev, rutas, modo = "libre", cual = 0, hechas = new Set(Array.isArray(guardado.hechas) ? guardado.hechas : []), libre = valido(guardado.libre) ? guardado.libre : null; const conAyuda = new Set(Array.isArray(guardado.conAyuda) ? guardado.conAyuda : []);
   let marcha = false, sel = null, origen = null, pista = 0, verSitio = false, guiada = false, verCausa = false, logrado = false, atras = [], delante = [], resalta = [], marcados = { de: null, l: [] };
   let S; try { S = (cfg.escena || NxPlano).crear($("lienzo"), { M, Z, dibujos: cfg.dibujos }); } catch (e) { console.error(e); $("esc").textContent = ""; $("esc").append(el("p", { class: "sec" }, "No se ha podido mostrar el lienzo. Recarga la página; si sigue igual, prueba con otro navegador.")); return; }
-  if (S.plano) { for (const b of document.querySelectorAll(".vista [data-v]")) b.remove(); $("lienzo").setAttribute("aria-label", "Montaje en plano. Arrastra el fondo para desplazarte y usa la rueda para acercar. Con una pieza elegida: flechas para moverla, R para girarla, Supr para borrarla."); }
+  if (S.plano) { for (const b of document.querySelectorAll(".vista [data-v]")) b.remove(); $("lienzo").setAttribute("aria-label", "Montaje en plano. Arrastra el fondo para desplazarte y usa la rueda para acercar. Sin ratón, elige y une desde «Piezas del montaje», en el panel. Con una pieza elegida: flechas para moverla, R para girarla, Supr para borrarla."); }
   let sol = false, clase = cfg.clases ? cfg.clases.lista[0][0] : null;
   const borrador = guardado.practica && typeof guardado.practica === "object" ? guardado.practica : {};
   const fechas = guardado.fechas && typeof guardado.fechas === "object" ? guardado.fechas : {};
@@ -3870,7 +4087,7 @@ const NexellEstado = (() => {
     const va = elegido ? otros(elegido) : [], ir = (k) => { sel = M.idDe(k); elegido = k; pintarSel(); centrar(); pintarSel(); };
     return el("div", { class: "bornera" }, origen && el("p", {}, `Desde ${voz(origen)}. Toca dónde va el otro extremo.`),
       [...g].sort((a, b) => Object.values(LADOS).indexOf(a[0]) - Object.values(LADOS).indexOf(b[0])).map(([t, l]) => el("div", { class: "lado", role: "group", "aria-label": t }, el("small", {}, t), el("div", {}, l.sort((a, b) => a[1].x - b[1].x).map(([k]) => { const b = p.id + "." + k, u = otros(b).length; return el("button", { type: "button", "data-k": k, class: u ? "con" : null, "aria-pressed": String(elegido === b), "aria-label": `${nom(k)}, ${u ? "unido" : "libre"}`, on: () => toca(k) }, nom(k)); })))),
-      elegido && el("div", { class: "va" }, el("b", {}, voz(elegido)), va.length ? va.map((o) => el("p", {}, "Va a " + voz(o.k), " ", boton(X.irOtro, () => ir(o.k)))) : el("p", {}, "No tiene nada unido."), !sol && boton(X.unirDesde, () => { origen = elegido; elegido = null; sel = null; pintarSel(); dice(X.tocaOtra); }, "pri")));
+      elegido && el("div", { class: "va" }, el("b", {}, voz(elegido)), va.length ? va.map((o) => el("p", {}, "Va a " + voz(o.k), " ", boton(X.irOtro, () => ir(o.k)))) : el("p", {}, "No tiene nada unido."), !sol && boton(X.unirDesde, () => { origen = elegido; elegido = null; sel = null; if (porTeclado()) abiertaLista = true; pintarSel(); dice(X.tocaOtra); aLaLista(); }, "pri")));
   }
   function bocasDe(p) {
     const l = Object.keys(M.puertos(p)); if (!l.length || sol) return null;
@@ -3879,13 +4096,15 @@ const NexellEstado = (() => {
   function desde(b) {
     if (origen && origen !== b) { const de = origen; centrar([M.idDe(de), M.idDe(b)]); return conectar(de, { boca: b }); }
     origen = b; conClase(b); elegido = null; sel = null; resalta = []; abiertaLista = true; pintarSel(); centrar([M.idDe(b)]); dice("Ahora toca la otra boca o la tubería, o búscala en «Piezas del montaje».");
-    if (document.activeElement === L && L.matches(":focus-visible") && $("puestas")) $("puestas").firstChild.focus({ preventScroll: true });
+    aLaLista();
   }
+  const porTeclado = () => document.activeElement !== document.body && document.activeElement.matches(":focus-visible");
+  const aLaLista = () => { if (document.activeElement === L && porTeclado() && $("puestas")) $("puestas").firstChild.focus({ preventScroll: true }); };
   let abiertaLista = false;
   function piezasPuestas() {
     const n = $("puestas"); if (!n) return; const foco = n.contains(document.activeElement) ? rotuloDe(document.activeElement) : null, l = E.piezas.filter((p) => p.tipo !== "te"); n.hidden = !l.length || sol; if (n.hidden) return;
     n.replaceChildren(...[el("summary", { on: () => { abiertaLista = !n.open; } }, `Piezas del montaje (${l.length})`), origen && el("p", {}, `Desde ${voz(origen)}. Elige dónde va el otro extremo.`), el("ul", {}, l.map((p) => { const f = Object.keys(M.puertos(p)).filter((k) => !otros(p.id + "." + k).length).length;
-      return el("li", {}, el("button", { type: "button", class: "ir", "aria-pressed": String(sel === p.id), on: () => verFicha(p.id) }, nombre(p), f > 0 && !(cfg.lista && modo === "averia" && !verCausa) && el("small", {}, f + " sin unir")), origen && M.idDe(origen) !== p.id && el("div", { class: "acc" }, Object.keys(M.puertos(p)).map((k) => boton(M.puertos(p)[k].rotulo, () => desde(p.id + "." + k))))); })),
+      return el("li", {}, el("button", { type: "button", class: "ir", "aria-pressed": String(sel === p.id), on: () => verFicha(p.id) }, nombre(p), f > 0 && (cfg.precision || cfg.lista) && !(cfg.lista && modo === "averia" && !verCausa) && el("small", {}, f + " sin unir")), origen && M.idDe(origen) !== p.id && el("div", { class: "acc", role: "group", "aria-label": nombre(p) }, Object.keys(M.puertos(p)).map((k) => boton(M.borne ? M.borne(p, k) : M.puertos(p)[k].rotulo, () => desde(p.id + "." + k))))); })),
       cfg.lista && !origen && E.tubos.length > 0 && el("ul", { class: "tramos" }, E.tubos.map((t) => el("li", {}, el("button", { type: "button", class: "ir", "aria-pressed": String(sel === t.id), on: () => verFicha(t.id) }, `Tubería ${t.id}`, el("small", {}, extremos(t).join(" → "))))))].filter(Boolean));
     n.open = abiertaLista; if (foco) enfoca(n, foco);
   }
@@ -3917,7 +4136,7 @@ const NexellEstado = (() => {
     const res = lect.length > 0 && lecturas(lect);
     const x = el("button", { type: "button", class: "x", "aria-label": "Cerrar", on: () => { sel = null; pintarSel(); } }, "×");
     const fija = !!MESA && !estrecho(), pliegue = MESA && !fija && el("button", { type: "button", class: "x ple", "aria-expanded": String(!plegada), "aria-label": "Plegar o desplegar la ficha", on: () => { plegada = !plegada; pintarSel(); } }, plegada ? "▴" : "▾");
-    (fija ? $("ficha") : $("capa")).append(el("div", { class: "globo" + (fija ? " fija" : MESA || ((cfg.hoja || conBornera(p)) && estrecho()) ? " hoja" : "") + (pliegue && plegada ? " plegada" : ""), id: "globo" }, x, pliegue, el("h3", {}, (MESA && MESA.titulo(obj)) || (p ? (cfg.refs && !MESA && cfg.refs(E).has(p.id) ? cfg.refs(E).get(p.id).r + " · " : "") + nombre(p) : TR.n || X.tramo)), MESA && MESA.detalle(obj), !p && cfg.refs && !MESA && !obj.peine && el("p", { class: "ext" }, "Va de ", el("b", {}, extremos(obj)[0]), " a ", el("b", {}, extremos(obj)[1])), conBornera(p) && bornera(p), ...(cfg.hoja && estrecho() ? [datos, res] : [res, datos]), el("p", {}, p ? M.CAT[p.tipo].q : TR.q || X.tramoQ), p && M.CAT[p.tipo].d && el("p", {}, M.CAT[p.tipo].d), p && (cfg.precision || cfg.lista) && !conBornera(p) && bocasDe(p), ficha(p ? M.CAT[p.tipo] : TR), el("div", { class: "acc" }, acc))); colocar();
+    (fija ? $("ficha") : $("capa")).append(el("div", { class: "globo" + (fija ? " fija" : MESA || ((cfg.hoja || conBornera(p)) && estrecho()) ? " hoja" : "") + (pliegue && plegada ? " plegada" : ""), id: "globo" }, x, pliegue, el("h3", {}, (MESA && MESA.titulo(obj)) || (p ? (cfg.refs && !MESA && cfg.refs(E).has(p.id) ? cfg.refs(E).get(p.id).r + " · " : "") + nombre(p) : TR.n || X.tramo)), MESA && MESA.detalle(obj), !p && cfg.refs && (!MESA || MESA.extremos) && !obj.peine && el("p", { class: "ext" }, "Va de ", el("b", {}, extremos(obj)[0]), " a ", el("b", {}, extremos(obj)[1])), conBornera(p) && bornera(p), ...(cfg.hoja && estrecho() ? [datos, res] : [res, datos]), el("p", {}, p ? M.CAT[p.tipo].q : TR.q || X.tramoQ), p && M.CAT[p.tipo].d && el("p", {}, M.CAT[p.tipo].d), p && !conBornera(p) && bocasDe(p), ficha(p ? M.CAT[p.tipo] : TR), el("div", { class: "acc" }, acc))); colocar();
   }
   let plegada = false; if (MESA) { $("modos").after(el("div", { id: "ficha", class: "ficha" })); S.ctl.fijo = true; $("bEnc").setAttribute("aria-label", "Ver montaje completo"); $("bEnc").title = "Ver montaje completo"; $("bCen").setAttribute("aria-label", "Centrar selección"); $("bCen").title = "Centrar selección";
     L.setAttribute("aria-label", "Montaje en plano. Arrastra el fondo para desplazarte y usa la rueda para acercar. Avanzar página y retroceder página recorren los aparatos. Con uno elegido: Intro pasa a sus bornes y Escape vuelve al plano; flechas para moverlo, Supr para borrarlo."); }
@@ -3931,6 +4150,10 @@ const NexellEstado = (() => {
   if (cfg.etiquetas) { $("bDat").hidden = false; $("bDat").setAttribute("aria-pressed", verDatos); $("bDat").onclick = () => { verDatos = !verDatos; $("bDat").setAttribute("aria-pressed", verDatos); rotulos(); }; }
   if (cfg.propio) { $("propio").hidden = false; $("propio").style.height = cfg.propio.alto || "36%"; }
   function guia() {
+    const n = $("guia"), a = document.activeElement, foco = n && n !== a && n.contains(a) ? rotuloDe(a) : null; pintaGuia(); if (!foco) return;
+    const q = mandos($("guia")).find((x) => rotuloDe(x) === foco) || L; q.focus({ preventScroll: true });
+  }
+  function pintaGuia() {
     const G = $("guia"); if (!cfg.guia && !cfg.leyenda) return; G.hidden = false; G.textContent = "";
     const x = cfg.guia && (modo === "libre" || cfg.guiaSiempre) ? cfg.guia(rev, E) : null; G.hidden = !x && !cfg.leyenda;
     if (x) G.append(el("p", {}, x.texto), el("ul", {}, x.pasos.map(([t, ok, tipo]) => el("li", {}, el("button", { type: "button", class: "paso " + (ok ? "ok" : ok === null ? "rec" : ""), disabled: !!ok || !tipo, title: ok ? "Ya está" : ok === null ? "Recomendable" : "Falta: toca para ponerlo", on: () => { empezar(); ponerTipo(tipo); } }, t)))));
@@ -4007,7 +4230,7 @@ const NexellEstado = (() => {
     ver.filter((a) => a.codigo !== "SUELTA").forEach((a, i) => s.append(tarjetaAviso(a, i + 1)));
     if (otra.length) s.append(masAdelante(otra));
     if (!rev.circula && p.length) s.append(el("p", { class: "nota" }, X.luego));
-    if (rev.normas && rev.normas.length) s.append(el("details", { class: "exige", open: verNormas }, el("summary", { on: () => { verNormas = !verNormas; } }, "Qué exige la norma en este montaje"), rev.normas.map((x) => el("div", { class: x.cumple === null ? "pte" : x.cumple ? "si" : "no" }, el("b", {}, x.titulo), x.cumple === null && el("p", { class: "nota" }, "Pendiente. Falta: " + x.falta + "."), norma(x.cita, x.literal)))));
+    if (rev.normas && rev.normas.length) s.append(el("details", { class: "exige", open: verNormas }, el("summary", { on: () => { verNormas = !verNormas; } }, "Qué exige la norma en este montaje"), rev.normas.map((x) => el("div", { class: x.cumple === null ? "pte" : x.cumple ? "si" : "no" }, el("b", {}, x.titulo), el("span", { class: "est" }, x.cumple === null ? "Pendiente" : x.cumple ? "Cumple" : "No cumple"), x.cumple === null && el("p", { class: "nota" }, "Falta: " + x.falta + "."), norma(x.cita, x.literal)))));
     return s;
   }
   function pregunta(q) {
@@ -4059,7 +4282,7 @@ const NexellEstado = (() => {
       }
     }
     const suya = cfg.seccion && (modo !== "averia" || verCausa) && cfg.seccion(rev, E, { el, controles, lecturas, norma, poner, marcha, ver: (ids) => { sel = null; resalta = ids; pintarSel(); } }); if (suya) P.append(suya);
-    if (cfg.precision || cfg.lista) { P.append(el("details", { id: "puestas", class: "sec puestas" })); piezasPuestas(); }
+    P.append(el("details", { id: "puestas", class: "sec puestas" })); piezasPuestas();
     P.parentElement.scrollTop = y;
     if (foco) enfoca(P, foco);
     enunciado(); guia();
@@ -4116,13 +4339,15 @@ const NexellEstado = (() => {
   $("hLec").onclick = () => ir("leccion", 0); $("hLib").onclick = () => { libre = null; ir("libre"); };
   { const l0 = libre; abrirSesion(); if (!libre) libre = l0; }
   S.miniaturas([...fichas].map(([t, [, cv]]) => [t, cv]), 100, 75);
-  const ventana = () => innerWidth + (innerWidth > 900 ? "x" + innerHeight : ""); let era = ventana(); new ResizeObserver(() => { const otra = ventana() !== era; if (otra) { era = ventana(); firme(true); if (modo !== "libre" || plegar !== null) biblioteca(); } clases(); S.medir(); (S.ajustar || S.encuadrar)(otra); }).observe($("esc"));
+  const ventana = () => innerWidth + (innerWidth > 900 ? "x" + innerHeight : ""); let era = ventana(); new ResizeObserver(() => { const otra = ventana() !== era; if (otra) { era = ventana(); firme(true); if (modo !== "libre" || plegar !== null) biblioteca(); } clases(); S.medir(); (S.ajustar || S.encuadrar)(otra);
+    const tapa = otra && innerWidth <= 900 && ($("choque") || $("globo") || ($("esc").classList.contains("en3d") && $("esc"))); if (tapa) requestAnimationFrame(() => tapa.scrollIntoView({ block: "nearest" }));
+  }).observe($("esc"));
   if (guardado.modo === "leccion" || guardado.modo === "averia") ir(guardado.modo, Math.min(Math.max(0, guardado.cual | 0), (guardado.modo === "leccion" ? R.LECCIONES : R.AVERIAS).length - 1));
   else if (libre && libre.piezas.length) ir("libre");
   else if (cfg.vacio) { E = libre = { piezas: [], tubos: [] }; modo = "libre"; familias(); refrescar(); }
   else { E = libre = R.ejemplo(); marcha = true; modo = "libre"; rotMarcha(); familias(); refrescar(); $("hola").hidden = false; }
   biblioteca(); S.encuadrar(); S.arrancar();
-  window.NxBanco = { get estado() { return E; }, get revision() { return rev; }, poner, dice, Z, escena: S, medir: MED, medirAviso: cfg.medirAviso, tres: V3, refrescar, releer: () => { if (MED) MED.releer(); fichaViva(); }, apartar, releerRed: () => { indicadores(); rotulos(); panel(); }, centrar, ir, elegir, senalar: (ids) => { sel = null; origen = null; resalta = ids; pintarSel(); }, get elegido() { return { sel, borne: elegido, origen }; }, cambio: iluminar };
+  window.NxBanco = { puertos: (id) => Object.keys(M.puertos(pz(id))), get estado() { return E; }, get revision() { return rev; }, poner, dice, Z, escena: S, medir: MED, medirAviso: cfg.medirAviso, tres: V3, refrescar, releer: () => { if (MED) MED.releer(); fichaViva(); }, apartar, releerRed: () => { indicadores(); rotulos(); panel(); }, centrar, ir, elegir, senalar: (ids) => { sel = null; origen = null; resalta = ids; pintarSel(); }, get elegido() { return { sel, borne: elegido, origen }; }, cambio: iluminar };
   }
   root.NxPantalla = { montar };
 })(self);
@@ -8519,6 +8744,7 @@ const NexellEstado = (() => {
     ["ningun_diametro", /Ningún diámetro de la tabla cumple/, () => "Reparte el caudal en más circuitos o sube el salto de temperatura en " + EN.tub + ", si el generador y los emisores lo admiten. Si no, hace falta un tubo mayor, calculado aparte."],
     ["glicol", /anticongelante/, () => "Si la obra no lleva anticongelante, elige «Agua sin anticongelante» en " + EN.vas + ". Si lo lleva, pide a su fabricante el caudal y la pérdida con esa mezcla y elige con ellos el tubo y la bomba."],
     ["tubo_abierto", /ninguno de la tabla cumple: elige uno mayor/, () => "Primero hay que cerrar el diámetro: cambia el circuito en " + EN.tub + " hasta que un tubo de la tabla cumpla."],
+    ["diametro_escrito", /la tubería de agua más gruesa es de/, () => "Mide el tubo que lleva la obra. Si no es el que has escrito, corrígelo en «Aislamiento y chimeneas». Si lo es, déjalo: con un tubo más fino que el de la guía el agua pierde más presión, así que comprueba que la bomba llega."],
     ["perdida_tuberia", /la pérdida de la tubería del/, () => "Completa el material, el salto y los metros en " + EN.tub + "."],
     ["dp_generador", /generador \(pérdida en su ficha\)/, () => "Copia de la ficha del generador la presión que pierde el agua al pasar, en kPa, en " + EN.alt + "."],
     ["dp_emisor", /emisor y válvulas del recorrido/, () => "Suma lo que pierden el emisor más alejado y sus válvulas, según sus fichas, y escríbelo en " + EN.alt + "."],
@@ -9020,7 +9246,7 @@ const tx = (x, y, s, o) => { o = o || 'font-size="2.6"'; return `<text x="${r2(x
     if (anc.has("marco") || cl.has("marco")) return "MARCO";
     if (anc.has("borrador")) return "BORRADOR";
     if (anc.has("cajetin")) return "CAJETIN";
-    if (anc.has("leyenda")) return "LEYENDA";
+    if (anc.has("leyenda") || (n.tag === "text" && cl.has("lg"))) return "LEYENDA";
     if (n.tag === "text" || n.tag === "image") return "TEXTOS";
     if (anc.has("nx-simbolo")) return "SIMBOLOS";
     if (cl.has("tubo")) return SERVICIO[n.attr["data-servicio"]] || "TUBERIA";

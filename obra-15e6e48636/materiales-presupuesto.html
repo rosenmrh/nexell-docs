@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-wlfERq4o4gvcUhf2vBookJV3UCnPBKyH+WdHfqveuJQ=' 'sha256-jnF/HQcHnR6pK3OeTjsZ/w6c+N/Tx+N/r73q+r+k+0c=' 'sha256-eQr8kwBNx7T3Z20XghVNaYwlmrOH9oxzu2i3mBYvc5E=' 'sha256-2jrPKrsJ14Jm2U0wsMJj3iSJRI3xB5lmV9VKDiktup8='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://api-processes.idee.es https://www.cartociudad.es; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-WxaN2QFlJzILYvUyNsexY6llB2tCscS97WsXIe3CuqA=' 'sha256-jQtyvRa5J07yA9RfTg1R/6+YHD52YF5Pil/3S5UsC6k=' 'sha256-zKcW+guXh6bi6DGcKdGlR88fm3o5K2qoXBNljrVD2GM=' 'sha256-pdg7UynSpjTtQTqxcvDk2Kq6EDlpyoQsvGZ44Ec6q44='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://api-processes.idee.es https://www.cartociudad.es; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Materiales y presupuesto de la instalación | Nexell Instalaciones</title>
 <meta name="description" content="La lista de materiales de tu obra, ya calculada, con tus precios: sale el presupuesto para el cliente. Lo que no tiene precio queda como pendiente.">
@@ -176,6 +176,12 @@ body:has(.n1) .b.pend{background:#E9EDF0;color:var(--mut)}
   .nx-dir{grid-template-columns:repeat(4,1fr)}.nx-dir>*{grid-column:span 2}.nx-dir>.ancho{grid-column:1/-1}
   .nx-dir>:has(>[id$="-numero"],>[id$="-bloque"],>[id$="-portal"],>[id$="-escalera"],>[id$="-piso"],>[id$="-puerta"]){grid-column:span 1}
 }
+/* pestañas del centro en las herramientas de tarjetas (28/12/2026): las mismas que en el térmico */
+.center>.tabs.tarj{display:flex;gap:2px;flex:none;border:1px solid var(--line);padding:0 6px;overflow-x:auto}
+.center>.tabs.tarj .tab{flex:none;border:0;border-bottom:3px solid transparent;background:none;padding:9px 12px;font:inherit;font-weight:600;cursor:pointer;margin-bottom:-1px;white-space:nowrap}
+.center>.tabs.tarj .tab.on{border-color:var(--green)}.center>.tabs.tarj .tab[hidden]{display:none}
+.center>.tabs.tarj~.view{display:flex;flex-direction:column;gap:8px}.center>.tabs.tarj~.view:not(.on){display:none}
+@media print{.center>.tabs.tarj{display:none}.center>.tabs.tarj~.view:not(.on){display:flex}}   /* en papel, todo */
 
 </style>
 <style>
@@ -294,6 +300,30 @@ dialog.nx-obras .lista li span{flex:1;min-width:0}
 dialog.nx-obras .lista li small{display:block;color:var(--mut);font-size:11.5px}
 dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
 @media print{dialog.nx-obras{display:none!important}}
+/* «Cómo se presenta» (presentar.js): dónde, quién, con qué clave, tasa y documentos, con lo que ya ha hecho la app */
+.nx-pres{margin-top:14px;padding:12px;border:1px solid var(--line);border-top:3px solid var(--nx-azul,#0070BB);background:#fff;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+.nx-pres :is(h3,h4,h5,p,dl,dd,ul){margin:0;padding:0}
+.nx-pres{container-type:inline-size}
+.nx-pres h3{font-size:15px;font-weight:700;color:var(--ink);text-transform:none;letter-spacing:0;border:0}
+.nx-pres h4{font-size:13.5px;font-weight:700;margin-top:10px}
+.nx-pres h5{font-size:12.5px;font-weight:700;margin-top:10px}
+.nx-pres p{margin-top:4px}
+.nx-pres small{font-size:12px;color:var(--mut)}
+.nx-pres a{color:var(--nx-azul,#0070BB);text-decoration:underline}
+.nx-pres dl{display:grid;grid-template-columns:minmax(76px,auto) minmax(0,1fr);gap:6px 12px;margin-top:8px}
+.nx-pres dt{font-weight:600;color:var(--mut)}
+.nx-pres dd ul{padding-left:16px;list-style:disc}
+.nx-pres details>summary{cursor:pointer;min-height:24px;color:var(--nx-azul,#0070BB)}
+.nx-pres .nx-pend{color:#8A4B00}
+.nx-pres .nx-ojo{padding-left:8px;border-left:3px solid #E3A33B}
+.nx-pres-t+.nx-pres-t{margin-top:14px;padding-top:4px;border-top:1px solid var(--line)}
+.nx-pres-docs{list-style:none;max-width:760px}
+.nx-pres-docs li{display:flex;gap:10px;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--line)}
+.nx-pres-docs li b{flex:none;max-width:42%;text-align:right;font-weight:600}
+.nx-pres-docs :is(.hecho,.listo) b{color:var(--gdark)}.nx-pres-docs .datos b{color:var(--nx-azul,#0070BB)}.nx-pres-docs :is(.borrador,.falta,.incompleto,.datos_incompletos,.sin_confirmar) b{color:#8A4B00}
+.nx-pres-docs :is(.nota,.no_procede,.segun b){color:var(--mut)}
+@container (max-width:460px){.nx-pres dl{grid-template-columns:minmax(0,1fr);gap:2px}.nx-pres dd{margin-bottom:8px}}
+@media screen and (max-width:760px){.nx-pres small{display:block}.nx-pres a{display:inline-flex;align-items:center;min-height:40px}.nx-pres summary{min-height:40px;line-height:40px}}
 
 </style>
 <script>
@@ -1082,6 +1112,23 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     return clon(o.r.actuaciones.filter((x) => x.estado === "terminada")).sort((x, y) => String(x.terminada || x.fecha).localeCompare(String(y.terminada || y.fecha)))
       .map((x) => ({ id: x.id, tipo: x.tipo, nombre: TIPOS[x.tipo], terminada: x.terminada || x.fecha, titular: x.titular, listas: x.materiales, partes: x.partes }));
   }
+  /** El presupuesto que se hace después de terminar: lo único que se puede escribir en una actuación terminada, y solo si se terminó sin él. Lo demás
+   *  de la foto fija no se toca. `antes`: lo que había al abrirlo; si ya no es eso, lo ha escrito otra pestaña. true, false (no cabe) o "otra". */
+  function presupuestoTerminada(actId, clave) {
+    const a = alm(), id = a && a.getItem(ACTUAL), e = id && esqueletoAbierta(a, id), x = e && e.actuaciones.find((y) => y.id === actId && y.estado === "terminada");
+    return x && typeof x.partes[clave] === "string" ? x.partes[clave] : null;
+  }
+  function guardarTerminada(actId, clave, texto, antes) {
+    const a = alm();
+    if (!a || ![PRESUPUESTO, ...Object.values(PRESUPUESTO_DE)].includes(clave) || !archivar()) return false;
+    const id = a.getItem(ACTUAL), e = clon(esqueletoAbierta(a, id)), x = e && e.actuaciones.find((y) => y.id === actId && y.estado === "terminada");
+    if (!x) return false;
+    if ((x.partes[clave] ?? null) !== antes) return "otra";
+    if (antes !== null && !hechoDespues(antes)) return false;
+    x.partes[clave] = texto;
+    try { apuntarAbierta(a, id, e, new Date().toISOString()); return true; } catch (err) { return false; }
+  }
+  function hechoDespues(t) { try { return JSON.parse(t).datos.despues === true; } catch (e) { return false; } }
   /** La instalación actual de la obra `id` (para enseñarla y para las pruebas), o null. */
   function instalacionDe(id) { const a = alm(), r = a && obraDe(a, id); return r ? clon(r.instalacion) : null; }
   /** Cómo está ahora la instalación de la obra abierta, con la forma de la ficha del eléctrico (nexell_instalacion.js, fichaDe), o null.
@@ -1259,7 +1306,7 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
 
     /* `visto`: lo escrito en el navegador que esta pestaña conoce (lo que abrió o lo último que guardó). Si al guardar hay otra cosa,
        la ha escrito otra pestaña, haya llegado o no el aviso del navegador. Solo lo miran las páginas que dan `alChocar`. */
-    const escrito = () => { try { return almacen ? almacen.getItem(op.clave) : null; } catch (e) { return null; } };
+    const escrito = () => { try { return !almacen ? null : op.terminada ? presupuestoTerminada(op.terminada, op.clave) : almacen.getItem(op.clave); } catch (e) { return null; } };
     const datosDe = (raw) => { try { const o = JSON.parse(raw); return o && o.formato === FORMATO && o.datos ? o : null; } catch (e) { return null; } };
     /** Lo de otra pestaña que se perdería al guardar: { raw, otro } (otro: null si no se puede leer), o null. */
     function ajeno() {
@@ -1315,6 +1362,7 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     let tocada = false;
     const soloMirando = () => {
       if (tocada || !op.obra || !almacen) return false;
+      if (op.terminada) return true;                        // abrirlo para mirar no lo crea
       try {
         if (almacen.getItem(op.clave) !== null) return false;
         const id = almacen.getItem(ACTUAL), r = id && obraDe(almacen, id);
@@ -1354,7 +1402,12 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
         const ins = typeof NexellInstalacion !== "undefined" ? NexellInstalacion.foto(op.clave) : null;
         if (ins) pv.instalacion = ins;
         const raw = JSON.stringify(pv);
-        almacen.setItem(op.clave, raw); visto = raw;
+        if (op.terminada) {
+          const r = guardarTerminada(op.terminada, op.clave, raw, visto);
+          if (r === "otra") { otra = true; clearTimeout(temporizador); pintar(); return false; }
+          if (!r) throw new Error("no cabe");
+        } else almacen.setItem(op.clave, raw);
+        visto = raw;
       } catch (e) { falloPropio = true; pintar(); return false; }
       clearTimeout(temporizador);
       falloPropio = false; sucio = false; soloAMano = false; otra = false; noRecuperada = false; guardadoEn = ahora; pintar();
@@ -1375,7 +1428,7 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     function leerGuardado() {
       if (!almacen) return null;
       let raw = null;
-      try { raw = almacen.getItem(op.clave); } catch (e) { return null; }
+      raw = escrito();
       if (raw === null) return null;
       try {
         const o = JSON.parse(raw);
@@ -1610,7 +1663,7 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
   }
 
   if (typeof window !== "undefined") alm();                 // al cargar cualquier página: antes de que otra pieza lea la obra
-  return { VERSION, FORMATO, FORMATO_OBRA, TIPOS, CLAVES_OBRA, actuaciones, desplegar, empezarActuacion, terminarActuacion, instalacionDe, fichaActual, terminadas, PRESUPUESTO_DE, PAGINA_DE_TIPO, LANZADOR, crear, hora, limpia, archivar, obras, nuevaObra, abrirObra, borrarObra,
+  return { VERSION, FORMATO, FORMATO_OBRA, TIPOS, CLAVES_OBRA, actuaciones, desplegar, empezarActuacion, terminarActuacion, instalacionDe, fichaActual, terminadas, guardarTerminada, PRESUPUESTO_DE, PAGINA_DE_TIPO, LANZADOR, crear, hora, limpia, archivar, obras, nuevaObra, abrirObra, borrarObra,
     copiaDe, recuperarCopia, parteBuena, comprobador, ocupado, lanzadorDeEstaPestana, taparPagina, borraALos7Dias, almacenFijo };
 });
 
@@ -1624,6 +1677,7 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
  * Forma (claves de la ficha: titular.*, emplazamiento.*; las mismas del térmico y del CIE):
  *   { formato, actualizado (ISO), desde (herramienta),
  *     titular: { tipo_persona, nif, nombre, apellido1, apellido2, movil, telefono, correo, misma_direccion ("si"|"no"),
+ *                representante: { tipo_persona, nif, nombre, apellido1, apellido2 }   (solo si lo hay; 25/12/2026, G6)
  *                direccion: { tipo_via, via, numero, bloque, portal, escalera, piso, puerta, localidad, provincia, cp } },
  *     emplazamiento: { tipo_via, via, numero, bloque, portal, escalera, piso, puerta, localidad, provincia, cp, referencia_catastral },
  *     estancias: [{ id, uso, tipo, de, nombre, m2, cantidad }],   (P1b: habitaciones del térmico = estancias del eléctrico)
@@ -1654,6 +1708,7 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
   // térmico (hilo de los impresos térmicos, 27/12/2026); el domicilio del titular no la lleva
   const EMPLAZAMIENTO = [...DIRECCION, "referencia_catastral"];
   const TITULAR = ["tipo_persona", "nif", "nombre", "apellido1", "apellido2", "movil", "telefono", "correo", "misma_direccion"];
+  const REPRESENTANTE = ["tipo_persona", "nif", "nombre", "apellido1", "apellido2"];
   const USOS = ["dormitorio", "estar", "cocina", "bano", "paso", "exterior", "mixto"];
   const MAX_ESTANCIAS = 500;
   const MAX_MATERIALES = 300;
@@ -1674,6 +1729,9 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     const t = limpiar(d && d.titular, TITULAR);
     const dir = limpiar(d && d.titular && d.titular.direccion, DIRECCION);
     if (!vacio(dir) && t.misma_direccion === "no") t.direccion = dir;   // la del titular solo si es otra que la de la obra
+    // el representante, solo con NIF o nombre escritos: su tipo de persona a solas es el valor de partida del desplegable
+    const rep = limpiar(d && d.titular && d.titular.representante, REPRESENTANTE);
+    if (rep.nif || rep.nombre || rep.apellido1) t.representante = rep;
     const e = limpiar(d && d.emplazamiento, EMPLAZAMIENTO);
     // solo «misma_direccion» o solo «tipo_persona» no son datos de la obra: son los valores de partida de los desplegables
     const titularReal = Object.keys(t).some((k) => k !== "misma_direccion" && k !== "tipo_persona");
@@ -1781,9 +1839,15 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
   /* sinCasilla = lo que la página no tiene dónde escribir (p. ej. el eléctrico no tiene «portal»):
    *   { emplazamiento: [...], titular: [...], direccion: [...] }. No cuenta para saber si es la misma obra y, al guardar
    *   la misma obra, se conserva lo que ya tenía la obra activa (Codex PR 230: guardar desde otra herramienta no borra nada). */
-  function conservar(n, previa, sinCasilla, misma) {
+  function conservar(n, previa, sinCasilla, misma, declaraRep) {
     if (!previa) return n;
     sinCasilla = sinCasilla || {};
+    // el representante solo lo quita la página que tiene dónde escribirlo (la que lo declara al publicar, aunque sea vacío):
+    // guardar desde el presupuesto o el editor no lo borra (G6)
+    // y nunca pasa a otro titular: mismo NIF o, sin NIF en alguno, el mismo nombre (aunque sea la obra abierta)
+    const q = (s) => txt(s).toUpperCase().replace(/[\s.\-]/g, ""), ta = n.titular, tp = previa.titular;
+    const mismoTitular = ta.nif && tp.nif ? q(ta.nif) === q(tp.nif) : !!q(ta.nombre) && q(ta.nombre) === q(tp.nombre) && q(ta.apellido1) === q(tp.apellido1);
+    if (!declaraRep && !ta.representante && tp.representante && mismoTitular) ta.representante = tp.representante;
     const pon = (dest, orig, claves) => { for (const k of claves || []) if (!dest[k] && orig && orig[k]) dest[k] = orig[k]; };
     pon(n.emplazamiento, previa.emplazamiento, sinCasilla.emplazamiento);
     pon(n.titular, previa.titular, sinCasilla.titular);
@@ -1832,11 +1896,12 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     // Una obra activa que solo es un esquema se completa únicamente desde la herramienta que lo dejó; otra herramienta con
     // titular la sustituye entera (revisión PR 244: el esquema y las estancias de una obra no pasan a otro cliente)
     const abierta = esLaAbierta(previa), soloEsquema = previa && sinDatos(previa) && !abierta;
+    const declaraRep = !!(datos && datos.titular && typeof datos.titular.representante === "object" && datos.titular.representante);
     const espera = abierta && PENDIENTE[desde] && PENDIENTE[desde] === huellaId(n);
     if (!espera) delete PENDIENTE[desde];
     const misma = abierta || (previa && !soloEsquema && mismaObra(n, previa, sinCasilla));
-    if (abierta) n = conservar(n, previa, sinCasilla, true);
-    else if (previa && (soloEsquema ? previa.desde === desde : misma)) n = conservar(n, previa, sinCasilla);
+    if (abierta) n = conservar(n, previa, sinCasilla, true, declaraRep);
+    else if (previa && (soloEsquema ? previa.desde === desde : misma)) n = conservar(n, previa, sinCasilla, false, declaraRep);
     // la referencia catastral es del inmueble: en la misma obra, la herramienta que no tiene esa casilla (no la manda) no la
     // borra; la que la tiene la manda siempre, también vacía
     const rc = datos && datos.emplazamiento && Object.prototype.hasOwnProperty.call(datos.emplazamiento, "referencia_catastral");
@@ -1910,7 +1975,7 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
   const ROTULO = { nif: "NIF", nombre: "nombre", apellido1: "primer apellido", apellido2: "segundo apellido",
     movil: "móvil", telefono: "teléfono", correo: "correo", via: "vía", numero: "número", bloque: "bloque",
     portal: "portal", escalera: "escalera", piso: "piso", puerta: "puerta", cp: "código postal", referencia_catastral: "referencia catastral" };
-  function distintos(x, y, sinCasilla) {
+  function distintos(x, y, sinCasilla, conRepresentante) {
     const a = normalizar(x), b = normalizar(y), sc = sinCasilla || {}, r = [];
     const n = (s) => txt(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[\s.\-]/g, "");
     // el correo, sin quitar puntos ni guiones: «prueba.uno@» y «prueba-uno@» son dos correos (Codex PR 447)
@@ -1918,6 +1983,11 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     const mira = (da, db, claves, fuera) => { for (const k of claves) if (ROTULO[k] && !(fuera || []).includes(k) && da[k] && db[k] && !igual(k, da[k], db[k])) r.push(ROTULO[k]); };
     mira(a.titular, b.titular, TITULAR, sc.titular);
     mira(a.emplazamiento, b.emplazamiento, EMPLAZAMIENTO, sc.emplazamiento);
+    // el representante que la otra herramienta tiene y aquí falta o es otro, y el que aquí sigue escrito y allí se ha
+    // quitado (solo en las páginas que lo escriben, G6). La obra común solo se queda sin él cuando una página que lo
+    // escribe dice que no lo hay: las demás lo conservan (`conservar`), así que no avisar lo devolvía al guardar (R1).
+    const ra = a.titular.representante, rb = b.titular.representante;
+    if (conRepresentante && (rb ? ["nif", "nombre", "apellido1", "apellido2"].some((k) => rb[k] && !igual(k, (ra || {})[k], rb[k])) : !!ra)) r.push("representante");
     return r;
   }
   /** Una línea para el aviso: quién y dónde, con lo que haya escrito. */
@@ -1957,6 +2027,7 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
    *   op = { desde, caja (panel donde va el aviso), leer() → {titular, emplazamiento} de la página,
    *          poner(obra) → escribe titular y emplazamiento en la página, cambio() → marca la obra como cambiada,
  *          sinCasilla → opcional, lo que la página no tiene dónde escribir (ver conservar()),
+ *          representante: true → la página escribe el representante del titular (titular.representante en leer() y poner()),
  *          estancias → opcional { vacia(), poner(lista) → { n, fuera: [nombres], nota } },
  *          misma(obra) → opcional, para la página que no guarda la dirección por casillas (el cajetín del unifilar),
  *          nota: texto opcional que se añade al aviso (p. ej. lo que falta confirmar en esa herramienta) }
@@ -1987,6 +2058,8 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     const mezcla = (solo, ahora) => {
       const m = normalizar(op.leer()), b = normalizar(ahora), t = { ...m.titular };
       if (solo !== "direccion") for (const k of Object.keys(b.titular)) if (k !== "direccion") t[k] = b.titular[k];
+      // el representante quitado allí se quita aquí también, en las páginas que lo escriben (R1)
+      if (solo !== "direccion" && op.representante === true && !b.titular.representante) delete t.representante;
       // el domicilio del titular, igual que la dirección: también lo vaciado allí, salvo lo que aquí no tiene casilla (Codex PR 447)
       if (solo !== "direccion" && (b.titular.direccion || b.titular.misma_direccion === "no")) {
         const fd = new Set((op.sinCasilla && op.sinCasilla.direccion) || []), md = m.titular.direccion || {}, bd = b.titular.direccion || {}, d = {};
@@ -1999,11 +2072,11 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
       for (const k of EMPLAZAMIENTO) { const v = fuera.has(k) ? m.emplazamiento[k] : b.emplazamiento[k]; if (v) e[k] = v; }
       return { ...ahora, titular: t, emplazamiento: e };
     };
-    const traerMisma = (solo) => () => { delete PENDIENTE[op.desde]; const ahora = leer() || act; op.poner(mezcla(solo, ahora), { misma: true }); const est = conEstancias(ahora); op.cambio();
+    const traerMisma = (solo) => () => { delete PENDIENTE[op.desde]; const ahora = leer() || act; op.poner(mezcla(solo, ahora), { misma: true, ...(solo ? { solo } : {}) }); const est = conEstancias(ahora); op.cambio();
       if (op.nota || est) avisar(op.caja, (est.trim() + " " + (op.nota || "")).trim()); };
     // la misma obra con datos corregidos en otra herramienta: se dice qué ha cambiado y el instalador elige; nada se
     // sobrescribe en silencio (prueba de expedientes completos, 25/12/2026, G3)
-    const cambiados = op.misma ? [] : distintos(mia, act, op.sinCasilla);
+    const cambiados = op.misma ? [] : distintos(mia, act, op.sinCasilla, op.representante === true);
     if (op.misma ? op.misma(act) : (cambiados.length === 0 && mismaObra(mia, act, op.sinCasilla))) {
       const est = conEstancias();
       if (est) { op.cambio(); avisar(op.caja, `De la obra activa (${origen(act)}).` + est); }
@@ -2030,7 +2103,7 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     return "distinta";
   }
 
-  return { CLAVE, FORMATO, DIRECCION, EMPLAZAMIENTO, TITULAR, USOS, nuevoId, leer, publicar, olvidar, mismaObra, identificada, distintos, resumen, alAbrir, avisar, normalizar, centimetros, juntaDe };
+  return { CLAVE, FORMATO, DIRECCION, EMPLAZAMIENTO, TITULAR, REPRESENTANTE, USOS, nuevoId, leer, publicar, olvidar, mismaObra, identificada, distintos, resumen, alAbrir, avisar, normalizar, centimetros, juntaDe };
 });
 
 /* NEXELLdox — la instalación actual de una obra (diseño «NexellApp: la obra que crece con actuaciones», 27/12/2026; entrega 2).
@@ -2174,6 +2247,7 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     datos["derivacion.aislamiento"] = { v: lleno(dv.aislamiento) ? dv.aislamiento : null, auto: true, rotulo: OTROS_ROT["derivacion.aislamiento"], motor: true };
     // el circuito de una recarga anterior ya va en el cuadro del eléctrico (parteElectrico lo propone): aquí no se cuenta otra vez
     datos["circuitos.recarga"] = { v: null, auto: true, rotulo: OTROS_ROT["circuitos.recarga"] };
+    datos["circuitos.cuadro"] = { v: null, auto: true, rotulo: OTROS_ROT["circuitos.cuadro"] };   // y el cuadro que dejó un aumento: vale el de esta ficha
     const electrico = {};
     for (const [k, v] of Object.entries(d)) if (!FUERA_DE_DATOS.includes(k)) electrico[k] = v;
     electrico.campos = {};
@@ -2187,7 +2261,7 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     "derivacion.longitud_m", "derivacion.instalacion", "derivacion.contadores", "derivacion.material", "cuadro.diferencial_a"];
   const ROT_DIF = "Calibre del menor diferencial (A)";
   const OTROS_ROT = { "derivacion.material": "Material de la derivación individual", "cuadro.diferencial_a": ROT_DIF,
-    "derivacion.aislamiento": "Aislamiento de la derivación individual", "circuitos.recarga": "Circuitos de recarga de vehículo eléctrico", "generacion.fotovoltaica": "Instalación fotovoltaica" };
+    "derivacion.aislamiento": "Aislamiento de la derivación individual", "circuitos.recarga": "Circuitos de recarga de vehículo eléctrico", "circuitos.cuadro": "Circuitos del cuadro, tras el aumento de potencia", "generacion.fotovoltaica": "Instalación fotovoltaica" };
   // la instalación actual guarda los valores de la pantalla del eléctrico; el aumento usa los de la ficha
   const SUMINISTRO = { "1": "Monofásico", "3": "Trifásico" };
   const suministroDe = (v) => (Object.entries(SUMINISTRO).find(([k, t]) => String(v).trim() === k || String(v).trim() === t) || [])[0];
@@ -2201,10 +2275,18 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     }
     return datos;
   }
+  /** ``instalacion``: la de antes de este aumento. Si se tocaron circuitos, el cuadro queda entero en «circuitos.cuadro»: sus filas y diferenciales,
+   *  qué número tiene ahora cada circuito de la ficha del eléctrico (indices) y cuántas recargas hechas antes van ya dentro (recargas). */
   function deAumento(pv, instalacion) {
-    const d = esObj(pv) && esObj(pv.datos) && esObj(pv.datos.despues) ? pv.datos.despues : {}, datos = {}, antes = esObj(instalacion) && esObj(instalacion.datos) ? instalacion.datos : {};
+    const d = esObj(pv) && esObj(pv.datos) && esObj(pv.datos.despues) ? pv.datos.despues : {}, datos = {};
     const rot = (k) => (CAMPOS[k] || MOTOR[k] || [null, OTROS_ROT[k] || k])[1];
     for (const k of DEL_AUMENTO) if (lleno(d[k])) datos[k] = { v: typeof d[k] === "string" ? d[k].trim() : d[k], auto: false, rotulo: rot(k) };
+    const q = d.cuadro, k = "circuitos.cuadro", antes = esObj(instalacion) && esObj(instalacion.datos) ? instalacion.datos : {};
+    if (esObj(q) && Array.isArray(q.circuitos) && q.circuitos.length) {
+      const previo = esObj(antes[k]) && esObj(antes[k].v) ? antes[k].v.indices : null, ahora = esObj(q.indices) ? q.indices : {}, rec = esObj(antes["circuitos.recarga"]) && Array.isArray(antes["circuitos.recarga"].v) ? antes["circuitos.recarga"].v.length : 0;
+      const indices = previo ? Object.fromEntries(Object.entries(previo).filter(([, n]) => ahora[n]).map(([i, n]) => [i, ahora[n]])) : ahora;
+      datos[k] = { v: JSON.parse(JSON.stringify({ circuitos: q.circuitos, diferenciales: Array.isArray(q.diferenciales) ? q.diferenciales : [], indices, recargas: Math.min(rec, Number(q.recargas) || 0) })), auto: true, rotulo: rot(k), motor: true };
+    }
     // si el aumento cambió los diferenciales, el de una recarga anterior también queda cambiado
     const dif = esObj(datos["cuadro.diferencial_a"]) ? Number(datos["cuadro.diferencial_a"].v) : 0, r = esObj(antes["circuitos.recarga"]) ? antes["circuitos.recarga"] : {}, corto = (c) => esObj(c) && esObj(c._diferencial) && Number(c._diferencial.in_a) < dif;
     const vivienda = esObj(instalacion) && esObj(instalacion.ficha) && esObj(instalacion.ficha.instalacion) && instalacion.ficha.instalacion.tipo === "VIVIENDA";
@@ -2261,7 +2343,15 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
       if (ais) pon("di", "_instalacion", `${como}|${ais}`); else if (f.di) delete f.di._instalacion;
     }
     pon("tierra", "electrodos", n("tierra.electrodos")); pon("tierra", "linea_enlace_seccion_mm2", n("tierra.linea_enlace_mm2"));
-    const rec = esObj(d["circuitos.recarga"]) && Array.isArray(d["circuitos.recarga"].v) ? d["circuitos.recarga"].v : [];
+    const q = esObj(d["circuitos.cuadro"]) && esObj(d["circuitos.cuadro"].v) ? JSON.parse(JSON.stringify(d["circuitos.cuadro"].v)) : null;
+    if (q) {   // el cuadro como lo dejó el último aumento que tocó los circuitos
+      f.circuitos = q.circuitos;
+      if (!esObj(f.cuadro)) f.cuadro = {};
+      if (q.diferenciales.length) f.cuadro.diferenciales = q.diferenciales; else delete f.cuadro.diferenciales;
+      for (const s of Array.isArray(f.subcuadros) ? f.subcuadros : []) { const a = esObj(s) ? s.alimentado_desde : null; if (esObj(a) && a.cuadro === "CG" && q.indices[a.circuito]) a.circuito = q.indices[a.circuito]; }
+      if (esObj(f.fotovoltaica) && q.indices[f.fotovoltaica.circuito]) f.fotovoltaica.circuito = q.indices[f.fotovoltaica.circuito];
+    }
+    const rec = (esObj(d["circuitos.recarga"]) && Array.isArray(d["circuitos.recarga"].v) ? d["circuitos.recarga"].v : []).slice(q ? q.recargas : 0);
     if (rec.length) {
       f.circuitos = Array.isArray(f.circuitos) ? f.circuitos : [];
       for (const x of JSON.parse(JSON.stringify(rec))) {
@@ -2283,6 +2373,67 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     if (esObj(f.instalacion)) for (const k of FICHA_INST_FUERA) delete f.instalacion[k];
     return f;
   }
+  /** Los circuitos que dejó el último aumento, en los datos del eléctrico. En un local pasan a su lista. En una vivienda, los que salen de
+   *  sus casillas (equipos y medidas) van a ellas, y los demás a «aumCirc», que la página calcula y enseña como los otros. «cable» = la
+   *  sección que ya está puesta: el eléctrico no propone menos. Lo que se quitó y sale de las estancias va a «aumFuera». */
+  const EQUIPO = { C8: "calef", C9: "aa", C10: "secad", C11: "auto" }, DE_ESTANCIAS = ["C1", "C2", "C3", "C4", "C5"];
+  function cuadroAlElectrico(ins, datos, campos) {
+    const v = esObj(ins.datos) && esObj(ins.datos["circuitos.cuadro"]) ? ins.datos["circuitos.cuadro"].v : null;
+    if (!esObj(v) || !Array.isArray(v.circuitos)) return;
+    const antes = (esObj(ins.ficha) && Array.isArray(ins.ficha.circuitos) ? ins.ficha.circuitos : []).map((c) => String((esObj(c) && c.nombre) || "").trim()), idx = esObj(v.indices) ? v.indices : {};
+    const codigo = (t) => { const m = /^C\s?(\d{1,2}(?:\.\d+)?)(?=\s|\(|$)/.exec(t); return m ? "C" + m[1] : null; }, nombre = (f) => String(f.nombre || "").trim();
+    const recarga = (t) => /^C\s?13\b/.test(t) || /recarga/i.test(t), num = (x) => (typeof x === "number" && Number.isFinite(x) && x > 0 ? x : null);
+    const w = (f) => num(f._P_W) ?? (num(f.P_calc_kW) ? Math.round(f.P_calc_kW * 1000) : null), fases = (f) => (f.U_V === 400 ? 3 : 1);
+    const quedan = new Set(Object.values(idx)), nuevas = v.circuitos.filter((f, i) => esObj(f) && !quedan.has(i + 1) && !recarga(nombre(f)));
+    const de = (i) => { const n = idx[i + 1]; return n && esObj(v.circuitos[n - 1]) ? v.circuitos[n - 1] : null; };
+    const obj = (k) => (datos[k] = esObj(datos[k]) ? datos[k] : {}), largos = obj("largos"), pot = obj("potencias"), cable = obj("cable");
+    const mide = (id, f) => { if (num(f.L_max_m)) largos[id] = f.L_max_m; if (num(f.conductores_seccion)) cable[id] = f.conductores_seccion; };
+    const marca = (id, si) => { campos[id] = { v: si, auto: null }; };
+    if (esObj(campos.tipo) && campos.tipo.v === "local") {
+      const EQ = { "Calefacción": ["C8", "calef"], "Aire acondicionado": ["C9", "aa"] }, usados = new Set(), sale = [], viejo = { largos: { ...largos }, cable: { ...cable }, fasesUser: { ...obj("fasesUser") }, motivosL: { ...obj("motivosL") } };
+      antes.forEach((t, i) => {
+        const f = de(i), eq = EQ[t], j = (Array.isArray(datos.locales) ? datos.locales : []).findIndex((c, k) => !usados.has(k) && esObj(c) && String(c.nombre || "").trim() === t);
+        if (j >= 0) { usados.add(j); sale.push([j, f]); }
+        else if (eq && esObj(campos[eq[1]]) && campos[eq[1]].v === true) { if (!f) marca(eq[1], false); else { if (w(f)) pot[eq[0]] = w(f); mide("L" + eq[0], f); } }
+      });
+      (Array.isArray(datos.locales) ? datos.locales : []).forEach((c, k) => { if (!usados.has(k)) sale.push([k, undefined]); });   // sin conformar entonces: se queda como estaba
+      sale.sort((a, b) => a[0] - b[0]);
+      const lista = sale.filter(([, f]) => f !== null).concat(nuevas.map((f) => [-1, f])), previas = Array.isArray(datos.locales) ? datos.locales : [];
+      for (const m of Object.keys(viejo)) for (const k of Object.keys(datos[m])) if (/^L\d+$/.test(k)) delete datos[m][k];
+      datos.locales = lista.map(([j, f], i) => {
+        const id = `L${i + 1}`;
+        if (j >= 0) for (const m of Object.keys(viejo)) if (`L${j + 1}` in viejo[m]) datos[m][id] = viejo[m][`L${j + 1}`];
+        if (!f) return previas[j];
+        mide(id, f);
+        return { ...(j >= 0 ? previas[j] : {}), nombre: nombre(f) || `Circuito ${i + 1}`, uso: f._uso === "alumbrado" ? "alum" : "otros", P: w(f), fases: fases(f) };
+      });
+      return;
+    }
+    const mios = (Array.isArray(datos.aumCirc) ? datos.aumCirc : []).filter(esObj), fuera = new Set(Array.isArray(datos.aumFuera) ? datos.aumFuera : []), listo = [];
+    const texto = (x) => (/^C/.test(x.id) ? `${x.id} ${x.nombre}` : x.nombre), pon = (id, f) => { const t = nombre(f), c = codigo(t); mide(id, f);
+      return { id, nombre: (c ? t.replace(/^C\s?\d{1,2}(?:\.\d+)?\s*/, "") : t) || "Circuito", P: w(f), In: num(f.fusible_o_PIA_A), fases: fases(f) }; };
+    const suma = {};
+    antes.forEach((t, i) => {
+      if (recarga(t)) return;
+      const f = de(i), mio = mios.find((x) => texto(x) === t), c = codigo(t);
+      if (mio) { if (f) listo.push(pon(mio.id, f)); return; }
+      if (!c) return;                                    // la línea de un cuadro secundario o la de las placas: siguen en su sitio
+      const b = c.split(".")[0];
+      if (f) { mide(c, f); if (["C8", "C9", "C11"].includes(b)) suma[b] = (suma[b] || 0) + (w(f) || 0); }
+      else if (EQUIPO[b]) { if (!(b in suma)) suma[b] = 0; }
+      else fuera.add(c);
+    });
+    for (const [b, p] of Object.entries(suma)) if (p > 0) pot[b] = p; else { marca(EQUIPO[b], false); delete pot[b]; }
+    let n = mios.reduce((m, x) => Math.max(m, Number((/^X(\d+)$/.exec(x.id) || [])[1]) || 0), 0);
+    for (const f of nuevas) {
+      const c = codigo(nombre(f));
+      if (c) fuera.delete(c);
+      if (c && DE_ESTANCIAS.includes(c)) mide(c, f);      // sin obra eléctrica anterior: los pone la página con las estancias
+      else if (c && EQUIPO[c]) { marca(EQUIPO[c], true); if (c !== "C10" && w(f)) pot[c] = w(f); mide(c, f); }
+      else listo.push(pon(c || `X${++n}`, f));
+    }
+    datos.aumCirc = listo; datos.aumFuera = [...fuera];
+  }
   /** La parte con la que empieza una actuación nueva del eléctrico (lo que se propone), o null si no es del eléctrico.
    *  `instalacion` = { datos, electrico } de la obra. Titular y emplazamiento no van: los trae la obra activa (nexell_obra.js). */
   function parteElectrico(tipo, instalacion, ahora) {
@@ -2300,6 +2451,7 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     // una recarga anterior del cuadro es ya un circuito de la vivienda (C13): marcada y con sus metros
     const rec = esObj(ins.datos) && esObj(ins.datos["circuitos.recarga"]) ? ins.datos["circuitos.recarga"].v : null;
     if (Array.isArray(rec) && rec.length) { campos.irve = { v: true, auto: null }; if (lleno(rec[0].L_max_m)) campos.lrecarga = { v: String(rec[0].L_max_m), auto: null }; }
+    cuadroAlElectrico(ins, datos, campos);
     // el C4 y el C5 siguen repartidos (C4.1, C4.2…) o en uno solo, como quedaron: en una ampliación, la página los proponía juntos
     const hechos = esObj(ins.ficha) && Array.isArray(ins.ficha.circuitos) ? ins.ficha.circuitos.map((c) => String((esObj(c) && c.nombre) || "")) : [];
     for (const c of ["C4", "C5"]) if (hechos.some((t) => t.startsWith(c + "."))) campos["des" + c] = { v: "ramas", auto: null }; else if (hechos.some((t) => t.trim() === c || t.startsWith(c + " "))) campos["des" + c] = { v: "comun", auto: null };
@@ -2307,6 +2459,9 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     const pmax = esObj(ins.datos) ? ins.datos["instalacion.potencia_max_kw"] : null;
     const pnum = esObj(pmax) ? (typeof pmax.v === "number" ? pmax.v : typeof pmax.v === "string" && /^\d+([.,]\d+)?$/.test(pmax.v.trim()) ? Number(pmax.v.trim().replace(",", ".")) : null) : null;
     if ((tipo === "ampliacion" || tipo === "aumento_potencia") && pnum != null) campos["ob-porig"] = { v: String(pnum), auto: null };
+    // la derivación que ya está puesta: la página no le pide lo que solo se pide a una nueva
+    const dato = (k) => (esObj(ins.datos) && esObj(ins.datos[k]) ? ins.datos[k].v : null), pi = { s: Number(dato("derivacion.seccion")), m: Number(String(dato("derivacion.longitud_m") ?? "").replace(",", ".")), como: dato("derivacion.instalacion"), ais: dato("derivacion.aislamiento") };
+    if (tipo !== "electrica" && pi.s > 0 && pi.m > 0 && pi.como && dato("derivacion.material") !== "Al") datos.diPuesta = { ...pi, ais: pi.ais || (pi.como === "ENT" ? "XLPE" : (esObj(campos.ais) && campos.ais.v) || "PVC") }; else delete datos.diPuesta;
     datos.campos = campos;
     if (!Object.keys(campos).length && Object.keys(datos).length === 1) return null;   // sin nada que proponer: empieza vacía
     return JSON.stringify({ formato: 1, guardado: ahora, datos });
@@ -2703,6 +2858,59 @@ const NexellCierre = (() => {
   return { situacion, rotulo, borrador, nombre, lista, vacias };
 })();
 if (typeof module !== "undefined") module.exports = NexellCierre;
+
+/* NEXELL — tarjeta «Cómo se presenta»: igual en todos los asistentes. Los datos los dan tarjeta_presentar.py y como_se_presenta.py con la
+ * ficha de la comunidad de la obra; aquí solo se pinta. */
+const NexellPresentar = (() => {
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const dia = (f) => String(f || "").split("-").reverse().join("/");
+  const ROTULO = { hecho: "Hecho", borrador: "En borrador", datos: "Datos listos para copiar", datos_incompletos: "Datos para copiar, incompletos", listo: "Datos completos", incompleto: "Faltan datos", sin_confirmar: "Sin confirmar", falta: "Te falta", segun: "Según la obra", no_procede: "No hace falta en este cambio" };
+  const enlace = (u, t) => (/^https?:\/\//.test(u || "") ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)}</a>` : "");
+  const fuente = (d, t) => (d.enlace ? ` <small>${enlace(d.enlace, t || "Fuente oficial")}, comprobado el ${esc(dia(d.leido))}</small>` : "");
+  const punto = (s) => (s && !/[.:!?]$/.test(s) ? `${s}.` : s || "");
+  const pendiente = (d) => ("pendiente" in d ? ` <span class="nx-pend"><b>Pendiente.</b>${d.pendiente ? ` ${esc(d.pendiente)}` : ""}</span>` : "");
+  const supuesto = (d) => (d.supuesto ? ' <span class="nx-pend"><b>SUPUESTO:</b> el del trámite general.</span>' : "");
+  const fila = (t, x) => `<dt>${esc(t)}</dt><dd>${x}</dd>`;
+  const campo = (d) => `${esc(punto(d.texto))}${pendiente(d)}${supuesto(d)}`;
+  function donde(d) {
+    const entrar = Object.entries(d.entrar || {}).map(([n, u]) => enlace(u, `Entrar en ${n}`)).filter(Boolean).join(" · ");
+    return `${campo(d)}${entrar ? `<br>${entrar}` : ""}${fuente(d, "Trámite oficial")}`;
+  }
+  function tasa(t) {
+    if (t.no_hay) return `No hay. ${esc(t.no_hay)}${fuente(t)}`;
+    if (!t.importes) return `${pendiente(t)}${fuente(t)}`.trim();
+    const l = `<ul>${t.importes.map((i) => `<li>${esc(i.concepto)}: <b>${esc(i.euros)}</b></li>`).join("")}</ul>`;
+    return (t.supuesto ? '<span class="nx-pend"><b>SUPUESTO:</b> la del trámite eléctrico general; no consta una propia.</span> ' : "")
+      + `<span class="${t.confirmada ? "" : "nx-pend"}">${esc(t.anio)}</span>${t.pendiente ? pendiente(t) : ""}`
+      + (t.importes.length > 3 ? `<details><summary>Ver los ${t.importes.length} importes</summary>${l}</details>` : l)
+      + `${t.nota ? `<p>${esc(t.nota)}</p>` : ""}<p>${esc(punto(t.norma))}${fuente(t)}</p>${t.vigencia ? `<p>${esc(punto(t.vigencia.texto))}${fuente(t.vigencia)}</p>` : ""}`;
+  }
+  function lista(l, varias) {
+    const t = varias ? `<h5>${l.con_proyecto ? "Si va con proyecto" : "Si va sin proyecto"}</h5>` : "";
+    const li = l.documentos.map((d) => (d.estado === "nota" ? `<li class="nota">${esc(d.texto)}</li>`
+      : `<li class="${esc(d.estado)}"><span>${esc(d.texto)}${d.cita ? ` <small>(${esc(d.cita)})</small>` : ""}</span><b>${ROTULO[d.estado]}</b></li>`)).join("");
+    return `${t}${li ? `<ul class="nx-pres-docs">${li}</ul>` : ""}<p>${pendiente(l)}${fuente(l, "Lista oficial")}</p>`;
+  }
+  function tramite(t) {
+    const varias = t.listas.length > 1;
+    return `<div class="nx-pres-t"><h4>${esc(t.rotulo)}${t.no_se_presenta ? `: ${esc(t.no_se_presenta)}` : ""}</h4>`
+      + (t.no_se_presenta ? "" : `<p>${esc(t.nombre)}</p>`)
+      + t.reglas.map((r) => `<p>${esc(r.texto)}${fuente(r, "Norma")}</p>`).join("")
+      + (varias ? `<p class="nx-pend">${t.via === "no_casan" ? "Hay dos datos que no casan: corrige uno para saber si esta obra va con proyecto." : "Falta un dato para saber si esta obra va con proyecto."}</p>` : "")
+      + (t.donde ? `<dl>${fila("Dónde", donde(t.donde))}${fila("Quién", campo(t.quien) + fuente(t.quien))}${fila("Con qué se entra", campo(t.identificacion) + fuente(t.identificacion))}${fila("Tasa", tasa(t.tasa))}</dl>` : "")
+      + `<h5>Documentos</h5>${t.listas.map((l) => lista(l, varias)).join("")}`
+      + (t.ademas.length ? `<p>La app ${t.generado === false ? "prepara" : "ha hecho"}${t.hay_lista ? " también" : ""}: ${esc(t.ademas.join("; "))}.${t.hay_lista ? " No tiene su propia línea aquí: mira en la lista oficial si hay que adjuntarlo o tenerlo." : ""}</p>` : "")
+      + (t.ojo || []).map((o) => `<p class="nx-ojo">${o.supuesto ? '<b>SUPUESTO.</b> ' : ""}${esc(punto(o.texto))}${pendiente(o)}${fuente(o)}</p>`).join("") + "</div>";
+  }
+  /** HTML de la tarjeta; vacío si no hay nada que decir. */
+  function html(p) {
+    if (!p) return "";
+    if (p.estado !== "ok") return `<section class="nx-pres"><h3>Cómo se presenta</h3><p class="nx-pend">${esc(p.pregunta)}.</p></section>`;
+    return `<section class="nx-pres"><h3>Cómo se presenta en ${esc(p.comunidad)}</h3>${p.aviso ? `<p class="nx-pend">${esc(p.aviso)}</p>` : ""}${p.tramites.map(tramite).join("")}</section>`;
+  }
+  return { html };
+})();
+if (typeof module !== "undefined") module.exports = NexellPresentar;
 
 /* NEXELL — coma decimal en todos los navegadores (carcasa común D-49, 17/12/2026).
  *
@@ -3214,6 +3422,44 @@ const NexellEstado = (() => {
   return { pinta, limpia, sinLugar };
 })();
 
+/* NEXELL — pestañas del centro en las herramientas de tarjetas (carcasa común, D-49), como las del térmico y el eléctrico.
+ * La página pone `.tabs.tarj` con sus `.tab[data-v]` y un `.view` por pestaña dentro de `.col.center`. Aquí solo se cambia de una a otra:
+ *   - una pestaña con todas sus tarjetas escondidas no se ofrece;
+ *   - lo que lleva a una tarjeta («Lo que falta», los avisos, «Generar impresos») abre antes su pestaña.
+ * El térmico y el eléctrico llevan las suyas (`.tabs` sin `tarj`): aquí no se tocan.
+ * Lo que no se ve sigue contando: nada de lo escrito cambia al cambiar de pestaña. */
+const NexellPestanas = (() => {
+  const tarjetas = (v) => [...v.querySelectorAll(":scope > .pan")], botones = () => [...document.querySelectorAll(".center > .tabs.tarj .tab")], vista = (t) => document.getElementById(t.dataset.v);
+  function abre(t) {
+    for (const x of botones()) { const si = x === t; x.classList.toggle("on", si); x.setAttribute("aria-selected", String(si)); x.tabIndex = si ? 0 : -1; vista(x).classList.toggle("on", si); }
+    t.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+  /** Deja a la vista la pestaña donde está `n`. */
+  function ver(n) { const v = n && n.closest(".center > .view"), t = v && botones().find((x) => vista(x) === v); if (t && !t.classList.contains("on")) abre(t); }
+  /** La primera casilla de `p` que cumple `sel` y se puede enfocar: ni escondida ni dentro de un desplegable cerrado. */
+  const casilla = (p, sel) => [...p.querySelectorAll(sel)].find((x) => !x.closest("[hidden], details:not([open])"));
+  function repasa() {
+    for (const t of botones()) t.hidden = tarjetas(vista(t)).every((p) => p.hidden);
+    const l = botones().filter((t) => !t.hidden); if (l.length && !l.some((t) => t.classList.contains("on"))) abre(l[0]);
+  }
+  function monta() {
+    const caja = document.querySelector(".center > .tabs.tarj"); if (!caja) return;
+    caja.addEventListener("click", (ev) => { const t = ev.target.closest(".tab"); if (!t) return; abre(t); if (caja.getBoundingClientRect().top < 0) caja.scrollIntoView({ block: "start" }); });   // con la página bajada, el contenido quedaba arriba
+    caja.addEventListener("keydown", (ev) => {
+      const d = { ArrowRight: 1, ArrowLeft: -1 }[ev.key], l = botones().filter((t) => !t.hidden); if (!d) return;
+      const t = l[(l.indexOf(ev.target.closest(".tab")) + d + l.length) % l.length]; ev.preventDefault(); abre(t); t.focus();
+    });
+    document.addEventListener("click", (ev) => {   // antes que la herramienta, que busca la casilla y la enfoca
+      const b = ev.target.closest && ev.target.closest("[data-ir-paso], #bImpresos"); if (b) ver(document.getElementById(b.id === "bImpresos" ? "bGenerar" : "p-" + b.dataset.irPaso));
+    }, true);
+    const mira = new MutationObserver(repasa); for (const t of botones()) for (const p of tarjetas(vista(t))) mira.observe(p, { attributes: true, attributeFilter: ["hidden"] });
+    for (const t of botones()) t.tabIndex = t.classList.contains("on") ? 0 : -1;
+    repasa();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", monta); else monta();
+  return { ver, casilla };
+})();
+
 </script>
 </head>
 <body>
@@ -3296,7 +3542,7 @@ const NexellEstado = (() => {
 
 <script>
 const EXTRA = {"iva": {"_fuente": "Ley 37/1992, de 28 de diciembre, del Impuesto sobre el Valor Añadido: arts. 84.Uno.2.º f), 90.Uno y 91.Uno (2.10.º y 3.1.º). Texto consolidado BOE-A-1992-28740", "opciones": {"general": {"tipo_pct": 21, "cita": "Ley 37/1992, art. 90.Uno", "literal": "Uno. El impuesto se exigirá al tipo del 21 por ciento, salvo lo dispuesto en el artículo siguiente."}, "renovacion": {"tipo_pct": 10, "cita": "Ley 37/1992, art. 91.Uno.2.10.º", "literal": "Uno. Se aplicará el tipo del 10 por ciento a las operaciones siguientes: 10.º Las ejecuciones de obra de renovación y reparación realizadas en edificios o partes de los mismos destinados a viviendas, cuando se cumplan los siguientes requisitos: a) Que el destinatario sea persona física, no actúe como empresario o profesional y utilice la vivienda a que se refieren las obras para su uso particular. No obstante lo dispuesto en el párrafo anterior, también se comprenderán en este número las citadas ejecuciones de obra cuando su destinatario sea una comunidad de propietarios o cuando se trate de viviendas destinadas a su arrendamiento como vivienda habitual, cualquiera que sea la condición del arrendador. La aplicación del tipo reducido queda condicionada a que el importe de la contraprestación de las ejecuciones de obras haya sido satisfecho mediante tarjeta de crédito o débito, transferencia bancaria, cheque nominativo o ingreso en cuentas en entidades de crédito a favor de los sujetos pasivos que las realicen. b) Que la construcción o rehabilitación de la vivienda a que se refieren las obras haya concluido al menos dos años antes del inicio de estas últimas. c) Que la persona que realice las obras no aporte materiales para su ejecución o, en el caso de que los aporte, su coste no exceda del 40 por ciento de la base imponible de la operación.", "materiales_max_pct": 40, "antiguedad_min_anios": 2}, "obra_nueva": {"tipo_pct": 10, "cita": "Ley 37/1992, art. 91.Uno.3.1.º", "literal": "Uno. Se aplicará el tipo del 10 por ciento a las operaciones siguientes: 1.º Las ejecuciones de obras, con o sin aportación de materiales, consecuencia de contratos directamente formalizados entre el promotor y el contratista que tengan por objeto la construcción o rehabilitación de edificaciones o partes de las mismas destinadas principalmente a viviendas, incluidos los locales, anejos, garajes, instalaciones y servicios complementarios en ellos situados. Se considerarán destinadas principalmente a viviendas, las edificaciones en las que al menos el 50 por ciento de la superficie construida se destine a dicha utilización."}, "inversion": {"tipo_pct": null, "cita": "Ley 37/1992, art. 84.Uno.2.º f)", "literal": "2.º Los empresarios o profesionales para quienes se realicen las operaciones sujetas al Impuesto en los supuestos que se indican a continuación: f) Cuando se trate de ejecuciones de obra, con o sin aportación de materiales, así como las cesiones de personal para su realización, consecuencia de contratos directamente formalizados entre el promotor y el contratista que tengan por objeto la urbanización de terrenos o la construcción o rehabilitación de edificaciones. Lo establecido en el párrafo anterior será también de aplicación cuando los destinatarios de las operaciones sean a su vez el contratista principal u otros subcontratistas en las condiciones señaladas."}}}};
-const META = {"source_commit": "ab1765b324", "pagina": "materiales-presupuesto.html"};
+const META = {"source_commit": "ebb95b0e3", "pagina": "materiales-presupuesto.html"};
 </script>
 <script>
 /* NEXELLdox — motor de «Materiales y presupuesto» (NexellApp, 24/12/2026). Sin pantalla: solo cuentas y datos.
@@ -3324,13 +3570,14 @@ const META = {"source_commit": "ab1765b324", "pagina": "materiales-presupuesto.h
     ["generadores", "Generadores de calor y frío"], ["acs", "Producción de agua caliente"], ["distribucion_agua", "Tuberías y equipos hidráulicos"],
     ["emisores", "Emisores"], ["linea_frigorifica", "Línea frigorífica"], ["chimeneas", "Chimeneas"], ["ventilacion", "Ventilación"], ["regulacion", "Regulación y control"],
     ["recarga", "Recarga de vehículo eléctrico"],   // lo que calcula el asistente de recarga
-    ["aumento", "Aumento de potencia"],
+    ["aumento", "Aumento de potencia"], ["aumento_interior", "Circuitos del aumento de potencia"],
     ["fotovoltaica", "Instalación fotovoltaica"],     // y el de fotovoltaica
     ["gas", "Instalación de gas"],                    // y el de gas
     ["otros", "Otros materiales"],
     ["mano_obra", "Mano de obra"], ["tramites", "Legalización y trámites"]];
   /** De qué lista es una línea guardada por su clave («partida|concepto»). */
-  const listaDeClave = (k) => (["punto_medida", "derivaciones", "instalacion_interior", "puesta_tierra"].includes(String(k).split("|")[0]) ? "unifilar" : ["recarga", "aumento", "fotovoltaica", "gas"].find((l) => String(k).startsWith(l + "|")) || "termica");
+  const DE_CIRCUITOS = "aumento_interior";
+  const listaDeClave = (k) => (["punto_medida", "derivaciones", "instalacion_interior", "puesta_tierra"].includes(String(k).split("|")[0]) ? "unifilar" : ["recarga", "aumento", "fotovoltaica", "gas"].find((l) => [l, l + "_interior"].includes(String(k).split("|")[0])) || "termica");
   const SIN_MATERIAL = ["mano_obra", "tramites"];
   const UDS = ["ud", "m", "h", "m²", "kg"];
 
@@ -3393,6 +3640,8 @@ const META = {"source_commit": "ab1765b324", "pagina": "materiales-presupuesto.h
   const T = (v, n) => (typeof v === "string" ? v.slice(0, n) : typeof v === "number" && isFinite(v) ? String(v) : "");
   // de qué actuación es una línea propia (mano de obra, legalización…) en el presupuesto de todo junto
   const NOMBRE_DE = { unifilar: "eléctrica", termica: "térmica", recarga: "recarga", aumento: "aumento de potencia", fotovoltaica: "fotovoltaica", gas: "gas" };
+  // de qué actuación es una línea de «Todo junto»: va aparte (`de`), no en su texto. Los guardados antes lo llevaban al final del concepto
+  const cola = (k) => ` · ${NOMBRE_DE[k]}`, sinCola = (t, k) => (t.endsWith(cola(k)) ? t.slice(0, -cola(k).length) : t);
   /** Lo guardado, revisado campo a campo: lo que no se entiende vuelve a su valor de partida. */
   function limpiar(e) {
     const r = nuevo();
@@ -3413,7 +3662,7 @@ const META = {"source_commit": "ab1765b324", "pagina": "materiales-presupuesto.h
         while (ids.has(id)) id += "x";
         ids.add(id);
         return precio(x, { id, cap: CAPITULOS.some(([c]) => c === x.cap) ? x.cap : "otros", concepto: T(x.concepto, 200),
-          ud: UDS.includes(x.ud) ? x.ud : "ud", cantidad: T(x.cantidad, 20), ...(x.tocada === true ? { tocada: true } : {}), ...(Array.isArray(x.comun) && x.comun.some((k) => NOMBRE_DE[k]) ? { comun: x.comun.filter((k) => NOMBRE_DE[k]), hasta: T(x.hasta, 30) } : {}), ...(NOMBRE_DE[x.de] ? { de: x.de } : {}) });
+          ud: UDS.includes(x.ud) ? x.ud : "ud", cantidad: T(x.cantidad, 20), ...(x.tocada === true ? { tocada: true } : {}), ...(Array.isArray(x.comun) && x.comun.some((k) => NOMBRE_DE[k]) ? { comun: x.comun.filter((k) => NOMBRE_DE[k]), hasta: T(x.hasta, 30) } : {}), ...(NOMBRE_DE[x.de] ? { de: x.de, concepto: sinCola(T(x.concepto, 200), x.de) } : {}) });
       });
     }
     for (const [k, n] of [["iva", 20], ["merma", 10], ["numero", 40], ["validez", 5], ["notas", 2000]]) if (typeof e[k] === "string") r[k] = e[k].slice(0, n);
@@ -3437,7 +3686,7 @@ const META = {"source_commit": "ab1765b324", "pagina": "materiales-presupuesto.h
 
   // ---------- de un presupuesto por actuación a «Todo junto», y al revés: la suma tiene que ser la misma ----------
   const enBlanco = (p) => !p.precio && !p.tocada && (p.id === "mo" ? !p.cantidad : p.id === "leg" && p.cantidad === "1");
-  const cola = (k) => ` · ${NOMBRE_DE[k]}`, copia = (d, claves, a) => { for (const k of claves) if (Object.prototype.hasOwnProperty.call(d, k)) Object.defineProperty(a, k, { value: { ...d[k] }, enumerable: true, writable: true, configurable: true }); };
+  const copia = (d, claves, a) => { for (const k of claves) if (Object.prototype.hasOwnProperty.call(d, k)) Object.defineProperty(a, k, { value: { ...d[k] }, enumerable: true, writable: true, configurable: true }); };
   /** «mo» o «leg» si la línea se puso para varias actuaciones (sin dueño, o con las que cubre apuntadas); si no, "". */
   const lineaComun = (p) => (!p.de || p.comun ? COMUNES.find((c) => p.id === c || p.id === `${p.de}-${c}`) || "" : "");
   /** partes = [{ k, datos, claves }]: cada actuación en curso con su presupuesto y las líneas de su lista. Devuelve {filas, propias} de todas: cada una
@@ -3450,7 +3699,7 @@ const META = {"source_commit": "ab1765b324", "pagina": "materiales-presupuesto.h
     for (const { k, datos } of ps) for (const p of datos.propias) {
       if (p.comun && k === ps[0].k) { propias.push(p); continue; }          // la que se puso en «Todo junto» para toda la obra sigue siendo de todas
       if (enBlanco(p) && !enUso(p.id)) { if (!puestas.has(p.id)) { puestas.add(p.id); propias.push(p); } continue; }
-      propias.push({ ...p, id: (k === "unifilar" ? p.id : `${k}-${p.id}`).slice(0, 40), concepto: ps.length > 1 ? (p.concepto + cola(k)).slice(0, 200) : p.concepto, de: k });
+      propias.push({ ...p, id: (k === "unifilar" ? p.id : `${k}-${p.id}`).slice(0, 40), de: k });
     }
     return { filas, propias };
   }
@@ -3459,7 +3708,7 @@ const META = {"source_commit": "ab1765b324", "pagina": "materiales-presupuesto.h
   function conNuevas(todo, nuevas, hay) {
     const d = limpiar(todo), antes = hay.filter((k) => !nuevas.includes(k) && d.con.includes(k));
     let l = d.propias.filter((p) => !p.de || !nuevas.includes(p.de)).map((p) => (!p.de && !p.comun && COMUNES.includes(p.id) && !enBlanco(p) ? { ...p, comun: d.con, hasta: d.hasta || "" } : p));
-    const con = (p, k) => ({ ...p, id: (k === "unifilar" ? p.id : `${k}-${p.id}`).slice(0, 40), concepto: (p.concepto + cola(k)).slice(0, 200), de: k });
+    const con = (p, k) => ({ ...p, id: (k === "unifilar" ? p.id : `${k}-${p.id}`).slice(0, 40), de: k });
     if (nuevas.includes("unifilar") && antes.length) l = l.map((p) => (!p.de && !(COMUNES.includes(p.id) && enBlanco(p)) ? con(p, antes[0]) : p));
     for (const k of nuevas) for (const p of nuevo().propias) if (!l.some((x) => x.id === p.id && !x.de && enBlanco(x))) l.push(hay.length > 1 ? con(p, k) : p);
     return { ...todo, propias: l };
@@ -3467,12 +3716,12 @@ const META = {"source_commit": "ab1765b324", "pagina": "materiales-presupuesto.h
   /** Lo contrario: lo que «Todo junto» tiene de la actuación `k`, sobre su propio presupuesto. Lo que no dice de quién es, como una línea
    *  añadida a mano, se queda en el de la eléctrica y, si no hay, en el de la primera actuación en curso (`dueno`). */
   function separar(todo, k, suyo, claves, dueno) {
-    const j = limpiar(todo), r = limpiar(suyo), t = cola(k), suya = dueno || (j.con.includes("unifilar") ? "unifilar" : j.con[0]) || "unifilar";
+    const j = limpiar(todo), r = limpiar(suyo), suya = dueno || (j.con.includes("unifilar") ? "unifilar" : j.con[0]) || "unifilar";
     copia(j.filas, claves, r.filas);
     if (k !== "unifilar" && !j.con.includes(k)) return r;                 // no estaba en «Todo junto»: lo suyo sigue como estaba
     // la mano de obra y la legalización sin dueño: rellenas, son de toda la obra y las lleva `suya`; en blanco, vuelven a cada una que las tenía
     const tenia = new Set(r.propias.map((p) => p.id)), va = (p) => (p.de ? p.de === k : COMUNES.includes(p.id) && enBlanco(p) ? k === suya || tenia.has(p.id) : k === suya);
-    r.propias = j.propias.filter(va).map(({ de, ...p }) => ({ ...p, id: de && k !== "unifilar" ? p.id.slice(k.length + 1) || p.id : p.id, concepto: de && p.concepto.endsWith(t) ? p.concepto.slice(0, -t.length) : p.concepto,
+    r.propias = j.propias.filter(va).map(({ de, ...p }) => ({ ...p, id: de && k !== "unifilar" ? p.id.slice(k.length + 1) || p.id : p.id,
       ...(!de && COMUNES.includes(p.id) && !enBlanco(p) && !p.comun && j.con.length > 1 ? { comun: j.con, hasta: j.hasta || "" } : {}) }));
     return r;
   }
@@ -3483,6 +3732,7 @@ const META = {"source_commit": "ab1765b324", "pagina": "materiales-presupuesto.h
   const polosDe = (t) => (/3P\+N|\b4P\b|4 polos/i.test(t) ? 4 : /1P\+N|\b2P\b|2 polos/i.test(t) ? 2 : 0);
   /** Qué pieza del cuadro general o de la derivación individual es una línea, aunque cada asistente la escriba a su manera. "" = otra cosa. */
   function papel(f, lista) {
+    if (f.cap === DE_CIRCUITOS) return "";   // los circuitos que añade el aumento no sustituyen a nada de lo que había
     const t = f.concepto, suya = lista === "unifilar" || lista === "aumento";
     if (/sobretensiones/i.test(t) && !/continua/i.test(t) && (suya || (f.de && f.de.unifilar))) return "sobretensiones";
     if (suya && /^Interruptor general automático/i.test(t)) return "general";
@@ -3498,16 +3748,25 @@ const META = {"source_commit": "ab1765b324", "pagina": "materiales-presupuesto.h
     if (p === "derivacion") return `${p}|${/hilo de mando/.test(t) ? "mando" : t.replace("es07z1", "h07z1").replace(" (as)", "").replace(/^tubo (de|ø) /, "tubo ")}`;
     return `${f.cap}|${t}|${f.ud}`;
   }
+  /** Lo que un aumento terminado añadió o cambió en los circuitos cuenta como instalación interior: el eléctrico, que la lista entera, no lo cobra otra vez. */
+  function sumaCircuitos(unifilar, au) {
+    for (const f0 of au) {
+      const f = { ...f0, cap: "instalacion_interior" }, id = ident(f, "unifilar"), ya = unifilar.find((x) => x.id === id);
+      if (!ya) unifilar.push({ ...f, id, papel: papel(f, "unifilar") });
+      else ya.cantidad = ya.cantidad === null || f.cantidad === null ? null : (cent(ya.cantidad) + cent(f.cantidad)) / 100;
+    }
+    return unifilar;
+  }
   /** Lo que han dejado puesto las actuaciones terminadas: [{ listas: { unifilar, aumento, recarga, fotovoltaica } }], de la más antigua a la última.
    *  La lista del eléctrico es la instalación entera, así que vale la última; el aumento cambia piezas de ella. La térmica y el gas no se heredan. */
   function instalado(terminadas) {
     const r = { unifilar: [], recarga: [], fotovoltaica: [], protector: [] };
     for (const { listas } of terminadas || []) {
       if ((listas.unifilar || []).length) r.unifilar = listas.unifilar.map((f) => ({ ...f, id: ident(f, "unifilar"), papel: papel(f, "unifilar") }));
-      const au = (listas.aumento || []).map((f) => ({ ...f, id: ident(f, "aumento"), papel: papel(f, "aumento") }));
+      const au = (listas.aumento || []).filter((f) => f.cap !== DE_CIRCUITOS).map((f) => ({ ...f, id: ident(f, "aumento"), papel: papel(f, "aumento") }));
       for (const p of ["general", "sobretensiones", "derivacion"]) if (au.some((f) => f.papel === p)) r.unifilar = r.unifilar.filter((f) => f.papel !== p);
       for (const f of au) if (f.papel === "diferencial") quitaDiferenciales(r.unifilar, f);
-      r.unifilar = r.unifilar.filter((f) => f.cantidad !== 0).concat(au);
+      r.unifilar = sumaCircuitos(r.unifilar.filter((f) => f.cantidad !== 0).concat(au), (listas.aumento || []).filter((f) => f.cap === DE_CIRCUITOS));
       for (const k of ["recarga", "fotovoltaica"]) { r[k] = r[k].concat(listas[k] || []); r.protector.push(...(listas[k] || []).filter((f) => papel(f, k) === "sobretensiones")); }
     }
     r.protector.push(...r.unifilar.filter((f) => f.papel === "sobretensiones"));
@@ -3539,7 +3798,7 @@ const META = {"source_commit": "ab1765b324", "pagina": "materiales-presupuesto.h
       const busca = () => queda.find((x) => x.id === id && !x.usada) || (dif && queda.find((x) => !x.usada && x.papel === "diferencial" && (x.id.endsWith("|") || id.endsWith("|")) && x.id.replace(/\|\w*$/, "") === id.replace(/\|\w*$/, "")));
       const v = busca();
       if (!v) { uni.push(f); continue; }
-      const pon = (cantidad) => puestas.unifilar.push({ concepto: f.concepto, ud: f.ud, cantidad });
+      const pon = (cantidad) => puestas.unifilar.push({ concepto: f.concepto, ud: f.ud, cantidad, ...(papel(f, "unifilar") === "sobretensiones" ? { protector: true } : {}) });
       if (f.cantidad === null && v.cantidad === null) { v.usada = true; pon(null); continue; }
       if (f.cantidad === null || v.cantidad === null) {
         v.usada = true; pon(v.cantidad);
@@ -3588,7 +3847,7 @@ const META = {"source_commit": "ab1765b324", "pagina": "materiales-presupuesto.h
       const { de, ...resto } = f;
       if (k !== "unifilar" && k !== "aumento" && papel(f, k) === "sobretensiones") {
         if (protege.some((x) => tapa(f, x) !== "no")) { quitadas[k].push(f.concepto); continue; }
-        if (ya.protector.some((x) => tapa(f, x) === "si")) { puestas[k].push({ concepto: f.concepto, ud: f.ud, cantidad: f.cantidad }); continue; }
+        if (ya.protector.some((x) => tapa(f, x) === "si")) { puestas[k].push({ concepto: f.concepto, ud: f.ud, cantidad: f.cantidad, protector: true }); continue; }
         protege.push(f);
         porLista[k].push(ya.protector.some((x) => tapa(f, x) === "duda") ? { ...resto, cantidad: null, nota: `${resto.nota ? resto.nota + " " : ""}Ya hay un protector, sin sus polos o su cantidad: si sirve, quita esta línea.` } : resto);
         continue;
@@ -3667,6 +3926,33 @@ const META = {"source_commit": "ab1765b324", "pagina": "materiales-presupuesto.h
     }
     for (const [k, x] of Object.entries(vista)) if (!Object.prototype.hasOwnProperty.call(a, k)) r.quitadas.push(Array.isArray(x) ? String(x[0]) : k);
     return r;
+  }
+
+  const tiene = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k), igual = (x, y) => Array.isArray(x) && Array.isArray(y) && x[1] === y[1];
+  /** La lista dada por vista al pasar a «Todo junto»: partes = [{ vista, filas }]. Cambiar de presupuesto no cambia el cálculo: lo que cada uno
+   *  ya había visto sigue visto, y solo queda por avisar lo que de verdad cambió. Un presupuesto sin abrir aún (sin vista) no tiene nada que avisar. */
+  function juntaVistas(partes) {
+    const todo = foto(partes.flatMap((p) => p.filas)), r = {};
+    for (const { vista, filas } of partes) {
+      const f = foto(filas);
+      for (const [k, x] of Object.entries(f)) if (!vista || igual(vista[k], x)) { if (!tiene(r, k)) r[k] = todo[k]; }
+        else if (tiene(vista, k)) r[k] = vista[k];
+      for (const [k, x] of Object.entries(vista || {})) if (!tiene(f, k) && !tiene(todo, k)) r[k] = x;
+    }
+    return r;
+  }
+  /** Lo contrario: lo visto de la actuación con esas `filas`, de lo visto en «Todo junto»; `suya`: la que tenía antes. */
+  function separaVista(vista, todas, filas, suya) {
+    if (!vista) return null;
+    const todo = foto(todas), r = {};
+    for (const [k, x] of Object.entries(foto(filas))) if (igual(vista[k], todo[k])) r[k] = x; else if (tiene(vista, k)) r[k] = tiene(suya, k) ? suya[k] : vista[k];
+    for (const [k, x] of Object.entries(suya || {})) if (!tiene(todo, k) && tiene(vista, k)) r[k] = x;
+    return r;
+  }
+  /** Lo ya puesto de varias listas, una vez: el protector del cuadro general es uno, aunque lo pidan dos. */
+  function puestasDe(puestas, ks) {
+    let hay = false;
+    return ks.flatMap((k) => { const l = (puestas[k] || []).filter((x) => !(hay && x.protector)); hay = hay || l.some((x) => x.protector); return l; });
   }
 
   // ---------- cuentas ----------
@@ -3807,8 +4093,64 @@ const META = {"source_commit": "ab1765b324", "pagina": "materiales-presupuesto.h
     return r;
   }
 
-  return { juntar, separar, conNuevas, lineaComun, enBlanco, CLAVE, CLAVE_TARIFA, FORMATO, DEC_PRECIO, DEC_CANT, CAPITULOS, SIN_MATERIAL, UDS, MAX_CSV, MAX_TARIFA, COLUMNAS, aEntero, motivo, aTexto, aCampo, euros, normal, claveFila, hoy,
+  return { juntar, separar, conNuevas, lineaComun, enBlanco, juntaVistas, separaVista, puestasDe, NOMBRE_DE, CLAVE, CLAVE_TARIFA, FORMATO, DEC_PRECIO, DEC_CANT, CAPITULOS, SIN_MATERIAL, UDS, MAX_CSV, MAX_TARIFA, COLUMNAS, aEntero, motivo, aTexto, aCampo, euros, normal, claveFila, hoy,
     nuevo, limpiar, instalado, repartir, sinRepetir, ponTarifa, cambiaMaterial, foto, cambios, calcular, limpiaTarifa, buscaTarifa, aTarifa, csv, leerCSV };
+});
+
+/* NEXELLdox: qué cable llevan los circuitos interiores. UNA sola regla para todas las listas de materiales y el presupuesto; la misma, en
+ * Python, para los impresos: nexell/legalizacion/cable_interior.py (las compara tests/test_cable_interior.py).
+ *   ITC-BT-28 apdo. 4 f): en un local de pública concurrencia, los cables de la instalación general son no propagadores del incendio y con emisión
+ *   de humos y opacidad reducida (AS); los de los servicios de seguridad que no son autónomos, además, resistentes al fuego (AS+; UNE-EN 50200). */
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) module.exports = factory();
+  else root.NexellCable = factory();
+})(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+  const normal = (t) => String(t == null ? "" : t).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+  // CRITERIO NEXELL: el servicio de seguridad se reconoce por el nombre del circuito
+  const SEGURIDAD = /\b((contra|anti)?incendios?|pci|bies?|rociador(es)?|central(ita)? (de )?deteccion|deteccion (de )?humos?|(extraccion|extractor(es)?|ventilacion|control|evacuacion) (de )?humos?|exutorios?|sobrepresion|ascensor(es)? de emergencia|emergencias? (por|con|de) fuente central|fuente central|sirenas? de evacuacion|megafonia de (emergencia|evacuacion))\b/;
+  const RECARGA = /recarga|irve|\bc13\b/, COCHES = /\b(garajes?|aparcamientos?|estacionamientos?|parkings?|cocheras?)\b/;
+  const PUBLICO = /\b(bar|bares|cafeterias?|restaurantes?|hotel(es)?|hostal(es)?|pub|discotecas?|cines?|teatros?|publica concurrencia|pacientes|guarderias?|residencias?|hospital(es)?|clinicas?|gimnasios?|academias?|colegios?|bibliotecas?|museos?|iglesias?|salas? de)\b/;
+  /** "" | "as" (baja emisión de humos) | "as+" (además, resistente al fuego). publica: "si", "?" (no se sabe: del lado seguro) o null. */
+  function clase(nombre, recarga, publica) {
+    const t = normal(nombre);
+    if (publica && SEGURIDAD.test(t)) return "as+";
+    return publica || recarga || RECARGA.test(t) ? "as" : "";
+  }
+  /** [cuántos se tienden, cómo se llama en la compra]. n: conductores (3 o 5); s: sección ya escrita con coma. */
+  function compra(n, s, metodo, ais, cl) {
+    const multi = metodo === "B2" || metodo === "C", x = ais === "XLPE";
+    if (cl === "as+") return multi ? [1, `Cable multiconductor resistente al fuego (AS+) ${n}G${s} mm²`] : [n, `Cable resistente al fuego (AS+) ${s} mm²`];
+    if (cl === "as") return multi ? [1, `Cable multiconductor no propagador del incendio y con baja emisión de humos ${n}G${s} mm²`] : [n, x ? `Cable RZ1-K (AS) 0,6/1 kV ${s} mm²` : `Cable H07Z1-K (AS) ${s} mm²`];
+    if (multi) return [1, `Cable multiconductor ${x ? "XLPE/EPR" : "PVC"} ${n}G${s} mm²`];
+    return [n, x ? `Cable unipolar XLPE/EPR ${s} mm²` : `Cable H07V-K ${s} mm²`];
+  }
+  function nota(cl, publica) {
+    if (!publica || !cl) return "";
+    if (cl === "as+") return "Servicio de seguridad: mantiene el servicio durante el incendio (UNE-EN 50200, ITC-BT-28 apdo. 4).";
+    return publica === "si" ? "Local de pública concurrencia: baja emisión de humos (ITC-BT-28 apdo. 4)."
+      : "Falta saber si es de pública concurrencia: se pone el de baja emisión de humos (ITC-BT-28 apdo. 4). Con el aforo del local se sabe.";
+  }
+  const num = (x) => { const v = typeof x === "number" ? x : x == null || x === "" ? NaN : Number(String(x).replace(",", ".")); return isFinite(v) && v >= 0 ? v : null; };
+  /** Es de pública concurrencia: "si", "?" (falta un dato) o null (no). ref: { limites (verificaciones.contrato().lpc), opciones: { clave: { valor: "si" | "?" | 50 } } }. */
+  function publica(ficha, ref) {
+    const f = ficha || {}, i = f.instalacion || {}, e = f.emplazamiento || {}, tipo = normal(i.tipo), uso = normal(i.uso || e.uso), q = ref.limites, t = f.territorio || {};
+    if (tipo.startsWith("lpc")) return "si";
+    const dichos = Object.entries(ref.opciones || {}).map(([k, v]) => v[String(t[k] == null ? "" : t[k]).trim()]).filter((v) => v !== undefined);
+    if (dichos.includes("si")) return "si";
+    const local = /no lpc/.test(tipo), casa = tipo === "vivienda" && !["piso", "puerta"].some((k) => e[k] != null && e[k] !== "");
+    const nombres = [f, ...(Array.isArray(f.subcuadros) ? f.subcuadros : [])].filter(Boolean).flatMap((s) => [...(s === f ? [] : [s.nombre, s.uso]), ...(s.circuitos || []).map((c) => c && c.nombre)]).map(normal).filter((x) => !RECARGA.test(x));
+    const coches = COCHES.test(uso) || COCHES.test(tipo) || (!casa && nombres.some((x) => COCHES.test(x)));
+    const n = num(i.aforo), m2 = num(i.superficie_m2);
+    if (!local) return tipo.startsWith("infraestructura de recarga") ? null : coches || dichos.includes("?") || (tipo !== "vivienda" && PUBLICO.test(uso)) ? "?" : null;
+    const de50 = /local(es)? comercial(es)?|con presencia de publico/.test(uso) || dichos.includes(50), sin = /sin presencia de publico/.test(uso);
+    if (n !== null && n > (de50 ? q.mas_de : q.cualquiera_mas_de)) return "si";
+    if (uso && !/^(local(es)? comercial(es)?|oficinas?( (con|sin) presencia de publico)?|local)$/.test(uso)) return "?";   // otro uso: puede serlo sea cual sea el aforo
+    if (coches || dichos.includes("?")) return "?";
+    if (n === null) return m2 !== null && m2 > 0 && m2 / q.m2_por_persona <= q.mas_de ? null : "?";
+    return !de50 && !sin && n > q.mas_de ? "?" : null;
+  }
+  return { clase, compra, nota, publica };
 });
 
 /* NEXELLdox — materiales de los esquemas dibujados (editor unifilar y esquema hidráulico) para «Materiales y presupuesto»
@@ -3818,9 +4160,9 @@ const META = {"source_commit": "ab1765b324", "pagina": "materiales-presupuesto.h
  *   - los nombres son los de los asistentes, para que el precio ya puesto a una línea sirva al cambiar de lista;
  *   - el esquema y el asistente son la misma instalación: `unir…` da una sola lista, nunca la suma de las dos. */
 (function (root, factory) {
-  if (typeof module === "object" && module.exports) module.exports = factory(() => require("./nexell_obra.js"));
-  else root.NexellMaterialesDibujo = factory(() => root.NexellObra);
-})(typeof self !== "undefined" ? self : this, function (obra) {
+  if (typeof module === "object" && module.exports) module.exports = factory(() => require("./nexell_obra.js"), () => require("./cable_interior.js"));
+  else root.NexellMaterialesDibujo = factory(() => root.NexellObra, () => root.NexellCable);
+})(typeof self !== "undefined" ? self : this, function (obra, cables) {
   "use strict";
   const EQUIPOS_FV = "Equipos de la instalación fotovoltaica", NOTA_FV = "Módulos, inversores, baterías y protecciones de la hoja de generación.";   // = las del asistente eléctrico
   const pos = (x) => typeof x === "number" && isFinite(x) && x > 0;
@@ -3860,18 +4202,16 @@ const META = {"source_commit": "ab1765b324", "pagina": "materiales-presupuesto.h
     if (pos(g.polos)) return (g.polos === 2 || g.polos === 4) && !(m > g.polos) && !(U === 230 && g.polos !== 2) ? g.polos + "P" : null;
     return m && m + "P";
   }
-  /** Cable de un circuito: = cableCircuito del asistente eléctrico (lo compara una prueba en el navegador). */
-  function cable(c, calc) {
-    const k = c.U === 400 ? 5 : 3, s = n(c.s), multi = calc.metodo === "B2" || calc.metodo === "C", ais = calc.ais === "XLPE" ? "XLPE/EPR" : "PVC";
-    if (c.c13_4a) return multi ? [1, `Cable multiconductor no propagador del incendio y con baja emisión de humos ${k}G${s} mm²`]
-      : [k, calc.ais === "XLPE" ? `Cable RZ1-K (AS) 0,6/1 kV ${s} mm²` : `Cable H07Z1-K (AS) ${s} mm²`];
-    if (multi) return [1, `Cable multiconductor ${ais} ${k}G${s} mm²`];
-    return [k, calc.ais === "XLPE" ? `Cable unipolar XLPE/EPR ${s} mm²` : `Cable H07V-K ${s} mm²`];
+  /** Cable de un circuito: la regla de todas las listas (web/cable_interior.js). publica: "si", "?" o null. */
+  const claseDe = (c, publica) => cables().clase(c.nombre, c.irve, publica);
+  function cable(c, calc, publica) {
+    const cl = claseDe(c, publica);
+    return [...cables().compra(c.U === 400 ? 5 : 3, n(c.s), calc.metodo, calc.ais, cl), cables().nota(cl, publica)];
   }
-  /* x = { tension, iga, cgp, comun (caja, contadores y tierra del edificio), central (contador en una centralización), hilo: de mando, "si" | "no" (lo dice el instalador) | "" (sin decir), calc: { metodo, ais }, di: { s, pe, material, inst: "B1|PVC"…, L, tubo },
+  /* x = { tension, iga, cgp, publica (de pública concurrencia: "si", "?" o null), comun (caja, contadores y tierra del edificio), central (contador en una centralización), hilo: de mando, "si" | "no" (lo dice el instalador) | "" (sin decir), calc: { metodo, ais }, di: { s, pe, material, inst: "B1|PVC"…, L, tubo },
    *   tierra: { tipos: ["picas"…], n, le }, fv: bool, mando: bool, mandos: [{ concepto, nota, porDefinir, supuesto }] | null (unMaterialesMando),
    *   cuadros: [{ id, general: bool, tension, ig, sob: { polos, tipo } | null, curva, grupos: [{ arriba, in, sens, clase, polos, cab,
-   *     circuitos: [{ U, fase, In, s, L, tubo, irve, c13_4a (recarga de una vivienda: cables de la ITC-BT-15), fv (circuito de la generación), material }] }] }] }; un número que falta o no vale, null */
+   *     circuitos: [{ U, fase, In, s, L, tubo, irve (recarga), fv (circuito de la generación), material }] }] }] }; un número que falta o no vale, null */
   function listaUnifilar(x) {
     const { filas, fila } = hoja(), circs = x.cuadros.flatMap((q) => q.grupos.flatMap((g) => g.circuitos));
     if (!circs.some((c) => pos(c.In) || pos(c.s) || pos(c.L)) && !pos(x.iga)) return [];      // hoja en blanco
@@ -3915,8 +4255,8 @@ const META = {"source_commit": "ab1765b324", "pagina": "materiales-presupuesto.h
           if (c.irve) fila(INT, `Punto de recarga de vehículo eléctrico${y ? (c.U === 400 ? " trifásico" : " monofásico") : ""}${pos(c.In) ? `, circuito de ${n(c.In)} A` : ""}`, "ud", 1, y && pos(c.In) ? "El modelo lo eliges tú." : vista, !(y && pos(c.In)), "", de);
           fila(INT, `Interruptor automático${y ? " " + y : ""}${pos(c.In) ? ` ${n(c.In)} A` : ""}${q.curva ? ` curva ${q.curva}` : ""}`, "ud", 1, bien ? "" : "Falta el calibre, la tensión o la curva: complétalo en el editor unifilar.", !bien, "", de);
           if (!pos(c.s) || !pos(c.L) || !y) { sinDato.push([(q.general ? "" : q.id + "-") + c.nombre, de]); continue; }
-          const [m, con] = cable(c, x.calc), al = /^al/i.test(c.material || "");   // los nombres de cable() son de cobre
-          fila(INT, al ? `Cable de aluminio ${m === 1 ? `multiconductor ${c.U === 400 ? 5 : 3}G` : ""}${n(c.s)} mm²` : con, "m", m * c.L, al ? "Elige el tipo de cable de aluminio." : "", al, "", de);
+          const [m, con, nota] = cable(c, x.calc, x.publica || null), al = /^al/i.test(c.material || "");   // los nombres de cable() son de cobre
+          fila(INT, al ? `Cable de aluminio ${m === 1 ? `multiconductor ${c.U === 400 ? 5 : 3}G` : ""}${n(c.s)} mm²` : con, "m", m * c.L, al ? "Elige el tipo de cable de aluminio." : nota, al, "", de);
           if (pos(c.tubo)) fila(INT, `Tubo Ø ${n(c.tubo)} mm`, "m", c.L, "", false, "", de);
           else if (x.calc.metodo !== "C") sinTubo.push([c.L, de]);
         }
@@ -4111,24 +4451,32 @@ const META = {"source_commit": "ab1765b324", "pagina": "materiales-presupuesto.h
   const APARTE = "Modificación de la instalación existente: va aparte de la recarga";
   /** lista = la del asistente de recarga (o la de fotovoltaica, con k = "fotovoltaica": su memoria de Madrid lleva también un solo importe); otras: el presupuesto lleva también otras instalaciones; la mano de obra y «Otros» son de todas. */
   function resumenRecarga(vista, lista, otras, falta, k = "recarga") {
-    const ls = vista.lineas.filter((l) => !l.excluida && l.nota !== APARTE), suyas = ls.filter((l) => l.cap === k);
+    const ls = vista.lineas.filter((l) => !l.excluida && l.nota !== APARTE), deK = (l) => l.cap === k || l.cap === k + "_interior", suyas = ls.filter(deK);
     if (!suyas.length || falta) return null;
     // con todo junto, su parte se sabe si cada línea de mano de obra y de «Otros» dice de qué actuación es
-    const suya = (l) => !otras || l.cap === k || l.de === k, comunes = ls.filter((l) => ["otros", "mano_obra"].includes(l.cap));
+    const suya = (l) => !otras || deK(l) || l.de === k, comunes = ls.filter((l) => ["otros", "mano_obra"].includes(l.cap));
     if (otras && !repartida(comunes, otras)) return { huella: huella(lista), otras: true, pendientes: 0, total: 0 };
-    const mias = ls.filter((l) => [k, "otros", "mano_obra"].includes(l.cap) && suya(l)), pendientes = mias.filter((l) => l.importe === null).length;
-    return { huella: huella(lista), otras: false, pendientes, total: pendientes ? 0 : Number(mias.reduce((a, l) => a + l.importe, 0n)) };
+    const mias = ls.filter((l) => (deK(l) || ["otros", "mano_obra"].includes(l.cap)) && suya(l)), pendientes = mias.filter((l) => l.importe === null).length;
+    return { huella: huella(lista), otras: false, pendientes, total: pendientes ? 0 : Number(mias.reduce((a, l) => a + l.importe, 0n)),
+      mano_obra: pendientes ? 0 : Number(mias.filter((l) => l.cap === "mano_obra").reduce((a, l) => a + l.importe, 0n)) };
   }
-  const limpiarRecarga = (r) => (r && typeof r === "object" && typeof r.huella === "string" && cts(r.pendientes) && cts(r.total) ? { huella: r.huella, otras: r.otras === true, pendientes: r.pendientes, total: r.total } : null);
-  /** { total: "123.45" | "", nota }: el importe que se propone en el asistente de recarga, sin IVA ni trámites. */
+  const limpiarRecarga = (r) => (r && typeof r === "object" && typeof r.huella === "string" && cts(r.pendientes) && cts(r.total) ? { huella: r.huella, otras: r.otras === true, pendientes: r.pendientes, total: r.total, ...(cts(r.mano_obra) && r.mano_obra <= r.total ? { mano_obra: r.mano_obra } : {}) } : null);
+  // La memoria de Madrid (pág. 2) lleva el importe repartido entre materiales y mano de obra.
+  const centimos = (x) => x === null || Math.abs(x * 100 - Math.round(x * 100)) < 1e-6;      // el impreso lleva dos decimales y no redondea
+  const maloReparto = (total, mano) => (!centimos(total) ? "El presupuesto lleva como mucho dos decimales." : !centimos(mano) ? "La mano de obra lleva como mucho dos decimales."
+    : total !== null && mano > total ? "La mano de obra no puede pasar del presupuesto." : "");
+  /** Las filas del impreso, con lo que se sepa: importes en euros. */
+  const filas = (total, mano) => (total === null || total === undefined ? {} : { total: { total },
+    ...(mano > 0 && mano <= total ? { materiales: { total: Math.round((total - mano) * 100) / 100 }, mano_obra: { total: mano } } : {}) });
+  /** { total: "123.45" | "", mano_obra, nota }: el importe que se propone en el asistente de recarga, sin IVA ni trámites, y la mano de obra que lleva dentro ("" si no se sabe). */
   function propuestaRecarga(guardado, lista, otro, k = "recarga") {
-    const r = limpiarRecarga(guardado), nada = (nota) => ({ total: "", nota });
+    const r = limpiarRecarga(guardado), nada = (nota) => ({ total: "", mano_obra: "", nota });
     if (!r) return nada("");
     if (otro) return nada("El presupuesto de esta obra se hizo para otro titular. Ábrelo y confirma que es para este cliente para traer el importe.");
     if (r.huella !== huella(lista)) return nada("El cálculo ha cambiado desde que hiciste el presupuesto. Abre «Materiales y presupuesto» y guárdalo para traer el importe.");
     if (r.otras) return nada(`El presupuesto de esta obra lleva también otras instalaciones: escribe aquí solo la parte de la ${k}.`);
     if (r.pendientes) return nada(`Al presupuesto de esta obra le ${r.pendientes === 1 ? "falta 1 línea" : `faltan ${r.pendientes} líneas`} por completar. Cuando esté, el importe sale aquí.`);
-    return { total: euros(r.total), nota: "Del presupuesto de esta obra, sin IVA ni trámites." };
+    return { total: euros(r.total), mano_obra: r.mano_obra ? euros(r.mano_obra) : "", nota: "Del presupuesto de esta obra, sin IVA ni trámites." };
   }
   /** Para quién es una obra: titular (NIF y nombre) y vivienda. "" si no dice nada. */
   function quien(o) {
@@ -4186,7 +4534,7 @@ const META = {"source_commit": "ab1765b324", "pagina": "materiales-presupuesto.h
     return { m, o: r.mano_obra ? { instalacion_interior: euros(r.mano_obra) } : {}, total: sm + r.mano_obra,
       nota: "Importes del presupuesto de esta obra, sin IVA ni trámites. La mano de obra va entera en «Instalación interior» (criterio NEXELL, no es norma: el presupuesto no la reparte); cámbiala si quieres." };
   }
-  return { PARTIDAS, APARTE, huella, quien, difiere, otroTitular, para, resumen, limpiar, guardado, propuesta, resumenRecarga, limpiarRecarga, propuestaRecarga };
+  return { PARTIDAS, APARTE, huella, quien, difiere, otroTitular, para, resumen, limpiar, guardado, propuesta, resumenRecarga, limpiarRecarga, propuestaRecarga, maloReparto, filas };
 });
 
 </script>
@@ -4223,10 +4571,11 @@ const CLAVE_DE = { unifilar: P.CLAVE, ...NexellSesion.PRESUPUESTO_DE };
 const conHasta = (o) => (o.datos.junto !== false && !o.datos.hasta ? { ...o, datos: { ...o.datos, hasta: o.guardado || "" } } : o);
 const datosDe = (t) => { try { const o = JSON.parse(t || "null"); return o && o.formato === P.FORMATO && o.datos && typeof o.datos === "object" ? conHasta(o).datos : null; } catch (e) { return null; } };
 const guardado = (k) => { try { return datosDe(localStorage.getItem(CLAVE_DE[k])); } catch (e) { return null; } };
-// las terminadas que dejaron presupuesto se pueden leer e imprimir, tal como quedaron
+// las terminadas que dejaron presupuesto se pueden leer e imprimir, tal como quedaron; las que se terminaron sin él se pueden presupuestar después
 // el de una terminada: el conjunto si se terminó desde él; si no, el suyo. Sin eléctrica, el hueco del conjunto puede haber quedado con uno vacío
-const TERMINADAS = NexellSesion.terminadas().map((t) => { const l = Object.keys(CLAVE_DE), c = [...((datosDe(t.partes[P.CLAVE]) || {}).junto ? [P.CLAVE] : []), ...l.filter((k) => t.listas[k]).map((k) => CLAVE_DE[k]), ...Object.values(CLAVE_DE)].find((x) => datosDe(t.partes[x])); return { ...t, datos: c ? datosDe(t.partes[c]) : null }; });
-let QUE = "unifilar", FIJA = null;   // la lista de su actuación, o "junto"; FIJA = la terminada que se está leyendo
+const TERMINADAS = NexellSesion.terminadas().map((t) => { const l = Object.keys(CLAVE_DE), c = [...((datosDe(t.partes[P.CLAVE]) || {}).junto ? [P.CLAVE] : []), ...l.filter((k) => t.listas[k]).map((k) => CLAVE_DE[k]), ...Object.values(CLAVE_DE)].find((x) => datosDe(t.partes[x])); return { ...t, datos: c ? datosDe(t.partes[c]) : null }; }).map((t) => ({ ...t, sin: !t.datos, despues: !t.datos || t.datos.despues === true })).filter((t) => t.datos || ASIS.some(([k]) => t.listas[k]));
+let QUE = "unifilar", FIJA = null;   // la lista de su actuación, o "junto"; FIJA = la terminada que se está leyendo, o haciendo si se terminó sin presupuesto (DESPUES)
+const despues = () => !!FIJA && FIJA.despues;
 const alcance = () => ASIS.map(([k]) => k).filter((k) => QUE === "junto" || QUE === k);
 
 // ---------- datos de fuera ----------
@@ -4288,18 +4637,19 @@ const reparto = () => P.repartir(Object.fromEntries(ASIS.map(([k]) => [k, listaD
 function leeObra() {
   OBRA = NexellObra.leer(); DIBUJO = Object.fromEntries(ASIS.map(([k]) => [k, leeDibujo(k)]));
   if (FIJA) {
-    const mat = revisada(FIJA.datos.mat), i = TERMINADAS.indexOf(FIJA);
+    const mat = despues() ? [] : revisada(FIJA.datos.mat), i = TERMINADAS.indexOf(FIJA);
     OBRA = { ...(OBRA || {}), titular: FIJA.titular };
-    MAT = mat.length ? mat : P.sinRepetir(listasDe(FIJA), puestoAntes(TERMINADAS.slice(0, i))).filas; REPETIDAS = []; PUESTAS = [];
+    MAT = mat; REPETIDAS = []; PUESTAS = [];
+    if (!mat.length) { const r = P.repartir(listasDe(FIJA), puestoAntes(TERMINADAS.slice(0, i))), ks = Object.keys(r.porLista); MAT = ks.flatMap((k) => r.porLista[k]); PUESTAS = despues() ? P.puestasDe(r.puestas, ks) : []; }
     return;
   }
   const r = reparto(), de = (x) => alcance().flatMap((k) => x[k]);
-  MAT = de(r.porLista); REPETIDAS = de(r.quitadas); PUESTAS = de(r.puestas);
+  MAT = de(r.porLista); REPETIDAS = de(r.quitadas); PUESTAS = P.puestasDe(r.puestas, alcance());
 }
 /** Qué presupuesto se abre: el que se pide (?de=), el de todo junto si es el que hay, el del asistente del que se viene, o el primero que haya. */
 function elige() {
-  const pide = new URLSearchParams(location.search).get("de"), t = TERMINADAS.find((x) => x.datos && x.id === pide);
-  const queDe = (x) => (x.datos.junto === true || P.limpiar(x.datos).junto ? "junto" : ASIS.map(([k]) => k).find((k) => x.listas[k]) || "unifilar");
+  const pide = new URLSearchParams(location.search).get("de"), t = TERMINADAS.find((x) => x.id === pide);
+  const queDe = (x) => (x.datos && (x.datos.junto === true || P.limpiar(x.datos).junto) ? "junto" : ASIS.map(([k]) => k).find((k) => x.listas[k]) || "unifilar");
   if (t) { FIJA = t; QUE = queDe(t); return; }
   leeObra();
   // uno guardado cuando solo había un hueco: si es de otra actuación, pasa al suyo
@@ -4310,7 +4660,7 @@ function elige() {
   }
   const l = hay();
   // todo terminado y nada nuevo que presupuestar: se abre el último, en vez de una hoja vacía
-  const id = localStorage.getItem("nexell.obras.actual"), u = TERMINADAS.filter((x) => x.datos).pop();
+  const id = localStorage.getItem("nexell.obras.actual"), u = TERMINADAS.filter((x) => x.datos).pop() || TERMINADAS[TERMINADAS.length - 1];
   if (!l.length && !pide && u && !guardado("unifilar") && !NexellSesion.actuaciones(id).some((x) => x.estado === "en_curso")) { FIJA = u; QUE = queDe(u); leeObra(); return; }
   if (pide === "junto" ? l.length > 1 : !pide && v && v.junto) { QUE = "junto"; return; }
   let ref = ""; try { ref = document.referrer && new URL(document.referrer).origin === location.origin ? new URL(document.referrer).pathname.split("/").pop().replace(/\.html$/, "") : ""; } catch (e) { ref = ""; }
@@ -4345,25 +4695,25 @@ function convierte(junto) {
     const nuevas = d.junto ? ks.filter((k) => !d.con.includes(k) || renovada(k, d.hasta)) : [];
     if (nuevas.length) d = P.limpiar({ ...P.conNuevas(d, nuevas, ks), con: ks, hasta: new Date().toISOString() });
     if (d.junto === junto) { if (nuevas.length || (junto && !JSON.parse(t).datos.hasta)) localStorage.setItem(P.CLAVE, JSON.stringify({ ...o, datos: { ...o.datos, propias: d.propias, con: d.con, hasta: d.hasta } })); return true; }
-    const claves = (k) => listaDe(k).map(P.claveFila), otras = ks.filter((k) => k !== "unifilar").map(guardado).filter(Boolean).map(P.limpiar);
-    // sin eléctrica, si todos llevan el mismo IVA o la misma merma, el conjunto también
+    const claves = (k) => listaDe(k).map(P.claveFila), r = reparto(), filas = (k) => r.porLista[k], otras = ks.filter((k) => k !== "unifilar").map(guardado).filter(Boolean).map(P.limpiar);
+    // sin eléctrica, si todos llevan el mismo IVA o la misma merma, el conjunto también, y al revés
     const igual = (c) => (!ks.includes("unifilar") && otras.length && otras.every((x) => x[c] === otras[0][c]) ? otras[0][c] : d[c]);
-    const porLista = reparto().porLista;
     if (junto) {
       const partes = ks.map((k) => ({ k, datos: k === "unifilar" ? t && d : guardado(k), claves: claves(k) })), x = P.juntar(partes.map((p) => ({ ...p, datos: p.datos || P.nuevo() })));   // el que nadie ha abierto también pide su mano de obra y su legalización
-      localStorage.setItem(P.CLAVE, JSON.stringify({ ...o, datos: { ...d, filas: { ...d.filas, ...x.filas }, propias: partes.some((p) => p.datos) ? x.propias : d.propias, iva: igual("iva"), merma: igual("merma"), antes: { iva: igual("iva"), merma: igual("merma") }, hasta: new Date().toISOString(), junto, lista: Object.assign({}, ...ASIS.map(([k]) => (guardado(k) || {}).lista || {})), con: ks, mat: ks.flatMap((k) => porLista[k]) } }));
+      localStorage.setItem(P.CLAVE, JSON.stringify({ ...o, datos: { ...d, filas: { ...d.filas, ...x.filas }, propias: partes.some((p) => p.datos) ? x.propias : d.propias, iva: igual("iva"), merma: igual("merma"), antes: { iva: igual("iva"), merma: igual("merma") }, hasta: new Date().toISOString(), vista: P.juntaVistas(ks.map((k) => ({ vista: ((k === "unifilar" ? t && d : guardado(k)) || {}).vista || null, filas: filas(k) }))), junto, lista: Object.assign({}, ...ASIS.map(([k]) => (guardado(k) || {}).lista || {})), con: ks, mat: ks.flatMap(filas) } }));
       return true;
     }
+    const todas = ks.flatMap(filas), suVista = (k, suya) => P.separaVista(d.vista, todas, filas(k), suya);
     const dueno = ks.includes("unifilar") ? "unifilar" : ks[0] || "unifilar";
     const comun = (k) => ks.length > 1 && d.propias.some((p) => P.lineaComun(p) === "mo" && !P.enBlanco(p) && cubre(p, d, k));
     const todos = (c) => (d.antes && d.antes[c] !== d[c] ? { [c]: d[c] } : {});
     for (const k of ks) if (k !== "unifilar") {
       const suyo = JSON.parse(localStorage.getItem(CLAVE_DE[k]) || "null") || { formato: P.FORMATO, guardado: o.guardado, datos: { ...d, antes: undefined, hasta: undefined, numero: "", notas: "", filas: {}, propias: P.nuevo().propias, vista: null, con: [k], junto: false } };
-      const datos = { ...suyo.datos, ...P.separar(d, k, suyo.datos, claves(k), dueno), ...todos("iva"), ...todos("merma"), mat: porLista[k], mtd: undefined, mtd_recarga: undefined, mtd_fotovoltaica: undefined, mtd_aumento: undefined };
-      localStorage.setItem(CLAVE_DE[k], JSON.stringify({ ...suyo, datos: { ...datos, ...resumenSuelto(k, datos, porLista[k], comun(k)) } }));
+      const datos = { ...suyo.datos, ...P.separar(d, k, suyo.datos, claves(k), dueno), ...todos("iva"), ...todos("merma"), vista: suVista(k, suyo.datos.vista), mat: filas(k), mtd: undefined, mtd_recarga: undefined, mtd_fotovoltaica: undefined, mtd_aumento: undefined };
+      localStorage.setItem(CLAVE_DE[k], JSON.stringify({ ...suyo, datos: { ...datos, ...resumenSuelto(k, datos, filas(k), comun(k)) } }));
     }
-    const suya = { ...d, antes: undefined, hasta: undefined, propias: ks.includes("unifilar") ? P.separar(d, "unifilar", d, [], dueno).propias : P.nuevo().propias, junto, con: ks.includes("unifilar") ? ["unifilar"] : [], vista: null, mat: ks.includes("unifilar") ? porLista.unifilar : [] };
-    localStorage.setItem(P.CLAVE, JSON.stringify({ ...o, datos: { ...suya, ...(ks.includes("unifilar") ? resumenSuelto("unifilar", suya, porLista.unifilar, comun("unifilar")) : {}) } }));
+    const suya = { ...d, antes: undefined, hasta: undefined, propias: ks.includes("unifilar") ? P.separar(d, "unifilar", d, [], dueno).propias : P.nuevo().propias, junto, con: ks.includes("unifilar") ? ["unifilar"] : [], vista: ks.includes("unifilar") ? suVista("unifilar", null) : null, mat: ks.includes("unifilar") ? filas("unifilar") : [] };
+    localStorage.setItem(P.CLAVE, JSON.stringify({ ...o, datos: { ...suya, ...(ks.includes("unifilar") ? resumenSuelto("unifilar", suya, filas("unifilar"), comun("unifilar")) : {}) } }));
     return true;
   } catch (e) { return false; }
 }
@@ -4372,17 +4722,18 @@ if (!FIJA) convierte(QUE === "junto");
 const CLAVE = QUE === "junto" ? P.CLAVE : CLAVE_DE[QUE];
 /** Los precios ya escritos en otro presupuesto en curso de esta obra valen para la misma línea en este. */
 function traePrecios() {
-  const otros = [...new Set(Object.keys(CLAVE_DE))].filter((k) => CLAVE_DE[k] !== CLAVE).map(guardado).filter(Boolean).map((d) => P.limpiar(d).filas);
+  const otros = [...new Set(Object.keys(CLAVE_DE))].filter((k) => FIJA || CLAVE_DE[k] !== CLAVE).map(guardado).filter(Boolean).map((d) => P.limpiar(d).filas);
   for (const m of MAT) { const k = P.claveFila(m), f = !Object.prototype.hasOwnProperty.call(E.filas, k) && otros.find((x) => Object.prototype.hasOwnProperty.call(x, k)); if (f) E.filas[k] = { ...f[k] }; }
 }
 // «Presupuesto de»: solo si hay más de uno que ver
 function eligePresupuesto() {
-  const l = ASIS.filter(([k]) => listaDe(k).length || (QUE === k && !FIJA)), t = TERMINADAS.filter((x) => x.datos);
-  if (l.length + t.length < 2) return "";
+  const l = ASIS.filter(([k]) => listaDe(k).length || (QUE === k && !FIJA)), t = TERMINADAS;
+  const nota = !FIJA ? "" : `<p class="hint">${despues() ? `Terminada el ${new Date(FIJA.terminada).toLocaleDateString("es-ES")} sin presupuesto: puedes hacerlo ahora, con los materiales que quedaron.` : "Terminada: puedes leerlo e imprimirlo."}</p>`;
+  if (l.length + t.length < 2) return despues() ? nota : "";
   const op = (v, n, si) => `<option value="${esc(v)}"${si ? " selected" : ""}>${esc(n)}</option>`;
-  const ya = !FIJA && MAT.length && t.find((x) => { const f = P.limpiar(x.datos).junto && P.foto(revisada(x.datos.mat)); return f && MAT.every((m) => Object.prototype.hasOwnProperty.call(f, P.claveFila(m))); });
-  return `<label class="f" for="p-de">Presupuesto de</label><select id="p-de">${l.map(([k, , , n]) => op(k, n, !FIJA && QUE === k)).join("")}${l.length > 1 ? op("junto", "Todo junto", !FIJA && QUE === "junto") : ""}${t.map((x) => op(x.id, `${x.nombre} · terminada el ${new Date(x.terminada).toLocaleDateString("es-ES")}`, FIJA === x)).join("")}</select>`
-    + (FIJA ? '<p class="hint">Terminada: puedes leerlo e imprimirlo.</p>' : ya ? `<p class="hint">Esto ya iba en el presupuesto de «${esc(ya.nombre)}», terminada el ${new Date(ya.terminada).toLocaleDateString("es-ES")}.</p>` : "");
+  const ya = !FIJA && MAT.length && t.find((x) => { const f = x.datos && P.limpiar(x.datos).junto && P.foto(revisada(x.datos.mat)); return f && MAT.every((m) => Object.prototype.hasOwnProperty.call(f, P.claveFila(m))); });
+  return `<label class="f" for="p-de">Presupuesto de</label><select id="p-de">${l.map(([k, , , n]) => op(k, n, !FIJA && QUE === k)).join("")}${l.length > 1 ? op("junto", "Todo junto", !FIJA && QUE === "junto") : ""}${t.map((x) => op(x.id, `${x.nombre} · terminada el ${new Date(x.terminada).toLocaleDateString("es-ES")}${x.sin ? " · sin presupuesto" : ""}`, FIJA === x)).join("")}</select>`
+    + (FIJA ? nota : ya ? `<p class="hint">Esto ya iba en el presupuesto de «${esc(ya.nombre)}», terminada el ${new Date(ya.terminada).toLocaleDateString("es-ES")}.</p>` : "");
 }
 function cambiaPresupuesto(v) {
   if (SESION.sucio && !SESION.guardar()) return pintaObra();
@@ -4424,9 +4775,12 @@ const enlaces = () => ASIS.filter(deEste).filter(([k]) => !SUELTAS.includes(k) |
 // lo que no se entiende se guarda con «!» delante: nunca cuenta como vacío ni como un número
 const lee = (el) => (el.nxTexto != null && el.validity.badInput ? "!" + el.nxTexto : el.value);
 const numCampo = (v) => (String(v).startsWith("!") ? "" : esc(v));
+// en «Todo junto», de qué actuación es una línea añadida: debajo, porque al final del concepto no se leía en el móvil
+const deQuien = (l) => (l.de && new Set(R.lineas.map((x) => x.de).filter(Boolean)).size > 1 ? ASIS.find(([k]) => k === l.de)[3] : ""), conDueno = (l) => l.concepto.trim() + (l.concepto.trim() && deQuien(l) ? ` · ${P.NOMBRE_DE[l.de]}` : "");
 function pintaFila(l) {
   const a = esc(l.clave), t = P.buscaTarifa(TARIFA, l.concepto, l.ud), notas = [];
   if (l.nota) notas.push(esc(l.nota));
+  if (deQuien(l)) notas.push(esc(deQuien(l)));
   if (l.aMano && !l.propia) notas.push(`${l.cambiada ? "<b>El cálculo ha cambiado.</b> " : ""}${l.calc === null ? "Cantidad escrita por ti." : `Cantidad tuya; el cálculo da ${esc(P.aTexto(l.calc, 2, 0))} ${esc(l.ud)}. <button type="button" data-calc="${a}">Usar la del cálculo</button>`}`);
   for (const m of [P.motivo(l.precioTxt, "precio"), l.aMano ? P.motivo(l.cantidadTxt, "cantidad") : ""]) if (m) notas.push(`<b class="mal">${m}</b>`);
   if (l.precio !== null && (l.origen === "tarifa" || l.fecha !== P.hoy())) notas.push(l.origen === "tarifa" ? `Precio de tu tarifa${l.fecha ? " del " + fechaES(l.fecha) : ""}` : `Precio escrito${l.fecha ? " el " + fechaES(l.fecha) : ""}`);
@@ -4455,13 +4809,14 @@ function pintaTabla() {
     + `</tbody></table>`
     + (PUESTAS.length ? `<details id="puesto"><summary>Ya puesto en esta obra, no se cobra: ${PUESTAS.length === 1 ? "1 material" : PUESTAS.length + " materiales"}</summary><ul>${PUESTAS.map((x) => `<li>${esc(x.concepto)}${x.cantidad === null ? "" : `: ${esc(P.aTexto(P.aEntero(x.cantidad, 2), 2, 0))} ${esc(x.ud)}`}</li>`).join("")}</ul></details>` : "");
 }
+const hayLineas = () => R.lineas.some((x) => !x.excluida), elTotal = () => (hayLineas() ? P.euros(R.total) : "Sin líneas");
 function pintaResumen() {
   const filas = R.capitulos.map((c) => [esc(c.nombre), totalCap(c)]);
   const pct = R.iva && R.iva.tipo_pct != null ? `IVA ${R.iva.tipo_pct} %` : "IVA";
   filas.push(["<b>Base</b>", P.euros(R.base)], [pct, R.iva && R.iva.tipo_pct == null && R.base !== null ? "Lo declara el cliente" : P.euros(R.cuota)]);
-  $("resumen").innerHTML = `<table class="res">${filas.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join("")}<tr class="tot"><td>Total</td><td id="total">${P.euros(R.total)}</td></tr></table>`
+  $("resumen").innerHTML = `<table class="res">${filas.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join("")}<tr class="tot"><td>Total</td><td id="total">${elTotal()}</td></tr></table>`
     + (R.pendientes.length && R.conocido ? `<p class="hint">Lo que ya tiene precio suma ${P.euros(R.conocido)} sin IVA.</p>` : "");
-  NexellEstado.pinta({ faltan: R.pendientes.length + perdidas().length, bien: "COMPLETO", kpis: [[P.euros(R.total), "Total"]] });
+  NexellEstado.pinta({ faltan: R.pendientes.length + perdidas().length + (hayLineas() ? 0 : 1), bien: "COMPLETO", kpis: [[elTotal(), "Total"]] });
 }
 function pintaAvisos() {
   const l = [], n = (x) => R.pendientes.filter((p) => p.falta.includes(x)).length, hay = (k, t) => (alcance().includes(k) ? listaDe(k) : []).filter((m) => t.test(m.concepto) && R.lineas.some((x) => x.clave === P.claveFila(m) && !x.excluida));
@@ -4475,8 +4830,8 @@ function pintaAvisos() {
   if (!R.lineas.some((x) => !x.excluida)) l.push(["w", "El presupuesto no tiene ninguna línea."]);
   if (R.lineas.some((x) => /^!/.test(x.precioTxt) || /^!/.test(x.cantidadTxt))) l.push(["e", "Hay un precio o una cantidad que no se entiende: mira la nota de su línea."]);
   if (n("precio")) l.push(["w", `${n("precio") === 1 ? "Falta 1 precio" : `Faltan ${n("precio")} precios`}. Mientras falten, el total queda pendiente y se imprime como borrador.`]);
-  if (n("material")) l.push(["w", `Sin definir: ${R.pendientes.filter((p) => p.falta.includes("material")).map((p) => esc(p.concepto || "línea sin nombre")).join("; ")}. Escribe el material, complétalo en el asistente o quita la línea.`]);
-  if (n("cantidad")) l.push(["w", `Sin cantidad: ${R.pendientes.filter((p) => p.falta.includes("cantidad")).map((p) => esc(p.concepto || "línea sin nombre")).join("; ")}.`]);
+  if (n("material")) l.push(["w", `Sin definir: ${R.pendientes.filter((p) => p.falta.includes("material")).map((p) => esc(conDueno(p) || "línea sin nombre")).join("; ")}. Escribe el material, complétalo en el asistente o quita la línea.`]);
+  if (n("cantidad")) l.push(["w", `Sin cantidad: ${R.pendientes.filter((p) => p.falta.includes("cantidad")).map((p) => esc(conDueno(p) || "línea sin nombre")).join("; ")}.`]);
   if (P.aEntero(E.merma || "0", 2) === null) l.push(["e", "La merma no es un número."]);
   if (QUE === "junto" && !FIJA) {
     const otro = ASIS.filter(([k]) => k !== "unifilar" && alcance().includes(k) && listaDe(k).length && guardado(k)).filter(([k]) => { const d = P.limpiar(guardado(k)); return d.iva !== E.iva || d.merma !== E.merma; }).map(([, , , n]) => esc(n));
@@ -4567,13 +4922,13 @@ function pintaImpreso() {
   const cuerpo = E.detalle
     ? `<table><thead><tr><th>Concepto</th><th class="n">Cantidad</th><th>Ud.</th><th class="n">Precio</th><th class="n">Importe</th></tr></thead><tbody>${caps.map((k) =>
       `<tr class="cap"><td colspan="4">${esc(k.nombre)}</td><td class="n">${P.euros(k.total)}</td></tr>` + k.lineas.map((l) =>
-        `<tr><td>${falta(l.concepto.trim())}</td><td class="n">${cant(l)}</td><td>${esc(l.ud)}</td><td class="n">${l.precio === null ? "Pendiente" : P.aTexto(l.precio, 4, 2) + " €"}</td><td class="n">${P.euros(l.importe)}</td></tr>`).join("")).join("")}</tbody></table>`
+        `<tr><td>${falta(conDueno(l))}</td><td class="n">${cant(l)}</td><td>${esc(l.ud)}</td><td class="n">${l.precio === null ? "Pendiente" : P.aTexto(l.precio, 4, 2) + " €"}</td><td class="n">${P.euros(l.importe)}</td></tr>`).join("")).join("")}</tbody></table>`
     : `<table><thead><tr><th>Partida</th><th class="n">Importe</th></tr></thead><tbody>${caps.map((k) => `<tr><td>${esc(k.nombre)}</td><td class="n">${P.euros(k.total)}</td></tr>`).join("")}</tbody></table>`;
   const trabajo = ASIS.filter(([k]) => (FIJA ? (QUE === "junto" ? P.limpiar(FIJA.datos).con.includes(k) : QUE === k) : alcance().includes(k) && listaDe(k).length)).map(([, , , t]) => t).join(" · ");
   // un supuesto del cálculo no sale como un hecho: va en el papel, también si solo se imprimen las partidas (CLAUDE.md, 4 y 7)
   const sup = caps.flatMap((k) => k.lineas).filter((l) => l.supuesto).map((l) => `${l.concepto}: ${l.supuesto}.`);
   const iva = !R.iva ? ["IVA", "Pendiente"] : R.iva.tipo_pct == null ? [`IVA: inversión del sujeto pasivo (${esc(R.iva.cita)})`, "—"] : [`IVA ${R.iva.tipo_pct} %`, P.euros(R.cuota)];
-  $("impr").innerHTML = `<div class="doc">${otroCliente() ? '<div class="borrador">BORRADOR: la obra ha cambiado de titular</div>' : perdidas().length ? '<div class="borrador">BORRADOR: falta una lista de materiales</div>' : R.completo ? "" : '<div class="borrador">BORRADOR: hay precios o cantidades pendientes</div>'}
+  $("impr").innerHTML = `<div class="doc">${otroCliente() ? '<div class="borrador">BORRADOR: la obra ha cambiado de titular</div>' : perdidas().length ? '<div class="borrador">BORRADOR: falta una lista de materiales</div>' : R.completo ? "" : !hayLineas() ? '<div class="borrador">BORRADOR: no tiene ninguna línea</div>' : '<div class="borrador">BORRADOR: hay precios o cantidades pendientes</div>'}
     <header><div>${em.logo ? `<img src="${esc(em.logo)}" alt="">` : ""}<b>${falta(e.razon_social)}</b><br>NIF ${falta(e.nif)}<br>${dirE ? esc(dirE) : "Dirección PENDIENTE"}${e.telefono || e.movil || e.correo ? "<br>" + [e.telefono || e.movil, e.correo].filter(Boolean).map(esc).join(" · ") : ""}</div>
     <div class="der"><h1>Presupuesto</h1>${E.numero.trim() ? `Nº ${esc(E.numero)}<br>` : ""}Fecha: ${falta(fechaES(E.fecha))}${val ? `<br>Válido ${val} días` : ""}</div></header>
     <div class="cli"><b>Cliente:</b> ${falta(c.nombre)}${c.nif ? ` · NIF ${esc(c.nif)}` : ""}<br><b>Obra:</b> ${falta(c.dir)}${trabajo ? `<br><b>Trabajo:</b> ${esc(trabajo)}` : ""}</div>
@@ -4590,9 +4945,9 @@ const resumenMTD = () => NexellPresupuestoMTD.resumen(P.calcular(E, MAT, IVAS), 
 const resumenDe = (de) => NexellPresupuestoMTD.resumenRecarga(P.calcular(E, MAT, IVAS), delAsis(de), conOtras(de), otroCliente() || perdidas().some(([k]) => k === de), de);
 
 // ---------- lo que hace el instalador ----------
-const SESION = NexellSesion.crear({ clave: CLAVE, obra: true, inicio: $("bInicio").getAttribute("href"),
+const SESION = NexellSesion.crear({ clave: CLAVE, obra: true, ...(despues() ? { terminada: FIJA.id, alGuardar: () => { FIJA.sin = false; const o = $("p-de") && $("p-de").selectedOptions[0]; if (o) o.textContent = o.textContent.replace(" · sin presupuesto", ""); } } : {}), inicio: $("bInicio").getAttribute("href"),
   // mat: las líneas de ahora, para leerlo igual cuando se termine
-  leer: () => ({ ...E, mat: MAT, ...(alcance().includes("unifilar") ? { mtd: resumenMTD() } : {}), ...Object.fromEntries(UN_IMPORTE.filter((k) => alcance().includes(k)).map((k) => ["mtd_" + k, resumenDe(k)])) }), restaurar: (d) => { E = P.limpiar(d); },
+  leer: () => (despues() ? { ...E, mat: MAT, despues: true } : { ...E, mat: MAT, ...(alcance().includes("unifilar") ? { mtd: resumenMTD() } : {}), ...Object.fromEntries(UN_IMPORTE.filter((k) => alcance().includes(k)).map((k) => ["mtd_" + k, resumenDe(k)])) }), restaurar: (d) => { E = P.limpiar(d); },
   el: { inicio: $("bInicio"), guardar: $("bGuardar"), guardarSalir: $("bGuardarSalir"), nueva: $("bNueva"), indicador: $("estadoGuardado"), dialogo: $("dlgSalir") } });
 const linea = (k) => R.lineas.find((l) => l.clave === k);
 const filaDe = (k) => (k.startsWith("propia:") ? E.propias.find((p) => "propia:" + p.id === k)
@@ -4727,6 +5082,12 @@ function guardadoDespues() {
   try { const o = JSON.parse(localStorage.getItem(CLAVE)); return !!SESION.guardadoEn && !!o && o.guardado !== SESION.guardadoEn; } catch (e) { return false; }
 }
 function alDia() {   // lista y tarifa de ahora; los precios de la tarifa solo entran en las líneas que aún no se han tocado
+  if (despues()) {   // hecho después de terminar: se guarda con ella en cuanto se toca, no al abrirlo
+    leeObra(); TARIFA = leeTarifa(); traePrecios(); E.vista = P.foto(MAT); E.con = [QUE];
+    if (!(E.para && E.para.huella) && huella(OBRA)) E.para = { huella: huella(OBRA), texto: NexellObra.resumen(OBRA) };
+    P.ponTarifa(E, MAT, TARIFA);
+    return pintaTodo();
+  }
   if (FIJA) { leeObra(); pintaTodo(); return soloLeer(); }
   const antes = JSON.stringify(E), paraAntes = JSON.stringify(E.para || null);
   leeObra(); TARIFA = leeTarifa(); traePrecios();
@@ -4750,7 +5111,7 @@ function alDia() {   // lista y tarifa de ahora; los precios de la tarifa solo e
   pintaTodo();
 }
 $("p-iva").innerHTML = Object.keys(IVAS).map((k) => `<option value="${k}">${IVA_TXT[k]}</option>`).join("");
-if (FIJA) E = { ...P.limpiar(FIJA.datos), vista: null }; else {
+if (despues()) { SESION.recuperar(); E.junto = false; } else if (FIJA) E = { ...P.limpiar(FIJA.datos), vista: null }; else {
   SESION.recuperar(); E.junto = QUE === "junto";
   // la mano de obra y la legalización de una actuación terminada se quedaron en el presupuesto que se terminó con ella
   if (E.junto) E.propias = E.propias.filter((p) => !p.de || conTodas().includes(p.de) || !TERMINADAS.some((t) => t.listas[p.de]));
