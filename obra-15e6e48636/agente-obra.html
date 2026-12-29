@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-WKwM0UidBITieBCGXDGQHO+rWF/GzCx8qzOdcuGP9TI=' 'sha256-GHTlU6M6J3idU5//ZVGXg/HmjAOwWQLu5/kty+X+CSk=' 'sha256-cGfHNi9Qw3ojl1sKqGqOtvDNSWPtdz4BCmiS50DIp1s='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://api-processes.idee.es https://www.cartociudad.es https://wwhbnkhdgmcrqtppdyai.supabase.co/functions/v1/agente-conversa; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ci/nxz6Bi9kdOoSbpNrr6LlyuMSX+1gV9f4kjjUzZNo=' 'sha256-GSV7cd5HJYfpCBXi4B+ijnsT2P610p45v/FFl5j1Ijc=' 'sha256-cGfHNi9Qw3ojl1sKqGqOtvDNSWPtdz4BCmiS50DIp1s='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://api-processes.idee.es https://www.cartociudad.es https://wwhbnkhdgmcrqtppdyai.supabase.co/functions/v1/agente-conversa; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Crear la obra hablando | Nexell Instalaciones</title>
 <meta name="description" content="Cuenta la obra en voz alta y se van rellenando sus datos, los cálculos, el boletín, el térmico, el agua y la memoria. Lo que falta, te lo pregunta.">
@@ -1471,7 +1471,7 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     if (!previa) return n;
     sinCasilla = sinCasilla || {};
     const q = (s) => txt(s).toUpperCase().replace(/[\s.\-]/g, ""), ta = n.titular, tp = previa.titular;
-    const mismoTitular = ta.nif && tp.nif ? q(ta.nif) === q(tp.nif) : !!q(ta.nombre) && q(ta.nombre) === q(tp.nombre) && q(ta.apellido1) === q(tp.apellido1);
+    const mismoTitular = ta.nif && tp.nif ? q(ta.nif) === q(tp.nif) : !!q(ta.nombre) && ["nombre", "apellido1", "apellido2"].every((k) => q(ta[k]) === q(tp[k]) || (!q(ta[k]) && (sinCasilla.titular || []).includes(k)));
     if (!declaraRep && !ta.representante && tp.representante && mismoTitular) ta.representante = tp.representante;
     const pon = (dest, orig, claves) => { for (const k of claves || []) if (!dest[k] && orig && orig[k]) dest[k] = orig[k]; };
     pon(n.emplazamiento, previa.emplazamiento, sinCasilla.emplazamiento);
@@ -4906,8 +4906,9 @@ body>.nx-cab{height:auto;min-height:56px;flex:none;align-items:center;align-cont
   const OTRO_PAPEL = "firma(?:n)? por (?:[eé]l|ella|ellos|la (?:empresa|sociedad|comunidad|entidad))|gerente|representante(?: legal)?(?: de la (?:empresa|sociedad|entidad|asociaci[oó]n|propiedad))?|representad[oa] por|apoderad[oa]|administrador(?:a)?(?: de (?:la )?(?:finca|fincas|comunidad))?|instalador(?:a)?(?: autorizad[oa])?|empresa instaladora|t[eé]cnic[oa]|president[ea](?: de la comunidad)?|inquilin[oa]|arrendatari[oa]|autorizad[oa]|encargad[oa]|gestor(?:a)?|vecin[oa]|marido|mujer|espos[oa]|hij[oa]|padre|madre|herman[oa]|persona de contacto|contacto";
   const DOC = "(?:[XYZxyz][ -]?\\d{7}|\\d{2}\\.?\\d{3}\\.?\\d{3})[ -]?[A-Za-z](?![\\p{L}\\d])|[A-HJNP-SUVWa-hjnp-suvw][ -]?\\d{7}[0-9A-Ja-j](?![\\p{L}\\d])", TEL = "(?:\\+34 ?)?[6-9](?:[ .-]?\\d){8}(?!\\d)", MAIL = "[\\w.+-]+@[\\w.-]+\\w";
   const ROTULO = "(?:(?:con|y|su|sus|el|la|de|n[uú]mero de)\\s+)*(?:dni|nif|nie|cif|tel[eé]fono|m[oó]vil|correo(?: electr[oó]nico)?|email|nombre|domicilio|direcci[oó]n)", NOMBRE_P = "\\p{Lu}[\\p{L}'.-]+(?:\\s+(?:(?:de|del|de la|de los|y|e)\\s+)?\\p{Lu}[\\p{L}'.-]*){1,5}";
-  const minus = (e) => new RegExp(`^(?:${e})`, "iu"), TROZOS = [minus(`${ROTULO}\\s*(?:es|son|:|,)?\\s*(?:el\\s+)?(?:${DOC}|${TEL}|${MAIL})`), minus(`${DOC}|${TEL}|${MAIL}`),
-    minus("(?:que\\s+|y\\s+)*(?:vive|viven|con domicilio|domicilio|su domicilio|su direcci[oó]n)\\s+(?:es\\s+)?(?:en\\s+)?[^,.;\\d]*\\d+[ºª]?(?:\\s*,?\\s*\\d[ºª]\\s*\\p{L}?(?![\\p{L}]))?(?:\\s*,?\\s*\\d{5}(?!\\d))?"), minus("(?:que\\s+|y\\s+)*(?:vive|viven)\\s+en\\s+[^,.;\\d]+(?=[,.;]|$)"), minus(`(?:con|su|el)?\\s*(?:dni|nif|nie|cif|tel[eé]fono|m[oó]vil)\\s+[^,.;]+(?=[,.;]|$)`)];
+  const DE_QUIEN = "(?:que\\s+)?(?:(?:tiene|ten[ií]a|lleva|usa|trae|pone|aporta|figura con|aparece con|consta con|va con|(?:se\\s+)?identificad[oa](?:\\s+con)?|se\\s+identifica(?:\\s+con)?|me\\s+(?:ha\\s+)?da(?:do)?)\\s+)(?:(?:como|por|de)\\s+)?(?:(?:el|la|un|una|su|con)\\s+)*";
+  const minus = (e) => new RegExp(`^(?:${e})`, "iu"), TROZOS = [minus(`(?:${DE_QUIEN})?${ROTULO}\\s*(?:es|son|:|,)?\\s*(?:el\\s+)?(?:${DOC}|${TEL}|${MAIL})`), minus(`(?:${DE_QUIEN})?(?:${DOC}|${TEL}|${MAIL})`),
+    minus("(?:que\\s+|y\\s+)*(?:vive|viven|con domicilio|domicilio|su domicilio|su direcci[oó]n)\\s+(?:es\\s+)?(?:en\\s+)?[^,.;\\d]*\\d+[ºª]?(?:\\s*,?\\s*\\d[ºª]\\s*\\p{L}?(?![\\p{L}]))?(?:\\s*,?\\s*\\d{5}(?!\\d))?"), minus("(?:que\\s+|y\\s+)*(?:vive|viven)\\s+en\\s+[^,.;\\d]+(?=[,.;]|$)"), minus(`(?:${DE_QUIEN})?(?:con|su|el)?\\s*(?:dni|nif|nie|cif|tel[eé]fono|m[oó]vil)\\s+[^,.;]+(?=[,.;]|$)`)];
   function datosDe(t, nombre) {
     let i = 0, hay = false;
     for (;;) {
@@ -4918,19 +4919,22 @@ body>.nx-cab{height:auto;min-height:56px;flex:none;align-items:center;align-cont
       i += sep + m[0].length; hay = true;
     }
   }
-  const nombraPapel = (e) => new RegExp(`(?<![\\p{L}])(?:(?:${ROTULO}\\s+(?:del?\\s+(?:la\\s+)?)|(?:y\\s+)?(?:el|la|su|mi|un|una|como|de|del|al|a la)\\s+))?(?:${e})(?![\\p{L}])(?:\\s+de\\s+(?:la\\s+obra|la\\s+comunidad))?`, "iu");
+  const nombraPapel = (e) => new RegExp(`(?<![\\p{L}])(?:(?:${ROTULO}\\s+(?:del?\\s+(?:(?:la|su|mi)\\s+)?)|(?:y\\s+)?(?:de\\s+)?(?:el|la|su|mi|un|una|como|de|del|al|a la)\\s+))?(?:${e})(?![\\p{L}])(?:\\s+de\\s+(?:la\\s+obra|la\\s+comunidad))?`, "iu");
   function deOtraPersona(texto) {
     let t = texto, quienes = [], cuales = [], desde = 0;
     for (let n = 0; n < 4; n++) {
       const dueno = new RegExp(`(?<![\\p{L}])titular(?:es)?(?![\\p{L}])`, "iu").test(t), re = nombraPapel(dueno ? `${OTRO_PAPEL}|propietari[oa]|due[ñn][oa]` : OTRO_PAPEL), m = re.exec(t.slice(desde)); if (!m) break;
       let a = desde + m.index, b = a + m[0].length; const papel = new RegExp(`${OTRO_PAPEL}|propietari[oa]|due[ñn][oa]`, "iu").exec(m[0])[0].toLowerCase();
       if (/titular/i.test(m[0]) || /(?<![\p{L}])(?:titular es|es)\s+(?:el|la)?\s*$/iu.test(t.slice(0, a)) && /titular\s+es\s+(?:el|la)?\s*$/iu.test(t.slice(0, a))) { desde = b; continue; }
+      const de = /^\s+del?\s+(?:(?:la|el|los|las)\s+)?(?:\p{Lu}[\p{L}'.-]*(?:\s+(?:(?:de|del|de la|y)\s+)?\p{Lu}[\p{L}'.-]*)*|titular|client[ea]|empresa|sociedad|propiedad|entidad|due[ñn][oa]|propietari[oa])(?![\p{L}])/u.exec(t.slice(b));
+      if (de && datosDe(t.slice(b + de[0].length), false)) b += de[0].length;
       const largo = datosDe(t.slice(b), true); let antes = a;
-      const izq = t.slice(0, a), corte = Math.max(izq.lastIndexOf(". ") + 1, izq.lastIndexOf(";") + 1, 0), previo = izq.slice(corte), esEl = /\s+es\s*$/iu.test(previo), solo = previo.replace(/\s+es\s*$/iu, "");
+      const izq = t.slice(0, a), corte = Math.max(izq.lastIndexOf(". ") + 1, izq.lastIndexOf(";") + 1, 0), previo = izq.slice(corte), esEl = /\s+es\s*(?:\s(?:el|la|lo)\s*)?$/iu.test(previo), solo = previo.replace(/\s+es\s*(?:\s(?:el|la|lo)\s*)?$/iu, "");
       if (esEl || !/^\s*(?:es|se llama|:)(?![\p{L}])/iu.test(t.slice(b))) {
         if (/\S/.test(solo) && !new RegExp(`(?<![\\p{L}])(?:${PAPEL})(?![\\p{L}])`, "iu").test(solo) && datosDe(solo, true) >= solo.trimEnd().replace(/[\s,]+$/, "").length) antes = corte;
         else { const y = new RegExp(`(?:^|[,;]\\s*(?:y\\s+)?|\\s+y\\s+)(${NOMBRE_P}[\\s,]*)$`, "u").exec(solo); if (y && esEl) antes = corte + y.index; }
       }
+      if (!largo && antes === a && new RegExp(`^(?:y\\s+)?(?:${ROTULO}\\s+)?del?\\s`, "iu").test(m[0])) { const y = new RegExp(`(?:${ROTULO}\\s*(?:es|:|,)?\\s*)?(?<![\\p{L}\\d])(?:${DOC}|${TEL}|${MAIL})\\s*(?:es\\s+(?:(?:el|la)\\s+)?)?$`, "iu").exec(izq.slice(corte)); if (y) antes = corte + y.index; }
       if (!largo && antes === a) { desde = b; continue; }
       const suyo = t.slice(antes, b + largo);
       if (!new RegExp(`${DOC}|${TEL}|${MAIL}`, "iu").test(suyo) && !new RegExp(`(?<![\\p{L}])${NOMBRE_P}`, "u").test(suyo) && !(/^(?:firma|geren|repre|apod|admin|instal|empresa|t[eé]c|presid|inquil|arren|gestor|propi|due)/.test(papel) && new RegExp(ROTULO, "iu").test(suyo))) { desde = b; continue; }

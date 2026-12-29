@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-WKwM0UidBITieBCGXDGQHO+rWF/GzCx8qzOdcuGP9TI=' 'sha256-02Yovu6Zs/XEBnU71VyqnbbFEb1cMKeqH6aRTPafgXk=' 'sha256-TvatAnNFxlkWz2755Rl3VtdTZ89+8Ixz1xdXdUrvR3E=' 'sha256-VMCzIRitfDrLRyC6FS7AGzjSfmEQoMQje4/SG5OL3pA='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://api-processes.idee.es https://www.cartociudad.es; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'"><title>Banco de pruebas hidráulico</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ci/nxz6Bi9kdOoSbpNrr6LlyuMSX+1gV9f4kjjUzZNo=' 'sha256-02Yovu6Zs/XEBnU71VyqnbbFEb1cMKeqH6aRTPafgXk=' 'sha256-TvatAnNFxlkWz2755Rl3VtdTZ89+8Ixz1xdXdUrvR3E=' 'sha256-VMCzIRitfDrLRyC6FS7AGzjSfmEQoMQje4/SG5OL3pA='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://api-processes.idee.es https://www.cartociudad.es; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'"><title>Banco de pruebas hidráulico</title>
 <meta name="claude:search" content="Banco de pruebas hidráulico en plano: se eligen piezas (bomba de calor, radiadores, circuladora, vaso, depósito), se arrastran a la pared, se unen boca a boca con su tubería y se pone en marcha para ver por dónde va el agua. Con lecciones paso a paso, averías por encontrar y comprobación del montaje. Simulador de instalaciones de calefacción, climatización y agua caliente para aprender.">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow">
 <style>
@@ -402,7 +402,7 @@ button,summary,.pin{touch-action:manipulation}.fi{touch-action:pan-y}
   <div class="dicho"><div class="dice" id="dice" role="status" aria-live="polite" hidden></div></div>
   <section class="propio" id="propio" hidden></section>
   <section class="guia" id="guia" aria-label="Qué hace falta y colores de las tuberías" hidden></section>
-  <aside><div class="modos" id="modos"><button type="button" data-m="leccion">Lecciones</button><button type="button" data-m="averia">Averías</button><button type="button" data-m="libre">Libre</button></div><div id="panel"></div><p class="version">Versión 2c7080f</p></aside>
+  <aside><div class="modos" id="modos"><button type="button" data-m="leccion">Lecciones</button><button type="button" data-m="averia">Averías</button><button type="button" data-m="libre">Libre</button></div><div id="panel"></div><p class="version">Versión ee52e70</p></aside>
 </div>
 <script>
 (function (root, factory) {
@@ -1588,7 +1588,7 @@ button,summary,.pin{touch-action:manipulation}.fi{touch-action:pan-y}
     if (!previa) return n;
     sinCasilla = sinCasilla || {};
     const q = (s) => txt(s).toUpperCase().replace(/[\s.\-]/g, ""), ta = n.titular, tp = previa.titular;
-    const mismoTitular = ta.nif && tp.nif ? q(ta.nif) === q(tp.nif) : !!q(ta.nombre) && q(ta.nombre) === q(tp.nombre) && q(ta.apellido1) === q(tp.apellido1);
+    const mismoTitular = ta.nif && tp.nif ? q(ta.nif) === q(tp.nif) : !!q(ta.nombre) && ["nombre", "apellido1", "apellido2"].every((k) => q(ta[k]) === q(tp[k]) || (!q(ta[k]) && (sinCasilla.titular || []).includes(k)));
     if (!declaraRep && !ta.representante && tp.representante && mismoTitular) ta.representante = tp.representante;
     const pon = (dest, orig, claves) => { for (const k of claves || []) if (!dest[k] && orig && orig[k]) dest[k] = orig[k]; };
     pon(n.emplazamiento, previa.emplazamiento, sinCasilla.emplazamiento);

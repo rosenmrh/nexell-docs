@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-X9OVgzUcod67l8sqVhH4QTC+zl5tZLxOEP055zbudXI=' 'sha256-WeOsdJQEqAMaAwVeEjAi0LUBCA8KsxS8+uMAHMmQR9Q=' 'sha256-My1+2ruWgNXRzM3tyh+uBLFqgfTdlWmRJMe8JOkF598='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://api-processes.idee.es https://www.cartociudad.es; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-BNk2hGIgquhaMrJmZHoOQYkTETXLIIYJEkcIbMgk86E=' 'sha256-WeOsdJQEqAMaAwVeEjAi0LUBCA8KsxS8+uMAHMmQR9Q=' 'sha256-My1+2ruWgNXRzM3tyh+uBLFqgfTdlWmRJMe8JOkF598='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://api-processes.idee.es https://www.cartociudad.es; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>NexellApp</title>
@@ -115,10 +115,10 @@
     </div>
     <div class="bloque"><h3 id="t-fallo">¿Algo no va bien?</h3>
       <p>Cuéntanos qué ha pasado y lo corregimos. Se abre tu correo con lo que necesitamos saber; no pongas datos de tu cliente.</p>
-      <span class="acciones"><a class="boton claro" id="avisar-fallo" href="mailto:nexell@nexell.es?subject=Fallo%20en%20NexellApp%20e1b48c4cdaa5&body=Herramienta%3A%0AQu%C3%A9%20estabas%20haciendo%3A%0AQu%C3%A9%20ha%20pasado%3A%0AQu%C3%A9%20esperabas%20que%20pasara%3A%0AM%C3%B3vil%20u%20ordenador%2C%20y%20navegador%3A%0A%0ASi%20puedes%2C%20adjunta%20una%20captura%20de%20la%20pantalla.%20No%20escribas%20datos%20de%20tu%20cliente%20%28nombre%2C%20DNI%2C%20direcci%C3%B3n%2C%20CUPS%29.%0A%0AVersi%C3%B3n%3A%20e1b48c4cdaa5">Avisar de un fallo</a></span></div>
+      <span class="acciones"><a class="boton claro" id="avisar-fallo" href="mailto:nexell@nexell.es?subject=Fallo%20en%20NexellApp%20eddea1235023&body=Herramienta%3A%0AQu%C3%A9%20estabas%20haciendo%3A%0AQu%C3%A9%20ha%20pasado%3A%0AQu%C3%A9%20esperabas%20que%20pasara%3A%0AM%C3%B3vil%20u%20ordenador%2C%20y%20navegador%3A%0A%0ASi%20puedes%2C%20adjunta%20una%20captura%20de%20la%20pantalla.%20No%20escribas%20datos%20de%20tu%20cliente%20%28nombre%2C%20DNI%2C%20direcci%C3%B3n%2C%20CUPS%29.%0A%0AVersi%C3%B3n%3A%20eddea1235023">Avisar de un fallo</a></span></div>
   </section>
 </main>
-<footer class="pie">Versión en pruebas e1b48c4cdaa5 · <a href="/obra-15e6e48636/aviso-legal">Aviso legal</a> ·
+<footer class="pie">Versión en pruebas eddea1235023 · <a href="/obra-15e6e48636/aviso-legal">Aviso legal</a> ·
   <a href="/obra-15e6e48636/politica-privacidad">Privacidad</a></footer>
 </div>
 <dialog class="ventana" id="dlg-nueva" aria-labelledby="t-nueva">
@@ -1346,7 +1346,7 @@
     if (!previa) return n;
     sinCasilla = sinCasilla || {};
     const q = (s) => txt(s).toUpperCase().replace(/[\s.\-]/g, ""), ta = n.titular, tp = previa.titular;
-    const mismoTitular = ta.nif && tp.nif ? q(ta.nif) === q(tp.nif) : !!q(ta.nombre) && q(ta.nombre) === q(tp.nombre) && q(ta.apellido1) === q(tp.apellido1);
+    const mismoTitular = ta.nif && tp.nif ? q(ta.nif) === q(tp.nif) : !!q(ta.nombre) && ["nombre", "apellido1", "apellido2"].every((k) => q(ta[k]) === q(tp[k]) || (!q(ta[k]) && (sinCasilla.titular || []).includes(k)));
     if (!declaraRep && !ta.representante && tp.representante && mismoTitular) ta.representante = tp.representante;
     const pon = (dest, orig, claves) => { for (const k of claves || []) if (!dest[k] && orig && orig[k]) dest[k] = orig[k]; };
     pon(n.emplazamiento, previa.emplazamiento, sinCasilla.emplazamiento);
