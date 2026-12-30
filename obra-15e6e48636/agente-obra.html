@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ci/nxz6Bi9kdOoSbpNrr6LlyuMSX+1gV9f4kjjUzZNo=' 'sha256-GSV7cd5HJYfpCBXi4B+ijnsT2P610p45v/FFl5j1Ijc=' 'sha256-cGfHNi9Qw3ojl1sKqGqOtvDNSWPtdz4BCmiS50DIp1s='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://api-processes.idee.es https://www.cartociudad.es https://wwhbnkhdgmcrqtppdyai.supabase.co/functions/v1/agente-conversa; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-rJO6SWKt91cCcx0CR5e22T+7xZly788QEHmym45c4Tk=' 'sha256-GSV7cd5HJYfpCBXi4B+ijnsT2P610p45v/FFl5j1Ijc=' 'sha256-cGfHNi9Qw3ojl1sKqGqOtvDNSWPtdz4BCmiS50DIp1s='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://api-processes.idee.es https://www.cartociudad.es https://wwhbnkhdgmcrqtppdyai.supabase.co/functions/v1/agente-conversa; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Crear la obra hablando | Nexell Instalaciones</title>
 <meta name="description" content="Cuenta la obra en voz alta y se van rellenando sus datos, los cálculos, el boletín, el térmico, el agua y la memoria. Lo que falta, te lo pregunta.">
@@ -1544,6 +1544,14 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     }
     return true;
   }
+  function mismaVivienda(guardada, escrita, decidir) {
+    const o = (guardada && guardada.emplazamiento) || {}, e = escrita || {}, n = (s) => String(s || "").trim().toLowerCase(), igual = (k) => n(o[k]) === n(e[k]);
+    if (!guardada || !e.via || !["via", "numero", "bloque", "escalera", "piso", "puerta", "localidad"].every(igual)) return false;
+    const corregido = !igual("cp"), prov = (x) => decidir(x).provincia;
+    if (corregido && !(n(e.localidad) && esLaAbierta(guardada))) return false;
+    const p = prov(corregido && !/^\d{5}$/.test(n(e.cp)) ? { ...e, cp: "" } : e);
+    return prov(o) === p && !(corregido && !p);
+  }
   function identificada(x, y, sinCasilla) {
     const a = normalizar(x), b = normalizar(y);
     const n = (s) => txt(s).toUpperCase().replace(/[\s.\-]/g, "");
@@ -1660,7 +1668,7 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     avisar(op.caja, `La obra activa (${origen(act)}) es otra: ${resumen(act) || "otro titular o dirección"}.`, "Usar sus datos", traer);
     return "distinta";
   }
-  return { CLAVE, FORMATO, DIRECCION, EMPLAZAMIENTO, TITULAR, REPRESENTANTE, USOS, nuevoId, leer, publicar, olvidar, mismaObra, identificada, distintos, resumen, alAbrir, avisar, normalizar, centimetros, juntaDe };
+  return { CLAVE, FORMATO, DIRECCION, EMPLAZAMIENTO, TITULAR, REPRESENTANTE, USOS, nuevoId, leer, publicar, olvidar, mismaObra, identificada, mismaVivienda, distintos, resumen, alAbrir, avisar, normalizar, centimetros, juntaDe };
 });
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();

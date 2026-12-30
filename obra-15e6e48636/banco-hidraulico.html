@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ci/nxz6Bi9kdOoSbpNrr6LlyuMSX+1gV9f4kjjUzZNo=' 'sha256-02Yovu6Zs/XEBnU71VyqnbbFEb1cMKeqH6aRTPafgXk=' 'sha256-TvatAnNFxlkWz2755Rl3VtdTZ89+8Ixz1xdXdUrvR3E=' 'sha256-VMCzIRitfDrLRyC6FS7AGzjSfmEQoMQje4/SG5OL3pA='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://api-processes.idee.es https://www.cartociudad.es; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'"><title>Banco de pruebas hidráulico</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-rJO6SWKt91cCcx0CR5e22T+7xZly788QEHmym45c4Tk=' 'sha256-02Yovu6Zs/XEBnU71VyqnbbFEb1cMKeqH6aRTPafgXk=' 'sha256-TvatAnNFxlkWz2755Rl3VtdTZ89+8Ixz1xdXdUrvR3E=' 'sha256-VMCzIRitfDrLRyC6FS7AGzjSfmEQoMQje4/SG5OL3pA='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://api-processes.idee.es https://www.cartociudad.es; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'"><title>Banco de pruebas hidráulico</title>
 <meta name="claude:search" content="Banco de pruebas hidráulico en plano: se eligen piezas (bomba de calor, radiadores, circuladora, vaso, depósito), se arrastran a la pared, se unen boca a boca con su tubería y se pone en marcha para ver por dónde va el agua. Con lecciones paso a paso, averías por encontrar y comprobación del montaje. Simulador de instalaciones de calefacción, climatización y agua caliente para aprender.">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow">
 <style>
@@ -402,7 +402,7 @@ button,summary,.pin{touch-action:manipulation}.fi{touch-action:pan-y}
   <div class="dicho"><div class="dice" id="dice" role="status" aria-live="polite" hidden></div></div>
   <section class="propio" id="propio" hidden></section>
   <section class="guia" id="guia" aria-label="Qué hace falta y colores de las tuberías" hidden></section>
-  <aside><div class="modos" id="modos"><button type="button" data-m="leccion">Lecciones</button><button type="button" data-m="averia">Averías</button><button type="button" data-m="libre">Libre</button></div><div id="panel"></div><p class="version">Versión ee52e70</p></aside>
+  <aside><div class="modos" id="modos"><button type="button" data-m="leccion">Lecciones</button><button type="button" data-m="averia">Averías</button><button type="button" data-m="libre">Libre</button></div><div id="panel"></div><p class="version">Versión 8f998fc</p></aside>
 </div>
 <script>
 (function (root, factory) {
@@ -1661,6 +1661,14 @@ button,summary,.pin{touch-action:manipulation}.fi{touch-action:pan-y}
     }
     return true;
   }
+  function mismaVivienda(guardada, escrita, decidir) {
+    const o = (guardada && guardada.emplazamiento) || {}, e = escrita || {}, n = (s) => String(s || "").trim().toLowerCase(), igual = (k) => n(o[k]) === n(e[k]);
+    if (!guardada || !e.via || !["via", "numero", "bloque", "escalera", "piso", "puerta", "localidad"].every(igual)) return false;
+    const corregido = !igual("cp"), prov = (x) => decidir(x).provincia;
+    if (corregido && !(n(e.localidad) && esLaAbierta(guardada))) return false;
+    const p = prov(corregido && !/^\d{5}$/.test(n(e.cp)) ? { ...e, cp: "" } : e);
+    return prov(o) === p && !(corregido && !p);
+  }
   function identificada(x, y, sinCasilla) {
     const a = normalizar(x), b = normalizar(y);
     const n = (s) => txt(s).toUpperCase().replace(/[\s.\-]/g, "");
@@ -1777,7 +1785,7 @@ button,summary,.pin{touch-action:manipulation}.fi{touch-action:pan-y}
     avisar(op.caja, `La obra activa (${origen(act)}) es otra: ${resumen(act) || "otro titular o dirección"}.`, "Usar sus datos", traer);
     return "distinta";
   }
-  return { CLAVE, FORMATO, DIRECCION, EMPLAZAMIENTO, TITULAR, REPRESENTANTE, USOS, nuevoId, leer, publicar, olvidar, mismaObra, identificada, distintos, resumen, alAbrir, avisar, normalizar, centimetros, juntaDe };
+  return { CLAVE, FORMATO, DIRECCION, EMPLAZAMIENTO, TITULAR, REPRESENTANTE, USOS, nuevoId, leer, publicar, olvidar, mismaObra, identificada, mismaVivienda, distintos, resumen, alAbrir, avisar, normalizar, centimetros, juntaDe };
 });
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();
