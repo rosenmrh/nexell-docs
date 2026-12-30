@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-VEje4MaMWuH3Iy+ISSq8VGU8ccKoE3pKmA3DeUpwYTk=' 'sha256-BcbPeBGdnNLYRrKoWgFUs/90O3KhCRxYQKX/8fNrQ7A=' 'sha256-q/E1pHzzj2tOXUwmkRMoWWGoK/pQu4FIrBxiSw1MH+Q=' 'sha256-pdg7UynSpjTtQTqxcvDk2Kq6EDlpyoQsvGZ44Ec6q44='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://api-processes.idee.es https://www.cartociudad.es; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-AdD9TsPpZ4lRM2eoGGXOAiikiO4NYnIKpwqbEnD6DmU=' 'sha256-kGFOxMlKGYNBUG8JMvwA3537E3ex5pAqii+SA+EI10w=' 'sha256-q/E1pHzzj2tOXUwmkRMoWWGoK/pQu4FIrBxiSw1MH+Q=' 'sha256-pdg7UynSpjTtQTqxcvDk2Kq6EDlpyoQsvGZ44Ec6q44='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://api-processes.idee.es https://www.cartociudad.es; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Materiales y presupuesto de la instalación | Nexell Instalaciones</title>
 <meta name="description" content="La lista de materiales de tu obra, ya calculada, con tus precios: sale el presupuesto para el cliente. Lo que no tiene precio queda como pendiente.">
@@ -1950,6 +1950,17 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     }
     return true;
   }
+  /** ¿La dirección escrita en esta página es la de la obra guardada? Si solo cambia el código postal en la obra que está
+   *  abierta, es una corrección y no otra casa: lo ya calculado sigue valiendo (29/12/2026). En una obra que no es la abierta,
+   *  el código postal distingue dos calles iguales del mismo municipio. La provincia la decide siempre `decidir` (comunidad_obra.js). */
+  function mismaVivienda(guardada, escrita, decidir) {
+    const o = (guardada && guardada.emplazamiento) || {}, e = escrita || {}, n = (s) => String(s || "").trim().toLowerCase(), igual = (k) => n(o[k]) === n(e[k]);
+    if (!guardada || !e.via || !["via", "numero", "bloque", "escalera", "piso", "puerta", "localidad"].every(igual)) return false;
+    const corregido = !igual("cp"), prov = (x) => decidir(x).provincia;
+    if (corregido && !(n(e.localidad) && esLaAbierta(guardada))) return false;
+    const p = prov(corregido && !/^\d{5}$/.test(n(e.cp)) ? { ...e, cp: "" } : e);      // a medio escribir, todavía no dice nada
+    return prov(o) === p && !(corregido && !p);
+  }
   /** ¿Consta que son la misma obra? Mismo NIF en las dos; o, sin NIF en las dos, la misma dirección completa escrita en las
    *  dos (vía, número y C. P. o localidad) y el mismo nombre del titular si las dos lo tienen (revisiones del PR 244). */
   function identificada(x, y, sinCasilla) {
@@ -2104,7 +2115,7 @@ dialog.nx-obras .lista li em{font-size:12px;color:var(--mut)}
     return "distinta";
   }
 
-  return { CLAVE, FORMATO, DIRECCION, EMPLAZAMIENTO, TITULAR, REPRESENTANTE, USOS, nuevoId, leer, publicar, olvidar, mismaObra, identificada, distintos, resumen, alAbrir, avisar, normalizar, centimetros, juntaDe };
+  return { CLAVE, FORMATO, DIRECCION, EMPLAZAMIENTO, TITULAR, REPRESENTANTE, USOS, nuevoId, leer, publicar, olvidar, mismaObra, identificada, mismaVivienda, distintos, resumen, alAbrir, avisar, normalizar, centimetros, juntaDe };
 });
 
 /* NEXELLdox — la instalación actual de una obra (diseño «NexellApp: la obra que crece con actuaciones», 27/12/2026; entrega 2).
@@ -3543,7 +3554,7 @@ const NexellPestanas = (() => {
 
 <script>
 const EXTRA = {"iva": {"_fuente": "Ley 37/1992, de 28 de diciembre, del Impuesto sobre el Valor Añadido: arts. 84.Uno.2.º f), 90.Uno y 91.Uno (2.10.º y 3.1.º). Texto consolidado BOE-A-1992-28740", "opciones": {"general": {"tipo_pct": 21, "cita": "Ley 37/1992, art. 90.Uno", "literal": "Uno. El impuesto se exigirá al tipo del 21 por ciento, salvo lo dispuesto en el artículo siguiente."}, "renovacion": {"tipo_pct": 10, "cita": "Ley 37/1992, art. 91.Uno.2.10.º", "literal": "Uno. Se aplicará el tipo del 10 por ciento a las operaciones siguientes: 10.º Las ejecuciones de obra de renovación y reparación realizadas en edificios o partes de los mismos destinados a viviendas, cuando se cumplan los siguientes requisitos: a) Que el destinatario sea persona física, no actúe como empresario o profesional y utilice la vivienda a que se refieren las obras para su uso particular. No obstante lo dispuesto en el párrafo anterior, también se comprenderán en este número las citadas ejecuciones de obra cuando su destinatario sea una comunidad de propietarios o cuando se trate de viviendas destinadas a su arrendamiento como vivienda habitual, cualquiera que sea la condición del arrendador. La aplicación del tipo reducido queda condicionada a que el importe de la contraprestación de las ejecuciones de obras haya sido satisfecho mediante tarjeta de crédito o débito, transferencia bancaria, cheque nominativo o ingreso en cuentas en entidades de crédito a favor de los sujetos pasivos que las realicen. b) Que la construcción o rehabilitación de la vivienda a que se refieren las obras haya concluido al menos dos años antes del inicio de estas últimas. c) Que la persona que realice las obras no aporte materiales para su ejecución o, en el caso de que los aporte, su coste no exceda del 40 por ciento de la base imponible de la operación.", "materiales_max_pct": 40, "antiguedad_min_anios": 2}, "obra_nueva": {"tipo_pct": 10, "cita": "Ley 37/1992, art. 91.Uno.3.1.º", "literal": "Uno. Se aplicará el tipo del 10 por ciento a las operaciones siguientes: 1.º Las ejecuciones de obras, con o sin aportación de materiales, consecuencia de contratos directamente formalizados entre el promotor y el contratista que tengan por objeto la construcción o rehabilitación de edificaciones o partes de las mismas destinadas principalmente a viviendas, incluidos los locales, anejos, garajes, instalaciones y servicios complementarios en ellos situados. Se considerarán destinadas principalmente a viviendas, las edificaciones en las que al menos el 50 por ciento de la superficie construida se destine a dicha utilización."}, "inversion": {"tipo_pct": null, "cita": "Ley 37/1992, art. 84.Uno.2.º f)", "literal": "2.º Los empresarios o profesionales para quienes se realicen las operaciones sujetas al Impuesto en los supuestos que se indican a continuación: f) Cuando se trate de ejecuciones de obra, con o sin aportación de materiales, así como las cesiones de personal para su realización, consecuencia de contratos directamente formalizados entre el promotor y el contratista que tengan por objeto la urbanización de terrenos o la construcción o rehabilitación de edificaciones. Lo establecido en el párrafo anterior será también de aplicación cuando los destinatarios de las operaciones sean a su vez el contratista principal u otros subcontratistas en las condiciones señaladas."}}}};
-const META = {"source_commit": "eee07335a", "pagina": "materiales-presupuesto.html"};
+const META = {"source_commit": "e0e4411b3", "pagina": "materiales-presupuesto.html"};
 </script>
 <script>
 /* NEXELLdox — motor de «Materiales y presupuesto» (NexellApp, 24/12/2026). Sin pantalla: solo cuentas y datos.
