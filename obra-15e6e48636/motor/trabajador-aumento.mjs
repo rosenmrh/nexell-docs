@@ -2,7 +2,7 @@
 // carpeta (motor/) y responde a la página.
 import { loadPyodide } from "./pyodide.mjs";
 
-const VERSION = "9eb85d7c3ecd";
+const VERSION = "9357173b5ee5";
 let listo = null;
 
 async function preparar() {
