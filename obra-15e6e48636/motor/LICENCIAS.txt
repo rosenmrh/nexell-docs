@@ -8,3 +8,5 @@ Programas de terceros incluidos en esta carpeta, sin modificar:
 
 El texto de la licencia de pypdf, reportlab y xlrd va dentro de generador.zip, en sus carpetas *.dist-info.
 Los modelos oficiales del CIE y de la MTD son de la Comunidad de Madrid.
+Los archivos frio-*.json salen de los climas de referencia y de los documentos de apoyo del Código Técnico de la Edificación
+(codigotecnico.org), de guías del IDAE y del MITECO y del Anuario del Observatorio Astronómico del IGN; cada uno dice su fuente.
