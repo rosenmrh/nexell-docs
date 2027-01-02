@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-rJO6SWKt91cCcx0CR5e22T+7xZly788QEHmym45c4Tk=' 'sha256-ZB5R/EuoaKx+uARWRRoSqtDLaJRRaCVlUUC4w6rMY9w=' 'sha256-LkR9IwTot7Kl4CVBT1EA4DQH3kn+Ghp9LSfYSSlT54o=' 'sha256-VuMT1xO3qFZ3HHLnH7RcufbvFd8GUkL1dGOGUK5isag='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://api-processes.idee.es https://www.cartociudad.es; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'"><title>Banco de pruebas de baja tensión</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-rJO6SWKt91cCcx0CR5e22T+7xZly788QEHmym45c4Tk=' 'sha256-ZB5R/EuoaKx+uARWRRoSqtDLaJRRaCVlUUC4w6rMY9w=' 'sha256-LkR9IwTot7Kl4CVBT1EA4DQH3kn+Ghp9LSfYSSlT54o=' 'sha256-1YRA39W08VYdEtZDWbgL2rWt/8/6IGGjPjyU4HsVqC0='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://api-processes.idee.es https://www.cartociudad.es; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'"><title>Banco de pruebas de baja tensión</title>
 <meta name="claude:search" content="Banco de pruebas eléctrico: se montan los aparatos en un cuadro con carril DIN, se cablean de borne a borne y se da tensión para ver qué pasa de verdad. Diferenciales, magnetotérmicos, contactores, estrella-triángulo, inversión de giro, tierras y subcuadros, con lecciones, averías que se localizan midiendo y cada fallo explicado con el REBT.">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow">
 <style>
@@ -402,7 +402,7 @@ button,summary,.pin{touch-action:manipulation}.fi{touch-action:pan-y}
   <div class="dicho"><div class="dice" id="dice" role="status" aria-live="polite" hidden></div></div>
   <section class="propio" id="propio" hidden></section>
   <section class="guia" id="guia" aria-label="Qué hace falta y colores de las tuberías" hidden></section>
-  <aside><div class="modos" id="modos"><button type="button" data-m="leccion">Lecciones</button><button type="button" data-m="averia">Averías</button><button type="button" data-m="libre">Libre</button></div><div id="panel"></div><p class="version">Versión ea93444</p></aside>
+  <aside><div class="modos" id="modos"><button type="button" data-m="leccion">Lecciones</button><button type="button" data-m="averia">Averías</button><button type="button" data-m="libre">Libre</button></div><div id="panel"></div><p class="version">Versión c94c077</p></aside>
 </div>
 <script>
 (function (root, factory) {
@@ -9430,9 +9430,10 @@ void main() {
   const pon = (t, cat, r) => { CAT[t] = cat; if (r) RL[t] = r; };
   const conmut = (c, nc, na, v) => [[c, nc, !v], [c, na, !!v]], bobina = [["A1", "A2", Z3, 0]];
   const va = (C, p) => C.u(p, "A1", "A2") > 0.8 * U0;
+  const pegado = (p) => p.averia === "pegado";
   const mete = (d, v) => { v = !!v; if (!!d.dentro === v) return false; d.dentro = v; return true; };
   pon("ka", { n: "Relé auxiliar", c: "Relé auxiliar", g: F.rel, w: 3, b: din(["A1", "11", "21"], ["A2", "12", "14", "22", "24"], 3), q: "Un relé pequeño para el mando: al entrar, el 11 pasa del 12 al 14 y el 21, del 22 al 24." },
-    { con: (p, d) => [...conmut("11", "12", "14", d.dentro), ...conmut("21", "22", "24", d.dentro)], cargas: () => bobina, paso: (p, d, C) => mete(d, C.u(p, "A1", "A2") > (d.dentro ? 0.5 : 0.8) * U0) });
+    { con: (p, d) => [...conmut("11", "12", "14", d.dentro || pegado(p)), ...conmut("21", "22", "24", d.dentro || pegado(p))], cargas: () => bobina, paso: (p, d, C) => mete(d, pegado(p) || C.u(p, "A1", "A2") > (d.dentro ? 0.5 : 0.8) * U0) });
   pon("ktd", { n: "Temporizador a la desconexión", c: "Temp. desconexión", g: F.rel, w: 2, auto: true, b: { ...CAT.kt.b }, def: { t: 5 }, op: { t: TS }, q: "Cambia al recibir tensión y, al quitársela, espera el tiempo antes de volver." },
     { con: (p, d) => conmut("15", "16", "18", d.dentro), cargas: () => bobina, paso(p, d, C) { if (va(C, p)) { d.cuenta = 0; return mete(d, true); } if (!d.dentro) return false; d.cuenta = (d.cuenta || 0) + C.dt; if (d.cuenta < p.t) return false; C.nota("tiempo", p.id, `${C.nom(p)}: cumple ${p.t} s`); return mete(d, false); } });
   pon("kti", { n: "Temporizador intermitente", c: "Intermitente", g: F.rel, w: 2, auto: true, b: { ...CAT.kt.b }, def: { t: 2, on_t: 2 }, op: { t: [1, 2, 5, 10, 20, 40], on_t: [1, 2, 5, 8, 10] }, q: "Mientras tiene tensión, va y viene: espera un tiempo y trabaja otro. Sirve para avisos que parpadean y para desescarches." },
@@ -9510,7 +9511,7 @@ void main() {
   pon("tst", campo("Termostato de cámara", "Termostato", F.fri, 3, 3, DOSB, "Cierra cuando la cámara se calienta y abre cuando llega a la temperatura ajustada.", { auto: true, sonda: true, def: { ts: 2 }, op: { ts: [-20, 0, 2, 5] } }),
     { con: (p, d) => [["1", "2", d.dentro !== false]], paso: (p, d, C) => { d.T = C.frio.T; const v = d.T > p.ts + (d.dentro === false ? 3 : 0); if ((d.dentro !== false) === v) return false; d.dentro = v; C.nota("sonda", p.id, `${C.nom(p)}: ${v ? "pide frío" : "ya hay frío"}`); return true; } });
   pon("pba", campo("Presostato de baja", "Presostato baja", F.fri, 3, 3, DOSB, "Abre si baja mucho la presión de aspiración, por falta de gas o porque la válvula ha cerrado, y vuelve solo.", { auto: true, sonda: true }),
-    { con: (p, d) => [["1", "2", d.dentro !== false]], paso: (p, d, C) => { d.P = C.frio.baja; const v = d.P > (d.dentro === false ? 2 : 0.6); if ((d.dentro !== false) === v) return false; d.dentro = v; C.nota("sonda", p.id, `${C.nom(p)}: ${v ? "cierra, hay presión" : "abre, presión baja"}`); return true; } });
+    { con: (p, d) => [["1", "2", pegado(p) || d.dentro !== false]], paso: (p, d, C) => { d.P = C.frio.baja; const v = d.P > (d.dentro === false ? 2 : 0.6); if ((d.dentro !== false) === v) return false; d.dentro = v; C.nota("sonda", p.id, `${C.nom(p)}: ${pegado(p) ? "tendría que cambiar y no se mueve" : v ? "cierra, hay presión" : "abre, presión baja"}`); return !pegado(p); } });
   pon("pal", campo("Presostato de alta", "Presostato alta", F.fri, 3, 3, DOSB, "Abre si la presión de descarga sube demasiado. Se rearma a mano para que alguien mire por qué.", { vigila: true, sonda: true }),
     { con: (p, d) => [["1", "2", !d.disparo]], paso: (p, d, C) => { d.P = C.frio.alta; if (d.disparo || d.P < 25) return false; d.disparo = "alta"; C.nota("disparo", p.id, `${C.nom(p)}: presión de descarga demasiado alta`, { causa: "alta", i: 0 }); return true; } });
   const LNP = (w, y) => ({ L: [w / 2 - 1.3, y, "L", "linea"], N: [w / 2, y, "N", "neutro"], PE: [w / 2 + 1.3, y, "PE", "tierra"] });
@@ -9551,7 +9552,7 @@ void main() {
   pon("pag", campo("Presostato de agua", "Presostato agua", F.cal, 3.5, 3, TRESB, "Si al circuito le falta agua, abre el 1-2 y para la calefacción; el 1-3 enciende la alarma. Se rearma a mano.", { vigila: true, sonda: true, def: { agua: 1.5 }, op: { agua: [0, 0.5, 1.5] } }),
     { con: dosvias, paso: (p, d, C) => { d.P = p.agua; if (d.disparo || p.agua >= 0.8) return false; d.disparo = "agua"; C.nota("disparo", p.id, `${C.nom(p)}: al circuito le falta agua`, { causa: "agua", i: 0 }); return true; } });
   pon("flu", campo("Interruptor de flujo", "Flujo", F.cal, 3, 3, DOSB, "Una paleta en la tubería: cierra solo si el agua se mueve. Sin caudal, el quemador no puede entrar.", { auto: true, sonda: true }),
-    { con: (p, d) => [["1", "2", !!d.dentro]], paso: (p, d, C) => { const c = C.calor.caudal > 0.5; if (!!d.dentro === c) return false; C.nota("sonda", p.id, `${C.nom(p)}: ${c ? "hay caudal, cierra" : "no hay caudal, abre"}`); return mete(d, c); } });
+    { con: (p, d) => [["1", "2", pegado(p) || !!d.dentro]], paso: (p, d, C) => { const c = C.calor.caudal > 0.5; if (!!d.dentro === c) return false; C.nota("sonda", p.id, `${C.nom(p)}: ${pegado(p) ? "tendría que cambiar y no se mueve" : c ? "hay caudal, cierra" : "no hay caudal, abre"}`); return mete(d, c) && !pegado(p); } });
   pon("tcal", campo("Termostato de caldera", "Term. de caldera", F.cal, 3, 3, DOSB, "Mantiene el agua a la temperatura ajustada: para el quemador al llegar y lo vuelve a meter al enfriarse.", { auto: true, sonda: true, def: { ts: 55 }, op: { ts: [45, 55, 65, 75] } }), corta((C) => C.calor.agua, 8));
   pon("tsc", campo("Termostato de seguridad de caldera", "Seguridad caldera", F.cal, 3.5, 3, TRESB, "Si el agua se calienta demasiado, para el quemador y enciende la alarma. Se rearma a mano, para que alguien mire por qué.", { vigila: true, sonda: true, def: { ts: 90 }, op: { ts: [90, 100] } }),
     { con: dosvias, paso: (p, d, C) => { d.T = C.calor.agua; if (d.disparo || d.T <= p.ts) return false; d.disparo = "temp"; C.nota("disparo", p.id, `${C.nom(p)}: el agua pasa de ${p.ts} °C`, { causa: "temp", i: 0 }); return true; } });
@@ -10430,13 +10431,17 @@ void main() {
     const uso = rec.filter((p) => CAT[p.tipo].clase1), con = rec.filter((p) => vivos[p.id]), usoVivo = uso.filter((p) => vivos[p.id]), pias = E.piezas.filter((p) => clase(p) === "pia"), igas = E.piezas.filter((p) => p.tipo.startsWith("iga")), ids = E.piezas.filter((p) => clase(p) === "id"), kms = E.piezas.filter((p) => p.tipo === "km"), motores = E.piezas.filter(esMotor);
     for (const p of E.piezas) if (!unidas.has(p.id) && p.tipo !== "enc") di("SUELTA", { grupo: "circuito", nivel: "aviso", titulo: nom(p) + ": sin cables", porque: "Todavía no forma parte de ningún circuito.", arreglo: "Une sus bornes con cables.", cita: null, piezas: [p.id] });
     if (E.piezas.length && !llegada) di("SIN_LLEGADA", { grupo: "circuito", titulo: "No llega corriente al cuadro", porque: "Falta la derivación individual, que trae la fase y el neutro.", arreglo: "Pon una llegada monofásica (230 V) o trifásica (400/230 V).", cita: null });
+    const PEGADO = { pba: ["La válvula de líquido cierra y el compresor sigue.", "El contacto se ha quedado pegado: aunque baje la presión, no para el compresor.", "Con la presión por debajo de su ajuste, mide entre 1 y 2: tendría que haber tensión. Si no la hay, cámbialo."],
+      flu: ["Con la bomba parada, el quemador entra igual.", "El contacto se ha quedado pegado: aunque el agua no se mueva, deja pasar.", "Con la bomba parada, quita la tensión y mide continuidad entre 1 y 2: tendría que estar abierto. Si no, cámbialo."],
+      ka: ["Lo que manda el relé sigue funcionando cuando ya nadie lo pide.", "El contacto se ha quedado pegado: la bobina suelta, pero el 11 sigue unido al 14.", "Quita la tensión y mide continuidad entre 11 y 14: con la bobina suelta tendría que estar abierto. Si no, cambia el relé."] };
     for (const p of E.piezas) {
       if (p.averia === "bobina") di("AV_BOBINA", { grupo: "circuito", titulo: `${nom(p)}: la bobina está cortada`, sintoma: "Hay tensión entre A1 y A2 y el contactor no se mueve.", porque: "El hilo de la bobina se ha roto por dentro: le llega tensión, pero no pasa corriente.", arreglo: "Mide A1-A2 con el contactor pedido. Si hay tensión y no entra, cambia el contactor.", cita: null, piezas: [p.id] });
       if (p.averia === "contacto") di("AV_CONTACTO", { grupo: "circuito", titulo: `${nom(p)}: un contacto no cierra`, sintoma: "A un lado del contacto hay tensión y al otro no, aunque está cerrado.", porque: "El contacto está quemado o sucio. En un motor deja una fase sin corriente: zumba, no arranca y se calienta.", arreglo: "Con el aparato cerrado, mide entre la entrada y la salida de cada polo: debe dar casi 0 V. El que dé tensión es el malo.", cita: p.tipo === "km" ? "47_proteccion" : null, piezas: [p.id] });
       if (p.averia === "soldado") di("AV_SOLDADO", { grupo: "circuito", titulo: `${nom(p)}: los contactos se han quedado pegados`, sintoma: "Le das a paro y el motor sigue.", porque: "Un cortocircuito o demasiadas maniobras han soldado los contactos: la bobina suelta, pero la potencia no se abre.", arreglo: "Corta con el magnetotérmico, comprueba que no hay tensión y cambia el contactor.", cita: null, piezas: [p.id] });
       if (p.averia === "sonda") di("AV_SONDA", { grupo: "circuito", titulo: `${nom(p)}: la sonda del evaporador no mide`, sintoma: "Todos los desescarches duran lo mismo, haya hielo o no.", porque: "Sin esa sonda el regulador no sabe cuándo se ha ido el hielo: corta siempre por tiempo máximo y calienta la cámara de más.", arreglo: "Mide la resistencia de la sonda y compárala con la tabla de su ficha. Cámbiala y sujétala bien a la batería.", cita: null, piezas: [p.id] });
       if (p.averia === "mezcla") di("AV_MEZCLA", { grupo: "circuito", titulo: `${nom(p)}: la mezcla no rebaja la temperatura`, sintoma: "Al suelo le llega el agua como sale de la caldera.", porque: "La válvula mezcladora se ha quedado abierta: ya no añade agua del retorno.", arreglo: "Compara la temperatura de la caldera con la de ida al suelo. Si son iguales, repara o cambia la mezcladora.", cita: null, piezas: [p.id] });
-      if (p.averia === "pegado") di("AV_PEGADO", { grupo: "circuito", titulo: `${nom(p)}: su contacto no abre`, sintoma: "El agua pasa de la temperatura ajustada y el quemador sigue.", porque: "El contacto se ha quedado pegado: aunque el agua esté caliente, no para nada.", arreglo: "Con el agua por encima de lo ajustado, mide entre 1 y 2: tendría que haber tensión. Si no la hay, cámbialo.", cita: null, piezas: [p.id] });
+      if (p.averia === "pegado" && PEGADO[p.tipo]) { const [sintoma, porque, arreglo] = PEGADO[p.tipo]; di("AV_PEGADO", { grupo: "circuito", titulo: `${nom(p)}: su contacto no abre`, sintoma, porque, arreglo, cita: null, piezas: [p.id] }); }
+      else if (p.averia === "pegado") di("AV_PEGADO", { grupo: "circuito", titulo: `${nom(p)}: su contacto no abre`, sintoma: "El agua pasa de la temperatura ajustada y el quemador sigue.", porque: "El contacto se ha quedado pegado: aunque el agua esté caliente, no para nada.", arreglo: "Con el agua por encima de lo ajustado, mide entre 1 y 2: tendría que haber tensión. Si no la hay, cámbialo.", cita: null, piezas: [p.id] });
       if (p.averia === "mudo") di("AV_MUDO", { grupo: "circuito", titulo: `${nom(p)}: no dispara`, sintoma: "Al pulsar el botón de prueba no salta.", porque: "El mecanismo está agarrotado: si hay una fuga, nadie corta.", arreglo: "Cámbialo. El botón de prueba está para descubrirlo antes de que haga falta.", cita: "24_tt", piezas: [p.id] });
       if (p.averia === "masa" || p.defecto === "masa") di("AV_MASA", { grupo: "circuito", titulo: `${nom(p)}: tiene una derivación a masa`, sintoma: "Salta el diferencial en cuanto le llega tensión.", porque: "El aislamiento ha fallado y la fase toca la carcasa. La corriente se va por el cable de tierra y el diferencial lo nota.", arreglo: "Desconéctalo y mide el aislamiento entre sus bornes y la carcasa. Repáralo o cámbialo.", cita: "19_aislamiento", piezas: [p.id] });
       if (p.averia === "np") di("AV_NP", { grupo: "circuito", titulo: `${nom(p)}: el neutro toca la tierra`, sintoma: "El diferencial salta sin que el aparato esté encendido, o al encender otro.", porque: "Parte de la corriente vuelve por tierra en vez de por el neutro.", arreglo: "Suelta el neutro del circuito y mide aislamiento entre neutro y tierra hasta dar con el aparato.", cita: "19_aislamiento", piezas: [p.id] });
@@ -13162,7 +13167,8 @@ html body .app{padding:4px 0 60px}.app>.cat{display:none}.concat .app>.cat{displ
         const c = (i) => { const p = de.piezas.find((q) => q.id === i); return p ? CORTO(p) || llama(p) : i; }, l = gs.flatMap((q) => [...q.salen.map((w) => ["sale", w]), ...q.entran.map((w) => [w.rot === "CAMBIA" ? "cambia" : "entra", w])]).sort((a, b) => a[1].t - b[1].t);
         t = (gs[0].titulo || "Mientras tanto") + (l.length ? ": " + [...new Set(l.map((q) => q[0]))].map((a) => { const ids = l.filter((q) => q[0] === a).map((q) => c(q[1].id)); return `${a}${ids.length > 1 ? "n" : ""} ${ids.join(", ").replace(/, ([^,]*)$/, " y $1")}`; }).join(", ") + "." : "."); x = [...l.map(([, w]) => `${c(w.id)}: ${w.porque.charAt(0).toLowerCase()}${w.porque.slice(1)}`), ...g.siguen.map((w) => `Al soltar, ${c(w.id)} sigue: ${w.porque.charAt(0).toLowerCase()}${w.porque.slice(1)}`)].join(" ") || g.notas.join(" "); mal = !!g.mal; }
       else if (marcha()) { const s = de.piezas.filter((p) => (sim().dyn(p.id) || {}).disparo); t = s.length ? `Ha saltado ${s.map((p) => borne(p.id + ".").trim()).join(", ")}.` : "Con tensión."; x = s.length ? "Tócalo en el esquema para rearmarlo." : uso || "Toca un interruptor o un magnetotérmico para accionarlo."; } else { t = "Sin tensión."; x = uso ? "Los contactos se ven en reposo. Da tensión y pruébalo. Toca un hilo para ver sus cables." : "Da tensión y acciona los interruptores. Toca un hilo para ver sus cables."; if (mapa()) x = "Toca una parte para acercarla y leer sus bornes."; }
-      if (hecho && !aviso && !ori && !habla && !marcha() && !mover) { if (practicando() || mal) x = [mal ? x : "", hecho.t].filter(Boolean).join(" "); else { t = hecho.t; x = ""; } bots = [["Deshacer", vuelve], ...bots]; }
+      if (hecho && !aviso && !ori && !habla && !mover) { const va = marcha() && g ? [g.t, g.entran.length, g.salen.length, g.siguen.length, g.notas.length].join() : ""; if (hecho.g === undefined) hecho.g = va;
+        if (marcha() && hecho.g !== va) {   } else if ((practicando() && !marcha()) || mal) x = [mal ? x : "", hecho.t].filter(Boolean).join(" "); else { t = hecho.t; x = ""; } bots = [["Deshacer", vuelve], ...bots]; }
       const f = [t, x, mal,  ...bots.map((b) => b[0])].join("|"); if (f === ult) return; ult = f; dic.className = "dic" + (mal ? " mal" : ""); dic.replaceChildren(el("b", {}, t), x, ...bots.flatMap(([a, f]) => [" ", el("button", { type: "button", class: "b", on: f }, a)]));
     }
     function pista() {
@@ -13275,6 +13281,373 @@ html body .app{padding:4px 0 60px}.app>.cat{display:none}.concat .app>.cat{displ
     return { abre, cierra, vivo, imprime, hojas, puede, get abierta() { return !caja.hidden; }, get hoja() { return H; } };
   };
 })(typeof self !== "undefined" ? self : this);
+
+
+(function (root, api) { if (typeof module === "object" && module.exports) module.exports = api; else root.NxBtCableaHoja = api; })(typeof self !== "undefined" ? self : this, function (B, PR, refs) {
+  "use strict";
+  const { CAT } = B, PASO = 44, SEP = 12, CERCA = 9.5, ANCHO = 880, LETRA = 23;
+  const ALTO = { carril: 180, mando: 236, campo: 258 }, B1 = 20;
+  const PROT = /^(red|iga|id|pia|gm|pst)/, POT = ["km", "vf", "ss"], ES = (p) => PROT.test(p.tipo) ? "prot" : POT.includes(p.tipo) ? "pot" : p.tipo === "rt" ? "rt" : p.tipo === "tierra" ? "tierra" : CAT[p.tipo].encima ? "cab" : p.tipo === "enc" ? "enc" : !CAT[p.tipo].campo ? "rele" : CAT[p.tipo].carga || CAT[p.tipo].motor || CAT[p.tipo].abajo ? "campo" : "mando";
+  const largo = (t) => [...String(t)].reduce((n, c) => n + (/[Iil.,|]/.test(c) ? 0.29 : /[MWm]/.test(c) ? 0.86 : /[a-z0-9 ]/.test(c) ? 0.56 : 0.72), 0) * LETRA;
+  const LLAMA = { marcha: "Marcha", paro: "Paro", motor: "Motor", mdah: "Motor Dahlander", mpw: "Compresor", mrb: "Motor", mdev: "Motor", m1: "Motor", comp: "Compresor", tierra: "Tierra", cond: "Condensador", tst: "Termostato", tseg: "Seguridad de la resistencia", rcam: "Regulador", sol: "Solenoide", dep: "Depósito", rest: "Resistencias", rrot: "Resistencias del rotor", atr: "Autotransformador", tcal: "Termostato de caldera", tsc: "Seguridad de caldera", tms: "Máxima del suelo", flu: "Flujo", ve: "Coche eléctrico", dom: "Domótica", alp: "Llamada", bano: "Enchufe de baño", ss: "Arrancador", vf: "Variador", kn: "Relé de nivel", ptc: "Termistores", rdes: "Resistencia", ac: "Aire", cal: "Calefacción" };
+  function nombra(e) { const r = refs(e), m = new Map(e.piezas.map((p) => [p.id, r.get(p.id) === "RED" ? "Red" : r.get(p.id) || p.nombre || LLAMA[p.tipo] || CAT[p.tipo].n])); return (id) => m.get(id); }
+  const rotulo = (p, k) => (/^N\d?$/.test(k) ? "N" : p.tipo === "tierra" ? "" : k);
+  function parte(t, w) { const l = []; for (const q of String(t).split(" ")) { if (largo(q) > w) return null; if (l.length && largo(l[l.length - 1] + " " + q) <= w) l[l.length - 1] += " " + q; else l.push(q); } return l; }
+  function mide(p, nom, usados) {
+    const c = CAT[p.tipo], q = ES(p), h = ALTO[q] || (q === "tierra" ? 90 : ALTO.carril); let arr = [], aba = [];
+    const ks = Object.entries(c.b).filter(([k]) => p.tipo !== "tierra" || usados.has(`${p.id}.${k}`));
+    if (q === "campo" || q === "tierra") arr = ks.map(([k]) => k); else { const o = (s) => ks.filter(([, b]) => b[1] === s).map(([k, b], i) => [k, b[0], i]).sort((x, y) => x[1] - y[1] || x[2] - y[2]).map((x) => x[0]); arr = o(1); aba = o(-1); }
+    const paso = (l) => Math.max(PASO, ...l.slice(1).map((k, i) => (largo(rotulo(p, k)) + largo(rotulo(p, l[i]))) / 2 + 7)), pa = paso(arr), pb = paso(aba);
+    let w = Math.max(arr.length * pa, aba.length * pb, PASO * 2, { id2: 120, rcam: 216, ve: 206, comp: 200 }[p.tipo] || 0); const lin = [];
+    if (q === "mando" || q === "campo" || q === "tierra" || q === "cab" || (q === "rele")) { const min = q === "mando" ? 132 : q === "campo" ? 156 : q === "tierra" ? 120 : w, ren = q === "campo" || q === "mando" || q === "rele" ? 2 : 1; w = Math.max(w + (q === "campo" ? 16 : 0), min); for (let v = 0; v < 60; v++) { const l = parte(nom, w - 14); if (l && l.length <= ren) { lin.push(...l); break; } w += 6; } }
+    const pon = (l, s, y) => l.map((k, i) => [k, [w / 2 + (i - (l.length - 1) / 2) * s, y]]);
+    return { w, h, lin, clase: q, b: Object.fromEntries([...pon(arr, pa, B1), ...pon(aba, pb, h - B1)]), arriba: new Set(arr) };
+  }
+  function filas(e, M, l) {
+    const P = new Map(e.piezas.map((p) => [p.id, p])), idB = (k) => [B.idDe(k), B.borneDe(k)], prot = e.piezas.filter((p) => ES(p) === "prot"), nivel = new Map(prot.map((p) => [p.id, 0]));
+    for (let v = 0; v < 20; v++) for (const t of l) { const [[a, x], [b, y]] = [idB(t.a), idB(t.b)]; if (t.peine || !nivel.has(a) || !nivel.has(b) || !M.get(b).arriba.has(y)) continue; nivel.set(b, Math.max(nivel.get(b), nivel.get(a) + (M.get(a).arriba.has(x) ? 0 : 1))); }
+    for (const t of l) if (t.peine) { const n = Math.max(...t.peine.map((i) => nivel.get(i))); t.peine.forEach((i) => nivel.set(i, n)); }
+    const orden = (a, b) => b.y - a.y || a.x - b.x, fs = [], caben = (bl, tope) => { const r = []; let f = [], w = 0; for (const b of bl) { const wb = b.reduce((s, p) => s + M.get(p.id).w, 0); if (f.length && w + wb + 40 > tope) { r.push(f); f = []; w = 0; } f.push(b); w += wb + 40; } if (f.length) r.push(f); return r; };
+    for (let n = 0; n <= Math.max(...nivel.values()); n++) { const ps = prot.filter((p) => nivel.get(p.id) === n).sort(orden), bl = []; for (const p of ps) { const g = l.find((t) => t.peine && t.peine.includes(p.id)); if (!g) bl.push([p]); else if (g.peine[0] === p.id) bl.push(g.peine.map((i) => P.get(i))); } fs.push(...caben(bl, ANCHO)); }
+    const de = (c) => e.piezas.filter((p) => ES(p) === c).sort(orden), pot = de("pot").map((p) => [p, ...e.piezas.filter((q) => ES(q) === "cab" && Math.abs(q.x - p.x) < 0.5 && Math.abs(q.y - p.y) < 0.5)]), rel = de("rele").map((p) => [p]), rt = de("rt").map((p) => [p]);
+    for (const q of de("enc")) { const i = pot.findIndex((b) => b[0].x > q.x); if (i > 0) { pot[i - 1].push(q, ...pot[i]); pot.splice(i, 1); } }
+    const ancho = (f) => f.reduce((s, b) => s + 40 + b.reduce((v, p) => v + M.get(p.id).w, 0), 0), fp = caben(pot, ANCHO + 20), ft = caben(rt, ANCHO); let faltan = rel;
+    for (const f of [...fp].reverse().concat(ft)) { while (faltan.length && ancho(f) + ancho([faltan[0]]) <= ANCHO + 20) f.push(faltan.shift()); }
+    const fr = caben(faltan, ANCHO); fs.push(...fp, ...ft, ...fr); const panel = fs.length;
+    fs.push(...caben(de("mando").map((p) => [p]), ANCHO)); const cam = de("campo").sort((a, b) => a.x - b.x), t = de("tierra"); fs.push(...caben([...cam.map((p) => [p]), ...t.map((p) => [p])], ANCHO + 60)); return { fs, panel };
+  }
+  function coloca(fs, M, l, mueve) {
+    const X = new Map(), vec = new Map(); for (const t of l) for (const [a, b] of [[t.a, t.b], [t.b, t.a]]) { if (!vec.has(a)) vec.set(a, []); vec.get(a).push(b); }
+    fs.forEach((f, r) => {
+      const quiere = (bl) => { const ds = []; let o = 0; for (const p of bl) { const m = M.get(p.id); for (const [k, [x]] of Object.entries(m.b)) if (m.arriba.has(k)) for (const v of vec.get(`${p.id}.${k}`) || []) { const q = B.idDe(v); if (X.has(q) && X.get(q).r === r - 1 && !M.get(q).arriba.has(B.borneDe(v))) ds.push(X.get(q).x + M.get(q).b[B.borneDe(v)][0] - o - x); } o += m.w; } return ds.sort((a, b) => a - b)[Math.floor((ds.length - 1) / 2)]; };
+      const ws = f.map((b) => b.reduce((s, p) => s + M.get(p.id).w, 0)), hueco = 40; let x = -120; const xs = f.map((b, i) => { const q = quiere(b), v = Math.max(x, q === undefined ? Math.max(0, x) : q); x = v + ws[i] + hueco; return v; });
+      const tope = Math.max(ANCHO, ws.reduce((a, b) => a + b + hueco, -hueco)); for (let i = f.length - 1, lim = tope; i >= 0; i--) { xs[i] = Math.min(xs[i], lim - ws[i]); lim = xs[i] - hueco; }
+      f.forEach((b, i) => { let o = xs[i] + (mueve[r] || 0); for (const p of b) { X.set(p.id, { x: o, r }); o += M.get(p.id).w; } });
+    });
+    return X;
+  }
+  function reparte(fs, M, X, l) {
+    const en = (k) => { const i = B.idDe(k), b = B.borneDe(k), m = M.get(i), q = X.get(i), ar = m.arriba.has(b); return { k, x: q.x + m.b[b][0], c: q.r + (ar ? 0 : 1), ar }; }, W = l.filter((t) => !t.peine).map((t) => ({ t, a: en(t.a), b: en(t.b) })), cajas = fs.map((f) => f.flat().map((p) => [X.get(p.id).x, X.get(p.id).x + M.get(p.id).w]));
+    for (const w of W) { w.pegado = w.a.ar && w.b.ar && B.idDe(w.t.a) === B.idDe(w.t.b) && w.a.c === w.b.c && /^[UVWXYZ]/.test(B.borneDe(w.t.a)) && Math.abs(Math.abs(w.a.x - w.b.x) - PASO) < 8; w.recto = !w.pegado && w.a.c === w.b.c && w.a.ar !== w.b.ar && Math.abs(w.a.x - w.b.x) < 0.01; }
+    const por = new Map(); for (const w of W) if (!w.pegado) for (const s of ["a", "b"]) { const k = w[s].k; if (!por.has(k)) por.set(k, []); por.get(k).push([w, s]); }
+    for (const q of por.values()) { const r = q.find(([w]) => w.recto), otros = q.filter((x) => x !== r), hacia = ([w, s]) => w[s === "a" ? "b" : "a"].x - w[s].x; otros.sort((x, y) => hacia(x) - hacia(y)); if (r) otros.forEach(([w, s], i) => { w[s].x += otros.length > 1 ? (i ? 10 : -10) : hacia([w, s]) < 0 ? -10 : 10; }); else if (otros.length > 1) otros.forEach(([w, s], i) => { w[s].x += i ? 6 : -6; }); }
+    const palos = fs.map(() => []).concat([[]]); for (const w of W) if (!w.pegado) for (const s of ["a", "b"]) palos[w[s].c].push([w[s].x, w[s].ar, w]);
+    const bajan = []; let choques = 0;
+    for (const w of W.filter((q) => !q.pegado && q.a.c !== q.b.c).sort((p, q) => Math.abs(p.a.c - p.b.c) - Math.abs(q.a.c - q.b.c))) {
+      const [c1, c2] = [w.a.c, w.b.c].sort((x, y) => x - y), libre = (x) => { for (let r = c1; r < c2; r++) if (cajas[r].some(([i, d]) => x > i - 9 && x < d + 9)) return false; for (let c = c1; c <= c2; c++) if (palos[c].some(([q, , o]) => Math.abs(q - x) < SEP - 1 && o !== w)) return false; return !bajan.some((q) => Math.abs(q.x - x) < SEP && q.c1 <= c2 && q.c2 >= c1); };
+      let mejor = null; const xs = [w.a.x, w.b.x]; for (let x = -400; x <= ANCHO + 500; x += 4) xs.push(x); for (const x of xs) { const k = Math.abs(x - w.a.x) + Math.abs(x - w.b.x) + (x < 0 || x > ANCHO ? 30 : 0); if ((!mejor || k < mejor[1]) && libre(x)) mejor = [x, k]; }
+      if (!mejor) { choques += 100; mejor = [-400, 0]; } w.v = mejor[0]; w.c1 = c1; w.c2 = c2; bajan.push({ x: w.v, c1, c2 });
+    }
+    const tr = palos.map(() => []); for (const w of W) { if (w.pegado || w.recto) continue; if (w.v === undefined) tr[w.a.c].push({ w, x0: Math.min(w.a.x, w.b.x), x1: Math.max(w.a.x, w.b.x), arr: [w.a, w.b].filter((s) => !s.ar).map((s) => s.x), aba: [w.a, w.b].filter((s) => s.ar).map((s) => s.x) }); else for (const s of ["a", "b"]) { const o = w[s], sube = o.c === w.c2; tr[o.c].push({ w, s, x0: Math.min(o.x, w.v), x1: Math.max(o.x, w.v), arr: [...(o.ar ? [] : [o.x]), ...(sube ? [w.v] : [])], aba: [...(o.ar ? [o.x] : []), ...(sube ? [] : [w.v])] }); } }
+    let coste = 0, sem = 11; const azar = () => (sem = (sem * 1103515245 + 12345) % 2147483648) / 2147483648, altos = [], cerca = (p, q) => p.some((x) => q.some((y) => Math.abs(x - y) < CERCA));
+    tr.forEach((l2, c) => {
+      const antes = new Map(l2.map((s) => [s, new Set(l2.filter((o) => o !== s && o.w !== s.w && cerca(o.arr, s.aba)))])); let mejor = null;
+      const cruces = () => { let k = 0; for (const s of l2) for (const o of l2) if (o !== s) { for (const x of o.arr) if (x > s.x0 && x < s.x1 && o.n > s.n) k++; for (const x of o.aba) if (x > s.x0 && x < s.x1 && o.n < s.n) k++; } return k; };
+      for (let v = 0; v < (l2.length > 2 ? 40 : 3); v++) {
+        const o = new Map(l2.map((s) => [s, v === 0 ? s.x0 : v === 1 ? -s.x1 : v === 2 ? s.x1 - s.x0 : azar()])); let quedan = [...l2], n = 0, mal = 0;
+        while (quedan.length) { let pueden = quedan.filter((s) => [...antes.get(s)].every((q) => !quedan.includes(q))); if (!pueden.length) { mal++; pueden = [quedan.slice().sort((a, b) => antes.get(a).size - antes.get(b).size)[0]]; } pueden.sort((a, b) => o.get(a) - o.get(b)); const van = []; for (const s of pueden) if (van.every((q) => s.x0 > q.x1 + SEP || s.x1 < q.x0 - SEP)) van.push(s); for (const s of van) s.n = n; quedan = quedan.filter((s) => !van.includes(s)); n++; }
+        const k = mal * 1e4 + cruces() + n * 0.8; if (!mejor || k < mejor.k) mejor = { k, n, mal, ns: l2.map((s) => s.n) };
+      }
+      l2.forEach((s, i) => { s.n = mejor.ns[i]; }); const n = mejor.n; choques += mejor.mal; coste += mejor.k;
+      altos[c] = n;
+    });
+    return { W, tr, altos, choques, coste };
+  }
+  function limpia(l) { const r = []; for (const q of l) { const a = r[r.length - 1], z = r[r.length - 2]; if (a && Math.hypot(a[0] - q[0], a[1] - q[1]) < 0.01) continue; if (z && [0, 1].some((k) => Math.abs(z[k] - a[k]) < 0.01 && Math.abs(a[k] - q[k]) < 0.01)) r.pop(); r.push(q); } return r; }
+  function hoja(e, vivienda) {
+    const l = PR.conexiones(e, vivienda), nom = nombra(e), usados = new Set(l.flatMap((t) => (t.tramos ? t.tramos.flat() : [t.a, t.b]))), M = new Map(e.piezas.map((p) => [p.id, mide(p, CAT[p.tipo].motor && p.placa ? `${nom(p.id)} ${p.placa}\u00a0kW` : nom(p.id), usados)])), { fs, panel } = filas(e, M, l);
+    let sem = 7; const azar = () => (sem = (sem * 1103515245 + 12345) % 2147483648) / 2147483648; let mejor = null;
+    for (let v = 0; v < 24; v++) { const X = coloca(fs, M, l, v ? fs.map((_, r) => (r > 2 ? Math.round(azar() * 4) * 11 : 0)) : []), R = reparte(fs, M, X, l), nota = R.choques * 1e5 + R.coste * 4 - R.W.filter((w) => w.recto).length * 6 + v; if (!mejor || nota < mejor.nota) mejor = { nota, X, R }; if (v > 9 && !mejor.R.choques) break; }
+    const { X, R } = mejor, peine = fs.map((f) => l.some((t) => t.peine && f.flat().some((p) => t.peine.includes(p.id)))), yF = [], yC = []; let y = 46;
+    fs.forEach((f, r) => { yC[r] = y; y += r ? 30 + Math.max(0, R.altos[r] - 1) * SEP + (peine[r] ? 46 : 30) : 0; if (r === panel) y += 14; yF[r] = y; y += Math.max(...f.flat().map((p) => M.get(p.id).h)); }); yC[fs.length] = y;
+    const carrilY = (c, n) => yC[c] + 30 + n * SEP, xs = [0, ANCHO * 0.5]; for (const w of R.W) if (w.v !== undefined) xs.push(w.v); for (const [i, q] of X) xs.push(q.x, q.x + M.get(i).w); const izq = 30 - Math.min(...xs), W = Math.max(...xs) + izq + 30, H = yC[fs.length] + (R.altos[fs.length] ? 30 + R.altos[fs.length] * SEP : 0) + 40;
+    const AP = [], BO = {}; for (const [id, q] of X) { const m = M.get(id), p = e.piezas.find((z) => z.id === id), a = { p, id, x: q.x + izq, y: yF[q.r], w: m.w, h: m.h, lin: m.lin, clase: m.clase, nom: nom(id), r: q.r }; AP.push(a); BO[id] = {}; for (const [k, [bx, by]] of Object.entries(m.b)) BO[id][k] = [a.x + bx, a.y + by, m.arriba.has(k) ? "b" : "a", rotulo(p, k)]; }
+    const sitio = (k) => BO[B.idDe(k)][B.borneDe(k)], pts = new Map();
+    for (const w of R.W) { const a = sitio(w.t.a), b = sitio(w.t.b), ax = w.a.x + izq, bx = w.b.x + izq; if (w.pegado || w.recto) { pts.set(w.t, [[a[0], a[1]], [b[0], b[1]]]); continue; } const s = R.tr.flat().filter((q) => q.w === w); let m; if (w.v === undefined) { const q = carrilY(w.a.c, s[0].n); m = [[ax, q], [bx, q]]; } else { const qa = carrilY(w.a.c, s.find((z) => z.s === "a").n), qb = carrilY(w.b.c, s.find((z) => z.s === "b").n), v = w.v + izq; m = [[ax, qa], [v, qa], [v, qb], [bx, qb]]; } pts.set(w.t, limpia([[ax, a[1]], ...m, [bx, b[1]]])); }
+    const suyo = (k) => e.piezas.find((p) => p.id === B.idDe(k)), R2 = (k) => { const p = suyo(k); return `${nom(p.id)}${p.tipo === "tierra" ? "" : ` · ${rotulo(p, B.borneDe(k))}`}`; }, visto = new Set(["RED"]), frase = (k) => `${R2(k)} es ${PR.funcion(suyo(k), B.borneDe(k))}.`;
+    const pasos = l.map((t) => {
+      const a = suyo(t.a), b = suyo(t.b), de = nom(a.id), al = nom(b.id); let g, por;
+      if (t.peine) { const N = t.tramos.some(([k]) => /\.N1$/.test(k)); g = `El peine de ${de} a ${al}`; por = `Una sola pieza une por arriba ${N ? "la fase y el neutro" : "las fases"} de ${de} a ${al}.`; }
+      else if (t.c === "verde-amarillo") { g = "Las tierras"; por = `El conductor de protección, de la barra de tierra a ${al}. Verde y amarillo, siempre.`; }
+      else { g = a === b ? `En ${al}` : `De ${de} a ${al}`; const nuevo = [b, a].find((p) => !visto.has(p.id)); por = nuevo ? CAT[nuevo.tipo].q : t.c === "azul" && !/^(red|iga|id|pia)/.test(a.tipo) ? `El neutro sigue de ${de} a ${al}.` : `${frase(t.a)} ${frase(t.b)}`; visto.add(a.id); visto.add(b.id); }
+      return { t, g, por, peine: !!t.peine, puente: !t.peine && !!(R.W.find((w) => w.t === t) || {}).pegado, pts: t.peine ? [[sitio(t.a)[0], sitio(t.a)[1]], [sitio(t.b)[0], sitio(t.b)[1]]] : pts.get(t), de: t.peine ? `${de} a ${al}` : `${R2(t.a)} a ${R2(t.b)}` };
+    });
+    return { W, H, BORNES: BO, aparatos: AP, pasos, choques: R.choques, panel: [yC[0] - 26, yF[panel - 1] + ALTO.carril + 26], filas: yF.slice(0, panel).map((v) => v + 90), izq, sitio };
+  }
+  return { hoja, nombra, mide, largo, parte, LETRA, B1 };
+});
+
+
+(function (root, api) { if (typeof module === "object" && module.exports) module.exports = api; else root.NxBtCableaAparatos = api; })(typeof self !== "undefined" ? self : this, function (U) {
+  "use strict";
+  const { caja, texto, tornillo, borde, LETRA } = U, num = (v) => String(v).replace(".", ","), N7 = 'font-weight="700"', N6 = 'font-weight="600"';
+  const raya = (d, c, w, mas) => `<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" ${mas || ""}/>`, disco = (x, y, r, f, mas) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${mas || ""}/>`, sombra = (a, h) => caja(a.x + 3, a.y + 5, a.w, h || a.h, 6, "#0d1418", 'opacity=".2"');
+  const num7 = (x, y, t, s) => `<text x="${x}" y="${y}" font-size="${s || 30}" text-anchor="middle" fill="#ff5a3c" font-family="ui-monospace,Menlo,Consolas,monospace" font-weight="700">${t}</text>`;
+  const dial = (x, y, r, g) => Array.from({ length: 7 }, (_, i) => { const a = (-220 + i * 43) * Math.PI / 180, c = Math.cos(a), s = Math.sin(a); return raya(`M${x + c * (r + 2)} ${y + s * (r + 2)}L${x + c * (r + 6)} ${y + s * (r + 6)}`, "#7d888f", 1.6); }).join("") + disco(x, y, r, "url(#cbMetal)", 'stroke="#5d6870"') + `<path transform="rotate(${g || -40} ${x} ${y})" d="M${x - r * 0.62} ${y}h${r * 1.24}" stroke="#1b2329" stroke-width="4" stroke-linecap="round"/>`;
+  const led = (x, y, c) => disco(x, y, 6, c, 'stroke="#1b2329" stroke-width="1"') + disco(x - 2, y - 2, 2, "#fff", 'opacity=".7"');
+  const renglones = (x, y, l, f, mas) => l.map((t, i) => texto(x, y + i * 25, t, LETRA, f, mas || N6)).join("");
+  function bornes(a, f) { return Object.entries(a.b).map(([k, [x, y, l, t]], i) => tornillo(x, y, `${a.id}.${k}`, (i * 37) % 90) + (t ? texto(x, l === "a" ? y - 21 : y + 37, t, LETRA, f, N6) : "")).join(""); }
+  const cabe = (t, w) => U.largo(t) <= w;
+  function modular(a) {
+    const { p, x, y, w, h } = a, n = Object.values(a.b).filter((b) => b[2] === "b").length || Object.keys(a.b).length, k = p.tipo.replace(/\d+$/, ""), dif = k === "id", gm = k === "gm"; let s = sombra(a) + caja(x, y, w, h, 5, gm ? "url(#cbNegro)" : "url(#cbBlanco)", borde) + caja(x, y + 60, w, 60, 0, "url(#cbFrente)", 'stroke="#aab3b9" stroke-width="1"');
+    for (let i = 1; i < n; i++) s += raya(`M${x + (w * i) / n} ${y + 1}v58M${x + (w * i) / n} ${y + 121}v58`, gm ? "#0a0e11" : "#9fa9b0", 1);
+    if (k === "red") return sombra({ ...a, y: y + 68 }, 112) + caja(x, y + 68, w, 112, 5, "url(#cbBlanco)", borde) + Array.from({ length: n - 1 }, (_, i) => raya(`M${x + (w * (i + 1)) / n} ${y + 69}v110`, "#9fa9b0", 1)).join("") + Object.entries(a.b).map(([b, [bx]]) => { const c = { L1: "marrón", L2: "negro", L3: "gris", N: "azul" }[b]; return raya(`M${bx} ${y - 46}V${y + 74}`, U.SOMBRA[c], 13) + raya(`M${bx} ${y - 46}V${y + 74}`, U.HILO[c], 10.5); }).join("") + texto(x + w / 2, y + 102, p.tipo === "red3" ? "400/230 V" : "230 V", LETRA, "#33424d", N6) + bornes(a, "#14202a");
+    if (gm) return s + caja(x + 10, y + 67, 22, 46, 3, "#14191d") + caja(x + 13, y + 70, 16, 18, 2, "#2E8B36") + caja(x + 13, y + 92, 16, 18, 2, "#C9302A") + texto(x + w / 2 + 8, y + 84, a.nom, LETRA, "#14202a", N7) + texto(x + w / 2 + 8, y + 109, `${num(p.ir)} A`, LETRA, "#33424d") + bornes(a, "#fff");
+    if (k === "pst") return s + [0, 1].map((i) => caja(x + 12 + i * 44, y + 92, 20, 18, 2, "#3fae4b", 'stroke="#1b5c22"')).join("") + texto(x + w / 2, y + 84, a.nom, LETRA, "#14202a", N7) + bornes(a, "#14202a");
+    const ma = dif && n > 2 ? 42 : n <= 2 ? 26 : Math.min(74, w * 0.42), mx = x + w - ma - 6; s += caja(mx, y + 67, ma, 46, 4, "#2b3339") + caja(mx + 3, y + 69, ma - 6, 24, 3, "url(#cbMando)", 'stroke="#0a3a63" stroke-width="1"') + raya(`M${mx + 7} ${y + 75}h${ma - 14}M${mx + 7} ${y + 80}h${ma - 14}`, "#fff", 1.4, 'stroke-opacity=".45"');
+    const val = dif ? `${p.ma} mA` : `${p.curva}${p.in}`, tx = x + (mx - x) / 2 - (dif && n > 2 ? 10 : 0); if (dif && n > 2) s += caja(mx - 24, y + 76, 18, 26, 3, "#f2d21b", 'stroke="#8a7612"');
+    return s + texto(tx, y + 86, a.nom, LETRA, "#14202a", N7) + texto(tx, y + 110, val, LETRA, "#33424d") + bornes(a, "#14202a");
+  }
+  function contactor(a) {
+    const { p, x, y, w, h } = a, n = 6, uso = (/^[A-Z]{1,3}\d+ (.+)$/.exec(p.nombre || "") || [])[1]; let s = sombra(a) + caja(x, y, w, h, 6, "url(#cbNegro)", borde) + caja(x, y + 60, w, 60, 0, "url(#cbNegro2)", 'stroke="#0c1114"');
+    for (let i = 1; i < n; i++) s += raya(`M${x + (w * i) / n} ${y + 2}v56M${x + (w * i) / n} ${y + 122}v56`, "#0a0e11", 2);
+    const lar = uso && cabe(uso, w - 90 - 62); s += lar ? texto(x + 42, y + 98, a.nom, LETRA + 1, "#fff", N7) + texto(x + (78 + w - 62) / 2 + 4, y + 98, uso, LETRA, "#d6dde1") : texto(x + 48, y + 98, a.nom, LETRA + 1, "#fff", N7) + (uso ? "" : texto(x + 136, y + 98, `${p.ub} V`, LETRA, "#d6dde1"));
+    return s + caja(x + w - 58, y + 66, 48, 48, 4, "#14191d", 'stroke="#59646c"') + caja(x + w - 50, y + 73, 32, 34, 3, "url(#cbHueco)") + raya(`M${x + w - 45} ${y + 82}h22M${x + w - 45} ${y + 90}h22M${x + w - 45} ${y + 98}h22`, "#0b0f12", 2) + bornes(a, "#fff");
+  }
+  function cabezal(a) { const { p, x, y, w, h } = a, t = p.t ? `${num(p.t)} s` : ""; return sombra(a) + caja(x, y, w, h, 6, "url(#cbNegro)", borde) + caja(x + 4, y + 62, w - 8, 56, 4, "url(#cbNegro2)", 'stroke="#0c1114"') + (t ? dial(x + 30, y + 90, 14) + texto(x + w / 2 + 24, y + 98, t, LETRA, "#fff", N6) : texto(x + w / 2, y + 98, "Cabezal", LETRA, "#fff", N6)) + raya(`M${x} ${y + 84}l-7 6 7 6`, "#F5A800", 2.5) + bornes(a, "#fff"); }
+  function termico(a) {
+    const { p, x, y, w, h } = a; let s = sombra(a) + caja(x, y, w, h, 6, "url(#cbNegro)", borde) + caja(x, y + 60, w, 60, 0, "url(#cbBlanco)", 'stroke="#0c1114"'); for (let i = 1; i < 5; i++) s += raya(`M${x + (w * i) / 5} ${y + 2}v56M${x + (w * i) / 5} ${y + 122}v56`, "#0a0e11", 2);
+    return s + texto(x + 32, y + 98, a.nom, LETRA + 1, "#14202a", N7) + dial(x + 84, y + 90, 18, -35) + texto(x + 146, y + 98, `${num(p.ir)} A`, LETRA, "#33424d") + caja(x + w - 34, y + 69, 24, 18, 3, "#2F86D6", 'stroke="#1a4d80"') + caja(x + w - 34, y + 93, 24, 18, 3, "#C9302A", 'stroke="#7d1b17"') + bornes(a, "#fff");
+  }
+  function rele(a) {
+    const { p, x, y, w, h } = a, m = x + w / 2, dos = a.lin.length > 1, t = p.tipo, n = Math.max(2, Math.round(w / 44)); let s = sombra(a) + caja(x, y, w, h, 5, "url(#cbBlanco)", borde) + caja(x, y + 60, w, 60, 0, "url(#cbFrente)", 'stroke="#aab3b9" stroke-width="1"');
+    for (let i = 1; i < n; i++) s += raya(`M${x + (w * i) / n} ${y + 1}v10M${x + (w * i) / n} ${y + 169}v10`, "#9fa9b0", 1);
+    if (dos) return s + renglones(m, y + 84, a.lin, "#14202a", N7) + led(x + w - 10, y + 68, "#3fae4b") + bornes(a, "#14202a");
+    s += texto(m, y + 84, a.lin[0], LETRA, "#14202a", N7);
+    const b = y + 103; if (t === "hor") s += disco(m, b, 13, "#fff", 'stroke="#33424d" stroke-width="2"') + raya(`M${m} ${b - 8}v8l6 4`, "#14202a", 2); else if (t === "crep") s += disco(m, b, 7, "#f5a800") + Array.from({ length: 8 }, (_, i) => raya(`M${m + 10 * Math.cos(i * 0.785)} ${b + 10 * Math.sin(i * 0.785)}L${m + 14 * Math.cos(i * 0.785)} ${b + 14 * Math.sin(i * 0.785)}`, "#f5a800", 2)).join("");
+    else if (t === "tele") s += caja(m - 18, b - 9, 36, 18, 3, "#dfe4e7", 'stroke="#7d888f"') + raya(`M${m - 10} ${b}h20`, "#33424d", 2.4); else if (p.t) { const q = `${num(p.t)} s`; s += dial(m - 22, b - 1, 11) + texto(m + 18, b + 8, q, LETRA, "#33424d"); } else s += led(m - 12, b, "#3fae4b") + led(m + 12, b, t === "ka" ? "#9aa5ac" : "#f5a800");
+    return s + bornes(a, "#14202a");
+  }
+  function regulador(a) { const { p, x, y, w, h } = a; return sombra(a) + caja(x, y, w, h, 6, "url(#cbNegro)", borde) + caja(x + 8, y + 62, w - 16, 56, 4, "#1a0f0d", 'stroke="#59646c"') + num7(x + 44, y + 101, num(p.ts), 32) + texto(x + w - 16 - U.largo("Regulador") / 2, y + 98, "Regulador", LETRA, "#fff", N6) + bornes(a, "#fff"); }
+  function enclava(a) { const { x, y, w, h } = a; return caja(x + 14, y + 30, w - 28, h - 60, 4, "url(#cbNegro2)", borde) + raya(`M${x + 2} ${y + 90}h${w - 4}M${x + 2} ${y + 90}l10 -9M${x + 2} ${y + 90}l10 9M${x + w - 2} ${y + 90}l-10 -9M${x + w - 2} ${y + 90}l-10 9`, "#F5A800", 4, 'stroke-linecap="round"'); }
+  function variador(a) { const { p, x, y, w, h } = a; return sombra(a) + caja(x, y, w, h, 7, "url(#cbNegro)", borde) + caja(x + 8, y + 62, w - 16, 56, 5, "#1d252b", 'stroke="#59646c"') + caja(x + 18, y + 68, 96, 44, 3, "#1a0f0d", 'stroke="#000"') + num7(x + 66, y + 101, `${num(p.hz)},0`) + texto(x + 142, y + 99, "Hz", LETRA, "#fff", N6) + texto(x + 196, y + 99, a.nom, LETRA, "#fff", N7) + disco(x + w - 36, y + 90, 19, "url(#cbAro)", 'stroke="#111"') + raya(`M${x + w - 36} ${y + 90}l9 -12`, "#1b2329", 3.5) + bornes(a, "#fff"); }
+  function suave(a) { const { p, x, y, w, h } = a; return sombra(a) + caja(x, y, w, h, 7, "url(#cbNegro)", borde) + caja(x, y + 60, w, 60, 0, "url(#cbBlanco)", 'stroke="#0c1114"') + texto(x + 34, y + 98, a.nom, LETRA, "#14202a", N7) + dial(x + w / 2 - 32, y + 90, 15, -60) + dial(x + w / 2 + 24, y + 90, 15, 20) + texto(x + w - 42, y + 98, `${num(p.t)} s`, LETRA, "#33424d") + bornes(a, "#fff"); }
+  const pie = (a) => caja(a.x + 6, a.y + a.h - 76, a.w - 12, 72, 5, "url(#cbNegro)", borde) + Array.from({ length: Object.keys(a.b).length - 1 }, (_, i) => { const xs = Object.values(a.b).map((b) => b[0]).sort((u, v) => u - v), m = (xs[i] + xs[i + 1]) / 2; return raya(`M${m} ${a.y + a.h - 74}v68`, "#0a0e11", 2); }).join("") + bornes(a, "#fff");
+  function mando(a) {
+    const { p, x, y, w, h } = a, m = x + w / 2, t = p.tipo, c = y + (a.lin.length > 1 ? 112 : 102), r = a.lin.length > 1 ? 36 : 42; let s = sombra(a) + caja(x, y, w, h, 9, "url(#cbBlanco)", borde) + renglones(m, y + 28, a.lin, "#14202a", N7);
+    const aro = () => disco(m, c, r, "url(#cbAro)", 'stroke="#4c565d"') + disco(m, c, r - 7, "#20272c"), brillo = (k) => `<ellipse cx="${m - k * 0.2}" cy="${c - k * 0.42}" rx="${k * 0.55}" ry="${k * 0.28}" fill="#fff" opacity=".24"/>`;
+    if (t === "paro" || t === "marcha") s += aro() + disco(m, c - 1, r - 10, `url(#cb${t === "paro" ? "Rojo" : "Verde"})`) + brillo(r - 10);
+    else if (t === "seta") s += disco(m, c, r + 2, "#f2d21b", 'stroke="#8a7612"') + disco(m, c, r - 3, "url(#cbRojo)", 'stroke="#7d1b17"') + brillo(r - 4) + raya(`M${m - 15} ${c + 10}a18 18 0 0 0 30 0`, "#fff", 3, 'opacity=".8"');
+    else if (t === "piloto") s += aro() + disco(m, c, r - 9, `url(#cb${{ rojo: "Rojo", verde: "Verde" }[p.color] || "Ambar"})`) + brillo(r - 8);
+    else if (t === "selec" || t === "sel3") { const g = t === "selec" ? (p.on ? 45 : -45) : { 1: -50, 0: 0, 2: 50 }[p.pos] || 0; s += aro() + `<g transform="rotate(${g} ${m} ${c})">${caja(m - 8, c - r + 9, 16, 2 * r - 18, 7, "#39434a", 'stroke="#0a0e11"')}${caja(m - 2, c - r + 12, 4, 16, 2, "#fff")}</g>` + (w >= 132 ? (t === "sel3" ? [["1", -r - 16], ["2", r + 16]] : [["0", -r - 16], ["1", r + 16]]).map(([q, d]) => texto(m + d, c + 8, q, LETRA, "#33424d", N6)).join("") : ""); }
+    else if (t === "int1") s += caja(m - 40, c - 40, 80, 80, 7, "#fdfefe", 'stroke="#aab3b9" stroke-width="1.5"') + caja(m - 29, c - 29, 58, 58, 4, "url(#cbFrente)", 'stroke="#aab3b9"') + raya(`M${m - 29} ${c + 4}h58`, "#c3cbd0", 1.5);
+    else if (["pal", "pba", "pag"].includes(t)) s += caja(m - 46, c - 30, 92, 60, 6, "url(#cbMotor2)", borde) + caja(m - 34, c - 20, 68, 26, 3, "#fff", 'stroke="#33424d"') + [0, 1, 2, 3, 4, 5].map((i) => raya(`M${m - 28 + i * 11} ${c - 19}v9`, "#33424d", 1.5)).join("") + raya(`M${m + (t === "pal" ? 16 : -14)} ${c - 19}v23`, "#C9302A", 2.5) + disco(m - 18, c + 18, 6, "url(#cbMetal)", 'stroke="#39424a"') + disco(m + 18, c + 18, 6, t === "pba" ? "url(#cbMetal)" : "#C9302A", 'stroke="#39424a"') + raya(`M${m + 46} ${c + 12}h12v18`, "#b8742c", 5);
+    else if (t === "flu") s += raya(`M${x + 10} ${c + 14}H${x + w - 10}`, "#8a4f1d", 30) + raya(`M${x + 10} ${c + 14}H${x + w - 10}`, "#c9824a", 24) + raya(`M${x + 10} ${c + 8}H${x + w - 10}`, "#e8b48a", 5) + caja(m - 24, c - 34, 48, 36, 5, "url(#cbMotor2)", borde) + raya(`M${m} ${c + 2}l9 20`, "#1b2329", 5, 'stroke-linecap="round"');
+    else s += caja(m - 46, c - 36, 92, 72, 7, "#fdfefe", 'stroke="#aab3b9" stroke-width="1.5"') + dial(m - 18, c, 18, -30) + (p.ts !== undefined ? texto(m + 25, c + 8, `${num(p.ts)}°`, LETRA, "#C9302A", N7) : "") + (t === "tamb" ? "" : raya(`M${m + 46} ${c + 20}c20 0 -2 16 14 20`, "#b8742c", 3.5));
+    return s + pie(a);
+  }
+  const chapa = (x, y, w, h, f) => caja(x, y, w, h, 8, f || "url(#cbBlanco)", borde), aspas = (x, y, r, c) => [0, 120, 240].map((g) => `<path transform="rotate(${g} ${x} ${y})" d="M${x} ${y}C${x + r * 0.5} ${y - r * 0.2} ${x + r * 0.75} ${y - r * 0.7} ${x + r * 0.2} ${y - r * 0.92}C${x - r * 0.2} ${y - r * 0.8} ${x - r * 0.1} ${y - r * 0.3} ${x} ${y}Z" fill="${c || "#5d6f7c"}" stroke="#1b2329" stroke-width="1"/>`).join("") + disco(x, y, r * 0.2, "url(#cbMetal)", 'stroke="#39424a"');
+  const serpentin = (x, y, w, h, c) => { const n = Math.max(3, Math.round(w / 24)), p = w / n; let d = `M${x} ${y + h}`; for (let i = 0; i < n; i++) d += i % 2 ? `V${y + h}H${x + p * (i + 1)}` : `V${y}H${x + p * (i + 1)}`; return raya(d, "#5b2413", 9, 'stroke-linejoin="round"') + raya(d, c || "#d9673a", 6, 'stroke-linejoin="round"'); };
+  const aletas = (x, y, w, h) => Array.from({ length: Math.floor(h / 13) }, (_, i) => raya(`M${x} ${y + 8 + i * 13}h${w}`, "#2c3f4d", 2.6) + raya(`M${x} ${y + 10.5 + i * 13}h${w}`, "#b7c7d2", 1.4, 'stroke-opacity=".55"')).join("");
+  const bobinas = (x, y, n, p, h) => Array.from({ length: n }, (_, i) => caja(x + i * p, y, p * 0.72, h, 5, "url(#cbCobre)", 'stroke="#5b2413"') + Array.from({ length: Math.floor(h / 8) }, (_, j) => raya(`M${x + i * p} ${y + 5 + j * 8}h${p * 0.72}`, "#7a3f14", 1.3)).join("")).join("");
+  const CUERPO = {
+    motor: (x, y, w, h, m) => caja(x + w - 20, y + h / 2 - 12, 30, 24, 3, "url(#cbEje)", 'stroke="#59646c"') + `<path d="M${x + 26} ${y + h - 8}h44l8 16h-60zM${x + w - 78} ${y + h - 8}h44l8 16h-60z" fill="#3f5566" stroke="#1b2329"/>` + caja(x + 2, y + 4, 34, h - 12, 14, "url(#cbMotor2)", borde) + caja(x + 20, y, w - 38, h - 6, 11, "url(#cbMotor)", borde) + aletas(x + 24, y, w - 46, h - 10),
+    comp: (x, y, w, h, m) => `<path d="M${m - 74} ${y + h - 8}h148l8 14h-164z" fill="#3a444b" stroke="#1b2329"/>` + caja(m - 66, y, 132, h - 6, 42, "url(#cbNegro)", borde) + raya(`M${m - 64} ${y + h * 0.56}h128`, "#6a757c", 3) + `<ellipse cx="${m - 24}" cy="${y + 24}" rx="18" ry="9" fill="#fff" opacity=".16"/>` + raya(`M${m + 64} ${y + 34}h34v-16`, "#b8742c", 8) + raya(`M${m - 64} ${y + h - 34}h-34v-20`, "#b8742c", 11),
+    ven: (x, y, w, h, m) => chapa(m - 62, y, 124, h, "url(#cbBlanco)") + disco(m, y + h / 2, h / 2 - 7, "#2b3339", 'stroke="#7d888f" stroke-width="2"') + aspas(m, y + h / 2, h / 2 - 12, "#9fb0bb") + [0.45, 0.75].map((k) => `<circle cx="${m}" cy="${y + h / 2}" r="${(h / 2 - 8) * k}" fill="none" stroke="#dfe4e7" stroke-width="1.2" opacity=".7"/>`).join(""),
+    bom: (x, y, w, h, m) => raya(`M${x + 6} ${y + h / 2 + 8}H${x + w - 6}`, "#7a3f14", 24) + raya(`M${x + 6} ${y + h / 2 + 8}H${x + w - 6}`, "#c9824a", 18) + [m - 58, m + 46].map((q) => caja(q, y + h / 2 - 10, 12, 36, 2, "url(#cbMetal)", borde)).join("") + disco(m, y + h / 2 + 4, 44, "url(#cbMotor)", borde) + disco(m, y + h / 2 + 4, 26, "url(#cbMetal)", 'stroke="#39424a"') + raya(`M${m - 10} ${y + h / 2 - 8}l20 12 -20 12z`, "#1b2329", 3, 'stroke-linejoin="round"'),
+    que: (x, y, w, h, m) => chapa(m - 62, y + 8, 84, h - 14, "url(#cbRojoC)") + caja(m + 22, y + 26, 34, 40, 3, "url(#cbMetal)", borde) + `<path d="M${m + 58} ${y + 62}c26 -2 30 -18 22 -34c-3 10 -8 10 -10 6c2 -10 -4 -18 -10 -20c3 14 -12 22 -2 48z" fill="#f5a800" stroke="#c4560f" stroke-width="2"/>` + disco(m - 20, y + h / 2, 22, "#2b3339") + aspas(m - 20, y + h / 2, 19, "#9fb0bb"),
+    sol: (x, y, w, h, m) => raya(`M${x + 8} ${y + h - 24}H${x + w - 8}`, "#7a3f14", 20) + raya(`M${x + 8} ${y + h - 24}H${x + w - 8}`, "#c9824a", 15) + caja(m - 26, y + h - 42, 52, 38, 4, "url(#cbLaton)", 'stroke="#7a5a12"') + caja(m - 8, y + h - 54, 16, 14, 1, "url(#cbMetal)", borde) + caja(m - 30, y + 4, 60, h - 58, 5, "url(#cbNegro)", borde) + raya(`M${m - 30} ${y + 18}h60M${m - 30} ${y + 30}h60`, "#0a0e11", 2),
+    vz: (x, y, w, h, m) => CUERPO.sol(x, y, w, h, m).replace(/url\(#cbNegro\)/, "url(#cbBlanco)") + led(m + 18, y + 14, "#3fae4b"),
+    rdes: (x, y, w, h, m) => serpentin(m - 66, y + 14, 132, h - 30), rcar: (x, y, w, h, m) => `<ellipse cx="${m}" cy="${y + h / 2}" rx="58" ry="34" fill="none" stroke="#5b2413" stroke-width="15"/><ellipse cx="${m}" cy="${y + h / 2}" rx="58" ry="34" fill="none" stroke="#d9673a" stroke-width="11"/>` + caja(m - 14, y + h / 2 + 22, 28, 24, 3, "url(#cbMetal)", borde),
+    rpta: (x, y, w, h, m) => caja(m - 44, y, 88, h, 3, "url(#cbPlaca)", borde) + `<rect x="${m - 38}" y="${y + 6}" width="76" height="${h - 12}" fill="none" stroke="#d9673a" stroke-width="5"/>` + caja(m + 20, y + h / 2 - 14, 8, 30, 3, "url(#cbMetal)", borde),
+    rest: (x, y, w, h, m) => caja(x + 8, y, w - 16, h, 5, "#3a444b", borde) + [0, 1, 2].map((i) => serpentin(x + 22 + i * ((w - 40) / 3), y + 14, (w - 40) / 3 - 14, h - 28, "#c9a06a")).join(""), rrot: (...q) => CUERPO.rest(...q),
+    atr: (x, y, w, h, m) => caja(x + 14, y, w - 28, h, 5, "url(#cbMotor2)", borde) + bobinas(m - 117, y + 14, 3, 84, h - 28),
+    cond: (x, y, w, h, m) => caja(m - 32, y, 64, h, 12, "url(#cbEjeV)", borde) + caja(m - 32, y + 20, 64, h - 48, 0, "#f3f5f6", 'stroke="#7d888f"') + raya(`M${m - 5} ${y + 32}v${h - 72}M${m + 5} ${y + 32}v${h - 72}`, "#14202a", 4),
+    dep: (x, y, w, h, m) => `<path d="M${x + 14} ${y}V${y + h - 6}a8 8 0 0 0 8 6H${x + w - 22}a8 8 0 0 0 8 -6V${y}" fill="#eef4f8" stroke="#39424a" stroke-width="3"/><path d="M${x + 16} ${y + 44}H${x + w - 16}V${y + h - 6}a6 6 0 0 1 -6 4H${x + 22}a6 6 0 0 1 -6 -4z" fill="#7db9e6"/>` + raya(`M${x + 16} ${y + 44}H${x + w - 16}`, "#2F86D6", 2.5) + [[-44, h - 12], [0, h - 26], [44, 24]].map(([d, l]) => raya(`M${m + d} ${y - 8}v${l + 8}`, "#59646c", 5) + raya(`M${m + d} ${y - 8}v${l + 8}`, "#dfe4e7", 2)).join(""),
+    lampara: (x, y, w, h, m) => raya(`M${m} ${y - 4}v18`, "#39424a", 6) + `<path d="M${m - 18} ${y + 14}h36l34 42h-104z" fill="url(#cbNegro)" stroke="#1b2329"/><ellipse cx="${m}" cy="${y + 57}" rx="50" ry="8" fill="#fdf3c8" stroke="#8a7612"/><path d="M${m - 46} ${y + 62}l-16 ${h - 66}h124l-16 -${h - 66}z" fill="#f7dd72" opacity=".35"/>`,
+    base: (x, y, w, h, m) => caja(m - 52, y, 104, h, 10, "#fdfefe", 'stroke="#aab3b9" stroke-width="1.5"') + disco(m, y + h / 2, 38, "url(#cbFrente)", 'stroke="#aab3b9" stroke-width="1.5"') + disco(m, y + h / 2, 31, "#e3e8eb", 'stroke="#aab3b9"') + disco(m - 13, y + h / 2, 5.5, "#14191d") + disco(m + 13, y + h / 2, 5.5, "#14191d") + [-1, 1].map((q) => caja(m - 5, y + h / 2 + q * 29 - 5, 10, 10, 2, "url(#cbLaton)", 'stroke="#7a5a12"')).join(""), bano: (...q) => CUERPO.base(...q),
+    coc: (x, y, w, h, m) => chapa(m - 62, y, 124, h) + caja(m - 62, y, 124, 18, 4, "#20272c") + [-44, -22, 22, 44].map((d) => disco(m + d, y + 30, 6, "url(#cbMetal)", 'stroke="#39424a"')).join("") + caja(m - 50, y + 44, 100, h - 54, 5, "#20272c", 'stroke="#7d888f" stroke-width="2"') + raya(`M${m - 42} ${y + 52}h84`, "#dfe4e7", 4) + raya(`M${m - 40} ${y + h - 20}l26 -24`, "#fff", 4, 'opacity=".18"'),
+    lav: (x, y, w, h, m) => chapa(m - 56, y, 112, h) + raya(`M${m - 56} ${y + 20}h112`, "#aab3b9", 1.5) + disco(m + 36, y + 10, 6, "url(#cbMetal)", 'stroke="#39424a"') + caja(m - 46, y + 5, 42, 10, 2, "#dfe4e7") + disco(m, y + h / 2 + 11, 36, "url(#cbAro)", 'stroke="#4c565d"') + disco(m, y + h / 2 + 11, 26, "#2b4a60") + `<path d="M${m - 24} ${y + h / 2 + 18}q12 -9 24 0t24 0a26 26 0 0 1 -48 0z" fill="#8cc3ea" opacity=".8"/>`, sec: (...q) => CUERPO.lav(...q).replace(/<path d="M[^"]*q12[^>]*>/, ""),
+    ve: (x, y, w, h, m) => chapa(x + 6, y, 52, h) + caja(x + 14, y + 10, 36, 20, 3, "#14191d") + led(x + 32, y + 44, "#3fae4b") + raya(`M${x + 32} ${y + 60}c0 40 40 46 56 16`, "#14191d", 6) + `<path d="M${x + 74} ${y + h - 22}v-22q2 -12 20 -14l18 -26q4 -6 12 -6h34q10 0 15 7l16 25q16 4 18 14v22z" fill="url(#cbMando)" stroke="#0a3a63" stroke-width="1.5"/><path d="M${x + 104} ${y + h - 58}l13 -19q3 -4 8 -4h10v23zM${x + 141} ${y + h - 58}v-23h14q6 0 9 5l11 18z" fill="#dbeaf5"/>` + [x + 100, x + 180].map((q) => disco(q, y + h - 20, 15, "#14191d") + disco(q, y + h - 20, 7, "url(#cbMetal)")).join(""),
+    cal: (x, y, w, h, m) => Array.from({ length: 6 }, (_, i) => caja(m - 63 + i * 21, y + 4, 18, h - 14, 6, "url(#cbBlanco)", borde)).join("") + caja(m - 66, y + 14, 132, 7, 2, "#dfe4e7", 'stroke="#aab3b9"') + caja(m - 66, y + h - 28, 132, 7, 2, "#dfe4e7", 'stroke="#aab3b9"'),
+    ac: (x, y, w, h, m) => chapa(m - 74, y + 12, 148, 62) + raya(`M${m - 64} ${y + 56}h128M${m - 64} ${y + 64}h128`, "#7d888f", 2.4) + texto(m + 46, y + 40, "21°", LETRA, "#0f5c9f", N6) + [-40, 0, 40].map((d) => raya(`M${m + d} ${y + 82}q-7 10 0 18t0 18`, "#7db9e6", 4, 'stroke-linecap="round"')).join(""),
+    dom: (x, y, w, h, m) => chapa(m - 56, y + 6, 112, h - 12, "url(#cbNegro)") + caja(m - 46, y + 16, 92, h - 32, 4, "#16303f") + [[-36, "#3fae4b"], [-8, "#f5a800"], [20, "#2F86D6"]].map(([d, c]) => caja(m + d, y + 26, 20, 20, 4, c)).join("") + raya(`M${m - 34} ${y + 66}h68M${m - 34} ${y + 80}h46`, "#dfe4e7", 4),
+    alp: (x, y, w, h, m) => chapa(m - 48, y, 96, h, "#f2d21b") + disco(m, y + h / 2, 36, "url(#cbAro)", 'stroke="#4c565d"') + disco(m, y + h / 2, 27, "url(#cbRojo)") + `<ellipse cx="${m - 5}" cy="${y + h / 2 - 11}" rx="14" ry="7" fill="#fff" opacity=".25"/>`,
+  };
+  for (const t of ["mdah", "mdev", "mrb", "m1"]) CUERPO[t] = CUERPO.motor; CUERPO.mpw = CUERPO.comp;
+  function campo(a) {
+    const { p, x, y, w, h } = a, xs = Object.values(a.b).map((b) => b[0]), x0 = Math.min(...xs) - 24, x1 = Math.max(...xs) + 24, hc = h - 76 - 26 * a.lin.length - 8, yc = y + 74, m = x + w / 2, f = CUERPO[p.tipo];
+    const reg = caja(x0, y - 4, x1 - x0, 70, 6, "url(#cbNegro)", borde) + xs.slice().sort((u, v) => u - v).slice(1).map((q, i, l) => { const ant = xs.slice().sort((u, v) => u - v)[i]; return raya(`M${(q + ant) / 2} ${y - 2}v66`, "#0a0e11", 2); }).join("");
+    return raya(`M${m - 16} ${y + 62}h32`, "#39424a", 14) + f(x, yc, w, hc, m) + reg + bornes(a, "#fff") + renglones(m, y + h - 8 - 25 * (a.lin.length - 1), a.lin, "#14202a", N7);
+  }
+  function tierra(a) { const { x, y, w } = a, xs = Object.values(a.b).map((b) => b[0]), x0 = Math.min(...xs, x + w / 2 - 40) - 26, x1 = Math.max(...xs, x + w / 2 + 40) + 26; return caja(x0, y + 4, x1 - x0, 32, 3, "url(#cbLaton)", 'stroke="#7a5a12" stroke-width="1.2"') + caja(x0 + 6, y + 36, 18, 14, 2, "#2E7D32") + caja(x1 - 24, y + 36, 18, 14, 2, "#2E7D32") + bornes(a, "#14202a") + texto(x + w / 2, y + 76, "Tierra", LETRA, "#14202a", N7); }
+  const DE = { km: contactor, rt: termico, rcam: regulador, enc: enclava, vf: variador, ss: suave, tierra };
+  function dibuja(a) { const f = DE[a.p.tipo] || { prot: modular, cab: cabezal, rele, mando, campo }[a.clase]; return `<g data-id="${a.id}">${f(a)}</g>`; }
+  return { dibuja, CUERPO };
+});
+
+
+(function (root, api) { if (typeof module === "object" && module.exports) module.exports = api; else root.NxBtCablea = api; })(typeof self !== "undefined" ? self : this, function (O) {
+  "use strict";
+  const W = 620, H = 1700, LETRA = 23, MIN = 14;
+  const HILO = { marrón: "#7B4526", negro: "#23282D", gris: "#98A2AA", azul: "#2F86D6" }, SOMBRA = { marrón: "#4A2712", negro: "#050607", gris: "#66707A", azul: "#1A5A99" };
+  const P1 = 70, P2 = 114, P3 = 158, P4 = 202, P5 = 246, P0 = 26;
+  const fila = (ks, xs, y, l) => Object.fromEntries(ks.map((k, i) => [k, [xs[i], y, l]])), cuatro = [P1, P2, P3, P4];
+  const BORNES = {
+    RED: fila(["L1", "L2", "L3", "N"], cuatro, 92, "a"),
+    IGA: { ...fila(["1", "3", "5", "N1"], cuatro, 178, "b"), ...fila(["2", "4", "6", "N2"], cuatro, 312, "a") },
+    DIF: { ...fila(["1", "3", "5", "N1"], cuatro, 398, "b"), ...fila(["2", "4", "6", "N2"], cuatro, 532, "a") },
+    Q1: { ...fila(["1", "3", "5"], cuatro, 638, "b"), ...fila(["2", "4", "6"], cuatro, 772, "a") },
+    Q2: { ...fila(["1", "N1"], [268, 312], 638, "b"), ...fila(["2", "N2"], [268, 312], 772, "a") },
+    KM1: { ...fila(["A1", "1", "3", "5", "13", "21"], [P0, P1, P2, P3, P4, P5], 898, "b"), ...fila(["A2", "2", "4", "6", "14", "22"], [P0, P1, P2, P3, P4, P5], 1042, "a") },
+    F1: { ...fila(["1", "3", "5", "95", "97"], [P1, P2, P3, P4, P5], 1138, "b"), ...fila(["2", "4", "6", "96", "98"], [P1, P2, P3, P4, P5], 1272, "a") },
+    PARO: fila(["1", "2"], [490, 550], 770, "a"), MARCHA: fila(["3", "4"], [490, 550], 1060, "a"),
+    T: fila(["PE_1", "PE_2", "PE_3", "PE_4"], [482, 516, 550, 584], 1230, ""),
+    M: { ...fila(["W2", "U2", "V2"], [310, 365, 420], 1436, "a"), ...fila(["U1", "V1", "W1"], [310, 365, 420], 1500, "a"), PE: [482, 1470, "b"] },
+  };
+  const CODOS = {
+    "DIF.2>Q2.1": [[P1 + 7, 532], [P1 + 7, 578], [268, 578]], "DIF.N2>Q2.N1": [[P4, 596], [312, 596]],
+    "F1.2>M.U1": [[P1, 1580], [310, 1580]], "F1.4>M.V1": [[P2, 1562], [365, 1562]], "F1.6>M.W1": [[P3, 1544], [420, 1544]],
+    "Q2.2>F1.95": [[268, 812], [288, 812], [288, 1106], [P4, 1106]], "F1.96>PARO.1": [[P4, 1312], [372, 1312], [372, 812], [490, 812]],
+    "PARO.2>KM1.13": [[543, 770], [543, 836], [P4, 836]], "PARO.2>MARCHA.3": [[557, 770], [557, 852], [450, 852], [450, 1106], [490, 1106]],
+    "MARCHA.4>KM1.A1": [[543, 1060], [543, 1124], [430, 1124], [430, 862], [P0, 862]], "KM1.14>MARCHA.4": [[P4, 1074], [414, 1074], [414, 1142], [557, 1142], [557, 1060]],
+    "Q2.N2>KM1.A2": [[312, 1090], [P0, 1090]],
+  };
+  const GRUPOS = [
+    ["La llegada", /^RED/, () => "Las tres fases y el neutro llegan al interruptor general, por arriba."],
+    ["Al diferencial", /^IGA/, () => "Del general al diferencial. El neutro también pasa por él."],
+    ["Al magnetotérmico del motor", /^DIF\.\w+>Q1/, (p) => `Protege la línea del motor: curva ${p.Q1.curva}, ${p.Q1.in} A.`],
+    ["Al magnetotérmico del mando", /^DIF\.\w+>Q2/, () => "El mando sale de una fase y del neutro, con su propia protección."],
+    ["Al contactor", /^Q1/, () => "Las tres fases entran en KM1 por 1, 3 y 5."],
+    ["Al relé térmico", /^KM1\.[246]>F1/, () => "Salen por 2, 4 y 6 y pasan por el relé térmico, que vigila lo que consume el motor."],
+    ["La tierra del motor", /^T\./, () => "La carcasa del motor va unida a tierra. Verde y amarillo, siempre."],
+    ["Al motor", /^F1\.[246]>M/, () => "Las tres fases, a U1, V1 y W1."],
+    ["Los puentes del motor", /^M\.[UVW]2>M/, () => "W2, U2 y V2 van unidos: el motor queda en estrella."],
+    ["El mando: térmico", /^Q2\.2>F1/, () => "La fase del mando pasa por el 95-96. Si el térmico salta, se abre y el motor para."],
+    ["El mando: paro", /^F1\.96/, () => "Del térmico al paro. Su contacto está cerrado: al pulsarlo, corta."],
+    ["El mando: marcha", /^PARO\.2>MARCHA/, () => "Del paro a la marcha. Su contacto está abierto: al pulsarlo, da paso."],
+    ["El mando: bobina", /^MARCHA\.4>KM1|^Q2\.N2/, () => "La bobina de KM1: la fase por A1 y el neutro por A2."],
+    ["Que siga en marcha", /^PARO\.2>KM1|^KM1\.14/, () => "El 13-14 de KM1 hace de marcha: al soltar el botón, KM1 sigue dentro."],
+  ];
+  const clave = (t) => t.a + ">" + t.b, sitio = (k) => { const i = k.indexOf("."), b = BORNES[k.slice(0, i)]; return b && b[k.slice(i + 1)]; };
+  function pasos(e) {
+    const p = Object.fromEntries(e.piezas.map((x) => [x.id, x])), l = [];
+    GRUPOS.forEach(([g, re, por]) => { for (const t of e.tubos) if (re.test(clave(t))) l.push({ t, g, por: por(p), puente: re.source.startsWith("^M\\."), pts: camino(t) }); });
+    return l.length === e.tubos.length && new Set(l.map((x) => x.t)).size === l.length && l.every((x) => x.pts) ? l : null;
+  }
+  function camino(t) { const a = sitio(t.a), b = sitio(t.b); if (!a || !b) return null; const m = CODOS[clave(t)] || (a[0] === b[0] || a[1] === b[1] ? [] : null); return m && [[a[0], a[1]], ...m, [b[0], b[1]]]; }
+  const largo = (pts) => pts.slice(1).reduce((s, q, i) => s + Math.hypot(q[0] - pts[i][0], q[1] - pts[i][1]), 0);
+  function traza(pts, r) {
+    let d = `M${pts[0]}`; for (let i = 1; i < pts.length - 1; i++) { const [a, b, c] = [pts[i - 1], pts[i], pts[i + 1]], u = Math.hypot(b[0] - a[0], b[1] - a[1]), v = Math.hypot(c[0] - b[0], c[1] - b[1]), k = Math.min(r, u / 2, v / 2); d += `L${b[0] + (a[0] - b[0]) * k / u} ${b[1] + (a[1] - b[1]) * k / u}Q${b} ${b[0] + (c[0] - b[0]) * k / v} ${b[1] + (c[1] - b[1]) * k / v}`; }
+    return d + `L${pts[pts.length - 1]}`;
+  }
+  const caja = (x, y, w, h, r, f, mas) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${mas || ""}/>`, borde = 'stroke="#1b2329" stroke-opacity=".55" stroke-width="1.2"';
+  const texto = (x, y, t, s, f, mas) => `<text x="${x}" y="${y}" font-size="${s || LETRA}" fill="${f || "#14202a"}" text-anchor="middle" ${mas || ""}>${t}</text>`;
+  const tornillo = (x, y, k, giro) => `<g class="tor" data-k="${k}"><circle cx="${x}" cy="${y}" r="14.5" fill="#11161a" opacity=".82"/><circle cx="${x}" cy="${y}" r="11.5" fill="url(#cbMetal)" stroke="#3d464d" stroke-width="1"/><path transform="rotate(${giro} ${x} ${y})" d="M${x - 7.5} ${y}H${x + 7.5}M${x} ${y - 7.5}V${y + 7.5}" stroke="#39424a" stroke-width="2.6" stroke-linecap="round"/><path d="M${x - 8} ${y - 6}A10 10 0 0 1 ${x + 5} ${y - 9}" stroke="#fff" stroke-opacity=".8" stroke-width="1.6" fill="none"/></g>`;
+  const bornes = (id, f) => Object.entries(BORNES[id]).map(([k, [x, y, l]], i) => tornillo(x, y, `${id}.${k}`, (i * 37) % 90) + (l ? texto(x, l === "a" ? y - 21 : y + 37, id === "M" || !/^N/.test(k) ? k : "N", LETRA, f, 'font-weight="600"') : "")).join("");
+  function modular(id, x, w, y, o) {
+    const h = 172, m = x + w / 2; let s = `<g data-id="${id}">` + caja(x + 3, y + 5, w, h, 5, "#0d1418", 'opacity=".22"') + caja(x, y, w, h, 5, "url(#cbBlanco)", borde) + caja(x, y + 57, w, 58, 0, "url(#cbFrente)", 'stroke="#aab3b9" stroke-width="1"');
+    for (let i = 1; i < o.polos; i++) s += `<path d="M${x + (w * i) / o.polos} ${y + 1}v55M${x + (w * i) / o.polos} ${y + 116}v55" stroke="#9fa9b0" stroke-width="1"/>`;
+    const a = o.dif ? 46 : o.polos === 2 ? 26 : Math.min(74, w * 0.42), mx = x + w - a - 8; s += caja(mx, y + 64, a, 44, 4, "#2b3339") + caja(mx + 4, y + 66, a - 8, 23, 3, "url(#cbMando)", 'stroke="#0a3a63" stroke-width="1"') + `<path d="M${mx + 10} ${y + 71}h${a - 20}M${mx + 10} ${y + 76}h${a - 20}" stroke="#fff" stroke-opacity=".45" stroke-width="1.4"/>`;
+    if (o.dif) s += caja(mx - 27, y + 73, 20, 26, 3, "#f2d21b", 'stroke="#8a7612"');
+    const tx = x + (o.dif ? 49 : o.polos === 2 ? 27 : (w - a - 8) / 2); s += texto(tx, y + 83, o.n, LETRA, "#14202a", 'font-weight="700"') + texto(tx, y + 107, o.s, LETRA, "#33424d");
+    return s + bornes(id, "#14202a") + "</g>";
+  }
+  const carril = (y, x0, x1) => caja(x0, y - 17, x1 - x0, 34, 1, "url(#cbCarril)", 'stroke="#7d888f" stroke-width="1"') + `<path d="M${x0} ${y - 10}H${x1}M${x0} ${y + 10}H${x1}" stroke="#7d888f" stroke-width="1"/>` + Array.from({ length: Math.floor((x1 - x0) / 56) }, (_, i) => caja(x0 + 18 + i * 56, y - 4, 24, 8, 4, "#76828a")).join("");
+  function red() { return `<g data-id="RED">` + caja(48, 30, 178, 80, 4, "url(#cbBlanco)", borde) + [0, 1, 2].map((i) => `<path d="M${92 + 44 * i} 31v78" stroke="#9fa9b0"/>`).join("") + ["marrón", "negro", "gris", "azul"].map((c, i) => `<path d="M${P1 + 44 * i} 0V38" stroke="${SOMBRA[c]}" stroke-width="13"/><path d="M${P1 + 44 * i} 0V38" stroke="${HILO[c]}" stroke-width="10.5"/>`).join("") + bornes("RED") + "</g>"; }
+  function contactor(p) {
+    const y = 880, h = 180; return `<g data-id="KM1">` + caja(7, y + 5, 264, h, 6, "#0d1418", 'opacity=".22"') + caja(4, y, 264, h, 6, "url(#cbNegro)", borde) + caja(4, y + 60, 264, 62, 0, "url(#cbNegro2)", 'stroke="#0c1114"') + caja(92, y + 66, 88, 50, 4, "#14191d", 'stroke="#59646c"') + caja(104, y + 74, 64, 34, 3, "url(#cbHueco)") + `<path d="M112 ${y + 83}h48M112 ${y + 91}h48M112 ${y + 99}h48" stroke="#0b0f12" stroke-width="2"/>` +
+      [1, 2, 3, 4, 5].map((i) => `<path d="M${4 + 44 * i} ${y + 2}v56M${4 + 44 * i} ${y + 124}v54" stroke="#0a0e11" stroke-width="2"/>`).join("") + texto(48, y + 99, "KM1", LETRA + 1, "#fff", 'font-weight="700"') + texto(224, y + 99, `${p.ub} V`, LETRA, "#d6dde1") + bornes("KM1", "#fff") + "</g>";
+  }
+  function termico(p) {
+    const y = 1120, h = 170; return `<g data-id="F1">` + caja(51, y + 5, 220, h, 6, "#0d1418", 'opacity=".22"') + caja(48, y, 220, h, 6, "url(#cbNegro)", borde) + caja(48, y + 57, 220, 57, 0, "url(#cbBlanco)", 'stroke="#0c1114"') + [1, 2, 3, 4].map((i) => `<path d="M${48 + 44 * i} ${y + 2}v53M${48 + 44 * i} ${y + 116}v52" stroke="#0a0e11" stroke-width="2"/>`).join("") +
+      `<circle cx="134" cy="${y + 86}" r="19" fill="url(#cbMetal)" stroke="#5d6870"/><path transform="rotate(-35 134 ${y + 86})" d="M124 ${y + 86}h20" stroke="#1b2329" stroke-width="4.5" stroke-linecap="round"/>` + texto(80, y + 94, "F1", LETRA + 1, "#14202a", 'font-weight="700"') + texto(195, y + 94, `${String(p.ir).replace(".", ",")} A`, LETRA, "#33424d") + caja(236, y + 66, 22, 17, 3, "#2F86D6", 'stroke="#1a4d80"') + caja(236, y + 89, 22, 17, 3, "#C9302A", 'stroke="#7d1b17"') + bornes("F1", "#fff") + "</g>";
+  }
+  function pulsador(id, y, col, t) {
+    const cx = 520; return `<g data-id="${id}">` + caja(443, y - 87, 160, 246, 10, "#0d1418", 'opacity=".2"') + caja(440, y - 92, 160, 246, 10, "url(#cbBlanco)", borde) + `<circle cx="${cx}" cy="${y}" r="45" fill="url(#cbAro)" stroke="#4c565d"/><circle cx="${cx}" cy="${y}" r="37" fill="#20272c"/><circle cx="${cx}" cy="${y - 1}" r="34" fill="url(#cb${col})"/><ellipse cx="${cx - 7}" cy="${y - 14}" rx="19" ry="10" fill="#fff" opacity=".22"/>` +
+      caja(462, y + 52, 116, 96, 5, "url(#cbNegro)", borde) + `<path d="M520 ${y + 53}v94" stroke="#0a0e11" stroke-width="2"/>` + bornes(id, "#fff") + texto(cx, y - 58, t, LETRA, "#14202a", 'font-weight="700"') + "</g>";
+  }
+  function tierra() { return `<g data-id="T">` + caja(456, 1216, 152, 28, 3, "url(#cbLaton)", 'stroke="#7a5a12" stroke-width="1.2"') + caja(462, 1244, 18, 16, 2, "#2E7D32") + caja(584, 1244, 18, 16, 2, "#2E7D32") + bornes("T") + texto(532, 1205, "Tierra", LETRA, "#14202a", 'font-weight="600"') + "</g>"; }
+  function motor(p) {
+    const x0 = 214, x1 = 574, y0 = 1366, y1 = 1640; let s = `<g data-id="M"><ellipse cx="400" cy="1672" rx="215" ry="12" fill="#0d1418" opacity=".18"/>`;
+    s += caja(566, 1490, 50, 26, 3, "url(#cbEje)", 'stroke="#59646c"') + caja(556, 1448, 22, 110, 6, "url(#cbMotor2)", borde) + `<path d="M250 1630h64l10 40h-88zM466 1630h64l14 40h-88z" fill="#3f5566" stroke="#1b2329" stroke-width="1.2"/>` + caja(x0 - 12, y0 + 6, 46, y1 - y0 - 12, 20, "url(#cbMotor2)", borde) + caja(x0 + 22, y0, x1 - x0 - 34, y1 - y0, 14, "url(#cbMotor)", borde);
+    for (let y = y0 + 16; y < y1 - 8; y += 15) s += `<path d="M${x0 + 26} ${y}H${x1 - 16}" stroke="#2c3f4d" stroke-width="3"/><path d="M${x0 + 26} ${y + 3}H${x1 - 16}" stroke="#b7c7d2" stroke-opacity=".55" stroke-width="1.6"/>`;
+    s += caja(266, 1384, 262, 220, 9, "url(#cbMotor2)", borde) + caja(276, 1394, 242, 200, 5, "#e8ecee", 'stroke="#2c3f4d"') + caja(284, 1398, 164, 122, 5, "#262d32") + caja(238, 1534, 32, 56, 6, "url(#cbNegro)", borde) + [1545, 1562, 1579].map((y) => `<path d="M240 ${y}h28" stroke="#0a0e11" stroke-width="1.5"/>`).join("");
+    return s + bornes("M", "#fff").replace(/(<text x="482"[^>]*fill=")#fff/, "$1#14202a") + texto(420, 1631, `Motor ${p.placa} kW`, LETRA, "#fff", 'font-weight="700" style="paint-order:stroke" stroke="#2c3f4d" stroke-width="6"') + "</g>";
+  }
+  const grad = (id, cs, v) => `<linearGradient id="${id}" x1="0" y1="0" x2="${v ? 0 : 1}" y2="${v ? 1 : 0}">${cs.map((c, i) => `<stop offset="${i / (cs.length - 1)}" stop-color="${c}"/>`).join("")}</linearGradient>`, radial = (id, a, b, c) => `<radialGradient id="${id}" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="${a}"/><stop offset=".55" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></radialGradient>`;
+  const DEFS = "<defs>" + grad("cbRojoC", ["#d9534c", "#a8231d"], 1) + grad("cbCobre", ["#8a4f1d", "#dd9a5f", "#8a4f1d"]) + grad("cbEjeV", ["#7f8b93", "#f0f3f5", "#8a959c"]) + grad("cbBlanco", ["#dfe4e7", "#fbfcfc", "#f3f5f6", "#d3dade"]) + grad("cbFrente", ["#fdfefe", "#e9edef"], 1) + grad("cbMando", ["#2f86d6", "#0f5c9f"], 1) + grad("cbCarril", ["#aab4ba", "#dfe4e7", "#b9c2c7"], 1) + grad("cbNegro", ["#343d44", "#4b565e", "#434d55", "#2a3238"]) + grad("cbNegro2", ["#5b6770", "#3a444b"], 1) + grad("cbHueco", ["#262e34", "#414b53"], 1) + grad("cbLaton", ["#e8cb74", "#c79a34", "#a87b1e"], 1) + grad("cbEje", ["#7f8b93", "#f0f3f5", "#8a959c"], 1) + grad("cbMotor", ["#7f98a9", "#6b8598", "#4d6576"], 1) + grad("cbMotor2", ["#8aa2b2", "#587285", "#425868"], 1) + grad("cbPuente", ["#f3dc94", "#c79a34"], 1) + grad("cbPlaca", ["#eef1f3", "#e2e7ea"], 1) +
+    radial("cbMetal", "#ffffff", "#c3cbd0", "#7d888f") + radial("cbAro", "#ffffff", "#b7c0c6", "#6a757c") + radial("cbRojo", "#e8665f", "#C9302A", "#8d1d18") + radial("cbVerde", "#5cb860", "#2E8B36", "#1b5c22") + radial("cbAmbar", "#ffe08a", "#f5a800", "#a86f00") + "</defs>";
+  function fondo(e) {
+    const p = Object.fromEntries(e.piezas.map((x) => [x.id, x]));
+    return DEFS + caja(-6, 18, 352, 1310, 6, "url(#cbPlaca)", 'stroke="#b4bfc6" stroke-width="2"') + [246, 466, 706].map((y) => carril(y, 0, 340)).join("") + carril(970, 0, 340) + red() +
+      modular("IGA", 48, 178, 160, { polos: 4, n: "IGA", s: `${p.IGA.curva}${p.IGA.in}` }) + modular("DIF", 48, 178, 380, { polos: 4, n: "ID", s: `${p.DIF.ma} mA`, dif: true }) + modular("Q1", 48, 134, 620, { polos: 3, n: "PIA1", s: `${p.Q1.curva}${p.Q1.in}` }) + modular("Q2", 246, 88, 620, { polos: 2, n: "PIA2", s: `${p.Q2.curva}${p.Q2.in}` }) +
+      contactor(p.KM1) + termico(p.F1) + pulsador("PARO", 676, "Rojo", "Paro") + pulsador("MARCHA", 966, "Verde", "Marcha") + tierra() + motor(p.M);
+  }
+  function prepara({ id, t, e, viv }, HOJA, APARATOS) {
+    const titulo = t; if (id === "directo") { const l = pasos(e); return l && { W, H, titulo, pasos: l.map((x) => ({ ...x, de: corto(x.t) })), fondo: fondo(e), sitio }; } if (!HOJA) return null;
+    const h = HOJA.hoja(e, viv), A = APARATOS({ caja, texto, tornillo, borde, LETRA, HILO, SOMBRA, largo: HOJA.largo }); if (h.choques || h.pasos.some((x) => !x.pts)) return null;
+    return { ...h, titulo, pasos: h.pasos, fondo: DEFS + caja(8, h.panel[0], h.W - 16, h.panel[1] - h.panel[0], 6, "url(#cbPlaca)", 'stroke="#b4bfc6" stroke-width="2"') + h.filas.map((y) => carril(y, 18, h.W - 18)).join("") + h.aparatos.map((a) => A.dibuja({ ...a, b: h.BORNES[a.id] })).join("") };
+  }
+  function capasPeine(x, sitio) {
+    const polos = new Map(); for (const [a, b] of x.t.tramos) for (const k of [a, b]) { const q = k.slice(k.indexOf(".") + 1); if (!polos.has(q)) polos.set(q, new Map()); polos.get(q).set(k, sitio(k)); }
+    const l = [...polos.entries()].map(([q, m]) => [q, [...m.values()].sort((a, b) => a[0] - b[0])]), y = l[0][1][0][1] - 36, todos = l.flatMap(([, b]) => b.map((z) => z[0])), d = `M${Math.min(...todos) - 14} ${y}H${Math.max(...todos) + 14}`, c = [];
+    for (const [, b] of l) { const di = b.map((z, i) => (i ? `H${z[0]}` : `M${z[0]} ${y}`) + `V${z[1]}V${y}`).join(""); c.push({ f: "#5b2413", w: 10, d: di }, { f: "#d08a4e", w: 7, d: di }); }
+    c.push({ f: "#59646c", w: 31, d }, { f: "#bcc6cc", w: 28, d }); l.forEach(([q], i) => c.push({ f: HILO[{ 1: polos.has("3") ? "marrón" : x.t.c, 3: "negro", 5: "gris" }[q] || "azul"], w: 4, d: `M${Math.min(...todos) - 10} ${y + (i - (l.length - 1) / 2) * 9}H${Math.max(...todos) + 10}` })); return c;
+  }
+  function capas(x) {
+    const d = traza(x.pts, 13), g = x.t.s >= 10 ? 10 : 7.5, c = x.t.c; if (x.puente) return [["#6d4f10", 13, d], ["url(#cbPuente)", 10, d.replace(/L/, (q) => q)]].map(([f, w, q]) => ({ f: f.startsWith("url") ? "#d8b557" : f, w, d: q }));
+    if (c === "verde-amarillo") return [{ f: "#fff", w: g + 5, d }, { f: "#1d5a22", w: g + 1.6, d }, { f: "#2f9e44", w: g, d }, { f: "#F2D21B", w: g, d, raya: 11 }];
+    return [{ f: "#fff", w: g + 5, d }, { f: SOMBRA[c], w: g + 1.8, d }, { f: HILO[c], w: g, d }, { f: "#fff", w: g * 0.2, d, o: c === "negro" ? 0.35 : 0.4 }];
+  }
+  function guion(l, hecho, raya) { if (!raya) return `${hecho} ${l + 40}`; const q = []; let a = 0; while (a < hecho) { const n = Math.min(raya, hecho - a); q.push(n); a += n; if (a < hecho) { const h = Math.min(raya, hecho - a); q.push(h); a += h; } } if (q.length % 2) q.push(l + 40); else q.push(0, l + 40); return q.join(" "); }
+  const corto = (t) => `${t.a.replace(/\./, " · ").replace(/_\d+$/, "")} a ${t.b.replace(/\./, " · ")}`.replace(/\b(DIF|RED|PARO|MARCHA|T|M) ·/g, (_, k) => ({ DIF: "ID", RED: "Red", PARO: "Paro", MARCHA: "Marcha", T: "Tierra", M: "Motor" })[k] + " ·").replace(/N[12]\b/g, "N").replace(/\bQ([12]) ·/g, "PIA$1 ·");
+  const util = { prepara, capasPeine, W, H, LETRA, MIN, BORNES, GRUPOS, pasos, camino, largo, traza, fondo, capas, guion, sitio };
+  if (!O) return util;
+  const { el, cuadro: elCuadro, HOJA, APARATOS, voz, practicar, probar, cerrada } = O, NS = "http://www.w3.org/2000/svg";
+  const sv = (n, a) => { const q = document.createElementNS(NS, n); for (const [k, v] of Object.entries(a || {})) q.setAttribute(k, v); return q; }, quieto = matchMedia("(prefers-reduced-motion: reduce)");
+  let dlg = null, HO = null, cual = null, L = null, i = 0, f = 0, anda = false, entero = false, antes = 0, raf = 0, vb = null, ui = null, hilos = [], espera = 0;
+  const dura = (x) => Math.max(0.8, Math.min(2.4, x.l / 420));
+  function abre(id) {
+    cual = elCuadro(id); HO = prepara(cual, HOJA, APARATOS); if (!HO) return false; L = HO.pasos; for (const x of L) x.l = largo(x.pts);
+    const svg = sv("svg", { class: "cbL", role: "img", "aria-label": `${HO.titulo}: el cuadro con sus cables` }), gA = sv("g"), gH = sv("g", { fill: "none", "stroke-linejoin": "round" }), gM = sv("g", { fill: "none", stroke: "#F5A800", "stroke-width": 4 }); gA.innerHTML = HO.fondo; svg.append(gA, gH, gM);
+    hilos = L.map((x) => { const g = sv("g", { display: "none" }), cs = x.peine ? capasPeine(x, HO.sitio) : capas(x), ps = cs.map((c) => { const q = sv("path", { d: c.d, stroke: c.f, "stroke-width": c.w, opacity: c.o || 1 }); g.append(q); return { q, c }; }), pun = [0, 1].map(() => sv("circle", { r: x.puente ? 8 : 6.5, fill: "url(#cbMetal)", stroke: "#39424a", "stroke-width": 1.4 })); if (!x.peine) g.append(...pun); gH[x.peine ? "prepend" : "append"](g); const real = ps[0].q; return { g, ps, pun, real }; });
+    hilos.forEach((h, j) => { h.l = L[j].l; });
+    const b = (t, on, mas) => el("button", { type: "button", class: "b", on, ...(mas || {}) }, t);
+    ui = { svg, gM, n: el("b", { class: "cbN" }), de: el("div", { class: "cbDe" }), hilo: el("div", { class: "cbH" }), por: el("p", {}), barra: el("i", {}), lista: el("ol", { class: "cbLi" }), esc: el("div", { class: "cbE" }, svg),
+      ant: b("Anterior", () => salta(i - 1)), play: b("Pausa", () => (i >= L.length ? salta(0, true) : pon(!anda)), { class: "b pri" }), sig: b("Siguiente", () => salta(i + 1)), todo: b("Ver todo", () => { entero = !entero; ui.todo.textContent = entero ? "Acercar" : "Ver todo"; mira(true); }) };
+    ui.fin = el("div", { class: "cbF" }, b("Practicarlo yo", () => { const k = cual; cierra(); practicar(k); }, { class: "b pri" }), b("Darle tensión", () => { const k = cual; cierra(); probar(k); }));
+    let g = ""; L.forEach((x, j) => { if (x.g !== g) ui.lista.append(el("li", { class: "g" }, (g = x.g))); ui.lista.append(x.li = el("li", {}, el("button", { type: "button", on: () => salta(j) }, bola(x), x.de))); });
+    dlg = el("div", { class: "cb", role: "dialog", "aria-modal": "true", "aria-label": `Cómo se cablea: ${HO.titulo}`, tabindex: "-1" }, el("div", { class: "cbT" }, el("b", {}, HO.titulo.length > 24 ? HO.titulo : `${HO.titulo}, cable a cable`), b("Cerrar", cierra)), el("div", { class: "cbC" }, ui.esc, el("div", { class: "cbP" }, el("div", { class: "cbQ", "aria-live": "polite" }, ui.n, ui.de, ui.hilo, ui.por, ui.fin), el("div", { class: "cbB" }, ui.barra), el("div", { class: "cbM" }, ui.ant, ui.play, ui.sig, ui.todo), ui.lista)));
+    dlg.addEventListener("keydown", tecla); document.body.append(dlg); arrastre(); entero = false; vb = null; salta(0, true); dlg.focus({ preventScroll: true }); addEventListener("resize", cambiaTam); antes = performance.now(); raf = requestAnimationFrame(cuadro); return true;
+  }
+  const bola = (x) => el("i", { style: `background:${x.puente ? "#c79a34" : x.t.c === "verde-amarillo" ? "linear-gradient(135deg,#2f9e44 50%,#F2D21B 50%)" : HILO[x.t.c]}` });
+  const mm = (s) => String(s).replace(".", ",") + " mm²", Aa = (c) => c[0].toUpperCase() + c.slice(1);
+  function cambiaTam() { mira(true); }
+  function tecla(ev) { if (ev.key === "Escape") { ev.preventDefault(); cierra(); } else if (ev.key === "ArrowRight") salta(i + 1); else if (ev.key === "ArrowLeft") salta(i - 1); else if (ev.key === "Tab") { const l = [...dlg.querySelectorAll("button")].filter((x) => x.offsetParent && !x.disabled), a = l[0], z = l[l.length - 1]; if (ev.shiftKey && (document.activeElement === a || document.activeElement === dlg)) { ev.preventDefault(); z.focus(); } else if (!ev.shiftKey && document.activeElement === z) { ev.preventDefault(); a.focus(); } } ev.stopPropagation(); }
+  function pon(v) { anda = v; antes = performance.now(); ui.play.textContent = i >= L.length ? "Repetir" : anda ? "Pausa" : "Seguir"; }
+  function salta(j, sigue) { i = Math.max(0, Math.min(L.length, j)); f = 0; espera = 0; suelta = false; hilos.forEach((h, k) => tiende(k, k < i ? 1 : -1)); cuenta(); pon(i < L.length); solo = !sigue && !sigueSolo; if (quieto.matches && i < L.length) { f = 1; tiende(i, 1); if (solo) pon(false); } mira(!vb); }
+  let solo = false, sigueSolo = false, suelta = false;
+  function tiende(k, v) {
+    const h = hilos[k], x = L[k]; if (v < 0) { h.g.setAttribute("display", "none"); return; } h.g.removeAttribute("display"); if (x.peine) { for (const { q } of h.ps) { const n = q.getTotalLength(); if (v >= 1) q.removeAttribute("stroke-dasharray"); else q.setAttribute("stroke-dasharray", guion(n, n * v)); } const [p0, p1] = [x.pts[0], x.pts[x.pts.length - 1]]; h.punta = { x: p0[0] + (p1[0] - p0[0]) * v, y: p0[1] }; return; } const real = (h.L = h.L || h.real.getTotalLength()), hecho = real * v;
+    for (const { q, c } of h.ps) if (v >= 1 && !c.raya) q.removeAttribute("stroke-dasharray"); else q.setAttribute("stroke-dasharray", guion(real, hecho, c.raya)); const p = v >= 1 ? { x: x.pts[x.pts.length - 1][0], y: x.pts[x.pts.length - 1][1] } : h.real.getPointAtLength(hecho); h.pun[0].setAttribute("cx", x.pts[0][0]); h.pun[0].setAttribute("cy", x.pts[0][1]); h.pun[1].setAttribute("cx", p.x); h.pun[1].setAttribute("cy", p.y); h.punta = p;
+  }
+  function cuenta() {
+    const fin = i >= L.length, x = L[i]; ui.fin.hidden = !fin; ui.hilo.hidden = ui.todo.hidden = fin; ui.ant.disabled = i === 0; ui.sig.disabled = fin; ui.barra.style.width = (100 * i) / L.length + "%"; dlg.classList.toggle("fin", fin); ui.gM.replaceChildren();
+    L.forEach((y, k) => { y.li.className = k < i ? "ok" : k === i ? "ya" : ""; }); if (!fin) { const li = x.li, c = ui.lista; if (c.offsetParent) c.scrollTop = li.offsetTop - c.offsetTop - c.clientHeight / 2; }
+    if (fin) { ui.n.textContent = `${L.filter((y) => !y.peine).length} cables puestos`; ui.de.textContent = "Cuadro terminado"; ui.por.textContent = cual.e.piezas.some((p) => p.tipo === "marcha") ? "Ahora móntalo tú o dale tensión y pulsa marcha." : "Ahora móntalo tú o dale tensión."; return; }
+    ui.n.textContent = `${i + 1} de ${L.length} · ${x.g}`; ui.de.textContent = x.de; ui.de.setAttribute("aria-label", x.peine ? x.de : `Del borne ${voz(cual.e, x.t.a)} al borne ${voz(cual.e, x.t.b)}`); ui.hilo.replaceChildren(bola(x), x.peine ? `Peine, ${mm(x.t.s)}` : x.puente ? "Puente entre bornes" : `${Aa(x.t.c)}, ${mm(x.t.s)}`); ui.por.textContent = x.por;
+    for (const [px, py] of [x.pts[0], x.pts[x.pts.length - 1]]) ui.gM.append(sv("circle", { cx: px, cy: py, r: 19 }));
+  }
+  function mira(ya) {
+    if (!dlg || !L) return; const r = ui.esc.getBoundingClientRect(); if (!r.width || !r.height) return; const { W, H } = HO, todo = entero || i >= L.length, s = todo ? Math.min(r.width / (W + 20), r.height / (H + 10)) : Math.max(MIN / LETRA, Math.min(1, r.width / (W + 14))), w = r.width / s, h = r.height / s, p = !todo && (hilos[i].punta && f > 0 ? hilos[i].punta : { x: L[i].pts[0][0], y: L[i].pts[0][1] });
+    const eje = (k, tam, hay, punta, aire) => { if (todo || hay >= tam) return tam / 2 - hay / 2; const q = L[i].pts.map((z) => z[k]), a = Math.min(...q), b = Math.max(...q); return Math.max(-10, Math.min(tam + 10 - hay, (b - a < hay - aire ? (a + b) / 2 : punta) - hay / 2)); }, m = [eje(0, W, w, p.x, 90) + (w >= W ? 2 : 0), eje(1, H, h, p.y, 150), w, h];
+    if (suelta && !ya) return; vb = ya || !vb || quieto.matches ? m : vb.map((v, k) => v + (m[k] - v) * 0.09); ui.svg.setAttribute("viewBox", vb.map((v) => Math.round(v * 100) / 100).join(" "));
+  }
+  function cuadro(t) {
+    raf = requestAnimationFrame(cuadro); const dt = Math.min(0.1, (t - antes) / 1000); antes = t;
+    if (anda && i < L.length) { if (f < 1) { f = Math.min(1, f + dt / dura(L[i])); tiende(i, f); if (f >= 1) espera = 0; } else { espera += dt; if (espera > (L[i + 1] && L[i + 1].g === L[i].g ? 0.45 : 1.3)) { if (solo) pon(false); else { i++; f = 0; espera = 0; cuenta(); if (i >= L.length) pon(false); } } } }
+    mira(false);
+  }
+  function arrastre() { let p = null; ui.esc.addEventListener("pointerdown", (ev) => { if (entero || i >= L.length) return; p = [ev.clientX, ev.clientY, ...vb]; ui.esc.setPointerCapture(ev.pointerId); }); ui.esc.addEventListener("pointermove", (ev) => { if (!p) return; const k = vb[2] / ui.esc.clientWidth, dx = ev.clientX - p[0], dy = ev.clientY - p[1], { W, H } = HO; if (Math.hypot(dx, dy) < 6 && !suelta) return; if (anda) pon(false); suelta = true; if (vb[2] < W) vb[0] = Math.max(-10, Math.min(W + 10 - vb[2], p[2] - dx * k)); vb[1] = Math.max(-10, Math.min(Math.max(-10, H + 10 - vb[3]), p[3] - dy * k)); ui.svg.setAttribute("viewBox", vb.join(" ")); }); for (const n of ["pointerup", "pointercancel"]) ui.esc.addEventListener(n, () => { p = null; }); ui.play.addEventListener("click", () => { suelta = false; }); }
+  function cierra() { if (!dlg) return; cancelAnimationFrame(raf); removeEventListener("resize", cambiaTam); dlg.remove(); dlg = null; L = null; HO = null; vb = null; cerrada(); }
+  const CSS = `.cb{position:fixed;inset:0;z-index:60;background:#fff;color:#14202a;display:flex;flex-direction:column;outline:0;font:500 16px/1.35 inherit;font-family:inherit}.cbT{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px;border-bottom:1px solid #d5dde2}.cbT b{font-size:17px}.cb .b{min-height:44px;font-size:16px}.cbC{flex:1;min-height:0;display:flex;flex-direction:column}.cbE{flex:1;min-height:0;background:#f7f9fa;touch-action:none;cursor:grab}.cbL{width:100%;height:100%;display:block;font-family:inherit;user-select:none;-webkit-user-select:none}
+.cbP{border-top:1px solid #d5dde2;padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}.cbQ{min-height:128px}.cbN{font-size:14px;color:#45555f;font-weight:600}.cbDe{font-size:21px;font-weight:700}.cbH{display:flex;align-items:center;gap:8px;font-weight:600}.cbH[hidden],.cbF[hidden],.cbM [hidden]{display:none}.cb i{font-style:normal}.cbH i,.cbLi i{width:14px;height:14px;border-radius:50%;display:inline-block;flex:none}.cbQ p{margin:4px 0 0}.cbF{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.cbB{height:4px;background:#e3e9ec}.cbB i{display:block;height:100%;background:#0070ba}.cbM{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}.cbM .b{padding:0 4px;white-space:nowrap;min-width:0;font-size:15px}.cbLi{display:none}
+@media (max-height:560px) and (orientation:landscape){.cbC{flex-direction:row}.cbP{width:46%;border-top:0;border-left:1px solid #d5dde2;overflow:auto}.cbT{padding:2px 12px}}
+@media (min-width:1000px) and (min-height:561px){.cbC{flex-direction:row}.cbP{width:400px;border-top:0;border-left:1px solid #d5dde2;padding:18px}.cbLi{display:block;flex:1;min-height:0;overflow:auto;margin:6px 0 0;padding:0;list-style:none;border-top:1px solid #d5dde2}.cbLi .g{font-weight:700;font-size:14px;margin:12px 0 2px;color:#45555f}.cbLi button{all:unset;box-sizing:border-box;width:100%;display:flex;gap:10px;align-items:center;padding:6px 8px;cursor:pointer;font-size:15px;opacity:.62}.cbLi button:focus-visible{outline:2px solid #0070ba;outline-offset:-2px}.cbLi .ok button{opacity:1}.cbLi .ya button{opacity:1;background:#e6f1f9;font-weight:700}}`;
+  document.head.append(el("style", {}, CSS));
+  return { ...util, abre, cierra, salta, encuadra: () => mira(true), cuadros: O.cuadros, pausa: () => pon(false), get abierta() { return !!dlg; }, get va() { return { i, f, anda, n: L && L.length, vb }; } };
+});
 
 
 (function () {
@@ -13476,7 +13849,7 @@ html body .app{padding:4px 0 60px}.app>.cat{display:none}.concat .app>.cat{displ
   function soltar(V, id, hasta, ms) { setTimeout(() => { if (V && V === VIVO.sim && marcha && !pausa && V.t < hasta) soltar(V, id, hasta, 40); else if (VIVO.sim) VIVO.sim.pulsar(id, false); }, ms); }
   const toque = (V, id) => { const t = V.t; V.pulsar(id, true); soltar(V, id, t + 0.2, 350); };
   function cuadro(ahora) {
-    requestAnimationFrame(cuadro); const dt = Math.min(0.12, (ahora - antes) / 1000); antes = ahora; if (!window.NxBanco || TJ.abierta) return; if (ESQ) { const no = !ESQ.puede(); if (bEsq.hidden !== no) bEsq.hidden = no; if (no && ESQ.abierta) ESQ.cierra(); else ESQ.vivo(); } { const o = NxBanco.elegido.origen; if (o !== guiaO) { guiaO = o; if (guiaDe && guiaL.some((m) => m.k === o)) alcanza(guiaL); } } MESA.estados(VIVO.sim && VIVO.sim.t, nodo && foto() ? nodo.cro.fijo : null, alPresente); if (!marcha && cabia !== (cabia = cabeRotulo())) etiquetas(); colocar(); if (midiendo() !== enMano) { enMano = midiendo(); abierto = null; if (enMano) alPresente(); if (nodo) pliega(); } VIVO.on = marcha; if (!marcha || !VIVO.sim) return;
+    requestAnimationFrame(cuadro); const dt = Math.min(0.12, (ahora - antes) / 1000); antes = ahora; if (!window.NxBanco || TJ.abierta) return; if (ESQ) { const no = !ESQ.puede(); if (bEsq.hidden !== no) bEsq.hidden = no; const sinC = no || !TJ.cuadro; if (bTiende.hidden !== sinC) bTiende.hidden = sinC; if (no && ESQ.abierta) ESQ.cierra(); else ESQ.vivo(); } { const o = NxBanco.elegido.origen; if (o !== guiaO) { guiaO = o; if (guiaDe && guiaL.some((m) => m.k === o)) alcanza(guiaL); } } MESA.estados(VIVO.sim && VIVO.sim.t, nodo && foto() ? nodo.cro.fijo : null, alPresente); if (!marcha && cabia !== (cabia = cabeRotulo())) etiquetas(); colocar(); if (midiendo() !== enMano) { enMano = midiendo(); abierto = null; if (enMano) alPresente(); if (nodo) pliega(); } VIVO.on = marcha; if (!marcha || !VIVO.sim) return;
     const V = VIVO.sim; acum += dt; let n = 0; while (acum >= B.PASO && n++ < 6 && !pausa) { V.paso(B.PASO); VIVO.seg.paso(); acum -= B.PASO; const l = VIVO.seg.nuevos(); if (l.length) { retrata(); destella(l); } } if (n > 6 || pausa) acum = 0; apaga(ahora);
     if (arranca && V.t > arranca) { arranca = 0; const m = E.piezas.find((p) => p.tipo === "marcha"); if (m && !$("hola").hidden) toque(V, m.id); }
     reloj += dt; if (reloj < 0.05) return; reloj = 0; const red = E.piezas.find((p) => p.tipo === "red1" || p.tipo === "red3");
@@ -13620,7 +13993,7 @@ html body .app{padding:4px 0 60px}.app>.cat{display:none}.concat .app>.cat{displ
       for (const g of C.peines(E)) { const l = g.ids.map((i) => E.piezas.find((p) => p.id === i)), w = CAT[l[0].tipo].w / 2, y = M.puertos(l[0])[B.borneDe(g.tubos[0].a)].y; if (c[0] > l[0].x - w && c[0] < l[l.length - 1].x + w && c[1] > y + 0.47 && c[1] < y + 1.1) return { id: g.tubos[0].id, d: 0, celda: c }; } return null; };
     V.boca = (px, py, tol, no) => (!no && en(px, py) ? null : boca(px, py, tol, no)); V.piezaEn = (px, py) => (en(px, py) ? null : piezaEn(px, py)); V.tuboEn = (px, py, tol) => en(px, py) || tuboEn(px, py, tol);
   }
-  let ESQ = null, bEsq = null;
+  let ESQ = null, bEsq = null, TIENDE = null, bTiende = null;
   function esquema() {
     const X = NxBtEsquema(B), ahora = () => NxBanco.estado; let tocada = null;
     const sin = (e, a, b) => { const no = imposible(e, a, b); return no || entero(e, zUnir(e, a, b)); }, pone = (e) => NxBanco.poner(e);
@@ -13637,6 +14010,11 @@ html body .app{padding:4px 0 60px}.app>.cat{display:none}.concat .app>.cat{displ
       aprieta(id) { alPresente(); sigue(); tocada = { id, en: performance.now(), t: VIVO.sim.t }; VIVO.sim.pulsar(id, true); golpe("boton"); }, suelta() { const q = tocada; tocada = null; if (q) soltar(VIVO.sim, q.id, q.t + 0.16, Math.max(0, 160 - (performance.now() - q.en))); }, acciona: accionar });
     bEsq = el("button", { type: "button", class: "b pri", id: "bEsq", on: () => { $("hola").hidden = true; ESQ.abre(); } }, "Ver el esquema"); $("esc").append(bEsq); document.head.append(el("style", {}, "#bEsq{position:absolute;right:12px;bottom:12px;z-index:2;min-height:44px}#bEsq[hidden],.en3d #bEsq,.conmed #bEsq,#esc:has(.hola:not([hidden])) #bEsq,#esc:has(#globo.hoja) #bEsq{display:none}"));
     $("hLib").before(el("button", { type: "button", class: "b", id: "hEsq", on: () => bEsq.click() }, "Ver el esquema de maniobra"));
+    const deHoy = (id) => { const x = GA.LISTA.find((q) => q.id === id); return x && { id, t: x.t, e: GA.montar(id), viv: GA.viv(id) }; };
+    TIENDE = NxBtCablea({ el, cuadro: (id) => deHoy(id || TJ.cuadro || "directo"), cuadros: () => GA.LISTA.map((q) => q.id), HOJA: NxBtCableaHoja(B, PR, refs), APARATOS: NxBtCableaAparatos, voz: C.voz, practicar: (q) => TJ.practicar(q.id), probar: (q) => { TJ.resolver(q.id); if (!marcha) $("bMarcha").click(); }, cerrada: () => { if (bTiende.offsetParent) bTiende.focus({ preventScroll: true }); } });
+    bTiende = el("button", { type: "button", class: "b", id: "bTiende", hidden: true, on: () => { $("hola").hidden = true; if (ESQ.abierta) ESQ.cierra(); if (marcha) $("bMarcha").click(); TIENDE.abre(); } }, "Ver cómo se cablea"); $("esc").append(bTiende); document.head.append(el("style", {}, "#bTiende{position:absolute;right:12px;bottom:64px;z-index:2;min-height:44px}#bTiende[hidden],.en3d #bTiende,.conmed #bTiende,#esc:has(.hola:not([hidden])) #bTiende,#esc:has(#globo.hoja) #bTiende{display:none}"));
+    const ca = /^#cablea(?:=(\w+))?$/.exec(location.hash || window.NX_ABRE || ""); if (ca) setTimeout(() => { $("hola").hidden = true; TJ.resolver(deHoy(ca[1]) ? ca[1] : "directo"); TIENDE.abre(); }, 60);
+    window.NxBtCableando = TIENDE;
     const m = /^#esquema(?:=(\w+))?$/.exec(location.hash || window.NX_ABRE || ""); if (m) setTimeout(() => { $("hola").hidden = true; if (m[1] && X.plantilla({ piezas: [] }, m[1])) TJ.resolver(m[1]); ESQ.abre(); }, 60);
     window.NxBtHoja = ESQ;
   }
